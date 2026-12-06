@@ -1,0 +1,20 @@
+name: 💡 Feature request
+description: Suggest an idea for ZeroBots
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      placeholder: "As a project running an airdrop, I can't..."
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations: { required: true }
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is it for?
+      options: [Players, Projects running campaigns, dApp developers (HumanScore), Everyone]

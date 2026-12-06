@@ -1,0 +1,34 @@
+name: 🐛 Bug report
+description: Something isn't working as expected
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for the report! **Never paste a seed phrase, private key or API secret here.**"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Web app, Smart contracts, API / HumanScore, Indexer / leaderboard, Docs, Other]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, what you expected, and what you saw.
+      placeholder: "1. Open /app\n2. Tap Check in\n3. ..."
+    validations: { required: true }
+  - type: input
+    id: tx
+    attributes:
+      label: Transaction hash (optional)
+      placeholder: 0x...
+  - type: input
+    id: env
+    attributes:
+      label: Wallet & device
+      placeholder: e.g. Binance Wallet in-app browser, Android 14
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots / logs

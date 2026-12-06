@@ -1,0 +1,23 @@
+name: 🧩 HumanScore integration
+description: Tell us you're using (or want to use) HumanScore
+labels: ["integration"]
+body:
+  - type: input
+    id: project
+    attributes:
+      label: Project name & link
+    validations: { required: true }
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you integrate?
+      options: [Solidity (isHuman / scoreOf), REST API, Ecosystem Quest badge, Campaign on ZeroBots, Not sure yet]
+  - type: input
+    id: contract
+    attributes:
+      label: Your contract address on BNB Chain (optional)
+      placeholder: 0x...
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything we should know?
