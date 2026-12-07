@@ -127,16 +127,22 @@ All contracts are open-source and verified on BscScan.
 
 | Contract | Address |
 |---|---|
-| AgentIdVerifier | _deploying — added after mainnet launch_ |
-| HumanPass | _—_ |
-| CheckIn | _—_ |
-| QuestRegistry | _—_ |
-| Badges | _—_ |
-| HumanScore | _—_ |
+| AgentIdVerifier | [`0xBB11fEe62066A90B33B8FAd547cdF5C547712647`](https://bscscan.com/address/0xBB11fEe62066A90B33B8FAd547cdF5C547712647#code) |
+| HumanPass | [`0x2D85b9baCEc167f6799250d5E146070470e8C831`](https://bscscan.com/address/0x2D85b9baCEc167f6799250d5E146070470e8C831#code) |
+| CheckIn | [`0xa924da528090167a66aB5d896e867CF1Df940753`](https://bscscan.com/address/0xa924da528090167a66aB5d896e867CF1Df940753#code) |
+| QuestRegistry | [`0xf8096aE7AF38a20177552a8cf43661A685C7EAF3`](https://bscscan.com/address/0xf8096aE7AF38a20177552a8cf43661A685C7EAF3#code) |
+| Badges | [`0x0d0834a3e58B86f44634fC234bc95f719C6afC7E`](https://bscscan.com/address/0x0d0834a3e58B86f44634fC234bc95f719C6afC7E#code) |
+| HumanScore | [`0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B`](https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#code) |
 
 Agent ID (external, read-only): [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F)
 
 Owner powers, limits and what the owner **cannot** do: [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md)
+
+### ⛽ Gas costs (measured on mainnet)
+
+| Action | gasUsed | Gas price | Cost (BNB) | Tx |
+|---|---|---|---|---|
+| Mint Human Pass (via Binance Agentic Wallet) | 147,793 | 0.066 gwei | 0.0000098 | [`0x29d3…5c088`](https://bscscan.com/tx/0x29d3c8f16aeab34cf9536803e0afb10b603b6aacb4f36d0919c428473ed5c088) |
 
 ## 🗂️ Repository layout
 
