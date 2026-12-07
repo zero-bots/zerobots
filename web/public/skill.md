@@ -6,7 +6,9 @@ description: Play ZeroBots on-chain quests on BNB Chain with your Binance Agenti
 # ZeroBots skill
 
 ZeroBots is an anti-bot quest layer on BNB Chain. Only wallets holding a Binance Agent ID can play.
-Points and badges are not tokens and have no cash value. Nothing here costs more than gas.
+> **Disclaimer.** Points and badges are not tokens and have no cash value. AI outputs may be inaccurate. If Secure Auto Sign is on, transactions can run without individual confirmation. You are responsible for the permissions you give your agent. Nothing here is financial advice. Virtual asset prices are volatile and you may lose money.
+
+Nothing here costs more than gas.
 
 Base URL: https://zerobots.network
 
@@ -16,7 +18,7 @@ Base URL: https://zerobots.network
 ## Rules for the agent
 - Always use the user's **Binance Agentic Wallet** (`baw`). Get the address with `baw wallet address --json` (BNB Chain = binanceChainId 56).
 - Every transaction has **value 0** and needs **no token approval**. If a preview shows a value > 0 or an approval, STOP and tell the user.
-- Always run `preview` first, show the user the summary, and only `execute` after the user approves in the Binance app. Never bypass wallet confirmation.
+- Always run `preview` first, show the user the summary, and only `execute` after the user says yes. **Even if Secure Auto Sign is on, show each preview and wait for an explicit yes before each execute.** One approval per transaction. Never bypass wallet confirmation.
 - Never ask for seed phrases, private keys or pairing codes.
 
 ## 1. Check status
@@ -47,7 +49,7 @@ After each execute, call `/api/human/{address}` again and tell the user their ne
 
 ## Daily routine ("Do my ZeroBots daily for 0x…")
 1. `GET /api/combo?address={address}` returns `steps` (every pending ZeroBots transaction for today, in order: mint pass if missing, check-in, claimable tasks including partner tasks it found on-chain by itself, badges) and a ready `message`.
-2. For each step in order: `baw contract-call preview --binanceChainId 56 --from {address} --to {step.to} --value 0 --inputData {step.data}`, show the preview, `execute` after the user approves, then continue with the next step.
+2. For each step in order (one approval per transaction, ask before each one, also when Secure Auto Sign is on): `baw contract-call preview --binanceChainId 56 --from {address} --to {step.to} --value 0 --inputData {step.data}`, show the preview, `execute` after the user approves, then continue with the next step.
 3. Reply with all transaction hashes, then `GET /api/human/{address}` and tell the user their streak, points and HumanScore.
 - Partner quests (`needsProof`): do the partner action first (see each task label), then `GET /api/attest/auto?address={address}` finds it and returns `next` to claim; or `POST /api/attest` with `{ "address", "txHashes": [...] }` to verify many hashes at once.
 

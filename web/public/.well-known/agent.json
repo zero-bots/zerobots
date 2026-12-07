@@ -13,7 +13,7 @@
     "attest": "POST /api/attest {address, campaignId, taskId, txHash}"
   },
   "safety": ["value is always 0", "no token approvals", "user approves every tx in the Binance app", "never asks for keys or seed phrases"],
-  "disclaimer": "Points and badges are not tokens and have no cash value.",
+  "disclaimer": "Points and badges are not tokens and have no cash value. AI outputs may be inaccurate. If Secure Auto Sign is on, transactions can run without individual confirmation. You are responsible for the permissions you give your agent. Nothing here is financial advice. Virtual asset prices are volatile and you may lose money.",
   "source": "https://github.com/zero-bots/zerobots",
   "social": { "x": "https://x.com/zero_bots", "telegram": "https://t.me/zerobots_news", "chat": "https://t.me/zerobots_chat" }
 }

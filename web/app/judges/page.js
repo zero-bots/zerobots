@@ -1,58 +1,90 @@
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { ADDR } from "../../lib/chain";
-import { getStats } from "../../lib/stats";
+import { judgeStats, TARGET_WALLETS } from "../../lib/judgeStats";
+import { CopyBtn } from "../agents/AgentsClient";
+import "../agents/agents.css";
 
 export const revalidate = 60;
 export const metadata = { title: "ZeroBots — For judges" };
 
+const GH = "https://github.com/zero-bots/zerobots";
 const C = [
   ["HumanPass", ADDR.pass, "Soulbound pass. mint() only if the wallet holds a Binance Agent ID; others are blocked and counted."],
   ["CheckIn", ADDR.checkIn, "Daily on-chain check-in, re-checks Agent ID every time."],
   ["QuestRegistry", ADDR.registry, "Quests. CONTRACT_CALL tasks need an attestation that the wallet really sent the tx (Proof-of-Action)."],
   ["Badges", ADDR.badges, "Soulbound ERC-1155 badges, minted only by QuestRegistry."],
-  ["HumanScore", ADDR.score, "Public isHuman / scoreOf / passes for any dApp. Formula committed on-chain (RULES_HASH)."],
-  ["Agent ID (Binance, SPACE ID)", ADDR.agentId, "The gate: balanceOf(wallet) > 0."],
+  ["HumanScore", ADDR.score, "Public isHuman / scoreOf for any dApp. Formula is an on-chain constant (RULES, RULES_HASH)."],
+  ["AgentIdVerifier", "0xBB11fEe62066A90B33B8FAd547cdF5C547712647", "The gate: Agent ID balanceOf(wallet) > 0."],
+  ["Agent ID (Binance, external)", ADDR.agentId, "Read-only. Non-transferable ERC-721 on BNB Chain."],
 ];
+const P = [
+  ["Owner 0xaA27…9E6C", "Swap the Agent ID gate (setVerifier), create/hide quests, allow creators, rotate the attestation signer, set metadata URIs", "Move, burn or mint passes and badges for others; change earned points; touch funds"],
+  ["Attestation signer 0xeCeF…15a5", "Sign proofs that a wallet sent a real tx to a partner contract (CONTRACT_CALL only, 1 hour, one tx once)", "Anything else. Key leak worst case: fake partner-task points/badges, no funds at risk; owner rotates it with setAttestationSigner"],
+  ["ZeroBots server", "Check txs on-chain, return signed proofs and unsigned transactions", "Sign or send from users' wallets; it never asks for keys"],
+  ["Users", "Mint one pass, check in, do quests, claim badges", "Transfer passes or badges; play without an Agent ID"],
+];
+const VERIFY = `node --input-type=module -e "import{createPublicClient,http,parseAbi,keccak256,toBytes}from'viem';import{bsc}from'viem/chains';const c=createPublicClient({chain:bsc,transport:http()});const a=parseAbi(['function RULES() view returns (string)','function RULES_HASH() view returns (bytes32)']);const r=await c.readContract({address:'${ADDR.score}',abi:a,functionName:'RULES'});console.log(r);console.log(keccak256(toBytes(r))===await c.readContract({address:'${ADDR.score}',abi:a,functionName:'RULES_HASH'})?'match':'MISMATCH')"`;
 
 export default async function Judges() {
-  const s = await getStats();
+  const s = await judgeStats();
+  const pct = s ? Math.min(100, Math.round((s.agentIdWallets / TARGET_WALLETS) * 100)) : 0;
   return (
     <>
       <Header solid />
-      <main className="wrap app">
-        <h1 style={{ fontSize: 44 }}>For judges</h1>
-        <p className="mute" style={{ marginTop: 10, maxWidth: "40em" }}>
-          ZeroBots uses Binance Agent ID as the only way in: one Agent ID, one player. Every action re-checks the Agent ID on-chain,
-          quests count only real transactions, and HumanScore lets any BNB Chain app reuse the result.
-        </p>
-        <div style={{ display: "flex", gap: 12, marginTop: 20, flexWrap: "wrap" }}>
-          <a href="/app?demo=1" className="btn">Open live demo (no wallet needed)</a>
-          <a href="https://bscscan.com/address/0x2D85b9baCEc167f6799250d5E146070470e8C831#code" target="_blank" rel="noreferrer" className="btn ghost">Contracts on BscScan</a>
+      <main className="wrap ag">
+        <h1>For judges</h1>
+        <p className="mute lead">ZeroBots is an anti-bot quest layer on BNB Chain: Binance Agent ID is the only way in, so one Agent ID is one player. Every action re-checks the Agent ID on-chain, quests count only real transactions, and HumanScore lets any app reuse the result.</p>
+
+        <h2 className="h2">Try it in 3 steps</h2>
+        <div className="steps">
+          <article className="step"><h3><span className="n">01</span>Open the demo</h3><p>No wallet needed: <a className="l" href="/app?demo=1">zerobots.network/app?demo=1</a> shows a real mainnet wallet, read-only.</p></article>
+          <article className="step"><h3><span className="n">02</span>Play with an Agent ID wallet</h3><p>Paste your Agentic Wallet address on <a className="l" href="/app">/app</a>, press Today&apos;s combo, paste the message into Binance AI Pro and approve each step.</p></article>
+          <article className="step"><h3><span className="n">03</span>Let an agent do it</h3><p>Tell any agent: “Read https://zerobots.network/skill.md and do my ZeroBots daily for 0x…”. See <a className="l" href="/agents">/agents</a>.</p></article>
         </div>
-        {s && <div className="bento" style={{ gridAutoRows: "auto", marginTop: 30 }}>
-          {[["Human Passes", s.passes], ["Check-ins", s.checkIns], ["Bots blocked", s.blocked]].map(([k, v]) => (
-            <div key={k} className="bx"><p>{k}</p><div style={{ font: "700 44px 'Space Grotesk'", marginTop: 6 }}>{v}</div></div>))}
-        </div>}
-        <h2 style={{ fontSize: 28, marginTop: 40 }}>Contracts (BNB Chain mainnet, verified)</h2>
-        {C.map(([n, a, d]) => (
-          <div key={n} className="task" style={{ alignItems: "flex-start" }}>
-            <div style={{ flex: 1, minWidth: 0 }}><b>{n}</b><div className="mute" style={{ fontSize: 14 }}>{d}</div>
-              {a && <a className="tx" href={`https://bscscan.com/address/${a}#code`} target="_blank" rel="noreferrer"><b>{a}</b></a>}</div>
+
+        <h2 className="h2">Live on BNB Chain mainnet</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Read from contract counters every minute. All contracts were deployed inside the submission window (from 18/11/2026 08:00 UTC), so every number counts.</p>
+        {s ? <>
+          <div className="eps">
+            <div className="ep"><p className="mute">Agent ID wallets that played</p><div className="big">{s.agentIdWallets} <span className="dim">/ {TARGET_WALLETS}</span></div>
+              <div className="prog"><i style={{ width: `${pct}%` }} /></div></div>
+            <div className="ep"><p className="mute">Bot attempts blocked</p><div className="big" style={{ color: "var(--coral)" }}>{s.blocked}</div></div>
+            {Object.entries(s.txs).map(([k, v]) => <div key={k} className="ep"><p className="mute">{k} (txs)</p><div className="big">{v}</div></div>)}
+            <div className="ep"><p className="mute">Live quests</p><div className="big">{s.campaigns}</div></div>
           </div>
-        ))}
-        <h2 style={{ fontSize: 28, marginTop: 40 }}>Owner powers</h2>
-        <ul className="mute" style={{ marginTop: 10, lineHeight: 1.8 }}>
-          <li>Create quests, hide spam quests, rotate the attestation signer, change the verifier contract.</li>
-          <li>Cannot move or burn passes or badges, cannot complete tasks for users, cannot touch user funds.</li>
-          <li>No token, no approvals, every user transaction has value 0.</li>
-        </ul>
-        <h2 style={{ fontSize: 28, marginTop: 40 }}>Agent-native</h2>
-        <p className="mute" style={{ marginTop: 10 }}>
-          <a href="/agents" style={{ color: "var(--lime)" }}>/agents</a> · <a href="/skill.md" style={{ color: "var(--lime)" }}>/skill.md</a> · <a href="/llms.txt" style={{ color: "var(--lime)" }}>/llms.txt</a> · <a href="/agent.json" style={{ color: "var(--lime)" }}>/agent.json</a> ·
-          {" "}every action has “Copy for my AI”, which produces a <code>baw contract-call preview</code> the user approves in the Binance app.
-        </p>
-        <p className="mute" style={{ marginTop: 10 }}>Source (MIT): <a href="https://github.com/zero-bots/zerobots" style={{ color: "var(--lime)" }}>github.com/zero-bots/zerobots</a></p>
+        </> : <p className="dim" style={{ marginTop: 12 }}>Chain is not answering right now. Refresh in a minute.</p>}
+
+        <h2 className="h2">Verify the score yourself</h2>
+        <p className="mute" style={{ marginTop: 6 }}>The HumanScore formula is a string constant inside the contract. Its keccak256 must equal the on-chain RULES_HASH.</p>
+        {s && <div className="ep" style={{ marginTop: 14 }}>
+          <p style={{ color: "var(--ink)" }}>{s.rules}</p>
+          <p className="mute" style={{ marginTop: 10 }}>On-chain RULES_HASH <code>{s.rulesHash}</code></p>
+          <p className="mute">keccak256(RULES) <code>{s.computedHash}</code> {s.rulesHash === s.computedHash ? <b className="l">✓ match</b> : <b style={{ color: "var(--coral)" }}>✗ mismatch</b>}</p>
+          <div className="prompt" style={{ marginTop: 14 }}><code style={{ fontSize: 12 }}>{VERIFY}</code><CopyBtn text={VERIFY} big /></div>
+          <p className="dim xs">Run it in any folder with <code>npm i viem</code>. Or open HumanScore on BscScan, Read Contract, RULES and RULES_HASH.</p>
+        </div>}
+
+        <h2 className="h2">Contracts (verified source on BscScan)</h2>
+        <div className="eps">{C.map(([n, a, d]) => (
+          <div key={n} className="ep"><b>{n}</b><p className="mute">{d}</p>
+            {a && <a className="tx" style={{ display: "block", marginTop: 8, overflowWrap: "anywhere" }} href={`https://bscscan.com/address/${a}#code`} target="_blank" rel="noreferrer"><code>{a}</code></a>}</div>))}
+        </div>
+
+        <h2 className="h2">Who is trusted with what</h2>
+        <div className="tbl"><table><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
+          <tbody>{P.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
+        <p className="mute" style={{ marginTop: 10 }}>Every owner-only function: <a className="l" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>PERMISSIONS.md</a>. The contracts are not audited and hold no funds.</p>
+
+        <h2 className="h2">Links</h2>
+        <div className="links">
+          <a className="btn sm" href="/app?demo=1">Live demo</a>
+          <a className="btn sm ghost" href={GH}>Source code (MIT)</a>
+          <a className="btn sm ghost" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>Permissions</a>
+          <a className="btn sm ghost" href="/agents">For agents</a>
+          <a className="btn sm ghost" href="/skill.md">skill.md</a>
+          <a className="btn sm ghost" href={`${GH}/actions`}>Smoke test status</a>
+        </div>
       </main>
       <Footer />
     </>

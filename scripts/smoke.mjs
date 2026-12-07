@@ -1,0 +1,39 @@
+// Smoke test for the live site: node scripts/smoke.mjs [baseUrl]. Read-only; exits 1 on any failure.
+const BASE = process.argv[2] || "https://zerobots.network";
+const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
+const BOT = "0x000000000000000000000000000000000000dEaD";
+const FAKE = "0x" + "11".repeat(32);
+let failed = 0;
+
+async function check(name, path, test, init) {
+  const t = Date.now();
+  try {
+    const r = await fetch(BASE + path, init);
+    const body = await r.text();
+    let j; try { j = JSON.parse(body); } catch { j = body; }
+    const why = test(r, j);
+    if (why !== true) throw new Error(why || `unexpected (${r.status})`);
+    console.log(`ok   ${name} ${Date.now() - t}ms`);
+  } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); }
+}
+const post = (b) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+
+for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/opengraph-image"])
+  await check(`page ${p}`, p, (r) => r.ok || `status ${r.status}`);
+await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
+await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score === "number" && j.isHuman === true || JSON.stringify(j).slice(0, 120));
+await check("human bot", `/api/human/${BOT}`, (r, j) => r.ok && j.isHuman === false && j.score === 0 || JSON.stringify(j).slice(0, 120));
+await check("human bad", "/api/human/nope", (r) => r.status === 400 || `status ${r.status}`);
+await check("quests", `/api/quests?address=${DEMO}`, (r, j) => r.ok && Array.isArray(j.quests ?? j.campaigns ?? j) || JSON.stringify(j).slice(0, 120));
+await check("tx checkin", `/api/tx?action=checkin&from=${DEMO}`, (r, j) => r.ok && j.value === "0" && /^0x/.test(j.data) || JSON.stringify(j).slice(0, 120));
+await check("tx mint", `/api/tx?action=mint&from=${DEMO}`, (r, j) => r.ok && j.value === "0" || JSON.stringify(j).slice(0, 120));
+await check("tx bad action", `/api/tx?action=drain&from=${DEMO}`, (r) => r.status === 400 || `status ${r.status}`);
+await check("combo", `/api/combo?address=${DEMO}`, (r, j) => r.ok && Array.isArray(j.steps) && typeof j.message === "string" || JSON.stringify(j).slice(0, 120));
+await check("attest auto", `/api/attest/auto?address=${DEMO}&campaign=1`, (r, j) => r.ok && Array.isArray(j.found) || JSON.stringify(j).slice(0, 120));
+await check("attest fake hash", "/api/attest", (r, j) => (r.status >= 400 && !!j.error) || `status ${r.status}`, post({ address: DEMO, campaignId: 1, taskId: 0, txHash: FAKE }));
+await check("attest batch fake", "/api/attest", (r, j) => (r.ok && !!j.results?.[0]?.error) || JSON.stringify(j).slice(0, 120), post({ address: DEMO, txHashes: [FAKE] }));
+await check("attest bad json", "/api/attest", (r) => r.status === 400 || `status ${r.status}`, { method: "POST", body: "x" });
+await check("security headers", "/", (r) => r.headers.get("x-content-type-options") === "nosniff" && !!r.headers.get("content-security-policy") || "missing headers");
+
+console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
+process.exit(failed ? 1 : 0);

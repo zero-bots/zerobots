@@ -18,8 +18,8 @@
   <img alt="Network" src="https://img.shields.io/badge/network-BNB%20Chain%20mainnet-F0B90B?style=flat-square&labelColor=12161C">
   <img alt="Gate" src="https://img.shields.io/badge/gate-Binance%20Agent%20ID-C6FF3D?style=flat-square&labelColor=12161C">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-F2F4F7?style=flat-square&labelColor=12161C"></a>
-  <img alt="Solidity" src="https://img.shields.io/badge/solidity-%5E0.8.24-A3ABB8?style=flat-square&labelColor=12161C&logo=solidity&logoColor=F2F4F7">
-  <img alt="Built with Foundry" src="https://img.shields.io/badge/built%20with-Foundry-A3ABB8?style=flat-square&labelColor=12161C">
+  <img alt="Solidity" src="https://img.shields.io/badge/solidity-0.8.39-A3ABB8?style=flat-square&labelColor=12161C&logo=solidity&logoColor=F2F4F7">
+  <img alt="Built with Hardhat" src="https://img.shields.io/badge/built%20with-Hardhat-A3ABB8?style=flat-square&labelColor=12161C">
   <br>
   <a href="https://x.com/zero_bots"><img alt="Follow on X" src="https://img.shields.io/badge/follow-@zero__bots-F2F4F7?style=flat-square&labelColor=12161C&logo=x&logoColor=F2F4F7"></a>
   <a href="https://t.me/zerobots_news"><img alt="Telegram channel" src="https://img.shields.io/badge/channel-@zerobots__news-C6FF3D?style=flat-square&labelColor=12161C&logo=telegram&logoColor=C6FF3D"></a>
@@ -38,16 +38,13 @@ Airdrops and quests on BNB Chain are farmed by bots and sybil wallets. Real user
 
 | Feature | What it does |
 |---|---|
-| 🛡️ **Agent ID gate** | Every action checks the wallet's Agent ID. Wallets without one are blocked — and the blocked attempts are counted. |
+| 🛡️ **Agent ID gate** | Every action checks the wallet's Agent ID. Wallets without one are blocked, and the blocked attempts are counted. |
 | 🎫 **Human Pass** | Free soulbound NFT, one per wallet. Your on-chain proof of being a real player. |
 | 📅 **Daily check-in** | On-chain check-in with streaks. |
-| 🎯 **Campaigns & quests** | Task types `HOLD_NFT`, `HOLD_TOKEN`, `USE_DAPP`, `CHECKIN_STREAK`. |
-| 🛠️ **Self-serve Create** | Any Human Pass holder can launch a campaign (max 3 campaigns × 5 tasks; owner can hide spam). |
-| 📊 **Project dashboard** | Real humans, blocked wallets, completions — **export CSV + Merkle root** for a fair airdrop. |
-| 🌐 **Ecosystem Quest** | Collect badges from other BNB Chain projects, verified fully on-chain with `IERC721.balanceOf`. |
+| 🎯 **Quests** | Task types `HOLD_PASS`, `CHECKIN_STREAK`, `HOLD_EXTERNAL_NFT`, `HOLD_TOKEN` and `CONTRACT_CALL` (Proof-of-Action: a real tx to a partner app, checked on-chain and signed by the server, EIP-712). |
+| 🌐 **Hackathon Explorer** | Quests that send players to other Agent ID apps on BNB Chain (LORDHOLD, Souk, Show of Hands, Parley, PancakeSwap, Venus, YellowSlot, Wicket). |
+| 🤖 **Play with your AI** | `skill.md`, `/api/combo` (every step of the day in one message) and auto-detect of partner txs for Binance AI Pro and other agents. You approve each transaction. |
 | 🧮 **HumanScore** | Public on-chain `isHuman(address)` and `scoreOf(address)` that **any dApp can call**. |
-| 🤝 **Referrals** | Count only when the invited wallet also mints a Human Pass. |
-| 🖼️ **Share card** | Dynamic Human Pass image at `/api/og/{address}` + one-tap share on X. |
 
 > Points and badges are not tokens and have no cash value.
 
@@ -73,13 +70,16 @@ flowchart LR
 
 ### HumanScore (0–100)
 
-| Signal | Max |
-|---|---:|
-| Agent ID + Human Pass | 30 |
-| Check-in streak | 20 |
-| ZeroBots badges | 20 |
-| Ecosystem badges | 20 |
-| Real referrals | 10 |
+The formula is a constant in the contract (`HumanScore.RULES`, hash `RULES_HASH` = `0x922cd905…edbebd9`):
+
+| Signal | Points | Max |
+|---|---|---:|
+| Not human (no Agent ID or no Human Pass) | score is 0 | — |
+| Agent ID + Human Pass | +30 | 30 |
+| Longest check-in streak | +2 per day | 20 |
+| ZeroBots badges | +5 each | 20 |
+| Distinct dApps proven by a real on-chain tx | +4 each | 20 |
+| Total check-in days | +1 per day | 10 |
 
 ## 👩‍💻 For developers
 
@@ -116,7 +116,7 @@ const score = await client.readContract({
 ```bash
 curl https://zerobots.network/api/human/0xYourAddress
 # example response shape:
-# { "isHuman": true, "score": 0-100, "streak": n, "badges": n }
+# { "isHuman": true, "hasPass": true, "score": 0-100, "checkIn": {...}, "points": n }
 ```
 
 Full guide: [`docs/INTEGRATE.md`](docs/INTEGRATE.md)
@@ -148,9 +148,11 @@ Owner powers, limits and what the owner **cannot** do: [`docs/PERMISSIONS.md`](d
 
 ```
 zerobots/
-├── contracts/        Foundry project — src/, test/, script/
-├── web/              Next.js app (wagmi + viem + Tailwind) and API routes
-├── indexer/          Event indexer (runs on a GitHub Actions cron)
+├── contracts/        Solidity sources (Hardhat project at the repo root)
+├── test/             Hardhat tests
+├── scripts/          deploy, verify, create quests
+├── deployments/      deployed addresses per network
+├── web/              Next.js app and API routes (viem)
 └── docs/             Integration guide, permissions, Agent ID notes, assets
 ```
 
@@ -161,15 +163,17 @@ git clone https://github.com/zero-bots/zerobots.git
 cd zerobots
 
 # contracts
-cd contracts && forge install && forge test -vv && cd ..
+npm install
+npx hardhat test
 
 # web app
-cp web/.env.example web/.env.local   # fill in values — never commit this file
-pnpm install
-pnpm --filter web dev                # http://localhost:3000
+cd web
+npm install
+cp .env.example .env.local   # public addresses only; never commit this file
+npm run dev                  # http://localhost:3000, try /app?demo=1
 ```
 
-Tech: Solidity ^0.8.24 · Foundry · OpenZeppelin · Next.js · wagmi/viem · Tailwind · Neon Postgres · Vercel.
+Tech: Solidity 0.8.39 · Hardhat · OpenZeppelin · Next.js · viem · Vercel.
 
 ## 🔐 Security & safety
 
@@ -181,12 +185,15 @@ Tech: Solidity ^0.8.24 · Foundry · OpenZeppelin · Next.js · wagmi/viem · Ta
 
 ## 🗺️ Roadmap
 
-**Hackathon MVP (Dec 2026)** — Agent ID gate, Human Pass, check-in, quests, badges, HumanScore + REST API, self-serve campaigns, CSV / Merkle export
+**Live now (Dec 2026)**: Agent ID gate, Human Pass, check-in, quests with Proof-of-Action, Hackathon Explorer, badges, HumanScore + REST API, AI agent skill and daily combo.
 
-**Next**
+**Next (not built yet)**
+- [ ] Self-serve campaign creation for any Human Pass holder (today: owner and allowed creators)
+- [ ] Project dashboard with CSV + Merkle root export for fair airdrops
+- [ ] Referrals that count only when the invited wallet mints a Human Pass
+- [ ] Share card image per Human Pass
 - [ ] More human signals (e.g. BABT) behind `IHumanVerifier`
 - [ ] HumanScore SDK package for dApps
-- [ ] Paid campaign tiers for projects
 
 ## 🤝 Contributing
 

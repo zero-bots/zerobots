@@ -69,7 +69,7 @@ export async function pendingCallTasks(user, onlyCampaign) {
 
 // Logs RPC: the default public BSC node refuses eth_getLogs; publicnode allows < 50k blocks per query.
 const logs = createPublicClient({ chain, transport: http(process.env.LOGS_RPC_URL || "https://bsc-rpc.publicnode.com") });
-const SPAN = 49_000n, MAX_WINDOWS = 8; // shortcut: looks back about 8 x 10h; older actions use the manual hash paste
+const SPAN = 10_000n, MAX_WINDOWS = 12; // publicnode caps eth_getLogs at 10k blocks (~2h); shortcut: looks back ~24h, older actions use the manual hash paste
 const TRANSFER = keccak256(toHex("Transfer(address,address,uint256)"));
 // High-volume contracts are filtered by topic (Transfer to the user); the rest are scanned whole and matched on any topic.
 const TOPIC_FILTER = { "0xA07c5b74C9B40447a954e1466938b865b6BBea36": (u) => [TRANSFER, null, u] };
@@ -78,14 +78,17 @@ const TOPIC_FILTER = { "0xA07c5b74C9B40447a954e1466938b865b6BBea36": (u) => [TRA
 export async function findTxs(user, target, startTime) {
   const u = pad(user.toLowerCase());
   const latest = await logs.getBlockNumber();
+  const filt = TOPIC_FILTER[target];
   const found = new Set();
-  for (let w = 0; w < MAX_WINDOWS; w++) {
-    const toBlock = latest - SPAN * BigInt(w), fromBlock = toBlock - SPAN + 1n;
-    const filt = TOPIC_FILTER[target];
-    const res = await logs.request({ method: "eth_getLogs", params: [{ address: target, fromBlock: toHex(fromBlock), toBlock: toHex(toBlock), ...(filt ? { topics: filt(u) } : {}) }] });
-    for (const l of res) if (l.topics.slice(1).some((t) => t.toLowerCase() === u)) found.add(l.transactionHash);
-    const b = await logs.getBlock({ blockNumber: fromBlock });
-    if (Number(b.timestamp) <= startTime) break;
+  for (let w = 0; w < MAX_WINDOWS; w += 4) { // 4 windows at a time
+    const ws = [w, w + 1, w + 2, w + 3].filter((x) => x < MAX_WINDOWS);
+    const res = await Promise.all(ws.map((x) => {
+      const toBlock = latest - SPAN * BigInt(x), fromBlock = toBlock - SPAN + 1n;
+      return logs.request({ method: "eth_getLogs", params: [{ address: target, fromBlock: toHex(fromBlock), toBlock: toHex(toBlock), ...(filt ? { topics: filt(u) } : {}) }] });
+    }));
+    for (const l of res.flat()) if (l.topics.slice(1).some((t) => t.toLowerCase() === u)) found.add(l.transactionHash);
+    const oldest = await logs.getBlock({ blockNumber: latest - SPAN * BigInt(ws.at(-1) + 1) + 1n });
+    if (Number(oldest.timestamp) <= startTime) break;
   }
   return [...found];
 }
@@ -96,7 +99,7 @@ export async function autoProofs(user, campaign) {
   const used = new Set();
   const out = [];
   for (const t of pending) {
-    const hashes = await findTxs(user, t.target, t.startTime).catch(() => []);
+    const hashes = await findTxs(user, t.target, t.startTime).catch((e) => { console.error("findTxs", t.target, e.shortMessage || e.message); return []; });
     for (const h of hashes) {
       if (used.has(h)) continue;
       try { out.push(await attestTx(user, t.campaignId, t.taskId, h)); used.add(h); break; } catch { /* not a match, try next */ }

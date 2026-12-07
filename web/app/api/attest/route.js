@@ -2,6 +2,7 @@
 // Batch: POST {address, txHashes:[...]} (e.g. hashes pasted from an AI reply) -> each hash is matched to the pending task whose target it called.
 import { getAddress, isAddress, isHash } from "viem";
 import { client, configured, json } from "../../../lib/chain";
+import { limited } from "../../../lib/ratelimit";
 import { attestTx, pendingCallTasks, Refusal } from "../../../lib/attest";
 
 const fail = (e) => e instanceof Refusal
@@ -10,6 +11,7 @@ const fail = (e) => e instanceof Refusal
 
 export async function POST(req) {
   if (!configured() || !process.env.ATTESTATION_PK) return json({ error: "attestation service not configured" }, 503);
+  if (limited(req, "attest", 20)) return json({ error: "too many requests, wait a minute" }, 429);
   let body;
   try { body = await req.json(); } catch { return json({ error: "send JSON: {address, campaignId, taskId, txHash} or {address, txHashes}" }, 400); }
   const { address, campaignId, taskId, txHash, txHashes } = body || {};

@@ -33,5 +33,12 @@
 .ag .json{margin-top:12px;max-height:280px;overflow:auto;background:#000;border:1px solid #232A34;border-radius:12px;padding:12px;font:12px/1.5 'JetBrains Mono',monospace;color:#CDD3DB;white-space:pre-wrap;overflow-wrap:anywhere}
 .ag .xs{font-size:12px;margin-top:12px}
 @media(max-width:600px){.ag .prompt{flex-direction:column;align-items:stretch}.ag .cp.big{align-self:flex-end}}
-@media(min-width:1800px){.ag.wrap{width:min(1280px,100% - 40px)}}
+
 .ag .l{color:var(--lime)}
+.ag .big{font:700 clamp(32px,3.4vw,44px) 'Space Grotesk',sans-serif;margin-top:6px;letter-spacing:-.02em}.ag .big .dim{font-size:.5em}
+.ag .prog{height:8px;border-radius:9px;background:#1B2029;margin-top:10px;overflow:hidden}.ag .prog i{display:block;height:100%;background:var(--lime);border-radius:9px}
+.ag a.l{text-decoration:underline;text-underline-offset:3px}
+.ag .tbl{overflow-x:auto;margin-top:16px;border:1px solid #1B2029;border-radius:18px}
+.ag table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.ag th,.ag td{text-align:left;padding:12px 16px;border-bottom:1px solid #1B2029;vertical-align:top;color:var(--mute)}
+.ag th{color:var(--ink);font-weight:600;background:#0B0E12}.ag tr:last-child td{border-bottom:0}.ag td b{color:var(--ink)}

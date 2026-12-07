@@ -1,6 +1,20 @@
 /** @type {import('next').NextConfig} */
+const security = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+];
 export default {
+  poweredByHeader: false,
   async headers() {
-    return [{ source: "/:file(skill.md|llms.txt|agent.json)", headers: [{ key: "access-control-allow-origin", value: "*" }, { key: "content-type", value: "text/plain; charset=utf-8" }] }];
+    const cors = { key: "access-control-allow-origin", value: "*" };
+    return [
+      { source: "/:path*", headers: security },
+      { source: "/:file(skill.md|llms.txt)", headers: [cors, { key: "content-type", value: "text/plain; charset=utf-8" }] },
+      { source: "/:file(agent.json|openapi.json|contracts.json|embed.js)", headers: [cors] },
+      { source: "/.well-known/:file*", headers: [cors] },
+    ];
   },
 };

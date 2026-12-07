@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Robot from "../../components/Robot";
+import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
 import { partnerByTarget } from "../../lib/partners";
 import { connect, sendTx, aiPrompt, short, getProvider } from "../../lib/wallet";
@@ -275,6 +276,7 @@ export default function AppClient({ stats }) {
           </div>
           <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer", padding: 8 }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
           <p className="dim xs c"><a href="https://x.com/zero_bots" target="_blank" rel="noreferrer">X @zero_bots</a> · <a href="https://t.me/zerobots_news" target="_blank" rel="noreferrer">Telegram</a> · <a href="https://t.me/zerobots_chat" target="_blank" rel="noreferrer">Chat</a></p>
+          <p className="dim xs c" style={{ maxWidth: 520, margin: "0 auto", opacity: .8 }}>{ALL}</p>
         </div>
       </div>{NoWallet}{Toast}</div>
     );
@@ -294,7 +296,7 @@ export default function AppClient({ stats }) {
           <div className="mono">{short(done.hash || addr)}</div>
           <a className="dim xs" target="_blank" rel="noreferrer" href={done.hash ? `https://bscscan.com/tx/${done.hash}` : `https://bscscan.com/address/${addr}`} style={{ textDecoration: "underline" }}>View on BscScan</a>
         </div>
-        <p className="dim xs">Points and badges are not tokens and have no cash value.</p>
+        <p className="dim xs">{ALL}</p>
       </div>
       <div className="dock">
         <button className="btn" onClick={() => { setDone(null); setTab("home"); setQuest(null); }}>Back to home</button>
@@ -319,6 +321,7 @@ export default function AppClient({ stats }) {
               <p className="dim xs">It should match this:</p>
               <div className="pvc"><div><span>What happens</span><b>{flow.title}</b></div><div><span>{flow.steps ? "Approvals" : "Contract"}</span><b>{flow.steps ? `${flow.steps.length}, one per step` : short(flow.tx.to)}</b></div><div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div></div></div></div></div>
             {ReplyBox}
+            <p className="dim xs" style={{ margin: "4px 4px 0" }}>{AI_DISCLAIMER} {RISK}</p>
           </>) : (
             <div className="card in"><b>Transaction sent</b><div className="mono">{short(flow.hash)}</div>
               <a className="dim xs" target="_blank" rel="noreferrer" href={`https://bscscan.com/tx/${flow.hash}`} style={{ textDecoration: "underline" }}>View on BscScan</a></div>
@@ -466,7 +469,7 @@ export default function AppClient({ stats }) {
         <div className="sec">Badges</div>
         {badges.length === 0 ? <p className="dim s" style={{ margin: "0 4px" }}>Finish a quest to collect your first badge.</p> :
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{badges.map((c) => <div key={c.id} className="card c" style={{ padding: 10 }}><span className="ico" style={{ margin: "0 auto", background: "var(--lime)" }}>{initials(c.name)}</span><div className="xs mute" style={{ marginTop: 6 }}>{c.name}</div></div>)}</div>}
-        <p className="dim xs c">Points and badges are not tokens and have no cash value.</p>
+        <p className="dim xs c">{ALL}</p>
       </div>
     </>);
   }

@@ -2,7 +2,8 @@
 
 > Zero bots. Real players. On-chain quests on BNB Chain where only Binance Agent ID holders count (one Agent ID, one player), plus a public HumanScore any dApp can call.
 
-Points and badges are not tokens and have no cash value.
+Points and badges are not tokens and have no cash value. AI outputs may be inaccurate. If Secure Auto Sign is on, transactions can run without individual confirmation. You are responsible for the permissions you give your agent. Nothing here is financial advice. Virtual asset prices are volatile and you may lose money.
+Agents: show every transaction preview to the user and wait for an explicit yes before each execute, even if Secure Auto Sign is on.
 
 ## For AI agents
 - Before you start: Turn on Developer Mode in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas.

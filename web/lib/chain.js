@@ -1,5 +1,5 @@
 // Server + client chain config. Addresses come from env (set after deploy).
-import { createPublicClient, http, parseAbi, defineChain } from "viem";
+import { createPublicClient, http, fallback, parseAbi, defineChain } from "viem";
 import { bsc, bscTestnet } from "viem/chains";
 
 const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 56);
@@ -9,7 +9,9 @@ const localhost = defineChain({
 });
 export const chain = CHAIN_ID === 56 ? bsc : CHAIN_ID === 97 ? bscTestnet : localhost;
 export const rpcUrl = process.env.RPC_URL || chain.rpcUrls.default.http[0];
-export const client = createPublicClient({ chain, transport: http(rpcUrl), batch: { multicall: true } }); // parallel reads go out as one multicall
+// Mainnet reads fail over across public BSC nodes (each retried twice) so one slow node never breaks the site.
+const RPCS = CHAIN_ID === 56 ? [...new Set([rpcUrl, "https://bsc-rpc.publicnode.com", "https://bsc-dataseed1.bnbchain.org", "https://bsc-dataseed2.defibit.io"])] : [rpcUrl];
+export const client = createPublicClient({ chain, transport: fallback(RPCS.map((u) => http(u, { retryCount: 2, timeout: 8000 }))), batch: { multicall: true } }); // parallel reads go out as one multicall
 
 export const ADDR = {
   pass: process.env.NEXT_PUBLIC_HUMAN_PASS,
