@@ -18,7 +18,7 @@ We aim to reply within **72 hours** and to share a fix timeline after triage.
 
 - Contracts in [`zerobots/contracts`](https://github.com/zero-bots/zerobots/tree/main/contracts) deployed on BNB Chain mainnet (addresses in the main README)
 - Web app and API at `zerobots.network`
-- The attestation signer and indexer
+- The attestation server (`/api/attest`, `/api/attest/auto`) and its signer key
 
 Out of scope: third-party contracts (including the Agent ID contract itself), social-engineering, denial of service, and findings that need a compromised user device.
 

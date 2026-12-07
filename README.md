@@ -48,6 +48,24 @@ Airdrops and quests on BNB Chain are farmed by bots and sybil wallets. Real user
 
 > Points and badges are not tokens and have no cash value.
 
+**Try it:** judge demo (no wallet) [`/app?demo=1`](https://zerobots.network/app?demo=1) · [`/judges`](https://zerobots.network/judges) (live on-chain numbers, verifiable HumanScore rules) · [`/agents`](https://zerobots.network/agents) (skill, API, embed).
+
+### Live quests (QuestRegistry, BNB Chain mainnet)
+
+| # | Quest | Task type | Target contract |
+|---|---|---|---|
+| 0 | ZeroBots Genesis | `HOLD_PASS`, `CHECKIN_STREAK` | ZeroBots contracts |
+| 1 | Hackathon Explorer | `CONTRACT_CALL` ×3 | LORDHOLD `0xF068…C967`, Souk Chests `0xD121…9bEe`, Show of Hands `0x0EB3…aC4` |
+| 2 | Parley | `CONTRACT_CALL` | `0x6304…3bb2` |
+| 3 | PancakeSwap: first swap | `CONTRACT_CALL` | Router v2 `0x10ED…024E` |
+| 4 | Venus: first supply | `CONTRACT_CALL` | vBNB `0xA07c…ea36` |
+| 5 | YellowSlot | `CONTRACT_CALL` | `0xCCdB…409B` |
+| 6 | Wicket | `CONTRACT_CALL` | `0xf455…4E10` |
+
+`CONTRACT_CALL` = Proof-of-Action: the server checks on-chain that this wallet really sent a successful tx to the target after the quest started, then signs an EIP-712 attestation (1 hour, each tx once). `/api/attest/auto` finds the tx by itself from the target's logs, so nobody pastes hashes.
+
+
+
 ## ⚙️ How it works
 
 ```mermaid
@@ -61,7 +79,8 @@ flowchart LR
     Q --> B[Badges<br/>soulbound]
     C & B & P --> H{{HumanScore<br/>isHuman · scoreOf}}
     H -->|read| D[Any dApp on BNB Chain]
-    Q --> E[Dashboard<br/>CSV + Merkle root]
+    Q -->|CONTRACT_CALL| S[Attestation server<br/>checks the real tx, signs EIP-712]
+    S --> Q
 ```
 
 **How Agent ID is used:** the Agent ID is a non-transferable ERC-721 on BNB Chain mainnet. ZeroBots' `AgentIdVerifier` reads `balanceOf(user) > 0` on that contract, behind a swappable `IHumanVerifier` interface. It is checked on Human Pass mint, check-in, task completion and inside `isHuman`. Details and sources: [`docs/AGENT_ID_VERIFICATION.md`](docs/AGENT_ID_VERIFICATION.md).

@@ -15,9 +15,9 @@ Thanks for helping keep BNB Chain quests bot-free! 🤖🚫
 2. Keep changes focused. One topic per PR.
 3. Run the checks before pushing:
    ```bash
-   pnpm install
-   pnpm lint && pnpm test          # web / API
-   cd contracts && forge test -vv  # smart contracts
+   npm install && npx hardhat test          # smart contracts (repo root)
+   cd web && npm install && npx next build  # web / API
+   node scripts/smoke.mjs                   # live API checks (read-only)
    ```
 4. Use [Conventional Commits](https://www.conventionalcommits.org/) for messages, e.g. `feat(quests): add HOLD_TOKEN task`.
 5. Fill in the PR template. Contract changes need tests and a note on gas and permissions.
