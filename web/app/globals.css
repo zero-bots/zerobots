@@ -125,3 +125,15 @@ html,body{overflow-x:clip}
 header nav a{padding:12px 2px}
 .pcard .pq{display:inline-flex;align-items:center;min-height:40px;padding:0 16px}
 a.tx{display:inline-block;padding:10px 0}
+/* hero: glossy tilted phone + original 3D objects */
+.stage{perspective:1400px;--mx:0;--my:0}
+.phone.tilt{transform:rotateY(-14deg) rotateX(5deg) rotateZ(1deg);transform-style:preserve-3d;box-shadow:0 0 0 6px #0D1014,0 0 0 7px #2A313C,-30px 50px 120px #000,0 40px 140px #c6ff3d26}
+.phone.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#ffffff1f 0%,#ffffff08 28%,transparent 42%,transparent 70%,#c6ff3d0d 100%)}
+.o3d{position:absolute;z-index:3;transform:translate(calc(var(--mx) * var(--depth) * -26px),calc(var(--my) * var(--depth) * -20px));transition:transform .25s ease-out;pointer-events:none}
+.o3d img{display:block;width:100%;height:auto;animation:bob3 7s ease-in-out infinite;filter:drop-shadow(0 24px 30px #000c) drop-shadow(0 0 22px #c6ff3d22)}
+@keyframes bob3{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.o3d img{animation:none}.o3d{transition:none}}
+@media(max-width:900px){.o3d.m-hide{display:none}.o3d{scale:.72}.phone.tilt{transform:rotateY(-8deg) rotateX(3deg)}}
+.bx3d{position:absolute;right:14px;top:12px;width:72px;height:72px;filter:drop-shadow(0 12px 18px #000a);pointer-events:none}
+@media(max-width:900px){.o3d-robot{left:auto!important;right:-2px;top:8px!important;width:100px!important}.o3d-shield{left:-4px!important;top:170px!important;width:96px!important}.o3d-coin{left:auto!important;right:-4px;top:330px!important;width:84px!important}.o3d{scale:1}}
+.bx:has(.bx3d) > h3,.bx:has(.bx3d) > p{padding-right:78px}

@@ -10,6 +10,11 @@ import { PARTNERS } from "../lib/partners";
 export const revalidate = 60;
 
 const SOUK = PARTNERS.find((p) => p.slug === "souk");
+// Original 3D brand objects (rendered offline by tools/3d), placed around the tilted phone: [name, left, top, size, parallax depth, bob delay, class]
+const O3D = [
+  ["robot", 330, -30, 150, 1.4, "0s", ""], ["shield", -90, 120, 130, 1, "-2s", ""], ["coin", 380, 250, 110, 1.8, "-4s", ""],
+  ["card", -80, 400, 140, 1.2, "-1s", "m-hide"], ["flame", 395, 400, 96, 0.8, "-3s", "m-hide"], ["medal", 10, -40, 100, 0.6, "-5s", "m-hide"],
+];
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 function Ring({ size, value, stroke, font }) {
@@ -47,7 +52,7 @@ export default async function Home() {
           </p>
         </div>
         <div className="stage ld" style={{ "--d": ".2s" }}>
-          <div className="phone">
+          <div className="phone tilt">
             <span className="isl" />
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--lime)" }} /><b>you.ai</b><span className="dim" style={{ marginLeft: "auto", fontSize: 11, border: "1px solid #2A313C", borderRadius: 99, padding: "1px 8px" }}>Example</span>
@@ -67,10 +72,12 @@ export default async function Home() {
               <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Hackathon Explorer</b><div className="dim" style={{ fontSize: 12 }}>Use 3 partner apps</div></div>
             </div>
           </div>
-          <div className="float glow-robot" style={{ left: 360, top: -10, "--r": "8deg" }}><Robot size={110} /></div>
-          <div className="float chip" style={{ left: -50, top: 200, background: "var(--coral)", color: "#000", "--r": "-6deg", animationDelay: "-2s" }}>Bot wallet blocked</div>
-          <div className="float chip" style={{ left: 350, top: 300, background: "var(--lime)", color: "#000", "--r": "5deg", animationDelay: "-4s" }}>+30 verified on-chain</div>
-          <div className="float chip" style={{ left: -20, top: 500, background: "#11151B", border: "1px solid #2A313C", "--r": "-3deg", animationDelay: "-1s" }}><span className="dim" style={{ fontWeight: 500 }}>Agent ID</span> you.ai ✓</div>
+          {O3D.map(([n, x, y, size, d, delay, cls]) => (
+            <span key={n} className={`o3d o3d-${n}${cls ? " " + cls : ""}`} style={{ left: x, top: y, width: size, "--depth": d }} aria-hidden="true">
+              <img src={`/3d/${n}.webp`} alt="" width={size} height={size} style={{ animationDelay: delay }} />
+            </span>))}
+          <div className="float chip" style={{ left: -40, top: 250, background: "var(--coral)", color: "#000", "--r": "-6deg", animationDelay: "-2s" }}>Bot wallet blocked</div>
+          <div className="float chip" style={{ left: 330, top: 520, background: "#11151B", border: "1px solid #2A313C", "--r": "-3deg", animationDelay: "-1s" }}><span className="dim" style={{ fontWeight: 500 }}>Agent ID</span> you.ai ✓</div>
         </div>
       </div>
 
@@ -86,7 +93,7 @@ export default async function Home() {
           </div>
           <div className="bx tall sr" style={{ display: "flex", flexDirection: "column" }}><h3>HumanScore</h3><p>One number from 0 to 100 that any app can read on-chain.</p>
             <div style={{ margin: "auto" }}><Ring size={170} value={60} stroke={14} font={44} /></div></div>
-          <div className="bx sr"><h3>Daily check-in</h3><p>One tap a day keeps your streak.</p><div className="days">{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div></div>
+          <div className="bx sr" style={{ position: "relative" }}><img className="bx3d" src="/3d/flame.webp" alt="" width="84" height="84" /><h3>Daily check-in</h3><p>One tap a day keeps your streak.</p><div className="days">{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div></div>
           <div className="bx wide sr" id="explorer" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div><h3>Hackathon Explorer</h3><p>Try apps other teams built for Agent ID holders. Only real transactions count.</p></div>
             <div className="mq" aria-label="Partner apps">
@@ -101,7 +108,7 @@ export default async function Home() {
               <Link href="/app?quest=1" className="btn sm">Open quest</Link>
             </div>
           </div>
-          <div className="bx coral sr"><h3>Bots stay out</h3><p>Wallets without an Agent ID can&apos;t play. Blocked so far:</p>
+          <div className="bx coral sr" style={{ position: "relative" }}><img className="bx3d" src="/3d/shield.webp" alt="" width="84" height="84" /><h3>Bots stay out</h3><p>Wallets without an Agent ID can&apos;t play. Blocked so far:</p>
             <div style={{ font: "700 52px 'Space Grotesk'", color: "var(--coral)", marginTop: 14, letterSpacing: "-.03em" }}>{s ? s.blocked : "—"}</div></div>
         </div>
       </div></section>

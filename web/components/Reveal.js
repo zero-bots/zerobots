@@ -6,6 +6,11 @@ export default function Reveal() {
   useEffect(() => {
     const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hd = document.getElementById("hd");
+    // Hero parallax: 3D objects drift a little with the mouse (desktop, motion allowed).
+    const stage = document.querySelector(".stage");
+    const onMove = (ev) => { stage.style.setProperty("--mx", (ev.clientX / innerWidth - 0.5).toFixed(3)); stage.style.setProperty("--my", (ev.clientY / innerHeight - 0.5).toFixed(3)); };
+    const par = stage && !rm && matchMedia("(pointer: fine)").matches;
+    if (par) addEventListener("mousemove", onMove, { passive: true });
     const ease = (x) => 1 - Math.pow(1 - x, 3);
     const apply = (p, e) => {
       p = ease(Math.max(0, Math.min(1, p)));
@@ -34,7 +39,7 @@ export default function Reveal() {
     frame();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); };
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (par) removeEventListener("mousemove", onMove); };
   }, []);
   return null;
 }
