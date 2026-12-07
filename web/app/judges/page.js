@@ -26,6 +26,17 @@ const P = [
 ];
 const VERIFY = `node --input-type=module -e "import{createPublicClient,http,parseAbi,keccak256,toBytes}from'viem';import{bsc}from'viem/chains';const c=createPublicClient({chain:bsc,transport:http()});const a=parseAbi(['function RULES() view returns (string)','function RULES_HASH() view returns (bytes32)']);const r=await c.readContract({address:'${ADDR.score}',abi:a,functionName:'RULES'});console.log(r);console.log(keccak256(toBytes(r))===await c.readContract({address:'${ADDR.score}',abi:a,functionName:'RULES_HASH'})?'match':'MISMATCH')"`;
 
+const PREVIEW = "✓ to CheckIn 0xa924…0753 · checkIn() · value 0 BNB · approvals: none · authorityChanges: none → AI: Execute step 1? (yes/no) → you: yes";
+const BAW = [
+  ["Agent ID check", "baw wallet agent-id --json", "Only Agent ID holders play; the AI checks the player's own wallet"],
+  ["Ready to sign", "baw wallet settings --json · baw wallet tx-lock --binanceChainId 56 --json", "Developer Mode on, quota left, no pending or locked transaction"],
+  ["Every transaction", "baw contract-call preview → execute", "Preview first (value 0, no approvals), then \"Execute step N? (yes/no)\""],
+  ["Find my quest tx", "baw wallet tx-history --binanceChainId 56 --json", "No hash to paste: the AI finds the partner tx, ZeroBots checks it on-chain"],
+  ["My badges", "baw wallet nft --binanceChainId 56 --json", "Shows the Human Pass and soulbound badges"],
+  ["Clean wallet", "baw approvals list · detail · revoke", "Review old token approvals; revoke only after the player says yes"],
+  ["Verify (optional)", "baw sign-message preview → execute (EIP-712)", "Free signature, no transaction, shows Verified ✓"],
+];
+
 export default async function Judges() {
   const s = await judgeStats();
   const pct = s ? Math.min(100, Math.round((s.agentIdWallets / TARGET_WALLETS) * 100)) : 0;
@@ -38,10 +49,17 @@ export default async function Judges() {
 
         <h2 className="h2">Try it in 3 steps</h2>
         <div className="steps">
-          <article className="step"><h3><span className="n">01</span>Open the demo</h3><p><a className="l" href="/demo">Watch the 64-second video</a>, or with no wallet open <a className="l" href="/app?demo=1">zerobots.network/app?demo=1</a> shows a real mainnet wallet, read-only.</p></article>
+          <article className="step"><h3><span className="n">01</span>Open the demo</h3><p><a className="l" href="/demo">Watch the 79-second video</a>, or with no wallet open <a className="l" href="/app?demo=1">zerobots.network/app?demo=1</a> shows a real mainnet wallet, read-only.</p></article>
           <article className="step"><h3><span className="n">02</span>Play with an Agent ID wallet</h3><p>Paste your Agentic Wallet address on <a className="l" href="/app">/app</a>, press Today&apos;s combo, paste the message into Binance AI Pro and approve each step.</p></article>
           <article className="step"><h3><span className="n">03</span>Let an agent do it</h3><p>Tell any agent: “Read https://zerobots.network/skill.md and do my ZeroBots daily for 0x…”. See <a className="l" href="/agents">/agents</a>.</p></article>
         </div>
+
+        <h2 className="h2">Built on the Binance Agentic Wallet</h2>
+        <p className="mute" style={{ marginTop: 6 }}>The AI uses only commands from the official <code>baw</code> skill. Every transaction is previewed and runs only after the player replies yes.</p>
+        <div className="tbl"><table><thead><tr><th>Step</th><th>baw command</th><th>Why</th></tr></thead>
+          <tbody>{BAW.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td><code>{b}</code></td><td>{c}</td></tr>)}</tbody></table></div>
+        <p className="mute" style={{ marginTop: 14 }}>What a ZeroBots preview looks like. Anything else (a value, an approval, an authority change) means stop:</p>
+        <div className="prompt" style={{ marginTop: 8 }}><code style={{ fontSize: 12 }}>{PREVIEW}</code></div>
 
         <h2 className="h2">Live on BNB Chain mainnet</h2>
         <p className="mute" style={{ marginTop: 6 }}>Read from contract counters every minute. All contracts were deployed inside the submission window (from 18/11/2026 08:00 UTC), so every number counts.</p>

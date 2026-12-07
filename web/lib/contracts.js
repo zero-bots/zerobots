@@ -68,6 +68,8 @@ export function stepsMessage(steps) {
   const one = steps.length === 1;
   return [
     `Use my Binance Agentic Wallet on BNB Chain (chain 56). ${one ? "Send this ZeroBots transaction." : `Run these ${steps.length} ZeroBots transactions in this order.`}`,
+    `Before step 1: run baw wallet settings --json (Developer Mode must be on) and baw wallet tx-lock --binanceChainId 56 --json (must be UNLOCKED). If either is not, tell me what to do in the Binance App and stop.`,
+    `Stop and tell me if any preview shows a value above 0, a token approval or any authorityChanges.`,
     `For each step: run baw contract-call preview, show me parsedTx, risks and authorityChanges in one short line, then ask \"Execute step N? (yes/no)\". Only run contract-call execute after I reply yes${one ? "" : ", then go to the next"}. One confirmation per step. Value is 0 BNB, no token approvals.`,
     `All ZeroBots contracts are verified on BscScan; official list: ${SITE}/contracts (and ${SITE}/contracts.json).`,
     ``,

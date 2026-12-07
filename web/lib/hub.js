@@ -14,6 +14,8 @@ export function hubMessage(zbSteps = [], partners = [], addr = "") {
   return [
     `Use my Binance Agentic Wallet on BNB Chain (chain 56). Run these ${steps.length} daily steps in this order, one at a time.`,
     ...(addr ? [`These steps were prepared for wallet ${addr}. If my Agentic Wallet has a different address, STOP and tell me to sign in to ${SITE}/app with that wallet first.`] : []),
+    `Before step 1: run baw wallet settings --json (Developer Mode must be on) and baw wallet tx-lock --binanceChainId 56 --json (must be UNLOCKED). If either is not, tell me what to do in the Binance App and stop.`,
+    `Stop and tell me if any preview shows a value above 0, a token approval or any authorityChanges.`,
     `For each step: run baw contract-call preview, show me parsedTx, risks and authorityChanges in one short line, then ask \"Execute step N? (yes/no)\". Only run contract-call execute after I reply yes, then go to the next. One confirmation per step: never bundle them. Value is 0 BNB for every step and none needs a token approval.`,
     `If a preview fails (already done today, paused, or the app's pool is empty), skip that step and go on.`,
     `If any step fails because my wallet does not have enough BNB for gas, STOP there: tell me how much BNB to add to my Agentic Wallet and do not simulate the remaining steps.`,

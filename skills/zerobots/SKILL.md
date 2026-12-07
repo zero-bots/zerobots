@@ -36,6 +36,20 @@ Every transaction message from ZeroBots names the contract and function in plain
 - Always run `preview` first. Show the user parsedTx, risks and authorityChanges in one short line, then ask "Execute step N? (yes/no)". Run `execute` **only after the user replies yes** (a clear yes, confirm or go ahead; anything else means no). One confirmation per transaction, never bundled. Never bypass wallet confirmation, also when Secure Auto Sign is on.
 - Never ask for seed phrases, private keys or pairing codes.
 
+## 0. Agentic Wallet checks (before the first transaction)
+Read-only, no signature, run once per session:
+1. `baw wallet agent-id --json`: the wallet must have claimed its Agent ID. If not, stop and tell the user: "ZeroBots needs a Binance Agent ID. Claim it in the Binance App (Web3 wallet → Agent ID), then ask me again." Only talk about the user's own Agent ID; never look up other people's names.
+2. `baw wallet settings --json`: `devMode.enabled` must be `true` (else give the Developer Mode step above). Note `quotaLeft`: if it is too low for today's steps, tell the user before starting.
+3. `baw wallet tx-lock --binanceChainId 56 --json`: `status` must be `UNLOCKED`. If `LOCKED`, a transaction is still pending or waits for a double-confirm in the Binance App: ask the user to finish it there, then check again.
+
+What a ZeroBots preview must look like (show it to the user in one line before "Execute step N? (yes/no)"):
+
+```
+✓ to CheckIn 0xa924…0753 · checkIn() · value 0 BNB · approvals: none · authorityChanges: none · gas ~0.00003 BNB
+```
+
+If a preview shows a value above 0, any token approval or any `authorityChanges`, STOP: it is not a ZeroBots call.
+
 ## 1. Check status
 `GET /api/human/{address}` → `{ isHuman, hasPass, score, checkIn, points }`.
 If `hasPass` is false, mint first.
@@ -65,6 +79,22 @@ Skip if `checkIn.checkedInToday` is true.
 
 ## 5. Report back
 After each execute, call `/api/human/{address}` again and tell the user their new streak, points and HumanScore.
+
+## 6. Find my quest transaction (no hash to paste)
+For partner quests (`needsProof`), after the user did the partner action:
+1. `baw wallet tx-history --binanceChainId 56 --type confirmed --size 20 --json` and keep the `txHash` of transactions sent to the quest's `target` contract (from `GET /api/quests`).
+2. `POST /api/attest` with `{ "address", "txHashes": [...] }`. ZeroBots checks each one on-chain and returns `next.baw.preview` for the ones that count.
+3. Preview, show the line, ask "Execute step N? (yes/no)", execute after yes.
+`GET /api/attest/auto?address={address}` does the same search from the partner contracts' event logs, without the wallet history.
+
+## 7. Show my ZeroBots badges
+`baw wallet nft --binanceChainId 56 --json` lists the wallet's NFTs. ZeroBots items: Human Pass (`0x2D85b9baCEc167f6799250d5E146070470e8C831`) and soulbound badges (`0x0d0834a3e58B86f44634fC234bc95f719C6afC7E`). Both are soulbound and have no cash value. Public card: https://zerobots.network/u/{address}.
+
+## 8. Clean my wallet (optional, "Clean wallet" quest card)
+1. `baw approvals list --binanceChainId 56 --json`: list the token approvals this wallet has given. Point out unlimited ones and spenders the user does not recognise.
+2. `baw approvals detail --binanceChainId 56 --tokenContract <token> --spender <spender> --type <type> --json` for any the user asks about.
+3. Revoke only the ones the user picks: `baw approvals revoke --binanceChainId 56 --tokenContract <token> --spender <spender> --type <type> --json`, one per approval, after the user replies yes to "Revoke step N? (yes/no)".
+4. `GET /api/clean?address={address}` then shows "Wallet cleaned ✓" in the app (it finds the revoke on BNB Chain, last 24 hours, common tokens). ZeroBots never asks for an approval itself.
 
 ## Daily routine ("Do my ZeroBots daily for 0x…")
 1. `GET /api/combo?address={address}` returns `steps` (every pending ZeroBots transaction for today, in order: mint pass if missing, check-in, claimable tasks including partner tasks it found on-chain by itself, badges) and a ready `message`.
@@ -106,7 +136,7 @@ Other ways in, all view-only:
 - **Read address from QR screenshot** (easiest on phones, shown first there): Binance app → Agentic Wallet → Receive → screenshot; the app reads the public address in the QR (plain `0x…` or `ethereum:0x…@56`) on the device.
 - Paste the address, or Connect wallet.
 
-Optional "Verify my wallet" (Pass tab, advanced): sign the EIP-712 typed data from the nonce (domain `ZeroBots`, version `1`, chainId 56; `SignIn {address, nonce, expiry}`) with `baw sign-message --signType EIP712` and reply with the same link plus `&sig=0x…`. `POST /api/login/verify {address, nonce, sig?}` checks it (EOA or ERC-1271). A valid signature shows "Verified ✓". Sign-in never waits for it.
+Optional "Verify my wallet" (Pass tab, advanced): sign the EIP-712 typed data from the nonce (domain `ZeroBots`, version `1`, chainId 56; `SignIn {address, nonce, expiry}`) with `baw sign-message preview --binanceChainId 56 --signType EIP712 --message '<typed data JSON>' --json`, show the user what is signed (no transaction, no gas), and after a clear yes `baw sign-message execute --requestId <requestId> --json` (if it returns `PENDING_CONFIRMATION`, the user confirms in the Binance App, then `baw sign-message result --order-id <orderId> --json`). Reply with the same link plus `&sig=0x…`. `POST /api/login/verify {address, nonce, sig?}` checks it (EOA or ERC-1271). A valid signature shows "Verified ✓". Sign-in never waits for it.
 
 ## Links
 - Site: https://zerobots.network
