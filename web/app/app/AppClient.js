@@ -1,194 +1,363 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Robot from "../../components/Robot";
 import { connect, sendTx, aiPrompt, short, getProvider } from "../../lib/wallet";
+import "./mobile.css";
 
 const api = (p, opt) => fetch(p, opt).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "request failed"); return j; });
+const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
+const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D", "#9CE36B", "#5FD3E6"];
+const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
+const COST = "Gas only, under $0.01. No tokens leave your wallet.";
 
-function Ring({ value }) {
-  const r = 52, c = 2 * Math.PI * r;
+function Ring({ value, size = 110, stroke = 10, font = 30 }) {
+  const r = size / 2 - stroke, c = 2 * Math.PI * r;
   return (
-    <svg width="124" height="124" viewBox="0 0 124 124">
-      <circle cx="62" cy="62" r={r} fill="none" stroke="#1B2029" strokeWidth="12" />
-      <circle cx="62" cy="62" r={r} fill="none" stroke="#C6FF3D" strokeWidth="12" strokeLinecap="round" strokeDasharray={c}
-        strokeDashoffset={c * (1 - value / 100)} transform="rotate(-90 62 62)" style={{ transition: "stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)" }} />
-      <text x="62" y="74" textAnchor="middle" fontFamily="Space Grotesk" fontWeight="700" fontSize="34" fill="#F2F4F7">{value}</text>
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ flex: "none" }}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1B2029" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#C6FF3D" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
+        strokeDashoffset={c * (1 - (value || 0) / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: "stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)" }} />
+      <text x={size / 2} y={size / 2 + font * 0.36} textAnchor="middle" fontFamily="Space Grotesk" fontWeight="700" fontSize={font} fill="#F2F4F7">{value ?? "–"}</text>
     </svg>
   );
 }
 
+const I = {
+  home: <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />,
+  quests: <path d="M6 3h12v18l-6-4-6 4z" />,
+  explorer: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  pass: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 10h5M7 14h8" /></>,
+};
+function Tabs({ tab, go }) {
+  return (
+    <nav className="tabs">
+      {["home", "quests", "explorer", "pass"].map((k) => (
+        <button key={k} className={`tb ${tab === k ? "on" : ""}`} onClick={() => go(k)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">{I[k]}</svg>
+          {k[0].toUpperCase() + k.slice(1)}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Week({ streak, today }) {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5);
+    const label = "SMTWTFS"[d.getUTCDay()];
+    const back = today ? i : i - 1; // streak runs up to today (if checked in) or yesterday
+    const on = back >= 0 && back < streak;
+    days.push(<span key={i} className={on ? "on" : i === 0 && !today ? "today" : ""}>{label}</span>);
+  }
+  return <div className="days">{days}</div>;
+}
+
 export default function AppClient() {
-  const [account, setAccount] = useState(null);   // connected injected wallet
-  const [viewAddr, setViewAddr] = useState("");    // address being viewed (wallet or typed Agentic Wallet)
+  const [account, setAccount] = useState(null);
+  const [addr, setAddr] = useState("");
   const [me, setMe] = useState(null);
   const [quests, setQuests] = useState([]);
-  const [sheet, setSheet] = useState(null);        // { tx, title }
-  const [toast, setToast] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState("home");
+  const [quest, setQuest] = useState(null);
+  const [sheet, setSheet] = useState(null);
+  const [flow, setFlow] = useState(null);
+  const [done, setDone] = useState(null);
   const [proofTx, setProofTx] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState(null);
+  const poll = useRef(null);
 
-  const say = (msg, err) => { setToast({ msg, err }); setTimeout(() => setToast(null), 4500); };
+  const say = (msg, err) => { setToast({ msg, err }); setTimeout(() => setToast(null), 4000); };
 
-  const load = useCallback(async (addr) => {
-    if (!addr) return;
-    try {
-      const [h, q] = await Promise.all([api(`/api/human/${addr}`), api(`/api/quests?address=${addr}`)]);
-      setMe(h); setQuests(q.quests);
-    } catch (e) { say(e.message, true); }
+  const load = useCallback(async (a) => {
+    const [h, q] = await Promise.all([api(`/api/human/${a}`), api(`/api/quests?address=${a}`)]);
+    setMe(h); setQuests(q.quests || []);
+    return { h, q: q.quests || [] };
   }, []);
 
-  useEffect(() => { if (viewAddr) load(viewAddr); }, [viewAddr, load]);
   useEffect(() => {
-    // Read-only demo for judges: /app?demo=1 or /app?address=0x...
     const p = new URLSearchParams(window.location.search);
-    const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
-    const q = p.get("address") || (p.get("demo") ? DEMO : "");
-    const preset = /^0x[0-9a-fA-F]{40}$/.test(q) ? q : "";
-    if (preset) setViewAddr(preset);
+    const q = p.get("address") || (p.get("demo") ? DEMO : "") || localStorage.getItem("zb.addr") || "";
+    if (/^0x[0-9a-fA-F]{40}$/.test(q)) setAddr(q);
     const eth = getProvider();
-    if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); if (!preset) setViewAddr(a[0]); } }).catch(() => {});
+    if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); if (!q) setAddr(a[0]); } }).catch(() => {});
   }, []);
+  useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch((e) => say(e.message, true)); } }, [addr, load]);
+  useEffect(() => () => clearInterval(poll.current), []);
 
-  async function onConnect() {
-    try { const a = await connect(); setAccount(a); setViewAddr(a); } catch (e) { say(e.message, true); }
-  }
+  const isMe = account && addr && account.toLowerCase() === addr.toLowerCase();
+  const fingerprint = (h, q) => JSON.stringify([h.hasPass, h.checkIn.totalDays, h.points, q.map((c) => [c.badgeClaimed, c.tasks.map((t) => t.done)])]);
 
-  async function open(action, extra = {}, title) {
+  async function openAction(action, extra, title) {
     try {
-      const qs = new URLSearchParams({ action, from: viewAddr, ...extra });
+      const qs = new URLSearchParams({ action, from: addr, ...extra });
       const tx = await api(`/api/tx?${qs}`);
-      setSheet({ tx, title });
+      setSheet({ tx, title, mode: isMe ? "wallet" : "ai" });
     } catch (e) { say(e.message, true); }
   }
 
-  async function attestThenOpen(q, t) {
-    const txHash = (proofTx[`${q.id}-${t.id}`] || "").trim();
-    if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) return say("Paste the transaction hash (0x… 66 characters) of your action in that app.", true);
+  async function verifyProof(c, t) {
+    const txHash = (proofTx[`${c.id}-${t.id}`] || "").trim();
+    if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) return say("Paste the transaction hash (0x… 66 characters) of what you did in that app.", true);
     setBusy(true);
     try {
-      const r = await api("/api/attest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: viewAddr, campaignId: q.id, taskId: t.id, txHash }) });
-      setSheet({ tx: r.next, title: `Claim: ${t.label}` });
+      const r = await api("/api/attest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: addr, campaignId: c.id, taskId: t.id, txHash }) });
+      setSheet({ tx: r.next, title: `Claim: ${t.label}`, mode: isMe ? "wallet" : "ai" });
     } catch (e) { say(e.message, true); } finally { setBusy(false); }
   }
 
-  async function signInWallet() {
-    if (!account || account.toLowerCase() !== viewAddr.toLowerCase()) return say("Connect this wallet first, or use Copy for my AI.", true);
+  function startWatch(f) {
+    const before = me && fingerprint(me, quests);
+    const scoreBefore = me?.score;
+    clearInterval(poll.current);
+    let n = 0;
+    poll.current = setInterval(async () => {
+      n++;
+      try {
+        const { h, q } = await load(addr);
+        if (fingerprint(h, q) !== before) {
+          clearInterval(poll.current);
+          setFlow(null);
+          setDone({ title: f.title, hash: f.hash, scoreBefore, scoreAfter: h.score, streak: h.checkIn.currentStreak });
+        }
+      } catch {}
+      if (n > 90) clearInterval(poll.current); // stop after about 12 minutes
+    }, 8000);
+  }
+
+  async function continueSheet() {
+    const s = sheet;
+    if (s.mode === "ai") {
+      setSheet(null);
+      const f = { tx: s.tx, title: s.title, kind: "ai" };
+      setFlow(f); startWatch(f);
+      return;
+    }
+    if (!isMe) return say("Connect this wallet first, or choose Ask my AI.", true);
     setBusy(true);
     try {
-      await sendTx(account, sheet.tx);
+      const hash = await sendTx(account, s.tx);
       setSheet(null);
-      say("Sent. Updating in a few seconds…");
-      setTimeout(() => load(viewAddr), 6000);
+      const f = { tx: s.tx, title: s.title, kind: "wallet", hash };
+      setFlow(f); startWatch(f);
     } catch (e) { say(e.shortMessage || e.message || "Cancelled", true); } finally { setBusy(false); }
   }
 
   async function copyAI() {
-    await navigator.clipboard.writeText(aiPrompt(sheet.tx)).catch(() => {});
-    say("Copied. Paste it into Binance AI Pro or your agent, then approve in the Binance app.");
+    try { await navigator.clipboard.writeText(aiPrompt(flow.tx)); say("Copied. Now paste it in Binance AI Pro."); }
+    catch { say("Copy failed. Long-press the message to copy it.", true); }
   }
 
-  const isMe = account && viewAddr && account.toLowerCase() === viewAddr.toLowerCase();
+  async function onConnect() {
+    try { const a = await connect(); setAccount(a); setAddr(a); } catch (e) { say(e.message, true); }
+  }
+
+  const Toast = toast && <div className={`toast ${toast.err ? "err" : ""}`}>{toast.msg}</div>;
+
+  if (!addr) {
+    return (
+      <div className="zm"><div className="col">
+        <div className="hd"><Link href="/" className="row" style={{ gap: 10, textDecoration: "none" }}><Robot size={24} /><b style={{ fontFamily: "Silkscreen,monospace", letterSpacing: ".06em" }}>ZEROBOTS</b></Link></div>
+        <div className="scroll">
+          <div className="card hero in" style={{ display: "block" }}>
+            <h2 style={{ fontSize: 26 }}>Play with your AI</h2>
+            <p className="mute s" style={{ marginTop: 6 }}>Your Agent ID lives in your Binance Agentic Wallet. Paste its address (Agentic Wallet, Receive). Each step gives you one message for Binance AI Pro, then you approve.</p>
+            <form onSubmit={(e) => { e.preventDefault(); const v = e.target.a.value.trim(); if (/^0x[0-9a-fA-F]{40}$/.test(v)) setAddr(v); else say("That is not a wallet address (0x…)", true); }}>
+              <input name="a" className="inp" placeholder="0x… your Agentic Wallet address" />
+              <button className="btn sm" style={{ marginTop: 12 }}>Continue</button>
+            </form>
+            <p className="dim xs" style={{ marginTop: 10 }}>First time? In the Binance app open Agentic Wallet, Settings, turn on Developer Mode, and keep about 0.001 BNB for gas.</p>
+          </div>
+          <div className="card in" style={{ animationDelay: ".1s" }}>
+            <b>Use a wallet that opens websites</b>
+            <p className="mute s" style={{ marginTop: 4 }}>MetaMask or Binance Wallet browser. The Agentic Wallet has no browser, so use the AI option above.</p>
+            <button className="btn ghost sm" onClick={onConnect}>Connect wallet</button>
+          </div>
+          <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer" }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
+        </div>
+      </div>{Toast}</div>
+    );
+  }
+
+  if (!me) return <div className="zm"><div className="col"><div className="scroll" style={{ paddingTop: 80 }}><div className="wait"><span className="spin" />Reading BNB Chain…</div></div></div>{Toast}</div>;
+
+  if (done) {
+    return (
+      <div className="zm"><div className="col"><div className="scroll done">
+        <div className="glow" />
+        <div className="okc in">✓</div>
+        <h2 className="in">Done</h2>
+        <p className="mute in">{done.title}. {done.streak ? `${done.streak}-day streak. ` : ""}HumanScore {done.scoreBefore} → {done.scoreAfter}.</p>
+        <div className="card in" style={{ width: "100%", textAlign: "left" }}>
+          <div className="row xs"><span className="dim">Proof on BNB Chain</span><span className="l">Confirmed</span></div>
+          <div className="mono">{short(done.hash || addr)}</div>
+          <a className="dim xs" target="_blank" rel="noreferrer" href={done.hash ? `https://bscscan.com/tx/${done.hash}` : `https://bscscan.com/address/${addr}`} style={{ textDecoration: "underline" }}>View on BscScan</a>
+        </div>
+        <p className="dim xs">Points and badges are not tokens and have no cash value.</p>
+      </div>
+      <div className="dock">
+        <button className="btn" onClick={() => { setDone(null); setTab("home"); setQuest(null); }}>Back to home</button>
+        <a className="btn ghost sm" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`I just proved I'm a real player on @zero_bots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`)}&url=${encodeURIComponent("https://zerobots.network")}`}>Share on X</a>
+      </div></div>{Toast}</div>
+    );
+  }
+
+  if (flow) {
+    return (
+      <div className="zm"><div className="col">
+        <div className="nav"><button className="back" onClick={() => { clearInterval(poll.current); setFlow(null); }}>←</button><span>{flow.kind === "ai" ? "Ask my AI" : "Sent"}</span><span /></div>
+        <div className="scroll" style={{ paddingBottom: 110 }}>
+          {flow.kind === "ai" ? (<>
+            <div className="note in"><b>First time only:</b> turn on Developer Mode in the Binance app (Agentic Wallet, Settings, Developer Mode) and keep about 0.001 BNB for gas.</div>
+            <div className="card in"><div className="step" style={{ padding: 0 }}><i>1</i><div className="f"><b>Copy this message</b>
+              <div className="msg">{aiPrompt(flow.tx)}</div>
+              <button className="btn sm" onClick={copyAI}>Copy message</button></div></div></div>
+            <div className="card in" style={{ animationDelay: ".08s" }}><div className="step" style={{ padding: 0 }}><i>2</i><div className="f"><b>Paste it in Binance AI Pro</b>
+              <p className="dim xs">Your AI prepares the transaction and shows a preview. If no approve button shows up, reply “Approve, execute it”.</p></div></div></div>
+            <div className="card in" style={{ animationDelay: ".16s" }}><div className="step" style={{ padding: 0 }}><i>3</i><div className="f"><b>Approve in the Binance app</b>
+              <p className="dim xs">It should match this:</p>
+              <div className="pvc"><div><span>What happens</span><b>{flow.title}</b></div><div><span>Contract</span><b>{short(flow.tx.to)}</b></div><div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div></div></div></div></div>
+          </>) : (
+            <div className="card in"><b>Transaction sent</b><div className="mono">{short(flow.hash)}</div>
+              <a className="dim xs" target="_blank" rel="noreferrer" href={`https://bscscan.com/tx/${flow.hash}`} style={{ textDecoration: "underline" }}>View on BscScan</a></div>
+          )}
+        </div>
+        <div className="dock"><div className="wait"><span className="spin" />Waiting for it on BNB Chain…</div></div>
+      </div>{Toast}</div>
+    );
+  }
+
+  const camp = quest != null ? quests.find((c) => c.id === quest) : null;
+  const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
+  const proofTasks = allTasks.filter((t) => t.needsProof);
+  const badges = quests.filter((c) => c.badgeClaimed);
+  const b = me.breakdown || {};
+
+  const Sheet = sheet && (<>
+    <div className="scrim" onClick={() => !busy && setSheet(null)} />
+    <div className="sheet">
+      <span className="grab" />
+      <h3>{sheet.title}</h3>
+      <p className="mute s">Choose how you want to do it.</p>
+      <button className={`opt ${sheet.mode === "ai" ? "on" : ""}`} onClick={() => setSheet({ ...sheet, mode: "ai" })}>
+        <span className="oi">🤖</span><span className="f"><b>Ask my AI</b><span className="rec">Easiest</span><br /><span className="dim xs">Copy one message into Binance AI Pro. You approve in the Binance app.</span></span><span className={`radio ${sheet.mode === "ai" ? "on" : ""}`} />
+      </button>
+      <button className={`opt ${sheet.mode === "wallet" ? "on" : ""}`} onClick={() => (isMe ? setSheet({ ...sheet, mode: "wallet" }) : onConnect())}>
+        <span className="oi">👛</span><span className="f"><b>Use my wallet</b><br /><span className="dim xs">{isMe ? "Sign here with your connected wallet." : "Connect a wallet that opens websites."}</span></span><span className={`radio ${sheet.mode === "wallet" ? "on" : ""}`} />
+      </button>
+      <div className="pvc"><div><span>What happens</span><b>{sheet.title}</b></div><div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div></div>
+      <button className="btn" style={{ marginTop: 14 }} disabled={busy} onClick={continueSheet}>{busy ? "Waiting for wallet…" : "Continue"}</button>
+    </div>
+  </>);
+
+  const taskRow = (t, c) => (
+    <div key={`${c.id}-${t.id}`} className="li" style={{ cursor: "default", flexWrap: "wrap" }}>
+      <span className="ico" style={{ background: COLORS[(c.id * 3 + t.id) % COLORS.length] }}>{initials(t.label)}</span>
+      <div className="f"><b>{t.label}</b><div className="dim xs">{t.needsProof ? "Verified from your real transaction" : t.type.replaceAll("_", " ").toLowerCase()} · +{t.points}</div></div>
+      {t.done ? <span className="ok">✓</span> : !me.hasPass ? <span className="pill xs">Pass first</span> : t.needsProof ? null :
+        <button className="pill" onClick={() => openAction("task", { campaignId: c.id, taskId: t.id }, t.label)}>Claim</button>}
+      {t.needsProof && !t.done && me.hasPass && (
+        <div style={{ width: "100%", display: "flex", gap: 8 }}>
+          <input className="inp" style={{ marginTop: 4, height: 42, fontSize: 12 }} placeholder="Paste your tx hash 0x…" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(e) => setProofTx({ ...proofTx, [`${c.id}-${t.id}`]: e.target.value })} />
+          <button className="pill" style={{ marginTop: 4 }} disabled={busy} onClick={() => verifyProof(c, t)}>Verify</button>
+        </div>)}
+    </div>
+  );
+
+  const questRow = (c, i, right) => {
+    const n = c.tasks.filter((t) => t.done).length;
+    return (<button key={c.id} className="li in" style={{ animationDelay: `${0.05 * i}s` }} onClick={() => setQuest(c.id)}>
+      <span className="ico" style={{ background: COLORS[c.id % COLORS.length] }}>{initials(c.name)}</span>
+      <span className="f"><b>{c.name}</b><span className="bar" style={{ display: "block" }}><i style={{ width: `${(100 * n) / Math.max(1, c.tasks.length)}%` }} /></span><span className="dim xs">{n} of {c.tasks.length} done{c.badgeClaimed ? " · badge ✓" : ""}</span></span>
+      {right}</button>);
+  };
+
+  let body;
+  if (camp) {
+    const n = camp.tasks.filter((t) => t.done).length;
+    const pts = camp.tasks.reduce((s, t) => s + Number(t.points), 0);
+    body = (<>
+      <div className="nav"><button className="back" onClick={() => setQuest(null)}>←</button><span>Quest</span><span /></div>
+      <div className="scroll">
+        <div className="qh in"><span className="ico lg" style={{ background: "var(--lime)" }}>{initials(camp.name)}</span><div><div className="dim xs">ZeroBots quest</div><h2>{camp.name}</h2></div></div>
+        <div className="chips in"><span className="ch l">+{pts} points</span><span className="ch">Badge: {camp.name}</span><span className="ch">{n}/{camp.tasks.length} done</span></div>
+        <div className="card in"><b>How it works</b>
+          <div className="step"><i>1</i><div><b className="s">Do the task</b><div className="dim xs">From the wallet that holds your Agent ID.</div></div></div>
+          <div className="step"><i>2</i><div><b className="s">We check BNB Chain</b><div className="dim xs">Only real transactions count. Nothing to upload.</div></div></div>
+          <div className="step"><i>3</i><div><b className="s">Claim your points</b><div className="dim xs">One tap. Gas only.</div></div></div>
+        </div>
+        {camp.tasks.map((t) => taskRow(t, camp))}
+        {n === camp.tasks.length && camp.tasks.length > 0 && !camp.badgeClaimed && <button className="btn" onClick={() => openAction("claim", { campaignId: camp.id }, `Claim the ${camp.name} badge`)}>Claim badge</button>}
+        {camp.badgeClaimed && <div className="card row"><b>Badge claimed</b><span className="ok">✓</span></div>}
+      </div>
+    </>);
+  } else if (tab === "home") {
+    const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
+    body = (<>
+      <div className="hd"><Link href="/"><Robot size={26} /></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
+        <button className="avatar" onClick={() => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); }}>Change</button></div>
+      <div className="scroll">
+        <div className="card hero in"><Ring value={me.score} /><div><div className="dim xs">HumanScore</div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><span className="up">{me.points} points</span></div></div>
+        {!me.hasAgentId && <div className="note in">This wallet has no Binance Agent ID, so it can’t play. Your Agent ID is in your Binance Agentic Wallet: tap Change and paste that address.</div>}
+        {me.hasAgentId && !me.hasPass && (
+          <div className="card in"><b>Get your Human Pass</b><p className="mute s" style={{ marginTop: 4 }}>Free, soulbound, one per Agent ID. It unlocks check-ins and quests.</p>
+            <button className="btn sm" onClick={() => openAction("mint", {}, "Mint your Human Pass")}>Mint Human Pass</button><p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
+        {me.hasPass && (
+          <div className="card in"><div className="row"><b>Daily check-in</b><span className="l xs" style={{ fontWeight: 700 }}>{me.checkIn.currentStreak}-day streak</span></div>
+            <Week streak={me.checkIn.currentStreak} today={me.checkIn.checkedInToday} />
+            <button className="btn" disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
+            <p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
+        {open.length > 0 && <div className="sec">Keep going</div>}
+        {open.map((c, i) => questRow(c, i, <span className="pill">Go</span>))}
+      </div>
+    </>);
+  } else if (tab === "quests") {
+    body = (<>
+      <div className="nav"><span /><span>Quests</span><span /></div>
+      <div className="scroll">
+        {quests.length === 0 && <p className="mute c">No live quests yet.</p>}
+        {quests.map((c, i) => questRow(c, i, c.badgeClaimed ? <span className="ok">✓</span> : <span className="pill">Open</span>))}
+      </div>
+    </>);
+  } else if (tab === "explorer") {
+    const n = proofTasks.filter((t) => t.done).length;
+    const goal = 3;
+    body = (<>
+      <div className="nav"><span /><span>Explorer</span><span /></div>
+      <div className="scroll">
+        <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
+          <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div></div>
+        {proofTasks.length === 0 ? (
+          <div className="card in"><b>Partner apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>
+        ) : proofTasks.map((t) => taskRow(t, t.c))}
+      </div>
+    </>);
+  } else {
+    body = (<>
+      <div className="nav"><span /><span>Human Pass</span><a className="l s" style={{ fontWeight: 600 }} target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.`)}&url=${encodeURIComponent(`https://zerobots.network/app?address=${addr}`)}`}>Share</a></div>
+      <div className="scroll">
+        <div className="passc in"><div className="row" style={{ alignItems: "flex-start" }}><div><div className="pl">HUMAN PASS{me.passId ? ` · #${String(me.passId).padStart(6, "0")}` : ""}</div><div className="pn">{short(addr)}</div><div className="dim xs">{me.hasPass ? "Soulbound · BNB Chain" : "Not minted yet"}</div></div><Ring value={me.score} size={86} stroke={8} font={24} /></div>
+          <div className="ps"><div><b>{me.points}</b><span>Points</span></div><div><b>{me.checkIn.longestStreak}</b><span>Best streak</span></div><div><b>{badges.length}</b><span>Badges</span></div><div><b>{me.checkIn.totalDays}</b><span>Days</span></div></div></div>
+        <div className="card in"><div className="row"><b>How your score is made</b><a className="dim xs" href="https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#readContract" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Public formula</a></div>
+          <div className="sl"><span>Agent ID + Human Pass</span><b>+{b.agentIdAndPass || 0}</b></div>
+          <div className="sl"><span>Check-in streak</span><b>+{b.streak || 0}</b></div>
+          <div className="sl"><span>Badges</span><b>+{b.badges || 0}</b></div>
+          <div className="sl"><span>Apps explored</span><b>+{b.dapps || 0}</b></div>
+          <div className="sl"><span>Check-in days</span><b>+{b.days || 0}</b></div></div>
+        <div className="sec">Badges</div>
+        {badges.length === 0 ? <p className="dim s" style={{ margin: "0 4px" }}>Finish a quest to earn your first badge.</p> :
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{badges.map((c) => <div key={c.id} className="card c" style={{ padding: 10 }}><span className="ico" style={{ margin: "0 auto", background: "var(--lime)" }}>{initials(c.name)}</span><div className="xs mute" style={{ marginTop: 6 }}>{c.name}</div></div>)}</div>}
+        <p className="dim xs c">Points and badges are not tokens and have no cash value.</p>
+      </div>
+    </>);
+  }
 
   return (
-    <main className="wrap app">
-      {!viewAddr && (
-        <div className="grid2">
-          <div className="card" id="ai">
-            <h2 style={{ fontSize: 28 }}>Play with your AI</h2>
-            <p className="mute" style={{ marginTop: 8 }}>Your Agent ID lives in your Binance <b>Agentic Wallet</b>, which has no web browser. Paste its address (Agentic Wallet, Receive) to see your quests. Each step gives you one message to paste into your Agent (Agentic Wallet prompt box or Binance AI Pro), then you approve.</p>
-            <p className="dim" style={{ fontSize: 12, marginTop: 8 }}>First time? In the Binance app open Agentic Wallet, Settings, turn on Developer Mode, and keep about 0.001 BNB for gas.</p>
-            <form onSubmit={(e) => { e.preventDefault(); const v = e.target.a.value.trim(); if (/^0x[0-9a-fA-F]{40}$/.test(v)) setViewAddr(v); else say("That is not a wallet address (0x…)", true); }} style={{ display: "flex", gap: 8, marginTop: 18 }}>
-              <input name="a" placeholder="0x… your Agentic Wallet address" style={{ flex: 1, minWidth: 0, height: 48, borderRadius: 14, border: "1px solid var(--line)", background: "#000", color: "var(--ink)", padding: "0 14px", font: "14px Inter" }} />
-              <button className="btn">View</button>
-            </form>
-            <p className="dim" style={{ fontSize: 12, marginTop: 10 }}>For AI agents: <a href="/skill.md" style={{ color: "var(--lime)" }}>zerobots.network/skill.md</a></p>
-          </div>
-          <div className="card">
-            <h2 style={{ fontSize: 28 }}>Play in your wallet</h2>
-            <p className="mute" style={{ marginTop: 8 }}>Open zerobots.network in the Binance Wallet browser and connect. No QR codes, no sign-up. Works with wallets that open websites (e.g. MetaMask). The Agentic Wallet uses the AI option.</p>
-            <button className="btn" style={{ marginTop: 18 }} onClick={onConnect}>Connect wallet</button>
-          </div>
-        </div>
-      )}
-
-      {viewAddr && me && (
-        <div className="grid2">
-          <div className="card">
-            <div className="row"><span style={{ width: 8, height: 8, borderRadius: "50%", background: me.hasAgentId ? "var(--lime)" : "var(--coral)" }} /><b>{short(viewAddr)}</b>
-              <button className="pill" style={{ marginLeft: "auto", border: 0 }} onClick={() => { setViewAddr(""); setMe(null); }}>Change</button></div>
-            <div className="row" style={{ marginTop: 16, gap: 16 }}>
-              <Ring value={me.score} />
-              <div><b style={{ fontSize: 18 }}>HumanScore</b><div className="dim" style={{ fontSize: 13 }}>{me.points} points</div>
-                <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  <span className={`pill ${me.hasAgentId ? "ok" : "bad"}`}>{me.hasAgentId ? "Agent ID ✓" : "No Agent ID"}</span>
-                  <span className={`pill ${me.hasPass ? "ok" : ""}`}>{me.hasPass ? "Human Pass ✓" : "No Pass yet"}</span>
-                </div></div>
-            </div>
-            {!me.hasAgentId && <p style={{ marginTop: 14, color: "var(--coral)", fontSize: 14 }}>This wallet has no Binance Agent ID, so it can&apos;t play. Your Agent ID is in your Binance Agentic Wallet: use “Play with your AI” with that address.</p>}
-            {me.hasAgentId && !me.hasPass && <button className="btn" style={{ marginTop: 18, width: "100%", justifyContent: "center" }} onClick={() => open("mint", {}, "Mint your Human Pass")}>Mint Human Pass (free)</button>}
-            {me.hasPass && (
-              <div className="pc" style={{ marginTop: 16 }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}><b>Daily check-in</b><span style={{ color: "var(--lime)", fontWeight: 700 }}>{me.checkIn.currentStreak} day streak</span></div>
-                <button className="btn" disabled={me.checkIn.checkedInToday} style={{ marginTop: 12, width: "100%", justifyContent: "center" }} onClick={() => open("checkin", {}, "Daily check-in")}>
-                  {me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in on-chain"}</button>
-              </div>
-            )}
-            {!isMe && <p className="dim" style={{ fontSize: 12, marginTop: 14 }}>Viewing only. Actions give you a line to paste into your AI.</p>}
-          </div>
-
-          <div>
-            {quests.map((q) => {
-              const done = q.tasks.filter((t) => t.done).length;
-              return (
-                <div className="card" key={q.id} style={{ marginBottom: 14 }}>
-                  <div className="row"><h3 style={{ fontSize: 22 }}>{q.name}</h3><span className="pill" style={{ marginLeft: "auto" }}>{done}/{q.tasks.length}</span></div>
-                  {q.tasks.map((t) => (
-                    <div key={t.id} className={`task ${t.done ? "done" : ""}`}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <b style={{ fontSize: 15 }}>{t.label}</b>
-                        <div className="dim" style={{ fontSize: 12 }}>{t.needsProof ? "Proof-of-Action: your real transaction is checked on-chain" : t.type.replaceAll("_", " ").toLowerCase()} · +{t.points}</div>
-                        {t.needsProof && !t.done && me.hasPass && (
-                          <input placeholder="Paste your tx hash 0x…" value={proofTx[`${q.id}-${t.id}`] || ""} onChange={(e) => setProofTx({ ...proofTx, [`${q.id}-${t.id}`]: e.target.value })}
-                            style={{ marginTop: 8, width: "100%", height: 38, borderRadius: 10, border: "1px solid var(--line)", background: "#0B0D10", color: "var(--ink)", padding: "0 10px", font: "12px 'JetBrains Mono'" }} />
-                        )}
-                      </div>
-                      {t.done ? <span className="pill ok">Done</span> : me.hasPass ? (
-                        <button className="btn sm" disabled={busy} onClick={() => (t.needsProof ? attestThenOpen(q, t) : open("task", { campaignId: q.id, taskId: t.id }, t.label))}>{t.needsProof ? "Verify" : "Claim"}</button>
-                      ) : <span className="pill">Pass needed</span>}
-                    </div>
-                  ))}
-                  {done === q.tasks.length && q.tasks.length > 0 && !q.badgeClaimed && (
-                    <button className="btn" style={{ marginTop: 14 }} onClick={() => open("claim", { campaignId: q.id }, `Claim ${q.name} badge`)}>Claim badge</button>)}
-                  {q.badgeClaimed && <p style={{ marginTop: 12, color: "var(--lime)", fontWeight: 700 }}>Badge claimed ✓</p>}
-                </div>
-              );
-            })}
-            <p className="dim" style={{ fontSize: 12 }}>Points and badges are not tokens and have no cash value.</p>
-          </div>
-        </div>
-      )}
-
-      {viewAddr && !me && <p className="mute">Loading…</p>}
-
-      {sheet && (
-        <div className="sheet" onClick={() => !busy && setSheet(null)}>
-          <div className="card" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ fontSize: 22 }}>{sheet.title}</h3>
-            <div className="pvc">
-              <div><span>Action</span><b>{sheet.tx.summary}</b></div>
-              <div><span>Contract</span><a href={`https://bscscan.com/address/${sheet.tx.to}`} target="_blank" rel="noreferrer"><b>{short(sheet.tx.to)}</b></a></div>
-              <div><span>Cost</span><b>gas only (value 0 BNB)</b></div>
-              <div><span>Safety</span><b style={{ color: "var(--lime)" }}>No tokens leave your wallet</b></div>
-            </div>
-            <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
-              {isMe && <button className="btn" disabled={busy} onClick={signInWallet}>{busy ? "Waiting for wallet…" : "Sign in my wallet"}</button>}
-              <button className={isMe ? "btn ghost" : "btn"} onClick={copyAI}>Copy for my AI</button>
-            </div>
-            <details style={{ marginTop: 14 }}><summary className="dim" style={{ fontSize: 13, cursor: "pointer" }}>What your AI runs</summary>
-              <div className="copybox" style={{ marginTop: 8 }}>{sheet.tx.baw.preview}</div></details>
-          </div>
-        </div>
-      )}
-      {toast && <div className={`toast ${toast.err ? "err" : ""}`}>{toast.msg}</div>}
-    </main>
+    <div className="zm"><div className="col">
+      {body}
+      {!camp && <Tabs tab={tab} go={(k) => { setTab(k); window.scrollTo(0, 0); }} />}
+    </div>{Sheet}{Toast}</div>
   );
 }
