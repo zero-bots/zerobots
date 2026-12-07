@@ -34,7 +34,7 @@ Sizes: 360, 390, 430, 768, 1366, 1920 and 2560 px wide. Each shot checks four th
 | `POST /api/attest`, `/api/attest/auto` | bad input refused; rate limited | 400 / 429 as expected |
 | `GET /api/combo` | full scan **12.7 s → 3.3 s**; `&quick=1` 0.45 s | 200 |
 | `GET /api/card?address=` | 1200×675 PNG in site fonts, 60 s cache | 200 image/png |
-| `GET /demo.mp4` | video/mp4, 5.73 MB, range request | 206 |
+| `GET /demo.mp4` | video/mp4, 5.67 MB, range request | 206 |
 | Security headers | nosniff, frame-ancestors, referrer, permissions | present |
 
 ## 2. Fixed (commit hashes)
