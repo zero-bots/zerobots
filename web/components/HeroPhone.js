@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import "./heroPhone.css";
+import { TabIcon } from "./tabIcons";
 
 // Landing hero phone: a realistic 9:19.5 phone whose screen plays 4 generic in-app scenes, one every 4 s.
 // Hover pauses; reduced motion shows the first scene still. Elements are styled in their end state and animate FROM hidden,
@@ -35,7 +36,7 @@ function Status() {
 function Tabs({ on }) {
   return (
     <nav className="hp-tabs" aria-hidden="true">
-      {["Home", "Quests", "Explorer", "Pass"].map((t) => <span key={t} className={t === on ? "on" : ""}><i />{t}</span>)}
+      {["Home", "Quests", "Explorer", "Pass"].map((t) => <span key={t} className={t === on ? "on" : ""}><TabIcon k={t.toLowerCase()} size={22} />{t}</span>)}
     </nav>
   );
 }

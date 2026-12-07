@@ -142,7 +142,7 @@ a.tx{display:inline-block;padding:10px 0}
 .bx:has(.bx3d) > h3,.bx:has(.bx3d) > p{padding-right:78px}
 
 /* hero phone v3 (components/HeroPhone.js): real 9:19.5 phone, taller stage */
-.hero{height:880px}
-.stage{height:790px}
-.stage::before{top:40px;height:700px}
-@media(max-width:900px){.hero{height:auto}.stage{transform:none;zoom:.86;height:790px}.o3d-shield{top:300px!important}.o3d-coin{top:560px!important}}
+.hero{height:800px}
+.stage{height:700px}
+.stage::before{left:0;top:30px;width:520px;height:620px}
+@media(max-width:900px){.hero{height:auto}.stage{transform:none;zoom:.95;height:700px}.o3d-shield{left:-6px!important;top:262px!important}.o3d-coin{top:470px!important}}

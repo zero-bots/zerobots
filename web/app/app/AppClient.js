@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Robot from "../../components/Robot";
 import Logo from "../../components/Logo";
+import { TabIcon } from "../../components/tabIcons";
+import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
 import { partnerByTarget } from "../../lib/partners";
@@ -34,12 +36,6 @@ function Ring({ value, size = 110, stroke = 10, font = 30 }) {
   );
 }
 
-const I = {
-  home: <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />,
-  quests: <path d="M6 3h12v18l-6-4-6 4z" />,
-  explorer: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
-  pass: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 10h5M7 14h8" /></>,
-};
 const Brand = ({ size = 23 }) => (
   <Link href="/" className="row" style={{ gap: 12, alignItems: "center", textDecoration: "none", justifyContent: "flex-start" }} aria-label="ZeroBots home">
     <Logo height={size} /></Link>);
@@ -58,11 +54,11 @@ function Tabs({ tab, go, addr, me, logout }) {
       <div className="sidebrand"><Brand /><Link href="/" className="homelink">← Home</Link></div>
       {["home", "quests", "explorer", "pass"].map((k) => (
         <button key={k} className={`tb ${tab === k ? "on" : ""}`} onClick={() => go(k)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">{I[k]}</svg>
+          <TabIcon k={k} />
           {k[0].toUpperCase() + k.slice(1)}
         </button>
       ))}
-      {addr && <div className="sideuser"><span className="sdot" /><div><b>{short(addr)}</b><span>{me?.hasAgentId ? "Agent ID ✓" : "No Agent ID"} · {me?.points ?? 0} pts</span></div><button onClick={logout}>Log out</button></div>}
+      {addr && <div className="sideuser"><span className="sdot" /><div><b>{short(addr)}</b><span>{me?.hasAgentId ? "Agent ID ✓" : "No Agent ID"} · {me?.points ?? 0} pts</span></div><InstallButton className="sideinst" /><button onClick={logout}>Log out</button></div>}
     </nav>
   );
 }
@@ -134,6 +130,9 @@ export default function AppClient({ stats }) {
   }, []);
   useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
   useEffect(() => () => clearInterval(poll.current), []);
+  const { standalone } = useInstall();
+  // PWA: the service worker (public/sw.js) keeps the app shell offline; registered from /app only.
+  useEffect(() => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}); }, []);
   // Done popup: Esc closes it and returns to Home (same as the ✕ and a backdrop click).
   useEffect(() => {
     if (!done) return;
@@ -194,6 +193,7 @@ export default function AppClient({ stats }) {
           clearInterval(poll.current);
           setFlow(null);
           localStorage.setItem("zb.dev", "1"); setDevSeen(true);
+          markAction();
           setDone({ title: f.title, hash: f.hash, scoreBefore, scoreAfter: h.score, pointsBefore, pointsAfter: h.points, streak: h.checkIn.currentStreak, checkin: h.checkIn.checkedInToday && !me?.checkIn?.checkedInToday });
         }
       } catch {}
@@ -508,9 +508,10 @@ export default function AppClient({ stats }) {
   } else if (tab === "home") {
     const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
-      <div className="hd"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">Remembered on this device</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
+      <div className="hd"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">{standalone ? `Signed in as ${short(addr)} · remembered in this app` : "Remembered on this device"}</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
         <button className="avatar" onClick={logout}>Log out</button></div>
       <div className="scroll">
+        <InstallBanner />
         <div className="card hero in half scorecard"><Ring value={me.score} /><div><div className="dim xs">HumanScore · out of 100</div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><div className="row" style={{ gap: 6, justifyContent: "flex-start", flexWrap: "wrap" }}><span className="up">{me.points} points</span>{me.checkIn.longestStreak > 0 && <span className="up">best streak {me.checkIn.longestStreak}</span>}</div></div></div>
         {!me.hasAgentId && <div className="note in">This wallet has no Binance Agent ID, so it can’t play. Your Agent ID is in your Binance Agentic Wallet: tap Log out and paste that address.</div>}
         {me.hasAgentId && !me.hasPass && (
@@ -575,7 +576,8 @@ export default function AppClient({ stats }) {
           <div className="ps"><div><b>{me.points}</b><span>Points</span></div><div><b>{me.checkIn.longestStreak}</b><span>Best streak</span></div><div><b>{badges.length}</b><span>Badges</span></div><div><b>{me.checkIn.totalDays}</b><span>Days</span></div></div></div>
         <div className="row" style={{ gap: 10 }}>
           <a className="btn sm" style={{ marginTop: 0 }} href={`/u/${addr}`} target="_blank" rel="noreferrer">Share my card</a>
-          <a className="btn sm ghost" style={{ marginTop: 0 }} href={`/api/card?address=${addr}`} download="zerobots-card.png">Download image</a></div>
+          <a className="btn sm ghost" style={{ marginTop: 0 }} href={`/api/card?address=${addr}`} download="zerobots-card.png">Download image</a>
+          <InstallButton className="btn sm ghost pinst" /></div>
         <div className="card in half"><div className="row"><b>How your score is made</b><a className="dim xs" href="https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#readContract" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Public formula</a></div>
           <div className="sl"><span>Agent ID + Human Pass</span><b>+{b.agentIdAndPass || 0}</b></div>
           <div className="sl"><span>Check-in streak</span><b>+{b.streak || 0}</b></div>

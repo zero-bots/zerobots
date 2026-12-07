@@ -13,7 +13,7 @@ export const revalidate = 60;
 const SOUK = PARTNERS.find((p) => p.slug === "souk");
 // Original 3D brand objects (rendered offline by tools/3d) around the straight phone: [name, left, top, size, parallax depth, bob delay]
 const O3D = [ // three objects, Keeper-style: top-right over the phone corner, mid-left on the phone edge, bottom-right
-  ["robot", 318, 6, 150, 1.4, "0s"], ["shield", -34, 300, 136, 1, "-2s"], ["coin", 322, 540, 130, 1.8, "-4s"],
+  ["robot", 332, 4, 128, 1.4, "0s"], ["shield", 44, 262, 114, 1, "-2s"], ["coin", 338, 470, 108, 1.8, "-4s"],
 ];
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 

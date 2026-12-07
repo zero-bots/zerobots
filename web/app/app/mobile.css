@@ -249,3 +249,18 @@
 .zm .dclose:focus-visible{outline:2px solid #C6FF3D;outline-offset:2px}
 @media(max-height:820px){.zm .donewrap{padding-top:6vh}}
 .zm .notyet{opacity:1;color:#9aa3af;border-color:#2a3340;background:transparent;cursor:default;max-width:46%;white-space:normal;text-align:right;line-height:1.3}
+/* PWA install: sidebar button, Pass tab button, first-visit phone banner, iPhone how-to sheet */
+.zm .sideinst{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;color:#0B0E11;background:var(--lime);padding:10px 12px;border-radius:12px}
+.zm .sideinst:hover{filter:brightness(1.08)}
+.zm .btn svg,.zm .sideinst svg{flex:none}
+.zm .btn.pinst{display:inline-flex;align-items:center;gap:6px}
+@media(min-width:900px){.zm .btn.pinst{display:none}}
+.zm .ibanner{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;border:1px solid #2a3a17;background:linear-gradient(120deg,#151d0c,#0f1318)}
+.zm .ibanner img{border-radius:10px;flex:none}
+.zm .ibanner>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.zm .ibanner>div b{font-size:14px}.zm .ibanner>div span{font-size:11.5px;color:var(--dim);line-height:1.3}
+.zm .ibanner .btn{width:auto;flex:none;min-width:0;margin:0;padding:9px 14px;display:inline-flex;align-items:center;gap:6px}
+.zm .ibanner .btn svg{display:none}
+.zm .ibanner .ix{background:none;border:0;color:var(--dim);font-size:14px;width:32px;height:40px;cursor:pointer;flex:none}
+/* inside the installed app: keep clear of the iPhone status bar and home indicator */
+@media(display-mode:standalone){.zm .main{padding-top:env(safe-area-inset-top)}.zm .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}}

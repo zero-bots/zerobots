@@ -4,8 +4,11 @@ export const metadata = {
   title: "ZeroBots — Zero bots. Real players.",
   description: "On-chain quests on BNB Chain where only Binance Agent ID holders count. One Agent ID, one player.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://zerobots.network"),
+  applicationName: "ZeroBots",
+  appleWebApp: { capable: true, title: "ZeroBots", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0B0E11", viewportFit: "cover" };
 
 export default function RootLayout({ children }) {
   return (
