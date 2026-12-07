@@ -13,7 +13,7 @@ Nothing here costs more than gas.
 Base URL: https://zerobots.network
 
 ## Before you start
-- Contract calls from the Agentic Wallet need Turn on **Developer Mode** in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas. If a preview fails because Developer Mode is off, tell the user exactly this step.
+- Contract calls from the Agentic Wallet need **Developer Mode** turned on in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas. If a preview fails because Developer Mode is off, tell the user exactly this step.
 - Use **Binance AI Pro** with the Agentic Wallet signed in. The regular Binance AI assistant chat cannot use the Agentic Wallet: if it answers "I can't access your Agentic Wallet", the user is in the wrong chat and should open Binance AI Pro instead.
 
 ## Official contracts (check before you sign)

@@ -112,7 +112,7 @@ QuestRegistry task types: `CHECKIN_STREAK`, `HOLD_PASS`, `HOLD_EXTERNAL_NFT`, `H
 | `/` | Landing page |
 | `/app` | Play app: Home, Quests, Explorer, Pass |
 | `/app?demo=1` | Read-only judge demo on a real mainnet wallet |
-| `/demo` | 64-second video (`/demo.mp4`) |
+| `/demo` | 79-second video (`/demo.mp4`, v6) |
 | `/judges` | Live on-chain stats, a target of 30 wallets, a one-line HumanScore check, the permissions table |
 | `/agents` | AI agent page: `skill.md`, `npx skills add zero-bots/zerobots`, Try-it endpoints, embed builder |
 | `/u/{address}` | Public player card |
