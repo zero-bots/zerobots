@@ -25,8 +25,14 @@ await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score
 await check("human bot", `/api/human/${BOT}`, (r, j) => r.ok && j.isHuman === false && j.score === 0 || JSON.stringify(j).slice(0, 120));
 await check("human bad", "/api/human/nope", (r) => r.status === 400 || `status ${r.status}`);
 await check("quests", `/api/quests?address=${DEMO}`, (r, j) => r.ok && Array.isArray(j.quests ?? j.campaigns ?? j) || JSON.stringify(j).slice(0, 120));
-await check("tx checkin", `/api/tx?action=checkin&from=${DEMO}`, (r, j) => r.ok && j.value === "0" && /^0x/.test(j.data) || JSON.stringify(j).slice(0, 120));
-await check("tx mint", `/api/tx?action=mint&from=${DEMO}`, (r, j) => r.ok && j.value === "0" || JSON.stringify(j).slice(0, 120));
+await check("quests eligibility", `/api/quests?address=${DEMO}`, (r, j) => { const t = j.quests?.[0]?.tasks?.[2]; return r.ok && t && typeof t.eligible === "boolean" && (t.done || t.eligible || /^streak \d+\/3/.test(t.detail)) || JSON.stringify(t).slice(0, 160); });
+await check("tx checkin", "/api/tx?action=checkin", (r, j) => r.ok && j.value === "0" && /^0x/.test(j.data) || JSON.stringify(j).slice(0, 120));
+await check("tx mint", "/api/tx?action=mint", (r, j) => r.ok && j.value === "0" || JSON.stringify(j).slice(0, 120));
+// with `from` the tx is simulated first: a call that would revert is refused with 409 + reason, never calldata
+await check("tx mint again (409)", `/api/tx?action=mint&from=${DEMO}`, (r, j) => r.status === 409 && j.reason === "AlreadyMinted" && !j.data || JSON.stringify(j).slice(0, 160));
+await check("tx checkin demo", `/api/tx?action=checkin&from=${DEMO}`, (r, j) => (r.ok && /^0x/.test(j.data) && j.eligible === true) || (r.status === 409 && j.reason === "AlreadyCheckedIn") || JSON.stringify(j).slice(0, 160));
+await check("tx 3-day streak task", `/api/tx?action=task&campaignId=0&taskId=2&from=${DEMO}`, (r, j) => (r.status === 409 && j.eligible === false && j.reason === "RequirementNotMet" && /^streak \d+\/3/.test(j.detail) && !j.data) || (r.status === 409 && j.reason === "AlreadyCompleted") || JSON.stringify(j).slice(0, 160));
+await check("tx bot task (409)", `/api/tx?action=task&campaignId=0&taskId=0&from=${BOT}`, (r, j) => r.status === 409 && j.reason === "NotHuman" || JSON.stringify(j).slice(0, 160));
 await check("tx bad action", `/api/tx?action=drain&from=${DEMO}`, (r) => r.status === 400 || `status ${r.status}`);
 await check("combo", `/api/combo?address=${DEMO}`, (r, j) => r.ok && Array.isArray(j.steps) && typeof j.message === "string" || JSON.stringify(j).slice(0, 120));
 await check("attest auto", `/api/attest/auto?address=${DEMO}&campaign=1`, (r, j) => r.ok && Array.isArray(j.found) || JSON.stringify(j).slice(0, 120));

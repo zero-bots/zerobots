@@ -43,8 +43,23 @@ function Inline({ text }) {
   });
 }
 
+function Table({ rows }) {
+  const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  const [head, , ...body] = rows;
+  return (
+    <div className="tbl"><table>
+      <thead><tr>{cells(head).map((c, i) => <th key={i}><Inline text={c} /></th>)}</tr></thead>
+      <tbody>{body.map((r, i) => <tr key={i}>{cells(r).map((c, j) => <td key={j}><Inline text={c} /></td>)}</tr>)}</tbody>
+    </table></div>
+  );
+}
+
 function Body({ lines }) {
-  return lines.map((l, i) => {
+  // consecutive "| ... |" lines become one table
+  const out = [];
+  for (const l of lines) (l.startsWith("|") && Array.isArray(out.at(-1)) ? out.at(-1).push(l) : out.push(l.startsWith("|") ? [l] : l));
+  return out.map((l, i) => {
+    if (Array.isArray(l)) return <Table key={i} rows={l} />;
     const m = l.match(/^(\s*)(-|\d+\.)\s+(.*)$/);
     return m
       ? <div key={i} className={`li${m[1] ? " sub" : ""}`}><span className="bul">{m[2] === "-" ? "›" : m[2]}</span><span><Inline text={m[3]} /></span></div>

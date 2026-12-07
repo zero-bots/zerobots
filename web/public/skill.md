@@ -34,9 +34,12 @@ If `hasPass` is false, mint first.
 Skip if `checkIn.checkedInToday` is true.
 
 ## 4. Quests
-`GET /api/quests?address={address}` lists quests and tasks with `done` flags.
-- Task types `HOLD_PASS`, `CHECKIN_STREAK`, `HOLD_EXTERNAL_NFT`, `HOLD_TOKEN`: when the requirement is met, complete with
+`GET /api/quests?address={address}` lists quests and tasks with `done`, `eligible`, `reason`, `detail` and (for streaks) `retryAfter` seconds per task.
+- **Never send a `completeTask` tx when `eligible` is false.** Tell the user the `detail` instead (for example "streak 1/3 · 2 more daily check-ins").
+- Task types `HOLD_PASS`, `CHECKIN_STREAK`, `HOLD_EXTERNAL_NFT`, `HOLD_TOKEN`: only when `eligible` is true, complete with
   `GET /api/tx?action=task&campaignId={id}&taskId={i}&from={address}` (proof is empty).
+- `/api/tx` with `from` simulates the tx on BNB Chain first. If it would fail it returns **HTTP 409** `{ eligible: false, reason, detail, retryAfter }` and no calldata: do not build the tx yourself, tell the user the `detail`.
+- `CHECKIN_STREAK` counts the wallet's **longest** streak (`CheckIn.longestStreak(address)`) against the task `amount`. Other view functions: `QuestRegistry.completed(campaignId, taskId, address)`, `HumanScore.isHuman(address)`.
 - Task type `CONTRACT_CALL` (Proof-of-Action, e.g. "use a hackathon dApp"):
   1. The user really uses that dApp (`target` contract) with their Agentic Wallet. Get the tx hash.
   2. `POST /api/attest` with JSON `{ "address", "campaignId", "taskId", "txHash" }`.
@@ -52,6 +55,27 @@ After each execute, call `/api/human/{address}` again and tell the user their ne
 2. For each step in order (one approval per transaction, ask before each one, also when Secure Auto Sign is on): `baw contract-call preview --binanceChainId 56 --from {address} --to {step.to} --value 0 --inputData {step.data}`, show the preview, `execute` after the user approves, then continue with the next step.
 3. Reply with all transaction hashes, then `GET /api/human/{address}` and tell the user their streak, points and HumanScore.
 - Partner quests (`needsProof`): do the partner action first (see each task label), then `GET /api/attest/auto?address={address}` finds it and returns `next` to claim; or `POST /api/attest` with `{ "address", "txHashes": [...] }` to verify many hashes at once.
+
+## If a transaction fails
+Read the custom error name from the failed preview (or `reason` from `/api/tx`) and tell the user what it means in plain words. Do not retry the same call.
+
+| Error | What it means | Tell the user |
+|---|---|---|
+| `RequirementNotMet` | Task requirement not met: streak too short (longest streak < amount) or not holding the NFT/token | "Streak 1/3: 2 more daily check-ins" or "Hold the NFT first" |
+| `AlreadyCompleted` | This task is already done for this wallet | "Already done ✓" |
+| `AlreadyCheckedIn` | Already checked in this UTC day | "Next check-in opens at 00:00 UTC (07:00 Vietnam)" |
+| `NoPass` | No Human Pass yet | "Mint your Human Pass first" |
+| `NotVerified` | The wallet has no Binance Agent ID | "This wallet needs a Binance Agent ID to play" |
+| `NotHuman` (API only) | completeTask would return false and be counted as a blocked bot attempt (no pass or no Agent ID) | "Mint your Human Pass first" |
+| `AlreadyMinted` | The wallet already has its Human Pass | "You already have your pass" |
+| `NeedsAttestation` (API only) | `CONTRACT_CALL` task without a proof | "Do the partner action, then I'll verify it" |
+| `InvalidAttestation` | Proof is not for this wallet/task or not signed by ZeroBots | "Let me get a fresh proof" (`POST /api/attest`) |
+| `AttestationExpired` | Proof older than 1 hour | "Let me get a fresh proof" (`POST /api/attest`) |
+| `TxAlreadyUsed` | That partner tx already counted for a task | "That transaction was already used" |
+| `NotAllTasksDone` | Badge claim before all tasks are done | "Finish the remaining tasks first" |
+| `BadgeAlreadyClaimed` | Badge already claimed | "Badge already claimed ✓" |
+| `NotActive` / `CampaignIsHidden` | Quest not running / closed | "This quest is not open right now" |
+| `BadCampaign` / `BadTask` | Wrong id | Re-read `GET /api/quests` |
 
 ## Links
 - Site: https://zerobots.network
