@@ -409,3 +409,4 @@ html[data-theme=light] .zm .nt .nt-t{color:#5B6472}
 .zm .nt .nt-v{display:inline;padding:0;background:none;border:0;width:auto;height:auto}
 html[data-theme=light] .zm .hub .kick,html[data-theme=light] .zm .nt .kick{color:#3F7A00}
 @media(min-width:901px){.zm .hub .hub-l{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.zm .hub .hub-n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;margin-left:8px;border-radius:999px;background:rgba(0,0,0,.18);font-size:13px}

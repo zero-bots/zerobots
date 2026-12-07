@@ -82,7 +82,7 @@ export default async function Judges() {
 
         <h2 className="h2">Links</h2>
         <div className="links">
-          <a className="btn sm" href="/demo">Watch the 64 s demo</a>
+          <a className="btn sm" href="/demo">Watch the 83 s demo</a>
           <a className="btn sm ghost" href="/app?demo=1">Live demo</a>
           <a className="btn sm ghost" href={GH}>Source code (MIT)</a>
           <a className="btn sm ghost" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>Permissions</a>

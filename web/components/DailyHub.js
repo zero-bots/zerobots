@@ -40,7 +40,7 @@ export default function DailyHub({ steps = [], say }) {
             <a className="hub-a dim xs" href={p.site || `https://bscscan.com/address/${p.contract}#code`} target="_blank" rel="noopener noreferrer">{p.site ? "Site ↗" : "Code ↗"}</a>
           </li>))}
       </ul>
-      <button className="btn" disabled={!n} onClick={doCopy} aria-live="polite">{copied ? "Copied ✓ Paste it in Binance AI Pro" : `Copy for Binance AI Pro · ${n} step${n === 1 ? "" : "s"}`}</button>
+      <button className="btn" disabled={!n} onClick={doCopy} aria-live="polite">{copied ? "Copied ✓ Paste it in Binance AI Pro" : <><span>Copy for Binance AI Pro</span><span className="hub-n">{n}</span></>}</button>
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
       <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
     </div>);

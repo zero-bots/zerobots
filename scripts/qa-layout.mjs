@@ -35,7 +35,7 @@ const probe = () => {
 
 const b = await chromium.launch({ executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
 const found = [];
-async function run(path, w, theme, standalone = false) {
+async function run(path, w, theme, standalone = false, lang = "") {
   const mobile = w < 768;
   const ctx = await b.newContext({ viewport: { width: w, height: mobile ? 800 : 900 }, isMobile: mobile, hasTouch: mobile, colorScheme: theme, reducedMotion: "reduce" });
   const p = await ctx.newPage(), errs = [];
@@ -43,13 +43,14 @@ async function run(path, w, theme, standalone = false) {
   p.on("pageerror", (e) => errs.push("page error: " + e.message.slice(0, 120)));
   p.on("response", (r) => r.status() >= 400 && !r.url().includes("no-such-page") && r.status() !== 429 /* rate limit under QA load */ && !(r.status() === 503 && /localhost/.test(BASE) && r.url().includes("/api/attest")) /* no attestation key locally */ && errs.push(`HTTP ${r.status()} ${r.url().replace(BASE, "").slice(0, 80)}`));
   if (standalone) { const s = await ctx.newCDPSession(p); await s.send("Emulation.setEmulatedMedia", { features: [{ name: "display-mode", value: "standalone" }] }); }
-  const [route, hash] = path.split("#");
+  const [route0, hash] = path.split("#");
+  const route = lang ? route0 + (route0.includes("?") ? "&" : "?") + "lang=" + lang : route0;
   await p.goto(BASE + route, { waitUntil: "networkidle", timeout: 45000 }).catch((e) => errs.push("load: " + e.message.slice(0, 80)));
   await p.waitForTimeout(900);
   if (hash) await p.getByRole("button", { name: hash[0].toUpperCase() + hash.slice(1) }).first().click().catch(() => {});
   await p.waitForTimeout(400);
   const issues = [...await p.evaluate(probe), ...errs];
-  const tag = `${route.replace(/[^a-z0-9]+/gi, "_")}${hash ? "_" + hash : ""}-${w}-${theme}${standalone ? "-pwa" : ""}`;
+  const tag = `${route0.replace(/[^a-z0-9]+/gi, "_")}${hash ? "_" + hash : ""}-${w}-${theme}${standalone ? "-pwa" : ""}${lang ? "-" + lang : ""}`;
   if (SHOT.has(w) || standalone || issues.length) await p.screenshot({ path: OUT + tag + ".png", fullPage: !standalone });
   if (issues.length) found.push({ tag, issues });
   await ctx.close();
@@ -57,6 +58,8 @@ async function run(path, w, theme, standalone = false) {
 if (ONLY !== "popups") {
   for (const path of ROUTES) for (const w of WIDTHS) for (const t of ["dark", "light"]) await run(path, w, t);
   for (const path of ["/app?demo=1", "/app?demo=1#pass", "/app"]) for (const t of ["dark", "light"]) await run(path, 390, t, true);
+  // Translated pages: Arabic (right-to-left) and Vietnamese (long words) must not overflow or break either.
+  for (const lang of ["ar", "vi"]) for (const path of ROUTES.filter((r) => !r.includes("#") && r !== "/no-such-page")) for (const w of [320, 390, 768, 1280, 1440]) await run(path, w, "dark", false, lang);
 }
 // Every popup must close on a phone: visible ✕ inside the screen, then backdrop, then the Back button.
 async function popups() {
@@ -87,7 +90,7 @@ async function popups() {
 }
 await popups();
 await b.close();
-const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app`, "",
+const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app + Arabic and Vietnamese at 5 widths`, "",
   found.length ? found.map((f) => `- **${f.tag}**\n${f.issues.map((i) => `  - ${i}`).join("\n")}`).join("\n") : "No issues found."].join("\n");
 writeFileSync(OUT + "report.md", md + "\n");
 console.log(md.split("\n").slice(0, 80).join("\n"));
