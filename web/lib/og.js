@@ -14,8 +14,8 @@ export const GRID = "linear-gradient(#ffffff0d 1px, transparent 1px), linear-gra
 // Social cards in the website's own fonts (Space Grotesk headlines, Inter body, Silkscreen wordmark), 1200x630.
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-export const font = (f) => readFile(fileURLToPath(new URL(`./fonts/${f}`, import.meta.url)));
+import { join } from "node:path";
+export const font = (f) => readFile(join(process.cwd(), "lib/fonts", f)); // cwd = web/ at build and on Vercel (fonts traced in next.config)
 export const OG_SIZE = { width: 1200, height: 630 };
 
 export async function ogCard({ lines, lime, sub, tag }, size = OG_SIZE) {

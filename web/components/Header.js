@@ -10,6 +10,7 @@ export default function Header({ solid = false }) {
           <Link href="/#how">How it works</Link>
           <Link href="/app">Quests</Link>
           <Link href="/#explorer">Explorer</Link>
+          <Link href="/demo">Demo</Link>
           <Link href="/judges">For judges</Link>
           <Link href="/agents">For agents</Link>
         </nav>

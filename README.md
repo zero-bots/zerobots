@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://zerobots.network"><b>Launch app</b></a> ·
+  <a href="https://zerobots.network/demo"><b>Watch demo</b></a> ·
   <a href="#-for-developers"><b>Integrate HumanScore</b></a> ·
   <a href="docs/PERMISSIONS.md"><b>Permissions</b></a> ·
   <a href="https://t.me/zerobots_chat"><b>Community</b></a>
@@ -48,7 +49,7 @@ Airdrops and quests on BNB Chain are farmed by bots and sybil wallets. Real user
 
 > Points and badges are not tokens and have no cash value.
 
-**Try it:** judge demo (no wallet) [`/app?demo=1`](https://zerobots.network/app?demo=1) · [`/judges`](https://zerobots.network/judges) (live on-chain numbers, verifiable HumanScore rules) · [`/agents`](https://zerobots.network/agents) (skill, API, embed).
+**Try it:** [64-second demo video](https://zerobots.network/demo) · judge demo (no wallet) [`/app?demo=1`](https://zerobots.network/app?demo=1) · [`/judges`](https://zerobots.network/judges) (live on-chain numbers, verifiable HumanScore rules) · [`/agents`](https://zerobots.network/agents) (skill, API, embed).
 
 ### Live quests (QuestRegistry, BNB Chain mainnet)
 

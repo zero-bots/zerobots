@@ -38,7 +38,7 @@ export default async function Judges() {
 
         <h2 className="h2">Try it in 3 steps</h2>
         <div className="steps">
-          <article className="step"><h3><span className="n">01</span>Open the demo</h3><p>No wallet needed: <a className="l" href="/app?demo=1">zerobots.network/app?demo=1</a> shows a real mainnet wallet, read-only.</p></article>
+          <article className="step"><h3><span className="n">01</span>Open the demo</h3><p><a className="l" href="/demo">Watch the 64-second video</a>, or with no wallet open <a className="l" href="/app?demo=1">zerobots.network/app?demo=1</a> shows a real mainnet wallet, read-only.</p></article>
           <article className="step"><h3><span className="n">02</span>Play with an Agent ID wallet</h3><p>Paste your Agentic Wallet address on <a className="l" href="/app">/app</a>, press Today&apos;s combo, paste the message into Binance AI Pro and approve each step.</p></article>
           <article className="step"><h3><span className="n">03</span>Let an agent do it</h3><p>Tell any agent: “Read https://zerobots.network/skill.md and do my ZeroBots daily for 0x…”. See <a className="l" href="/agents">/agents</a>.</p></article>
         </div>
@@ -78,7 +78,8 @@ export default async function Judges() {
 
         <h2 className="h2">Links</h2>
         <div className="links">
-          <a className="btn sm" href="/app?demo=1">Live demo</a>
+          <a className="btn sm" href="/demo">Watch the 64 s demo</a>
+          <a className="btn sm ghost" href="/app?demo=1">Live demo</a>
           <a className="btn sm ghost" href={GH}>Source code (MIT)</a>
           <a className="btn sm ghost" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>Permissions</a>
           <a className="btn sm ghost" href="/agents">For agents</a>
