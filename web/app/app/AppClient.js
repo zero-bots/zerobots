@@ -5,7 +5,7 @@ import Robot from "../../components/Robot";
 import { connect, sendTx, aiPrompt, short, getProvider } from "../../lib/wallet";
 import "./mobile.css";
 
-const api = (p, opt) => fetch(p, opt).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "request failed"); return j; });
+const api = (p, opt) => fetch(p, opt).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "BNB Chain is busy. Try again in a moment."); return j; });
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D", "#9CE36B", "#5FD3E6"];
 const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
@@ -84,7 +84,7 @@ export default function AppClient() {
     const eth = getProvider();
     if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); if (!q) setAddr(a[0]); } }).catch(() => {});
   }, []);
-  useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch((e) => say(e.message, true)); } }, [addr, load]);
+  useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
   useEffect(() => () => clearInterval(poll.current), []);
 
   const isMe = account && addr && account.toLowerCase() === addr.toLowerCase();
