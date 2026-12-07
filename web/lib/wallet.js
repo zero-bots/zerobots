@@ -1,11 +1,24 @@
 "use client";
 // Minimal injected-wallet helper (Binance Wallet in-app browser, MetaMask, ...). No QR, no sessions on our server.
+// EIP-6963: every installed wallet announces itself, so we use the one the user picked instead of whoever grabbed window.ethereum.
+const announced = new Map();
+if (typeof window !== "undefined") {
+  addEventListener("eip6963:announceProvider", (e) => announced.set(e.detail.info.rdns, e.detail));
+  dispatchEvent(new Event("eip6963:requestProvider"));
+}
+export const walletList = () => [...announced.values()].map((d) => d.info); // [{ rdns, name, icon }]
+export const chosenWallet = () => (typeof window === "undefined" ? null : localStorage.getItem("zb.wallet"));
+
 export function getProvider() {
   if (typeof window === "undefined") return null;
-  return window.ethereum || window.binancew3w?.ethereum || null;
+  const pick = chosenWallet();
+  if (pick && announced.get(pick)) return announced.get(pick).provider;
+  const bn = [...announced.values()].find((d) => /binance/i.test(d.info.rdns));
+  return bn?.provider || window.binancew3w?.ethereum || (announced.size === 1 ? [...announced.values()][0].provider : null) || window.ethereum || null;
 }
 
-export async function connect() {
+export async function connect(rdns) {
+  if (rdns) localStorage.setItem("zb.wallet", rdns);
   const eth = getProvider();
   if (!eth) throw new Error("No wallet found. Open zerobots.network inside the Binance Wallet app browser, or use the AI option.");
   const [account] = await eth.request({ method: "eth_requestAccounts" });

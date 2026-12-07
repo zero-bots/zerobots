@@ -5,7 +5,7 @@ import Robot from "../../components/Robot";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
 import { partnerByTarget } from "../../lib/partners";
-import { connect, sendTx, aiPrompt, short, getProvider } from "../../lib/wallet";
+import { connect, sendTx, aiPrompt, short, getProvider, walletList, chosenWallet } from "../../lib/wallet";
 import "./mobile.css";
 
 const api = (p, opt) => fetch(p, opt).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "BNB Chain is busy. Try again in a moment."); return j; });
@@ -91,6 +91,8 @@ export default function AppClient({ stats }) {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
   const [noWallet, setNoWallet] = useState(false);
+  const [picker, setPicker] = useState(null);
+  const onConnectRef = useRef(null);
   const [found, setFound] = useState({});
   const [reply, setReply] = useState("");
   const poll = useRef(null);
@@ -111,7 +113,11 @@ export default function AppClient({ stats }) {
     const q = p.get("address") || (p.get("demo") ? DEMO : "") || localStorage.getItem("zb.addr") || "";
     if (/^0x[0-9a-fA-F]{40}$/.test(q)) setAddr(q);
     const eth = getProvider();
-    if (p.get("connect")) { if (eth) connect().then((a) => { setAccount(a); setAddr(a); }).catch((e) => say(e.message, true)); else setNoWallet(true); }
+    // ?connect=1 (landing "Connect wallet"): only when nobody is signed in on this device; never a popup for a remembered address.
+    if (p.get("connect")) {
+      p.delete("connect"); history.replaceState(null, "", location.pathname + (p.toString() ? `?${p}` : "") + location.hash);
+      if (!q) setTimeout(() => onConnectRef.current(), 200); // give EIP-6963 wallets a moment to announce
+    }
     if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); if (!q) setAddr(a[0]); } }).catch(() => {});
   }, []);
   useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
@@ -222,9 +228,12 @@ export default function AppClient({ stats }) {
     catch { say("Copy failed. Long-press the text to copy it.", true); }
   }
 
-  async function onConnect() {
-    if (!getProvider()) { setSheet(null); setNoWallet(true); return; }
-    try { const a = await connect(); setAccount(a); setAddr(a); } catch (e) { say(e.message, true); }
+  async function onConnect(rdns) {
+    const list = walletList();
+    if (!rdns && list.length > 1 && !chosenWallet()) { setSheet(null); setPicker(list); return; } // several wallets installed: let the user pick
+    setPicker(null);
+    if (!rdns && !getProvider()) { setSheet(null); setNoWallet(true); return; }
+    try { const a = await connect(rdns); setAccount(a); setAddr(a); } catch (e) { say(e.message, true); }
   }
 
   const Toast = toast && <div className={`toast ${toast.err ? "err" : ""}`} role="status">{toast.msg}</div>;
@@ -236,6 +245,18 @@ export default function AppClient({ stats }) {
       <button className="btn sm ghost" disabled={busy || !reply.trim()} onClick={verifyReply}>{busy ? "Checking…" : "Verify all"}</button>
     </div>);
 
+  onConnectRef.current = onConnect;
+  const Picker = picker && (<>
+    <div className="scrim" onClick={() => setPicker(null)} />
+    <div className="sheet">
+      <span className="grab" />
+      <h3>Choose a wallet</h3>
+      <p className="mute s">You have more than one wallet installed. We remember your choice on this device.</p>
+      {picker.map((w) => (
+        <button key={w.rdns} className="opt" onClick={() => onConnect(w.rdns)}>
+          <img src={w.icon} alt="" width="32" height="32" style={{ borderRadius: 8 }} /><span className="f"><b>{w.name}</b></span>
+        </button>))}
+    </div></>);
   const NoWallet = noWallet && (<>
     <div className="scrim" onClick={() => setNoWallet(false)} />
     <div className="sheet">
@@ -279,7 +300,7 @@ export default function AppClient({ stats }) {
           <div className="card in" style={{ animationDelay: ".12s" }}>
             <b>Use a wallet that opens websites</b>
             <p className="mute s" style={{ marginTop: 4 }}>MetaMask or the Binance Wallet app browser.</p>
-            <button className="btn ghost sm" onClick={onConnect}>Connect wallet</button>
+            <button className="btn ghost sm" onClick={() => onConnect()}>Connect wallet</button>
           </div>
           <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer", padding: 12, minHeight: 44 }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
           <div className="faq in" style={{ animationDelay: ".18s" }}>
@@ -288,7 +309,7 @@ export default function AppClient({ stats }) {
           <p className="dim xs c"><a href="https://x.com/zero_bots" target="_blank" rel="noreferrer">X @zero_bots</a> · <a href="https://t.me/zerobots_news" target="_blank" rel="noreferrer">Telegram</a> · <a href="https://t.me/zerobots_chat" target="_blank" rel="noreferrer">Chat</a></p>
           <p className="dim xs c" style={{ maxWidth: 520, margin: "0 auto", opacity: .8 }}>{ALL}</p>
         </div>
-      </div>{NoWallet}{Toast}</div>
+      </div>{NoWallet}{Picker}{Toast}</div>
     );
   }
 
@@ -488,6 +509,6 @@ export default function AppClient({ stats }) {
     <div className="zm"><div className="col withnav">
       <div className="main">{body}</div>
       {<Tabs tab={camp ? "quests" : tab} go={(k) => { setQuest(null); setTab(k); window.scrollTo(0, 0); }} />}
-    </div>{Sheet}{NoWallet}{Toast}</div>
+    </div>{Sheet}{NoWallet}{Picker}{Toast}</div>
   );
 }

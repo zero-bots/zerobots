@@ -10,3 +10,31 @@ export function RobotSvg({ height }) {
   );
 }
 export const GRID = "linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px)";
+
+// Social cards in the website's own fonts (Space Grotesk headlines, Inter body, Silkscreen wordmark), 1200x630.
+import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+const font = (f) => readFile(fileURLToPath(new URL(`./fonts/${f}`, import.meta.url)));
+export const OG_SIZE = { width: 1200, height: 630 };
+
+export async function ogCard({ lines, lime, sub, tag }, size = OG_SIZE) {
+  const [sg, inter, silk] = await Promise.all([font("SpaceGrotesk-Bold.ttf"), font("Inter-Medium.ttf"), font("Silkscreen-Bold.ttf")]);
+  const k = size.width / 1200;
+  return new ImageResponse(
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: `${70 * k}px ${84 * k}px`, color: "#F2F4F7", fontFamily: "Inter",
+      backgroundColor: "#0A0C0F", backgroundImage: `radial-gradient(700px 480px at 82% 18%, #c6ff3d33, transparent), radial-gradient(500px 400px at 5% 95%, #c6ff3d14, transparent), ${GRID}`, backgroundSize: "100% 100%, 100% 100%, 56px 56px, 56px 56px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 18 * k }}>
+        <RobotSvg height={54 * k} />
+        <div style={{ fontFamily: "Silkscreen", fontSize: 34 * k, letterSpacing: 4 * k }}>ZEROBOTS</div>
+        {tag && <div style={{ marginLeft: "auto", fontSize: 22 * k, color: "#C6FF3D", border: "1px solid #3a4a1c", borderRadius: 99, padding: `${8 * k}px ${20 * k}px`, background: "#141c0d" }}>{tag}</div>}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", fontFamily: "Space Grotesk", fontSize: 92 * k, lineHeight: 1.02, letterSpacing: -2.5 * k }}>
+        {lines.map((l) => <div key={l}>{l}</div>)}
+        {lime && <div style={{ color: "#C6FF3D" }}>{lime}</div>}
+      </div>
+      <div style={{ display: "flex", fontSize: 28 * k, color: "#9AA3B0" }}>{sub}</div>
+    </div>,
+    { ...size, fonts: [{ name: "Space Grotesk", data: sg, weight: 700 }, { name: "Inter", data: inter, weight: 500 }, { name: "Silkscreen", data: silk, weight: 700 }] },
+  );
+}
