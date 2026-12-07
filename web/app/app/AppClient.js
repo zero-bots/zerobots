@@ -51,7 +51,7 @@ const comboMessage = (steps) => [
   ...steps.map((s, i) => `${i + 1}) ${s.summary}\n   To: ${s.to}\n   Data: ${s.data}`), ``,
   `Guide: https://zerobots.network/skill.md`].join("\n");
 
-function Tabs({ tab, go }) {
+function Tabs({ tab, go, addr, me, logout }) {
   return (
     <nav className="tabs">
       <div className="sidebrand"><Brand size={28} /><Link href="/" className="homelink">← Home</Link></div>
@@ -61,20 +61,28 @@ function Tabs({ tab, go }) {
           {k[0].toUpperCase() + k.slice(1)}
         </button>
       ))}
+      {addr && <div className="sideuser"><span className="sdot" /><div><b>{short(addr)}</b><span>{me?.hasAgentId ? "Agent ID ✓" : "No Agent ID"} · {me?.points ?? 0} pts</span></div><button onClick={logout}>Log out</button></div>}
     </nav>
   );
 }
 
+// Mon..Sun of the current UTC week; lit days are the current streak (ending today, or yesterday if not checked in yet).
 function Week({ streak, today }) {
-  const days = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 864e5);
-    const label = "SMTWTFS"[d.getUTCDay()];
-    const back = today ? i : i - 1; // streak runs up to today (if checked in) or yesterday
-    const on = back >= 0 && back < streak;
-    days.push(<span key={i} className={on ? "on" : i === 0 && !today ? "today" : ""}>{label}</span>);
-  }
-  return <div className="days">{days}</div>;
+  const now = new Date(), dow = (now.getUTCDay() + 6) % 7; // 0 = Monday
+  return <div className="days">{"MTWTFSS".split("").map((label, i) => {
+    const back = dow - i; // days before today
+    const run = today ? back : back - 1;
+    const on = back >= 0 && run >= 0 && run < streak;
+    return <span key={i} className={`${on ? "on" : ""}${i === dow ? " today" : ""}`} title={i === dow ? "Today" : undefined}>{label}</span>;
+  })}</div>;
+}
+
+// Quest icon: real partner logo tile when the quest points at a partner app, otherwise one of our 3D objects.
+function QuestIcon({ c, size = 48 }) {
+  const pt = c.tasks.map((t) => partnerByTarget(t.target)).find(Boolean);
+  if (pt && !/Explorer/.test(c.name)) return <Tile p={pt} size={size} />;
+  const img = /Explorer/.test(c.name) ? "medal" : /Genesis/.test(c.name) ? "robot" : "shield";
+  return <span className="ico3d" style={{ width: size, height: size }}><img src={`/3d/${img}.webp`} alt="" width={size} height={size} /></span>;
 }
 
 export default function AppClient({ stats }) {
@@ -313,7 +321,9 @@ export default function AppClient({ stats }) {
     );
   }
 
-  if (!me) return <div className="zm"><div className="col"><div className="scroll" style={{ paddingTop: 80 }}><div className="wait"><span className="spin" />Reading BNB Chain…</div></div></div>{Toast}</div>;
+  if (!me) return <div className="zm"><div className="col withnav"><div className="main"><div className="scroll" style={{ paddingTop: 24 }} aria-busy="true">
+    <div className="skel" style={{ height: 150 }} /><div className="skel half" style={{ height: 150 }} /><div className="skel" style={{ height: 120 }} />
+    <div className="wait"><span className="spin" />Reading BNB Chain…</div></div></div></div>{Toast}</div>;
 
   if (done) {
     return (
@@ -363,6 +373,7 @@ export default function AppClient({ stats }) {
     );
   }
 
+  const logout = () => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); };
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
   const proofTasks = allTasks.filter((t) => t.needsProof);
@@ -407,12 +418,16 @@ export default function AppClient({ stats }) {
     </div>
   ); };
 
-  const questRow = (c, i, right) => {
-    const n = c.tasks.filter((t) => t.done).length;
-    return (<button key={c.id} className="li in" style={{ animationDelay: `${0.05 * i}s` }} onClick={() => setQuest(c.id)}>
-      <span className="ico" style={{ background: COLORS[c.id % COLORS.length] }}>{initials(c.name)}</span>
-      <span className="f"><b>{c.name}</b><span className="bar" style={{ display: "block" }}><i style={{ width: `${(100 * n) / Math.max(1, c.tasks.length)}%` }} /></span><span className="dim xs">{n} of {c.tasks.length} done{c.badgeClaimed ? " · badge ✓" : ""}</span></span>
-      {right}</button>);
+  const questCard = (c, i) => {
+    const n = c.tasks.filter((t) => t.done).length, total = c.tasks.length;
+    const pts = c.tasks.reduce((x, t) => x + Number(t.points), 0);
+    const st = c.badgeClaimed || (total && n === total) ? ["Done", "done"] : n ? ["In progress", "prog"] : ["New", "new"];
+    return (<button key={c.id} className="qcard in" style={{ animationDelay: `${0.04 * i}s` }} onClick={() => { setQuest(c.id); window.scrollTo(0, 0); }}>
+      <span className="qtop"><QuestIcon c={c} /><span className={`st ${st[1]}`}>{st[0]}</span></span>
+      <b>{c.name}</b>
+      <span className="dim xs">{total} task{total === 1 ? "" : "s"} · +{pts} points{c.badgeClaimed ? " · badge ✓" : ""}</span>
+      <span className="bar" style={{ display: "block" }}><i style={{ width: `${(100 * n) / Math.max(1, total)}%` }} /></span>
+    </button>);
   };
 
   let body;
@@ -422,7 +437,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="nav"><button className="back" onClick={() => setQuest(null)}>←</button><span>Quest</span><span /></div>
       <div className="scroll">
-        <div className="qh in"><span className="ico lg" style={{ background: "var(--lime)" }}>{initials(camp.name)}</span><div><div className="dim xs">ZeroBots quest</div><h2>{camp.name}</h2></div></div>
+        <div className="qh in"><QuestIcon c={camp} size={64} /><div><div className="dim xs">ZeroBots quest</div><h2>{camp.name}</h2></div></div>
         <div className="chips in"><span className="ch l">+{pts} points</span><span className="ch">Badge: {camp.name}</span><span className="ch">{n}/{camp.tasks.length} done</span></div>
         <div className="card in"><b>How it works</b>
           <div className="step"><i>1</i><div><b className="s">Do the task</b><div className="dim xs">From the wallet that holds your Agent ID.</div></div></div>
@@ -437,35 +452,37 @@ export default function AppClient({ stats }) {
   } else if (tab === "home") {
     const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
-      <div className="hd"><Link href="/" style={{ display: "flex" }}><Robot size={30} /></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">Signed in as {short(addr)} on this device</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
-        <button className="avatar" onClick={() => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); }}>Log out</button></div>
+      <div className="hd"><Link href="/" style={{ display: "flex" }}><Robot size={30} /></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">Signed in · remembered on this device</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
+        <button className="avatar" onClick={logout}>Log out</button></div>
       <div className="scroll">
-        <div className="card hero in half"><Ring value={me.score} /><div><div className="dim xs">HumanScore</div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><span className="up">{me.points} points</span></div></div>
+        <div className="card hero in half scorecard"><Ring value={me.score} /><div><div className="dim xs">HumanScore · out of 100</div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><div className="row" style={{ gap: 6, justifyContent: "flex-start", flexWrap: "wrap" }}><span className="up">{me.points} points</span>{me.checkIn.longestStreak > 0 && <span className="up">best streak {me.checkIn.longestStreak}</span>}</div></div></div>
         {!me.hasAgentId && <div className="note in">This wallet has no Binance Agent ID, so it can’t play. Your Agent ID is in your Binance Agentic Wallet: tap Log out and paste that address.</div>}
         {me.hasAgentId && !me.hasPass && (
           <div className="card in"><b>Get your Human Pass</b><p className="mute s" style={{ marginTop: 4 }}>Free, soulbound, one per Agent ID. It unlocks check-ins and quests.</p>
             <button className="btn sm" onClick={() => openAction("mint", {}, "Mint your Human Pass")}>Mint Human Pass</button><p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
         {me.hasPass && (
-          <div className="card in half"><div className="row"><b>Daily check-in</b><span className="l xs" style={{ fontWeight: 700 }}>{me.checkIn.currentStreak}-day streak</span></div>
+          <div className="card in half"><div className="row"><b>Daily check-in</b><span className="l xs" style={{ fontWeight: 700 }}>{me.checkIn.currentStreak ? `${me.checkIn.currentStreak}-day streak` : "Start your streak"}</span></div>
             <Week streak={me.checkIn.currentStreak} today={me.checkIn.checkedInToday} />
             <button className="btn" disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
             <p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
         {me.hasAgentId && (
-          <div className="card in" style={{ background: "linear-gradient(135deg,#141c0d,#0E1116 70%)", borderColor: "#2a3a17" }}>
-            <div className="row" style={{ alignItems: "flex-start" }}><div><b style={{ fontSize: 17 }}>Today&apos;s combo</b>
-              <p className="mute s" style={{ marginTop: 4 }}>Everything you can do today in one message: check-in, ready claims and found partner tasks. One copy, one paste, then approve each step.</p></div><span className="oi">⚡</span></div>
-            <button className="btn sm" disabled={busy} onClick={openCombo}>{busy ? "Preparing…" : "Build my combo message"}</button>
+          <div className="card in combo">
+            <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
+            <span className="kick">Recommended · fastest way</span>
+            <b className="ct">Today&apos;s combo</b>
+            <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Everything you can do today in one message: check-in, ready claims and partner tasks we found. Copy once, paste in Binance AI Pro, approve each step.</p>
+            <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Preparing…" : "Build my combo message"}</button>
           </div>)}
         {open.length > 0 && <div className="sec">Keep going</div>}
-        {open.map((c, i) => questRow(c, i, <span className="pill">Go</span>))}
+        <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
       </div>
     </>);
   } else if (tab === "quests") {
     body = (<>
       <div className="nav"><Link href="/" className="navlogo" aria-label="ZeroBots home"><Robot size={22} /></Link><span>Quests</span><span /></div>
       <div className="scroll">
-        {quests.length === 0 && <p className="mute c">No live quests yet.</p>}
-        {quests.map((c, i) => questRow(c, i, c.badgeClaimed ? <span className="ok">✓</span> : <span className="pill">Open</span>))}
+        {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as partner apps join.</span></div>}
+        <div className="qgrid">{quests.map((c, i) => questCard(c, i))}</div>
       </div>
     </>);
   } else if (tab === "explorer") {
@@ -498,8 +515,8 @@ export default function AppClient({ stats }) {
           <div className="sl"><span>Apps explored</span><b>+{b.dapps || 0}</b></div>
           <div className="sl"><span>Check-in days</span><b>+{b.days || 0}</b></div></div>
         <div className="sec">Badges</div>
-        {badges.length === 0 ? <p className="dim s" style={{ margin: "0 4px" }}>Finish a quest to collect your first badge.</p> :
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{badges.map((c) => <div key={c.id} className="card c" style={{ padding: 10 }}><span className="ico" style={{ margin: "0 auto", background: "var(--lime)" }}>{initials(c.name)}</span><div className="xs mute" style={{ marginTop: 6 }}>{c.name}</div></div>)}</div>}
+        {badges.length === 0 ? <div className="empty"><img src="/3d/medal.webp" alt="" width="88" height="88" /><b>No badges yet</b><span className="dim s">Finish a quest to collect your first badge.</span></div> :
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{badges.map((c) => <div key={c.id} className="card c" style={{ padding: 10 }}><span style={{ display: "flex", justifyContent: "center" }}><QuestIcon c={c} size={48} /></span><div className="xs mute" style={{ marginTop: 6 }}>{c.name}</div></div>)}</div>}
         <p className="dim xs c">{ALL}</p>
       </div>
     </>);
@@ -508,7 +525,7 @@ export default function AppClient({ stats }) {
   return (
     <div className="zm"><div className="col withnav">
       <div className="main">{body}</div>
-      {<Tabs tab={camp ? "quests" : tab} go={(k) => { setQuest(null); setTab(k); window.scrollTo(0, 0); }} />}
+      {<Tabs tab={camp ? "quests" : tab} addr={addr} me={me} logout={logout} go={(k) => { setQuest(null); setTab(k); window.scrollTo(0, 0); }} />}
     </div>{Sheet}{NoWallet}{Picker}{Toast}</div>
   );
 }
