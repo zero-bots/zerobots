@@ -263,7 +263,14 @@
 .zm .ibanner .btn svg{display:none}
 .zm .ibanner .ix{background:none;border:0;color:var(--dim);font-size:14px;width:32px;height:40px;cursor:pointer;flex:none}
 /* inside the installed app: keep clear of the iPhone status bar and home indicator */
-@media(display-mode:standalone){.zm .main{padding-top:env(safe-area-inset-top)}.zm .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}}
+/* Home Screen app (iOS draws the status bar over the page: black-translucent) and notched phones: keep clear of it */
+.zm{box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.zm .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(display-mode:standalone){.zm .homelink{display:none}}
+html.pwa .zm .homelink{display:none}
+.pwa-note{display:none}
+html.pwa .pwa-note{display:block}
+@media(display-mode:standalone){.pwa-note{display:block}}
 /* Sign in with my AI (components/AiSignIn.js) */
 .zm .aisign .ais-hd{display:flex;align-items:center;gap:12px}
 .zm .aisign .ais-hd>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -366,3 +373,12 @@ html[data-theme=light] .zm .devchip b{color:#3D2C00!important}
 .execchip{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px dashed var(--line);border-radius:12px;padding:8px 8px 8px 12px;margin:0 0 12px;font-size:13px;color:var(--mute);text-align:left}
 .execchip b{color:var(--ink)}
 .execchip button{flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 12px Inter,sans-serif}
+/* shared Sheet: sticky header with grab + round ✕ (components/Sheet.js) */
+.zm .scrim{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.zm .sheet{max-height:calc(100dvh - env(safe-area-inset-top) - 12px);overflow-y:auto;overscroll-behavior:contain;transition:translate .25s cubic-bezier(.2,.8,.2,1)}
+.zm .sh-hd{position:sticky;top:-10px;z-index:2;margin:-10px -18px 6px;padding:10px 12px 0;background:inherit;border-radius:inherit;touch-action:none;display:flex;justify-content:center;min-height:44px}
+.zm .sh-hd .grab{margin:0 auto 10px}
+.zm .sh-x{position:absolute;right:10px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.zm .sh-x:active{transform:scale(.92)}.zm .sh-x:disabled{opacity:.35}
+@media(min-width:900px){.zm .sh-hd{margin:-22px -24px 0;padding:12px 12px 0}}
+.zm .pwa-note{font-size:14px;padding:12px 16px;color:var(--mute);margin:0}

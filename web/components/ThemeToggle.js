@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 // iPhone-style switch: moon = dark (default look), sun = light. First visit follows the device setting; a tap is remembered (zb.theme).
 // The <head> script in app/layout.js sets data-theme before paint, so there is no flash.
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("zb.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}`;
+export const THEME_SCRIPT = `try{var t=localStorage.getItem("zb.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("pwa")}catch(e){}`; // .pwa: opened from the Home Screen (iOS has navigator.standalone)
 
 export default function ThemeToggle({ className = "" }) {
   const [t, setT] = useState(null);

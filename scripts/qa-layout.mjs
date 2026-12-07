@@ -1,7 +1,8 @@
 // Layout QA for every page: node scripts/qa-layout.mjs [baseUrl]
 // Needs Playwright (PW=path or URL of playwright-core's index.mjs if it is not installed) and Chrome (CHROME=path).
 // Loops routes x widths x themes (+ an installed-app pass), and reports: sideways scroll (with the element that causes it),
-// cut-off text, overlapping fixed bars, broken images, failed requests and console errors. Writes
+// cut-off text, overlapping fixed bars, broken images, failed requests and console errors, and checks every popup closes
+// on a phone (✕, backdrop, Back button). Writes
 // docs/qa/round2/full-audit/report.md + screenshots. Exit code 1 when anything is found.
 import { mkdirSync, writeFileSync } from "node:fs";
 const { chromium } = await import(process.env.PW || "playwright-core");
@@ -11,6 +12,7 @@ const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const ROUTES = ["/", "/app", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/demo", "/judges", "/agents", "/contracts", "/create", `/u/${DEMO}`, "/no-such-page"];
 const WIDTHS = [320, 360, 390, 414, 768, 1024, 1280, 1440, 1920];
 const SHOT = new Set([390, 1440]);
+const ONLY = process.env.QA_ONLY; // "popups": skip the page loop
 mkdirSync(OUT, { recursive: true });
 
 // runs in the page: what is wrong with the layout right now
@@ -52,8 +54,38 @@ async function run(path, w, theme, standalone = false) {
   if (issues.length) found.push({ tag, issues });
   await ctx.close();
 }
-for (const path of ROUTES) for (const w of WIDTHS) for (const t of ["dark", "light"]) await run(path, w, t);
-for (const path of ["/app?demo=1", "/app?demo=1#pass", "/app"]) for (const t of ["dark", "light"]) await run(path, 390, t, true);
+if (ONLY !== "popups") {
+  for (const path of ROUTES) for (const w of WIDTHS) for (const t of ["dark", "light"]) await run(path, w, t);
+  for (const path of ["/app?demo=1", "/app?demo=1#pass", "/app"]) for (const t of ["dark", "light"]) await run(path, 390, t, true);
+}
+// Every popup must close on a phone: visible ✕ inside the screen, then backdrop, then the Back button.
+async function popups() {
+  const cases = [
+    ["site menu", "/", ".mmb", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
+    ["app menu", "/app?demo=1", ".menub", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
+    ["connect wallet", "/app?connect=1", null, ".zm .sheet", ".zm .sheet .sh-x", ".zm .scrim"],
+  ];
+  for (const [name, path, opener, open, x, scrim] of cases) for (const how of ["x", "backdrop", "back"]) {
+    const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    const fail = (m) => found.push({ tag: `popup ${name} (${how})`, issues: [m] });
+    try {
+      await p.goto(BASE + path, { waitUntil: "networkidle" }); await p.waitForTimeout(800);
+      if (opener) await p.click(opener);
+      await p.waitForSelector(open, { timeout: 5000 }); await p.waitForTimeout(400);
+      const r = await p.locator(x).boundingBox();
+      if (!r || r.y < 0 || r.y + r.height > 812 || r.x + r.width > 375 || r.width < 40) fail(`close button not fully on screen: ${JSON.stringify(r)}`);
+      if (how === "x") await p.click(x);
+      else if (how === "backdrop") await p.mouse.click(12, 40); // above any bottom sheet, left of any drawer
+      else await p.goBack();
+      await p.waitForTimeout(600);
+      if (await p.locator(open).count()) fail(`still open after closing by ${how}`);
+      if (how === "back" && !p.url().startsWith(BASE + path.split("#")[0].split("?")[0])) fail(`Back left the page: ${p.url()}`);
+    } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
+    await ctx.close();
+  }
+}
+await popups();
 await b.close();
 const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app`, "",
   found.length ? found.map((f) => `- **${f.tag}**\n${f.issues.map((i) => `  - ${i}`).join("\n")}`).join("\n") : "No issues found."].join("\n");

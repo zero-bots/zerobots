@@ -12,6 +12,8 @@ import { InstallButton, InstallBanner, useInstall, markAction } from "../../comp
 import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
 import WherePaste from "../../components/WherePaste";
+import Sheet from "../../components/Sheet";
+import Drawer from "../../components/Drawer";
 import { copy, selectText } from "../../lib/copy";
 import { stepsMessage } from "../../lib/contracts";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
@@ -323,21 +325,17 @@ export default function AppClient({ stats }) {
     </div>);
 
   onConnectRef.current = onConnect;
-  const Picker = picker && (<>
-    <div className="scrim" onClick={() => setPicker(null)} />
-    <div className="sheet">
-      <span className="grab" />
+  const Picker = picker && (
+    <Sheet onClose={() => setPicker(null)} label="Choose a wallet">
       <h3>Choose a wallet</h3>
       <p className="mute s">You have more than one wallet installed. We remember your choice on this device.</p>
       {picker.map((w) => (
         <button key={w.rdns} className="opt" onClick={() => onConnect(w.rdns)}>
           <img src={w.icon} alt="" width="32" height="32" style={{ borderRadius: 8 }} /><span className="f"><b>{w.name}</b></span>
         </button>))}
-    </div></>);
-  const NoWallet = noWallet && (<>
-    <div className="scrim" onClick={() => setNoWallet(false)} />
-    <div className="sheet">
-      <span className="grab" />
+    </Sheet>);
+  const NoWallet = noWallet && (
+    <Sheet onClose={() => setNoWallet(false)} label="No wallet in this browser">
       <h3>No wallet in this browser</h3>
       <p className="mute s">That is fine. Pick one way to play:</p>
       <button className="opt on" onClick={() => { setNoWallet(false); if (addr) { setAddr(""); setMe(null); } setTimeout(() => addrInput.current?.focus(), 150); }}>
@@ -346,8 +344,7 @@ export default function AppClient({ stats }) {
         <span className="oi">🦊</span><span className="f"><b>Install MetaMask</b><br /><span className="dim xs">A browser wallet. Your Agent ID must be in that wallet to play.</span></span></a>
       <div className="opt" style={{ cursor: "default" }}>
         <span className="oi">📱</span><span className="f"><b>Open in Binance Wallet app</b><br /><span className="dim xs">In the Binance app open Web3 Wallet, Discover, and enter zerobots.network/app.</span></span></div>
-    </div>
-  </>);
+    </Sheet>);
 
   if (!addr) {
     return (
@@ -365,6 +362,7 @@ export default function AppClient({ stats }) {
           </div>
         </div>
         <div className="scroll onb-r">
+          <p className="pwa-note card in">First time in the app? Sign in once: we&apos;ll remember you.</p>
           {phone ? <QrSignInCard primary onAddress={signInAddr} say={say} /> : <AiSignInCard onLink={signInLink} say={say} />}
           <details className="others in">
             <summary>Other ways to sign in</summary>
@@ -485,10 +483,8 @@ export default function AppClient({ stats }) {
   const badges = quests.filter((c) => c.badgeClaimed);
   const b = me.breakdown || {};
 
-  const Sheet = sheet && (<>
-    <div className="scrim" onClick={() => !busy && setSheet(null)} />
-    <div className="sheet">
-      <span className="grab" />
+  const ActionSheet = sheet && (
+    <Sheet onClose={() => setSheet(null)} locked={busy} label={sheet.title}>
       <h3>{sheet.title}</h3>
       <p className="mute s">Choose how you want to do it.</p>
       <button className={`opt ${sheet.mode === "ai" ? "on" : ""}`} onClick={() => setSheet({ ...sheet, mode: "ai" })}>
@@ -499,21 +495,16 @@ export default function AppClient({ stats }) {
       </button>
       <div className="pvc"><div><span>What happens</span><b>{sheet.title}</b></div><div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div></div>
       <button className="btn" style={{ marginTop: 14 }} disabled={busy} onClick={continueSheet}>{busy ? "Waiting for wallet…" : "Continue"}</button>
-    </div>
-  </>);
+    </Sheet>);
 
-  const Menu = menu && (<>
-    <div className="scrim" onClick={() => setMenu(false)} />
-    <div className="sheet menusheet" role="dialog" aria-label="Menu">
-      <span className="grab" />
-      <div className="msu"><span className="uav">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>
-      <Link className="mrow" href="/"><Robot size={18} /> ZeroBots home</Link>
-      <div className="mrow mtheme"><span>Light mode</span><ThemeToggle /></div>
-      <InstallButton className="mrow minst" />
-      <button className="mrow mout" onClick={() => { setMenu(false); logout(); }}><LogoutIcon /> Log out</button>
-      <Social className="msoc" size={20} />
-    </div>
-  </>);
+  const Menu = (
+    <Drawer open={menu} onClose={() => setMenu(false)} label="Menu"
+      top={<div className="msu"><span className="uav">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
+      foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><Social className="dr-soc" size={18} /></>}>
+      <Link className="dr-a" href="/" onClick={() => setMenu(false)}><span className="dr-i"><Robot size={18} /></span>ZeroBots home<span className="dr-chev" aria-hidden="true">›</span></Link>
+      <InstallButton className="dr-a dr-inst" />
+      <button type="button" className="dr-a dr-out" onClick={() => { setMenu(false); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button>
+    </Drawer>);
 
   const taskRow = (t, c) => { const pt = t.needsProof ? partnerByTarget(t.target) : null; return (
     <div key={`${c.id}-${t.id}`} className="li" style={{ cursor: "default", flexWrap: "wrap" }}>
@@ -662,6 +653,6 @@ export default function AppClient({ stats }) {
     <div className="zm"><div className="col withnav">
       <div className="main">{body}</div>
       {<Tabs tab={camp ? "quests" : tab} addr={addr} me={me} logout={logout} go={(k) => { setQuest(null); setTab(k); window.scrollTo(0, 0); }} />}
-    </div>{Sheet}{Menu}{ShareSheet}{NoWallet}{Picker}{Toast}</div>
+    </div>{ActionSheet}{Menu}{ShareSheet}{NoWallet}{Picker}{Toast}</div>
   );
 }

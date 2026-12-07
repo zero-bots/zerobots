@@ -3,7 +3,7 @@
 .ia-card{position:relative;width:min(420px,100%);background:#11151B;border:1px solid #232A34;border-radius:26px;padding:24px 18px 20px;display:flex;flex-direction:column;gap:12px;color:#F2F4F7;font-family:Inter,system-ui,sans-serif;box-shadow:0 30px 80px #000a;animation:ia-in .25s ease-out}
 @keyframes ia-in{from{opacity:0;transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){.ia-card{animation:none}}
-.ia-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid #232A34;background:#0B0E11;color:#8B94A1;font-size:14px;cursor:pointer}
+.ia-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid #232A34;background:#0B0E11;color:#8B94A1;font-size:14px;cursor:pointer}
 .ia-x:hover{color:#F2F4F7}
 .ia-x:focus-visible,.ia-copy:focus-visible{outline:2px solid #C6FF3D;outline-offset:2px}
 .ia-title{font:700 22px/1.2 'Space Grotesk',sans-serif;text-align:center;padding:0 36px}

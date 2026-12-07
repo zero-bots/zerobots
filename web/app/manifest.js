@@ -5,7 +5,7 @@ export default function manifest() {
     name: "ZeroBots",
     short_name: "ZeroBots",
     description: "Anti-bot quests on BNB Chain for Binance Agent ID holders. Check in, do quests, collect badges.",
-    start_url: "/app",
+    start_url: "/app?source=pwa",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

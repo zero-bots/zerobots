@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { copy as copyClip } from "../lib/copy";
+import { useOverlay } from "../lib/overlay";
 import { SOCIAL } from "./Social";
 import "./shareScreen.css";
 
@@ -36,11 +37,7 @@ export default function ShareScreen({ s, onClose, onPlay, onPass }) {
       copy();
     } catch {}
   };
-  useEffect(() => {
-    const k = (e) => { if (e.key === "Escape") (more ? setMore(false) : onClose()); };
-    addEventListener("keydown", k); document.body.style.overflow = "hidden";
-    return () => { removeEventListener("keydown", k); document.body.style.overflow = ""; };
-  }, [more, onClose]);
+  useOverlay(true, () => (more ? setMore(false) : onClose())); // Esc, Back button, scroll lock
   return (
     <div className="ss" role="dialog" aria-modal="true" aria-label="Share your ZeroBots card">
       <button type="button" className="ss-x" aria-label="Close" onClick={onClose}>✕</button>

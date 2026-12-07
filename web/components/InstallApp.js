@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { copy } from "../lib/copy";
+import { useOverlay } from "../lib/overlay";
 import "./installApp.css";
 
 // "Install app" for the ZeroBots PWA.
@@ -158,7 +159,7 @@ function Step({ n, children, art }) {
 
 export function InstallGuide({ kind, onClose }) {
   const [copied, setCopied] = useState(false);
-  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
+  useOverlay(true, onClose); // Esc, Back button, scroll lock
   const link = "https://zerobots.network/app";
   return (
     <div className="ia-bg" onClick={(e) => e.target === e.currentTarget && onClose()}>
