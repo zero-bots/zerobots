@@ -18,3 +18,8 @@ Points and badges are not tokens and have no cash value.
 ## For developers
 - [Integrate HumanScore](https://github.com/zero-bots/zerobots/blob/main/docs/INTEGRATE.md)
 - [Source code (MIT)](https://github.com/zero-bots/zerobots)
+
+## Community
+- [X @zero_bots](https://x.com/zero_bots)
+- [Telegram channel](https://t.me/zerobots_news)
+- [Telegram group](https://t.me/zerobots_chat)

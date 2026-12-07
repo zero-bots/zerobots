@@ -185,6 +185,7 @@ export default function AppClient() {
             <button className="btn ghost sm" onClick={onConnect}>Connect wallet</button>
           </div>
           <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer" }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
+          <p className="dim xs c"><a href="https://x.com/zero_bots" target="_blank" rel="noreferrer">X @zero_bots</a> · <a href="https://t.me/zerobots_news" target="_blank" rel="noreferrer">Telegram</a> · <a href="https://t.me/zerobots_chat" target="_blank" rel="noreferrer">Chat</a></p>
         </div>
       </div>{Toast}</div>
     );
@@ -208,7 +209,7 @@ export default function AppClient() {
       </div>
       <div className="dock">
         <button className="btn" onClick={() => { setDone(null); setTab("home"); setQuest(null); }}>Back to home</button>
-        <a className="btn ghost sm" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`I just proved I'm a real player on ZeroBots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`)}&url=${encodeURIComponent("https://zerobots.network")}`}>Share on X</a>
+        <a className="btn ghost sm" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`I just proved I'm a real player on @zero_bots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`)}&url=${encodeURIComponent("https://zerobots.network")}`}>Share on X</a>
       </div></div>{Toast}</div>
     );
   }
@@ -353,7 +354,7 @@ export default function AppClient() {
     </>);
   } else {
     body = (<>
-      <div className="nav"><span /><span>Human Pass</span><a className="l s" style={{ fontWeight: 600 }} target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`My HumanScore on ZeroBots is ${me.score}. One Agent ID, one player.`)}&url=${encodeURIComponent(`https://zerobots.network/app?address=${addr}`)}`}>Share</a></div>
+      <div className="nav"><span /><span>Human Pass</span><a className="l s" style={{ fontWeight: 600 }} target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.`)}&url=${encodeURIComponent(`https://zerobots.network/app?address=${addr}`)}`}>Share</a></div>
       <div className="scroll">
         <div className="passc in"><div className="row" style={{ alignItems: "flex-start" }}><div><div className="pl">HUMAN PASS{me.passId ? ` · #${String(me.passId).padStart(6, "0")}` : ""}</div><div className="pn">{short(addr)}</div><div className="dim xs">{me.hasPass ? "Soulbound · BNB Chain" : "Not minted yet"}</div></div><Ring value={me.score} size={86} stroke={8} font={24} /></div>
           <div className="ps"><div><b>{me.points}</b><span>Points</span></div><div><b>{me.checkIn.longestStreak}</b><span>Best streak</span></div><div><b>{badges.length}</b><span>Badges</span></div><div><b>{me.checkIn.totalDays}</b><span>Days</span></div></div></div>

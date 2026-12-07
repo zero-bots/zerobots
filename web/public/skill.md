@@ -44,3 +44,8 @@ Skip if `checkIn.checkedInToday` is true.
 
 ## 5. Report back
 After each execute, call `/api/human/{address}` again and tell the user their new streak, points and HumanScore.
+
+## Links
+- Site: https://zerobots.network
+- X: https://x.com/zero_bots
+- Telegram channel: https://t.me/zerobots_news · group: https://t.me/zerobots_chat

@@ -14,5 +14,6 @@
   },
   "safety": ["value is always 0", "no token approvals", "user approves every tx in the Binance app", "never asks for keys or seed phrases"],
   "disclaimer": "Points and badges are not tokens and have no cash value.",
-  "source": "https://github.com/zero-bots/zerobots"
+  "source": "https://github.com/zero-bots/zerobots",
+  "social": { "x": "https://x.com/zero_bots", "telegram": "https://t.me/zerobots_news", "chat": "https://t.me/zerobots_chat" }
 }
