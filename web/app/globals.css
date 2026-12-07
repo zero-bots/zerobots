@@ -297,3 +297,6 @@ html.i18n-wait body{opacity:0;animation:i18nshow 0s 1.5s forwards} /* first pain
 .lp-l button span{color:var(--lime)}
 @media(max-width:900px){#hd .hlp{display:none}}
 [dir=rtl] .code,[dir=rtl] .mono{direction:ltr;unicode-bidi:isolate}
+/* Translated labels are longer: free room in the desktop header so Connect wallet always fits */
+@media(min-width:901px) and (max-width:1600px){html:not([lang=en]) #hd .hsoc{display:none}html:not([lang=en]) #hd .hlp{margin-left:auto}html:not([lang=en]) header nav{gap:18px;margin-left:32px}}
+@media(min-width:901px) and (max-width:1280px){html:not([lang=en]) #hd .cta-l{display:none}html:not([lang=en]) #hd .cta-s{display:inline}html:not([lang=en]) header nav{gap:12px;margin-left:20px;font-size:13px}}

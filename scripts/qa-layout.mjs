@@ -27,7 +27,7 @@ const probe = () => {
   for (const e of document.querySelectorAll("button, a.btn, .pill, h1, h2, h3, b, .btn")) {
     const s = getComputedStyle(e); if (s.display === "none" || s.visibility === "hidden" || !e.offsetParent) continue;
     if (e.scrollWidth > e.clientWidth + 2 && s.overflow !== "visible" && s.textOverflow !== "ellipsis") out.push(`cut text: ${sel(e)} "${e.textContent.trim().slice(0, 30)}"`);
-    const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > iw + 1) && !e.closest("[aria-hidden=true], .mq, .mq-row")) out.push(`off screen: ${sel(e)} "${e.textContent.trim().slice(0, 30)}"`);
+    const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > iw + 1) && !e.closest("[aria-hidden=true], .mq, .mq-row, .tbl" /* .tbl scrolls sideways on purpose */)) out.push(`off screen: ${sel(e)} "${e.textContent.trim().slice(0, 30)}"`);
   }
   for (const i of document.images) if (i.complete && i.naturalWidth === 0 && i.getAttribute("src")) out.push(`broken image: ${i.getAttribute("src").slice(0, 60)}`);
   return [...new Set(out)].slice(0, 12);
