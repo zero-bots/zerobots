@@ -5,7 +5,7 @@ export default function Header({ solid = false }) {
   return (
     <header id="hd" className={solid ? "solid" : ""}>
       <div className="wrap">
-        <Link href="/" className="row" style={{ gap: 12 }}><Robot size={24} /><span className="brand" style={{ fontSize: 17 }}>ZEROBOTS</span></Link>
+        <Link href="/" className="row" style={{ gap: 12, alignItems: "center" }}><Robot size={32} /><span className="brand" style={{ fontSize: 20, letterSpacing: ".08em", lineHeight: 1 }}>ZEROBOTS</span></Link>
         <nav>
           <Link href="/#how">How it works</Link>
           <Link href="/app">Quests</Link>

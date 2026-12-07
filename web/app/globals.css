@@ -1,7 +1,7 @@
-:root{--bg:#000;--card:#0E1116;--line:#1E242D;--ink:#F2F4F7;--mute:#9AA3B0;--dim:#6F7885;--lime:#C6FF3D;--coral:#FF6B5A}
+:root{--bg:#0A0C0F;--card:#0E1116;--line:#1E242D;--ink:#F2F4F7;--mute:#9AA3B0;--dim:#6F7885;--lime:#C6FF3D;--coral:#FF6B5A}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,sans-serif;overflow-x:hidden}
+body{background:radial-gradient(900px 600px at 85% 10%,#c6ff3d1f,transparent 60%),radial-gradient(700px 500px at 10% 60%,#c6ff3d10,transparent 60%),linear-gradient(#ffffff08 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/56px 56px,#0A0C0F;background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,sans-serif;overflow-x:hidden}
 h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.03em;line-height:1.05}
 .mute{color:var(--mute)}.dim{color:var(--dim)}
 .brand{font-family:Silkscreen,monospace;font-weight:700;letter-spacing:.06em}
@@ -40,7 +40,8 @@ section{padding:110px 0}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:18px}.days span{height:34px;border-radius:9px;background:#1B2029;display:grid;place-items:center;font-size:11px;color:var(--dim);font-weight:600}.days span.on{background:var(--lime);color:#000}
 .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 14px 'Space Grotesk';color:#000}
 .eco{display:flex;justify-content:center;gap:26px;margin-top:48px}
-.eco div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#C9CED6}
+.ico.logo{background:#11151B;border:1px solid #2A313C;border-radius:12px}.ico.logo img{object-fit:contain;border-radius:6px}
+.eco a{text-decoration:none}.eco a,.eco div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#C9CED6}
 .eco i{width:6px;height:6px;border-radius:50%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
 .way{border-radius:24px;background:var(--card);border:1px solid var(--line);padding:30px;position:relative;overflow:hidden}
@@ -62,7 +63,7 @@ header nav a:hover{color:#fff}
 @media(max-width:900px){
  header nav{display:none}
  header .cta{opacity:1;transform:none;margin-left:auto}
- .hero{grid-template-columns:1fr;height:auto;padding-top:110px;gap:10px}
+ .hero{grid-template-columns:minmax(0,1fr);height:auto;padding-top:110px;gap:10px}
  .hero h1{font-size:44px}
  .stage{height:560px;transform:scale(.9);transform-origin:top center;width:420px;max-width:100%;margin:0 auto}
  .phone{left:50%;margin-left:-150px}

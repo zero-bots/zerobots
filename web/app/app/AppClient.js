@@ -159,7 +159,7 @@ export default function AppClient() {
   if (!addr) {
     return (
       <div className="zm"><div className="col">
-        <div className="hd"><Link href="/" className="row" style={{ gap: 10, textDecoration: "none" }}><Robot size={24} /><b style={{ fontFamily: "Silkscreen,monospace", letterSpacing: ".06em" }}>ZEROBOTS</b></Link></div>
+        <div className="hd"><Link href="/" className="row" style={{ gap: 12, alignItems: "center", textDecoration: "none" }}><Robot size={30} /><b style={{ fontFamily: "Silkscreen,monospace", fontSize: 20, letterSpacing: ".08em", lineHeight: 1 }}>ZEROBOTS</b></Link></div>
         <div className="scroll">
           <div className="card hero in" style={{ display: "block" }}>
             <h2 style={{ fontSize: 26 }}>Play with your AI</h2>
@@ -296,11 +296,11 @@ export default function AppClient() {
   } else if (tab === "home") {
     const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
-      <div className="hd"><Link href="/"><Robot size={26} /></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
-        <button className="avatar" onClick={() => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); }}>Change</button></div>
+      <div className="hd"><Link href="/" style={{ display: "flex" }}><Robot size={30} /></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
+        <button className="avatar" onClick={() => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); }}>Log out</button></div>
       <div className="scroll">
         <div className="card hero in"><Ring value={me.score} /><div><div className="dim xs">HumanScore</div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><span className="up">{me.points} points</span></div></div>
-        {!me.hasAgentId && <div className="note in">This wallet has no Binance Agent ID, so it can’t play. Your Agent ID is in your Binance Agentic Wallet: tap Change and paste that address.</div>}
+        {!me.hasAgentId && <div className="note in">This wallet has no Binance Agent ID, so it can’t play. Your Agent ID is in your Binance Agentic Wallet: tap Log out and paste that address.</div>}
         {me.hasAgentId && !me.hasPass && (
           <div className="card in"><b>Get your Human Pass</b><p className="mute s" style={{ marginTop: 4 }}>Free, soulbound, one per Agent ID. It unlocks check-ins and quests.</p>
             <button className="btn sm" onClick={() => openAction("mint", {}, "Mint your Human Pass")}>Mint Human Pass</button><p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}

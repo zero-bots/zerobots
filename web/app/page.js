@@ -7,11 +7,13 @@ import { getStats } from "../lib/stats";
 
 export const revalidate = 60;
 
+// Logos come from each project's own site (web/public/eco). Projects without a published logo are left out.
 const ECO = [
-  ["PS", "#5FD3E6", "PancakeSwap"], ["VN", "#F28C38", "Venus"], ["LH", "#F2C94C", "LORDHOLD"],
-  ["SH", "#6EA8FF", "Show of Hands"], ["PL", "#B57BFF", "Parley"], ["WK", "#2EC4B6", "Wicket"],
-  ["SK", "#FF5C8A", "Souk"], ["YS", "#FF8A3D", "Yellowslot"], ["AR", "#9CE36B", "AgentRank"],
+  ["pancakeswap.png", "PancakeSwap", "https://pancakeswap.finance"], ["venus.png", "Venus", "https://venus.io"],
+  ["spaceid.ico", "SPACE ID", "https://space.id"], ["showofhands.png", "Show of Hands", "https://showofhands-jushou.netlify.app"],
+  ["souk.svg", "Souk", "https://soukagent.xyz"], ["yellowslot.png", "Yellowslot", "https://yellowslot.pages.dev"],
 ];
+const Logo = ({ f, n, s = 46 }) => <span className="ico logo" style={{ width: s, height: s }}><img src={`/eco/${f}`} alt={n} width={s - 12} height={s - 12} loading="lazy" /></span>;
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 function Ring({ size, value, stroke, font }) {
@@ -60,12 +62,12 @@ export default async function Home() {
               <div className="days" style={{ marginTop: 10, gap: 4 }}>{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div>
             </div>
             <div className="pc" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <span className="ico" style={{ width: 36, height: 36, borderRadius: 10, fontSize: 12, background: "#6EA8FF" }}>PS</span>
+              <Logo f="pancakeswap.png" n="PancakeSwap" s={36} />
               <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Swap once</b><div className="tx">verified <b>on-chain</b></div></div>
               <span style={{ fontSize: 12, color: "var(--lime)", fontWeight: 700 }}>+50</span>
             </div>
             <div className="pc" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <span className="ico" style={{ width: 36, height: 36, borderRadius: 10, fontSize: 12, background: "var(--lime)" }}>EX</span>
+              <span className="ico logo" style={{ width: 36, height: 36 }}><Robot size={22} /></span>
               <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Hackathon Explorer</b><div className="dim" style={{ fontSize: 12 }}>Use 3 apps</div></div>
             </div>
           </div>
@@ -90,7 +92,7 @@ export default async function Home() {
             <div style={{ margin: "auto" }}><Ring size={170} value={60} stroke={14} font={44} /></div></div>
           <div className="bx tall sr" id="explorer" style={{ display: "flex", flexDirection: "column" }}><h3>Hackathon Explorer</h3><p>Try 3 apps other teams built for Agent ID holders and earn the Explorer badge.</p>
             <div style={{ margin: "auto", display: "grid", gridTemplateColumns: "repeat(3,52px)", gap: 12 }}>
-              {ECO.map(([k, c]) => <span key={k} className="ico" style={{ width: 52, height: 52, background: c }}>{k}</span>)}
+              {ECO.map(([f, n]) => <Logo key={f} f={f} n={n} s={52} />)}
             </div></div>
           <div className="bx sr"><h3>Daily check-in</h3><p>One tap a day keeps your streak.</p><div className="days">{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div></div>
           <div className="bx coral sr"><h3>Bots stay out</h3><p>Wallets without an Agent ID can&apos;t play. Blocked so far:</p>
@@ -101,7 +103,8 @@ export default async function Home() {
       <section style={{ paddingTop: 20 }}><div className="wrap">
         <h2 className="sh sr">Explore the<br />Agent ID ecosystem</h2>
         <p className="sub sr">Quests point you to real apps on BNB Chain mainnet.</p>
-        <div className="eco">{ECO.map(([k, c, n]) => <div key={k} className="sr"><span className="ico" style={{ background: c }}>{k}</span><i style={{ background: c }} />{n}</div>)}</div>
+        <div className="eco">{ECO.map(([f, n, u]) => <a key={f} href={u} target="_blank" rel="noreferrer" className="sr"><Logo f={f} n={n} />{n}</a>)}</div>
+        <p className="dim sr" style={{ textAlign: "center", fontSize: 12, marginTop: 22 }}>Logos belong to their projects. Listed apps are independent.</p>
       </div></section>
 
       <section style={{ paddingTop: 40 }}><div className="wrap">
