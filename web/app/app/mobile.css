@@ -241,3 +241,11 @@
   .zm .sheet .grab{display:none}
 }
 @keyframes zpop{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%)}}
+/* Done popup: sits ~11vh from the top, ✕ close top-right, scrolls inside on short screens */
+.zm .donewrap{place-items:start center;padding:11vh 16px 24px}
+.zm .donecard{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+.zm .dclose{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid #2a3340;background:#0d1116cc;color:#C9CED6;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.zm .dclose:hover{color:#fff;border-color:#C6FF3D}
+.zm .dclose:focus-visible{outline:2px solid #C6FF3D;outline-offset:2px}
+@media(max-height:820px){.zm .donewrap{padding-top:6vh}}
+.zm .notyet{opacity:1;color:#9aa3af;border-color:#2a3340;background:transparent;cursor:default;max-width:46%;white-space:normal;text-align:right;line-height:1.3}

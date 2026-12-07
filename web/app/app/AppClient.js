@@ -134,6 +134,13 @@ export default function AppClient({ stats }) {
   }, []);
   useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
   useEffect(() => () => clearInterval(poll.current), []);
+  // Done popup: Esc closes it and returns to Home (same as the ✕ and a backdrop click).
+  useEffect(() => {
+    if (!done) return;
+    const k = (e) => { if (e.key === "Escape") { setDone(null); setTab("home"); setQuest(null); } };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [done]);
   useEffect(() => { setDevSeen(!!localStorage.getItem("zb.dev")); const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, []);
   useEffect(() => {
     if (!addr || !me?.hasAgentId || flow || done) return;
@@ -344,18 +351,19 @@ export default function AppClient({ stats }) {
 
   if (done) {
     const dp = (done.pointsAfter ?? 0) - (done.pointsBefore ?? 0);
-    const card = `/api/card?address=${addr}${done.hash ? `&tx=${done.hash}` : ""}&v=${done.pointsAfter ?? ""}`;
+    const card = `/api/card?address=${addr}${done.hash ? `&tx=${done.hash}` : ""}&v=${done.pointsAfter ?? ""}&l=block`;
     const home = () => { setDone(null); setTab("home"); setQuest(null); };
     return (
-      <div className="zm"><div className="donewrap"><div className="donecard in">
+      <div className="zm"><div className="donewrap" onClick={(e) => { if (e.target === e.currentTarget) home(); }}><div className="donecard in" role="dialog" aria-modal="true" aria-labelledby="donet">
         <div className="glow" />
+        <button type="button" className="dclose" aria-label="Close" onClick={home}>✕</button>
         <img className="done3d" src={`/3d/${done.checkin ? "flame" : "medal"}.webp`} alt="" width="120" height="120" />
-        <h2>Done <span className="l">✓</span></h2>
+        <h2 id="donet">Done <span className="l">✓</span></h2>
         <p className="mute">{done.title}</p>
         <div className="chips dchips">
           {dp > 0 && <span className="ch l">+{dp} points</span>}
           {done.streak > 0 && <span className="ch">{done.streak}-day streak</span>}
-          <span className="ch">HumanScore {done.scoreBefore} → <b className="l">{done.scoreAfter}</b></span>
+          <span className="ch">{done.scoreBefore != null && done.scoreBefore !== done.scoreAfter ? <>HumanScore {done.scoreBefore} → <b className="l">{done.scoreAfter}</b></> : <>HumanScore <b className="l">{done.scoreAfter}</b></>}</span>
         </div>
         <div className="cardprev"><img src={card} alt="Your ZeroBots share card" width="1200" height="675" /></div>
         <div className="dbtns">
@@ -450,6 +458,7 @@ export default function AppClient({ stats }) {
       <div className="f"><b>{t.label}</b><div className="dim xs">{t.needsProof ? "Verified from your real transaction" : t.type.replaceAll("_", " ").toLowerCase()} · +{t.points}</div></div>
       {t.done ? <span className="ok">✓</span> : !me.hasPass ? <span className="pill xs">Pass first</span> : t.needsProof ? (found[`${c.id}-${t.id}`] ?
         <button className="pill" style={{ borderColor: "var(--lime)" }} onClick={() => setSheet({ tx: found[`${c.id}-${t.id}`].next, title: `Claim: ${t.label}`, mode: isMe ? "wallet" : "ai" })}>Claim</button> : null) :
+        t.eligible === false ? <span className="pill xs notyet" title={t.detail}>{t.detail}</span> :
         <button className="pill" onClick={() => openAction("task", { campaignId: c.id, taskId: t.id }, t.label)}>Claim</button>}
       {found[`${c.id}-${t.id}`] && !t.done && <div className="found" style={{ width: "100%" }}>Found your {pt?.name || "partner"} transaction on BNB Chain ✓</div>}
       {pt && !t.done && !found[`${c.id}-${t.id}`] && (
