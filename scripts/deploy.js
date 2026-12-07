@@ -15,11 +15,12 @@ async function main() {
   const owner = process.env.OWNER || deployer.address;
   const signer = process.env.ATTESTATION_SIGNER;
   if (!signer) throw new Error("Set ATTESTATION_SIGNER (address of the indexer signing key)");
-  const isMainnet = network.config.chainId === 56;
-  console.log(`Network ${network.name} (${network.config.chainId}) deployer ${deployer.address}`);
+  const chainId = Number((await ethers.provider.getNetwork()).chainId);
+  const isMainnet = chainId === 56;
+  console.log(`Network ${network.name} (${chainId}) deployer ${deployer.address}`);
   console.log("Balance:", ethers.formatEther(await ethers.provider.getBalance(deployer.address)), "BNB");
 
-  const out = { network: network.name, chainId: network.config.chainId, deployer: deployer.address, owner, attestationSigner: signer };
+  const out = { network: network.name, chainId, deployer: deployer.address, owner, attestationSigner: signer };
 
   let agentId = process.env.AGENT_ID;
   if (!agentId) {
