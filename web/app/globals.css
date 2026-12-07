@@ -90,3 +90,4 @@ header nav a:hover{color:#fff}
 .sheet{position:fixed;inset:0;background:#000a;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:40;padding:16px}
 .sheet .card{width:min(460px,100%)}
 .copybox{font:12px/1.6 'JetBrains Mono',monospace;background:#000;border:1px solid var(--line);border-radius:12px;padding:12px;word-break:break-all;color:#CDD3DB;max-height:180px;overflow:auto;white-space:pre-wrap}
+@media(max-width:600px){.float.chip{display:none}}
