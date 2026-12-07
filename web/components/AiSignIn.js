@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import PasteField, { pickTx } from "./PasteField";
+import WherePaste from "./WherePaste";
+import { copy as copyClip } from "../lib/copy";
 
 // "Sign in with my AI": the AI replies with a link carrying a one-time nonce + the wallet address (+ optional EIP-712 signature).
 // View-only identification: no QR, no wallet pairing, no server session that can act. Every action is still approved in the Binance app.
@@ -54,7 +56,7 @@ function useCopy(say) {
   const [copied, setCopied] = useState(false);
   const copy = (text) => {
     if (!text) return say("Getting a sign-in code, try again in a second", true);
-    navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => say("Copy failed. Long-press to select instead.", true));
+    copyClip(text).then((y) => { if (y) { setCopied(true); setTimeout(() => setCopied(false), 2500); } else say("Copy blocked by the browser. Long-press the message to copy it.", true); });
   };
   return [copied, copy];
 }
@@ -82,15 +84,15 @@ export function AiSignInCard({ onLink, say, easiest = true }) {
   const [copied, copy] = useCopy(say);
   return (
     <div className="card hero in aisign" style={{ display: "block", animationDelay: ".05s" }}>
-      <div className="ais-hd"><span className="ais-ic" aria-hidden="true">🤖</span><div><b style={{ fontSize: 18 }}>Sign in with Binance AI</b>{easiest && <span className="rec">Easiest</span>}</div></div>
+      <div className="ais-hd"><span className="ais-ic" aria-hidden="true">🤖</span><div><b style={{ fontSize: 18 }}>Sign in with Binance AI Pro</b>{easiest && <span className="rec">Easiest</span>}</div></div>
       <ol className="ais-steps">
-        <li><i>1</i>Copy one message for Binance AI</li>
-        <li><i>2</i>Binance AI replies with a sign-in link</li>
+        <li><i>1</i>Copy one message for Binance AI Pro</li>
+        <li><i>2</i>Binance AI Pro replies with a sign-in link</li>
         <li><i>3</i>Open the link: you are in</li>
       </ol>
-      <p className="ais-tip">Open Binance AI with your Agentic Wallet signed in (Developer Mode on).</p>
-      <button type="button" className="btn sm" onClick={() => copy(n && simplePrompt(n))} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI" : "Copy message for Binance AI"}</button>
-      <LinkPaste onLink={onLink} say={say} placeholder="Or paste the link from Binance AI here" />
+      <WherePaste compact />
+      <button type="button" className="btn sm" onClick={() => copy(n && simplePrompt(n))} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI Pro" : "Copy for Binance AI Pro"}</button>
+      <LinkPaste onLink={onLink} say={say} placeholder="Or paste the link from Binance AI Pro here" />
       <p className="dim xs" style={{ marginTop: 10 }}>View-only sign-in: no QR, no pairing, no keys. The link works once, for 10 minutes. Every action is still approved by you in the Binance app.</p>
     </div>
   );

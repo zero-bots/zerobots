@@ -11,6 +11,9 @@ import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
 import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
+import WherePaste from "../../components/WherePaste";
+import { copy, selectText } from "../../lib/copy";
+import { stepsMessage } from "../../lib/contracts";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
@@ -57,12 +60,7 @@ const Brand = ({ size = 23 }) => (
     <Logo height={size} /></Link>);
 
 // One message that asks Binance AI Pro to run several ZeroBots transactions in order (same format as /api/combo).
-const comboMessage = (steps) => [
-  `Use my Binance Agentic Wallet on BNB Chain (chain 56). Run these ${steps.length} ZeroBots transactions in this order, one after another.`,
-  `For each one: baw contract-call preview, show me the preview, execute after I approve, then go to the next. Value is 0 for all of them.`,
-  `When done, reply with all the transaction hashes.`, ``,
-  ...steps.map((s, i) => `${i + 1}) ${s.summary}\n   To: ${s.to}\n   Data: ${s.data}`), ``,
-  `Guide: https://zerobots.network/skill.md`].join("\n");
+const comboMessage = stepsMessage;
 
 function Tabs({ tab, go, addr, me, logout }) {
   return (
@@ -121,6 +119,8 @@ export default function AppClient({ stats }) {
   const [combo, setCombo] = useState(null); // today's ready steps (quick: without the partner-log search)
   const [now, setNow] = useState(() => Date.now());
   const [devSeen, setDevSeen] = useState(true);
+  const [copied, setCopied] = useState("");
+  const fold = useRef(null);
   const poll = useRef(null);
   const addrInput = useRef(null);
   const [addrDraft, setAddrDraft] = useState("");
@@ -209,7 +209,7 @@ export default function AppClient({ stats }) {
     try {
       const qs = new URLSearchParams({ action, from: addr, ...extra });
       const tx = await api(`/api/tx?${qs}`);
-      setSheet({ tx, title, mode: isMe ? "wallet" : "ai" });
+      setSheet({ tx, title: action === "task" ? tx.summary : title, mode: isMe ? "wallet" : "ai" });
     } catch (e) { say(e.message, true); }
   }
 
@@ -262,9 +262,11 @@ export default function AppClient({ stats }) {
     } catch (e) { say(e.shortMessage || e.message || "Cancelled", true); } finally { setBusy(false); }
   }
 
-  async function copyAI() {
-    try { await navigator.clipboard.writeText(flow.message || aiPrompt(flow.tx)); say("Copied. Now paste it in Binance AI Pro."); }
-    catch { say("Copy failed. Long-press the message to copy it.", true); }
+  // Copy with a visible "Copied ✓" on the button; when the browser blocks copying, open the message with its text selected.
+  async function copyAI(text = flow.message || aiPrompt(flow.tx), key = "msg") {
+    if (await copy(text)) { setCopied(key); setTimeout(() => setCopied(""), 2000); if (key === "msg") say("Copied ✓ Now paste it in Binance AI Pro."); return; }
+    if (key === "msg" && fold.current) { fold.current.open = true; selectText(fold.current.querySelector(".msg")); }
+    say("Copy blocked by this browser. Long-press the message → Copy.", true);
   }
 
   // Opens at once with the ready steps (fast read); the partner-log search runs meanwhile and adds what it finds.
@@ -290,15 +292,15 @@ export default function AppClient({ stats }) {
       const ok = r.results.filter((x) => x.ok);
       setReply("");
       if (!ok.length) { load(addr).catch(() => {}); return say(`Checked ${hashes.length} hash(es). No unclaimed partner task in them (ZeroBots check-ins count by themselves).`); }
-      const steps = ok.map((x) => ({ ...x.next, summary: `Claim: ${x.label}` }));
+      const steps = ok.map((x) => x.next);
       const f = { tx: steps[0], title: `Claim ${ok.length} verified task${ok.length > 1 ? "s" : ""}`, kind: "ai", message: comboMessage(steps), steps };
       setFlow(f); startWatch(f);
     } catch (e) { say(e.message, true); } finally { setBusy(false); }
   }
 
   async function copyText(t) {
-    try { await navigator.clipboard.writeText(t); say("Copied. Paste it in Binance AI Pro, then paste the tx hash here."); }
-    catch { say("Copy failed. Long-press the text to copy it.", true); }
+    if (await copy(t)) say("Copied ✓ Paste it in Binance AI Pro, then paste the tx hash here.");
+    else say("Copy blocked by this browser. Long-press the text to copy it.", true);
   }
 
   async function onConnect(rdns) {
@@ -315,7 +317,7 @@ export default function AppClient({ stats }) {
     <button className="btn sm ghost" disabled={busy || !reply.trim()} onClick={() => verifyReply()}>{busy ? "Checking…" : "Check these transactions"}</button></>);
   const ReplyBox = (
     <div className="card in">
-      <b>Paste Binance AI&apos;s reply</b>
+      <b>Paste Binance AI Pro&apos;s reply</b>
       <p className="dim xs">Partner app done? Paste the whole reply here. We find every transaction hash in it and verify them all at once.</p>
       {ReplyInner}
     </div>);
@@ -339,7 +341,7 @@ export default function AppClient({ stats }) {
       <h3>No wallet in this browser</h3>
       <p className="mute s">That is fine. Pick one way to play:</p>
       <button className="opt on" onClick={() => { setNoWallet(false); if (addr) { setAddr(""); setMe(null); } setTimeout(() => addrInput.current?.focus(), 150); }}>
-        <span className="oi">🤖</span><span className="f"><b>Play with Binance AI</b><span className="rec">Easiest</span><br /><span className="dim xs">Sign in with your Agentic Wallet. Binance AI sends each step, you approve.</span></span></button>
+        <span className="oi">🤖</span><span className="f"><b>Play with Binance AI Pro</b><span className="rec">Easiest</span><br /><span className="dim xs">Sign in with your Agentic Wallet. Binance AI Pro sends each step, you approve.</span></span></button>
       <a className="opt" href="https://metamask.io/download/" target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
         <span className="oi">🦊</span><span className="f"><b>Install MetaMask</b><br /><span className="dim xs">A browser wallet. Your Agent ID must be in that wallet to play.</span></span></a>
       <div className="opt" style={{ cursor: "default" }}>
@@ -357,7 +359,7 @@ export default function AppClient({ stats }) {
             <ol>
               <li><i>1</i><span><b>Have a Binance Agent ID</b><small>The on-chain ID of your Binance Agentic Wallet. It can&apos;t be sold or moved, so one Agent ID is one player.</small></span></li>
               <li><i>2</i><span><b>Turn on Developer Mode</b><small>Binance app, Agentic Wallet, Settings, Developer Mode. Keep about 0.001 BNB for gas.</small></span></li>
-              <li><i>3</i><span><b>Sign in, then play</b><small>Each day, copy one message to Binance AI and approve each step in the Binance app.</small></span></li>
+              <li><i>3</i><span><b>Sign in, then play</b><small>Each day, copy one message to Binance AI Pro and approve each step in the Binance app.</small></span></li>
             </ol>
             {stats && <div className="stats"><div><b>{stats.passes}</b><span>Human Passes</span></div><div><b>{stats.checkIns}</b><span>Check-ins</span></div><div><b>{stats.blocked}</b><span>Bots blocked</span></div></div>}
           </div>
@@ -436,19 +438,16 @@ export default function AppClient({ stats }) {
     const label = (x) => (flow.steps ? x.summary || flow.title : flow.title).replace(/^Complete quest \d+, task \d+: /, "");
     return (
       <div className="zm"><div className="col flowc">
-        <div className="nav"><button className="back" aria-label="Back" onClick={close}>←</button><span>{flow.kind === "ai" ? "Do it with Binance AI" : "Sent"}</span><span /></div>
+        <div className="nav"><button className="back" aria-label="Back" onClick={close}>←</button><span>{flow.kind === "ai" ? "Do it with Binance AI Pro" : "Sent"}</span><span /></div>
         {flow.kind === "ai" ? (
           <div className="flowg">
             <div className="card in fl">
               <span className="kick">{n} approval{n > 1 ? "s" : ""} · gas only</span>
               <h2 className="ft">{flow.title}</h2>
-              <ol className="fsteps">
-                <li><i>1</i><span><b>Copy the message</b></span></li>
-                <li><i>2</i><span><b>Paste it in Binance AI</b><small>No approve button? Reply “Approve, execute it”.</small></span></li>
-                <li><i>3</i><span><b>Approve in the Binance app</b><small>One tap per step. We see it on-chain by ourselves.</small></span></li>
-              </ol>
-              <button className="btn dcopy" onClick={copyAI}>Copy message for Binance AI</button>
-              <details className="fold"><summary>Show message</summary><div className="msg">{flow.message || aiPrompt(flow.tx)}</div></details>
+              <WherePaste />
+              <div className="execchip"><span>If the AI stops after the preview, reply: <b>Yes, execute it</b></span><button type="button" onClick={() => copyAI("Yes, execute it", "exec")}>{copied === "exec" ? "Copied ✓" : "Copy"}</button></div>
+              <button className="btn dcopy" onClick={() => copyAI()}>{copied === "msg" ? "Copied ✓" : "Copy for Binance AI Pro"}</button>
+              <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{flow.message || aiPrompt(flow.tx)}</div></details>
               {!devSeen && <div className="devchip"><span><b>First time?</b> Binance app, Agentic Wallet, Settings: turn on Developer Mode. Keep about 0.001 BNB for gas.</span>
                 <button aria-label="Dismiss" onClick={() => { localStorage.setItem("zb.dev", "1"); setDevSeen(true); }}>×</button></div>}
             </div>
@@ -472,7 +471,7 @@ export default function AppClient({ stats }) {
             <div className="wait live"><span className="spin" />Waiting for it on BNB Chain…</div>
           </div></div>
         )}
-        {flow.kind === "ai" && <div className="dock mcopy"><button className="btn" onClick={copyAI}>Copy message for Binance AI</button></div>}
+        {flow.kind === "ai" && <div className="dock mcopy"><button className="btn" onClick={() => copyAI()}>{copied === "msg" ? "Copied ✓" : "Copy for Binance AI Pro"}</button></div>}
       </div>{Toast}</div>
     );
   }
@@ -493,7 +492,7 @@ export default function AppClient({ stats }) {
       <h3>{sheet.title}</h3>
       <p className="mute s">Choose how you want to do it.</p>
       <button className={`opt ${sheet.mode === "ai" ? "on" : ""}`} onClick={() => setSheet({ ...sheet, mode: "ai" })}>
-        <span className="oi">🤖</span><span className="f"><b>Use Binance AI</b><span className="rec">Easiest</span><br /><span className="dim xs">Copy one message into Binance AI. You approve in the Binance app.</span></span><span className={`radio ${sheet.mode === "ai" ? "on" : ""}`} />
+        <span className="oi">🤖</span><span className="f"><b>Use Binance AI Pro</b><span className="rec">Easiest</span><br /><span className="dim xs">Copy one message into Binance AI Pro. You approve in the Binance app.</span></span><span className={`radio ${sheet.mode === "ai" ? "on" : ""}`} />
       </button>
       <button className={`opt ${sheet.mode === "wallet" ? "on" : ""}`} onClick={() => (isMe ? setSheet({ ...sheet, mode: "wallet" }) : onConnect())}>
         <span className="oi">👛</span><span className="f"><b>Use my wallet</b><br /><span className="dim xs">{isMe ? "Sign here with your connected wallet." : "Connect a wallet that opens websites."}</span></span><span className={`radio ${sheet.mode === "wallet" ? "on" : ""}`} />
@@ -528,11 +527,11 @@ export default function AppClient({ stats }) {
       {pt && !t.done && !found[`${c.id}-${t.id}`] && (
         <div style={{ width: "100%", display: "flex", gap: 8, flexWrap: "wrap" }}>
           <a className="pill" href={pt.url} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Open {pt.name} ↗</a>
-          {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy message for Binance AI</button>}
+          {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for Binance AI Pro</button>}
         </div>)}
       {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
-        <div style={{ width: "100%", display: "flex", gap: 8 }}>
-          <PasteField wrapStyle={{ flex: 1, marginTop: 4 }} style={{ height: 42, fontSize: 12 }} placeholder="Paste your tx hash 0x…" aria-label="Transaction hash" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(v) => setProofTx((p) => ({ ...p, [`${c.id}-${t.id}`]: v }))} pick={pickTx} onValid={(v) => verifyProof(c, t, v)} />
+        <div style={{ width: "100%", display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <PasteField wrapStyle={{ flex: "1 1 210px", minWidth: 0, marginTop: 4 }} style={{ height: 42, fontSize: 12 }} placeholder="Tx hash 0x…" aria-label="Transaction hash" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(v) => setProofTx((p) => ({ ...p, [`${c.id}-${t.id}`]: v }))} pick={pickTx} onValid={(v) => verifyProof(c, t, v)} />
           <button className="pill" style={{ marginTop: 4 }} disabled={busy} onClick={() => verifyProof(c, t)}>Check my transaction</button>
         </div>)}
     </div>
@@ -603,7 +602,7 @@ export default function AppClient({ stats }) {
             <b className="ct">Today&apos;s combo{combo ? ` · ${combo.length} step${combo.length > 1 ? "s" : ""} ready` : ""}</b>
             {combo ? <div className="chips cchips">{combo.slice(0, 4).map((x, i) => <span key={i} className="ch">{x.summary.replace(/^Complete quest \d+, task \d+: /, "")}</span>)}{combo.length > 4 && <span className="ch">+{combo.length - 4} more</span>}</div>
               : <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Everything you can do today in one message: check-in, ready claims and partner tasks we found.</p>}
-            <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI, approve each step. Partner tasks we find are added too.</p>
+            <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Start today\u2019s combo"}</button>
           </div>))}
         {open.length > 0 && <div className="sec">Keep going</div>}
@@ -627,7 +626,7 @@ export default function AppClient({ stats }) {
       <div className="scroll">
         <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
           <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
-          <p className="dim xs" style={{ marginTop: 10 }}>1. Do the action in the partner app (or copy the message for Binance AI). 2. We find it on BNB Chain, or paste the tx hash. 3. Get your points. Finish all 3 Explorer tasks for the badge.</p>
+          <p className="dim xs" style={{ marginTop: 10 }}>1. Do the action in the partner app (or copy the message for Binance AI Pro). 2. We find it on BNB Chain, or paste the tx hash. 3. Get your points. Finish all 3 Explorer tasks for the badge.</p>
           {ex && n === goal && !ex.badgeClaimed && <button className="btn sm" onClick={() => openAction("claim", { campaignId: ex.id }, "Get the Hackathon Explorer badge")}>Get my Explorer badge</button>}</div>
         {proofTasks.length === 0 ? (
           <div className="card in"><b>Partner apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>

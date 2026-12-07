@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { copy as copyClip } from "../lib/copy";
 import { SOCIAL } from "./Social";
 import "./shareScreen.css";
 
@@ -26,7 +27,7 @@ export default function ShareScreen({ s, onClose, onPlay, onPass }) {
   const xUrl = `https://x.com/intent/post?text=${encodeURIComponent(s.text)}&url=${encodeURIComponent(url)}`;
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(s.text)}`;
   const flash = (t) => { setNote(t); setTimeout(() => setNote(""), 2200); };
-  const copy = () => navigator.clipboard?.writeText(url).then(() => flash("Link copied ✓"), () => flash("Copy failed"));
+  const copy = () => copyClip(url).then((y) => flash(y ? "Link copied ✓" : "Copy blocked: long-press the link"));
   const native = async () => {
     try {
       const f = new File([await (await fetch(story)).blob()], "zerobots-card.png", { type: "image/png" });

@@ -77,6 +77,9 @@ export default async function Judges() {
           <tbody>{P.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 10 }}>Every owner-only function: <a className="l" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>PERMISSIONS.md</a>. The contracts are not audited and hold no funds.</p>
 
+        <h2 className="h2">Projects can run their own quest</h2>
+        <p className="mute" style={{ marginTop: 6 }}><a className="l" href="/create">zerobots.network/create</a> builds the <code>createCampaign</code> and <code>addTask</code> transactions for a project&apos;s quest (for example &quot;make a real tx to our contract&quot;). The project sends them from its own wallet, by Binance AI Pro or a connected wallet. Only the owner and wallets the owner allowed with <code>setCreator</code> can create; others get a prefilled &quot;Request creator access&quot; issue on GitHub. No contract change was needed.</p>
+
         <h2 className="h2">Links</h2>
         <div className="links">
           <a className="btn sm" href="/demo">Watch the 64 s demo</a>

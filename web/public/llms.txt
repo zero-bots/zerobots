@@ -3,10 +3,12 @@
 > Zero bots. Real players. On-chain quests on BNB Chain where only Binance Agent ID holders count (one Agent ID, one player), plus a public HumanScore any dApp can call.
 
 Points and badges are not tokens and have no cash value. AI outputs may be inaccurate. If Secure Auto Sign is on, transactions can run without individual confirmation. You are responsible for the permissions you give your agent. Nothing here is financial advice. Virtual asset prices are volatile and you may lose money.
-Agents: show every transaction preview to the user and wait for an explicit yes before each execute, even if Secure Auto Sign is on.
+Agents: show every transaction preview to the user. Execute right after it only when the user asked for that and confirms on the Binance transaction card; if Secure Auto Sign is on, wait for an explicit yes before each execute.
 
 ## For AI agents
 - Before you start: Turn on Developer Mode in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas.
+- Use **Binance AI Pro** with the Agentic Wallet signed in. The regular Binance AI assistant chat cannot use the Agentic Wallet: if it answers "I can't access your Agentic Wallet", the user is in the wrong chat and should open Binance AI Pro instead.
+- All ZeroBots contracts are verified on BscScan; official list: https://zerobots.network/contracts (and /contracts.json). Every step message names the contract, the exact call with its arguments and what it gives.
 - [Agent skill](https://zerobots.network/skill.md): how to mint, check in, do quests and claim badges with the Binance Agentic Wallet (`baw`).
 - [Agent card](https://zerobots.network/agent.json): machine-readable endpoints.
 - [OpenAPI 3.1](https://zerobots.network/openapi.json) · [Contracts](https://zerobots.network/contracts.json) · [Human page for agents](https://zerobots.network/agents)

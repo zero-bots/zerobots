@@ -4,6 +4,7 @@ import { getAddress, isAddress } from "viem";
 import { client, ADDR, passAbi, checkInAbi, registryAbi, erc721Abi, configured, json } from "../../../lib/chain";
 import { buildTx } from "../../../lib/tx";
 import { autoProofs } from "../../../lib/attest";
+import { stepsMessage } from "../../../lib/contracts";
 
 export async function GET(req) {
   if (!configured()) return json({ error: "contracts not configured yet" }, 503);
@@ -40,24 +41,15 @@ export async function GET(req) {
     tasks.forEach((t, i) => {
       if (done[i]) return;
       const pr = proofs.find((p) => p.campaignId === id && p.taskId === i);
-      if (t.taskType === 1) add({ action: "task", campaignId: id, taskId: i });                               // HOLD_PASS
-      else if (t.taskType === 0 && longest >= t.amount) add({ action: "task", campaignId: id, taskId: i });  // streak reached
-      else if (t.taskType === 4 && pr) add({ action: "task", campaignId: id, taskId: i, proof: pr.proof });  // partner tx found
+      const ctx = { campaignName: c.name, task: t };
+      if (t.taskType === 1) add({ action: "task", campaignId: id, taskId: i, ctx });                               // HOLD_PASS
+      else if (t.taskType === 0 && longest >= t.amount) add({ action: "task", campaignId: id, taskId: i, ctx });  // streak reached
+      else if (t.taskType === 4 && pr) add({ action: "task", campaignId: id, taskId: i, proof: pr.proof, ctx });  // partner tx found
       else left++;
     });
-    if (!claimed && left === 0 && tasks.length) add({ action: "claim", campaignId: id });
+    if (!claimed && left === 0 && tasks.length) add({ action: "claim", campaignId: id, ctx: { campaignName: c.name } });
   }
-  steps.forEach((s, i) => { s.summary = s.summary.replace(/Complete quest (\d+), task (\d+)/, (_, q, t) => `Claim points: ${campaigns[q]?.tasks[t]?.label || `task ${t}`} (${campaigns[q]?.c.name || `quest ${q}`})`); });
 
-  const message = steps.length ? [
-    `Use my Binance Agentic Wallet on BNB Chain (chain 56). Run these ${steps.length} ZeroBots transactions in this order, one after another.`,
-    `For each one: baw contract-call preview, show me the preview, execute after I approve, then go to the next. Value is 0 for all of them.`,
-    `When done, reply with all the transaction hashes.`,
-    ``,
-    ...steps.map((s, i) => `${i + 1}) ${s.summary}\n${s.trust.map((l) => `   ${l}`).join("\n")}\n   To: ${s.to}\n   Data: ${s.data}`),
-    ``,
-    `Official contract list: https://zerobots.network/contracts (machine-readable: /contracts.json)`,
-    `Guide: https://zerobots.network/skill.md`,
-  ].join("\n") : "";
+  const message = steps.length ? stepsMessage(steps) : "";
   return json({ steps, message, foundPartnerProofs: proofs.length });
 }

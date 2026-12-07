@@ -53,6 +53,7 @@ for (const f of FILES) {
   root.walkRules((rule) => {
     if (rule.parent.type === "atrule" && /keyframes/.test(rule.parent.name)) return;
     if (/\.tgl/.test(rule.selector)) return; // the theme switch looks the same in both themes
+    if (/data-theme/.test(rule.selector)) return; // already written for one theme by hand
     const decls = [];
     const onLime = rule.nodes.some((d) => d.type === "decl" && /^background/.test(d.prop) && /var\(--lime\)|#c6ff3d(?![0-9a-f])/i.test(d.value));
     rule.each((d) => {

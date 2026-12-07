@@ -70,46 +70,73 @@ function Body({ lines }) {
   });
 }
 
+const TOC = [["start", "Quick start"], ["install", "Install skill"], ["signin", "Sign in"], ["daily", "Daily routine"], ["api", "API reference"], ["errors", "Errors"], ["embed", "Embed"], ["files", "Files"]];
+
+// skill.md sections grouped under the table of contents (matched by title start)
+function Steps({ all, only }) {
+  const list = all.filter((s) => only.some((o) => s.title.startsWith(o)));
+  return <div className="steps">{list.map((s) => (
+    <article key={s.title} className="step"><h3><span className="n">{String(all.indexOf(s) + 1).padStart(2, "0")}</span>{s.title}</h3><Body lines={s.lines} /></article>))}</div>;
+}
+
 export default function Agents() {
+  const all = sections();
   return (
     <>
       <Header solid />
-      <main className="wrap ag">
+      <main className="wrap ag agl">
+        <nav className="toc" aria-label="On this page"><b>On this page</b>{TOC.map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}</nav>
+        <div className="agc">
+        <section id="start">
         <div className="term">
           <div className="bar"><i /><i /><i /><span>zerobots — agent</span></div>
           <div className="tbody">
             <p className="dim">$ cat https://zerobots.network/skill.md</p>
             <h1>Let your AI play <span className="l">ZeroBots</span></h1>
             <p className="mute lead">Paste one line into Binance AI Pro or any agent with a Binance Agentic Wallet. It reads the skill, prepares every transaction and waits for you to approve each one.</p>
+            <p className="wp-warn" style={{ marginTop: 8 }}>Use Binance AI Pro, not the regular Binance AI assistant chat: that one can&apos;t use your Agentic Wallet.</p>
             <div className="prompt"><span className="l">&gt;</span><code>{PROMPT}</code><CopyBtn text={PROMPT} big /></div>
-            <div className="prompt" style={{ marginTop: 12 }}><span className="l">$</span><code>{INSTALL}</code><CopyBtn text={INSTALL} big /></div>
-            <div className="links">
-              <a className="btn sm" href="/skill.md">Raw skill.md (for AI agents)</a>
-              <a className="btn sm ghost" href="/llms.txt">llms.txt</a>
-              <a className="btn sm ghost" href="/agent.json">agent.json</a>
-              <a className="btn sm ghost" href="/openapi.json">openapi.json</a>
-              <a className="btn sm ghost" href="/contracts.json">contracts.json</a>
-              <a className="btn sm ghost" href="/app?demo=1">Live demo</a>
-            </div>
+            <div className="links"><a className="btn sm" href="/app?demo=1">Live demo</a><a className="btn sm ghost" href="/skill.md">Raw skill.md</a></div>
           </div>
         </div>
+        <Steps all={all} only={["Before you start", "Rules for the agent"]} />
+        </section>
 
-        <h2 className="h2">The skill, step by step</h2>
-        <div className="steps">{sections().map((s, i) => (
-          <article key={i} className="step"><h3><span className="n">{String(i + 1).padStart(2, "0")}</span>{s.title}</h3><Body lines={s.lines} /></article>))}
-        </div>
+        <section id="install">
+        <h2 className="h2">Install the skill</h2>
+        <p className="mute" style={{ marginTop: 6 }}>For agents that load skills from GitHub (Claude Code, Codex and others). Binance AI Pro only needs the one line above.</p>
+        <div className="prompt"><span className="l">$</span><code>{INSTALL}</code><CopyBtn text={INSTALL} big /></div>
+        </section>
 
-        <h2 className="h2">Endpoints</h2>
+        <section id="signin">
+        <h2 className="h2">Sign in</h2>
+        <Steps all={all} only={["Sign in"]} />
+        </section>
+
+        <section id="daily">
+        <h2 className="h2">Daily routine</h2>
+        <Steps all={all} only={["Daily routine", "1.", "2.", "3.", "4.", "5.", "Check status", "Mint Human Pass", "Daily check-in", "Quests", "Report back"]} />
+        </section>
+
+        <section id="api">
+        <h2 className="h2">API reference</h2>
         <p className="mute" style={{ marginTop: 6 }}>Base URL https://zerobots.network. Try it runs the live API with a demo wallet.</p>
         <div className="eps">{ENDPOINTS.map(([m, path, what, demo]) => (
           <div key={path} className="ep">
             <div className="eph"><span className={`m ${m}`}>{m}</span><code>{path}</code></div>
             <p className="mute">{what}</p>
-            {demo ? <TryIt url={demo} /> : <p className="dim xs">POST from your agent; see Quests above.</p>}
+            {demo ? <TryIt url={demo} /> : <p className="dim xs">POST from your agent; see Daily routine above.</p>}
           </div>))}
         </div>
+        </section>
 
-        <h2 className="h2">For builders</h2>
+        <section id="errors">
+        <h2 className="h2">Errors</h2>
+        <Steps all={all} only={["If a transaction fails"]} />
+        </section>
+
+        <section id="embed">
+        <h2 className="h2">Embed</h2>
         <p className="mute" style={{ marginTop: 6 }}>Show who is a real player on your site, or gate your contract to Agent ID humans.</p>
         <div className="eps">
           <div className="ep"><b>Verified human badge</b><p className="mute">Live preview with a demo wallet:</p>
@@ -119,6 +146,20 @@ export default function Agents() {
             <div className="prompt"><code style={{ fontSize: 12 }}>{CARD}</code><CopyBtn text={CARD} big /></div>
             <b style={{ display: "block", marginTop: 16 }}>Solidity gate</b>
             <div className="prompt"><code style={{ fontSize: 12 }}>{SOL}</code><CopyBtn text={SOL} big /></div></div>
+        </div>
+        </section>
+
+        <section id="files">
+        <h2 className="h2">Files</h2>
+        <div className="links">
+          <a className="btn sm" href="/skill.md">skill.md</a>
+          <a className="btn sm ghost" href="/llms.txt">llms.txt</a>
+          <a className="btn sm ghost" href="/agent.json">agent.json</a>
+          <a className="btn sm ghost" href="/openapi.json">openapi.json</a>
+          <a className="btn sm ghost" href="/contracts.json">contracts.json</a>
+        </div>
+        <Steps all={all} only={["Official contracts", "Links"]} />
+        </section>
         </div>
       </main>
       <Footer />

@@ -1,6 +1,7 @@
 "use client";
 // Minimal injected-wallet helper (Binance Wallet in-app browser, MetaMask, ...). No QR, no sessions on our server.
 // EIP-6963: every installed wallet announces itself, so we use the one the user picked instead of whoever grabbed window.ethereum.
+import { stepsMessage } from "./contracts";
 const announced = new Map();
 if (typeof window !== "undefined") {
   addEventListener("eip6963:announceProvider", (e) => announced.set(e.detail.info.rdns, e.detail));
@@ -45,18 +46,6 @@ export async function sendTx(from, tx) {
   return eth.request({ method: "eth_sendTransaction", params: [{ from, to: tx.to, data: tx.data, value: "0x0" }] });
 }
 
-export function aiPrompt(tx) {
-  return [
-    `Use my Binance Agentic Wallet on BNB Chain (chain 56) to send this ZeroBots transaction with baw contract-call preview, show me the preview, and execute only after I approve.`,
-    `Action: ${tx.summary}`,
-    ...(tx.trust || []),
-    `To: ${tx.to}`,
-    `Value: 0 BNB (no tokens leave my wallet, no approvals)`,
-    `Data: ${tx.data}`,
-    ``,
-    `Command: ${tx.baw.preview}`,
-    `Guide: https://zerobots.network/skill.md`,
-  ].join("\n");
-}
+export const aiPrompt = (tx) => stepsMessage([tx]); // one shared format with the combo (lib/contracts.js)
 
 export const short = (a) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "");

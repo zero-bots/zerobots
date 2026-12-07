@@ -14,6 +14,7 @@ Base URL: https://zerobots.network
 
 ## Before you start
 - Contract calls from the Agentic Wallet need Turn on **Developer Mode** in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas. If a preview fails because Developer Mode is off, tell the user exactly this step.
+- Use **Binance AI Pro** with the Agentic Wallet signed in. The regular Binance AI assistant chat cannot use the Agentic Wallet: if it answers "I can't access your Agentic Wallet", the user is in the wrong chat and should open Binance AI Pro instead.
 
 ## Official contracts (check before you sign)
 Only send ZeroBots transactions to these addresses on BNB Chain mainnet (chain 56). Verify them against https://zerobots.network/contracts.json and the verified source on BscScan (https://bscscan.com/address/ADDRESS#code). Human-readable list: https://zerobots.network/contracts.
@@ -32,7 +33,7 @@ Every transaction message from ZeroBots names the contract and function in plain
 ## Rules for the agent
 - Always use the user's **Binance Agentic Wallet** (`baw`). Get the address with `baw wallet address --json` (BNB Chain = binanceChainId 56).
 - Every transaction has **value 0** and needs **no token approval**. If a preview shows a value > 0 or an approval, STOP and tell the user.
-- Always run `preview` first, show the user the summary, and only `execute` after the user says yes. **Even if Secure Auto Sign is on, show each preview and wait for an explicit yes before each execute.** One approval per transaction. Never bypass wallet confirmation.
+- Always run `preview` first and show the user the summary. If the user's message asks you to go straight to the execution step, run `execute` right after the preview: the user confirms it on the Binance transaction card. Otherwise `execute` only after the user says yes. **If Secure Auto Sign is on (no transaction card), show each preview and wait for an explicit yes before each execute.** One approval per transaction. Never bypass wallet confirmation.
 - Never ask for seed phrases, private keys or pairing codes.
 
 ## 1. Check status
@@ -51,7 +52,8 @@ Skip if `checkIn.checkedInToday` is true.
 `GET /api/quests?address={address}` lists quests and tasks with `done`, `eligible`, `reason`, `detail` and (for streaks) `retryAfter` seconds per task.
 - **Never send a `completeTask` tx when `eligible` is false.** Tell the user the `detail` instead (for example "streak 1/3 · 2 more daily check-ins").
 - Task types `HOLD_PASS`, `CHECKIN_STREAK`, `HOLD_EXTERNAL_NFT`, `HOLD_TOKEN`: only when `eligible` is true, complete with
-  `GET /api/tx?action=task&campaignId={id}&taskId={i}&from={address}` (proof is empty).
+  `GET /api/tx?action=task&campaignId={id}&taskId={i}&from={address}` (proof is empty: the contract checks the Pass, streak, NFT or token balance on-chain itself).
+- Each `/api/tx` answer has a `line` that says the real call in plain words (contract, `completeTask(campaignId=…, taskId=…, proof=…)`, points) and a `verified` BscScan link. Show it to the user with the preview so they can check what they sign.
 - `/api/tx` with `from` simulates the tx on BNB Chain first. If it would fail it returns **HTTP 409** `{ eligible: false, reason, detail, retryAfter }` and no calldata: do not build the tx yourself, tell the user the `detail`.
 - `CHECKIN_STREAK` counts the wallet's **longest** streak (`CheckIn.longestStreak(address)`) against the task `amount`. Other view functions: `QuestRegistry.completed(campaignId, taskId, address)`, `HumanScore.isHuman(address)`.
 - Task type `CONTRACT_CALL` (Proof-of-Action, e.g. "use a hackathon dApp"):

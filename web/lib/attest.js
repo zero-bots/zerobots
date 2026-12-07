@@ -46,7 +46,7 @@ export async function attestTx(user, campaignId, taskId, txHash) {
   return {
     ok: true, campaignId: Number(cId), taskId: Number(tId), label: task.label, proof, deadline: Number(deadline),
     verified: { from: user, to: tx.to, block: receipt.blockNumber.toString(), txHash },
-    next: buildTx({ action: "task", from: user, campaignId: cId, taskId: tId, proof }),
+    next: buildTx({ action: "task", from: user, campaignId: cId, taskId: tId, proof, ctx: { campaignName: campaign.name, task } }),
   };
 }
 

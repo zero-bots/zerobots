@@ -5,7 +5,7 @@ import Social from "./Social";
 import ThemeToggle from "./ThemeToggle";
 
 // Phones/tablets: one menu button in the header; the sheet holds the page links, theme switch and social icons.
-export const LINKS = [["/#how", "Guide"], ["/app", "Quests"], ["/#explorer", "Explorer"], ["/demo", "Demo"], ["/judges", "For judges"], ["/contracts", "Contracts"], ["/agents", "For agents"]];
+export const LINKS = [["/#how", "Guide"], ["/app", "Quests"], ["/#explorer", "Explorer"], ["/demo", "Demo"], ["/judges", "For judges"], ["/contracts", "Contracts"], ["/agents", "For agents"], ["/create", "Create a quest"]];
 
 export default function MobileMenu() {
   const [open, setOpen] = useState(false);

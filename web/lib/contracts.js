@@ -36,3 +36,43 @@ export function trustLines(action) {
     `Function: ${f.sig} selector ${f.selector}. ${f.about}`,
   ];
 }
+
+// One plain line per step for AI messages: contract, the exact call with named arguments, what it gives.
+// ctx (tasks/claims): { campaignName, task: { taskType, label, points, amount } } read from QuestRegistry.
+const sh = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+const WHY = { 0: "none: the contract checks your check-in streak on-chain itself", 1: "none: the contract checks your Human Pass on-chain itself" };
+export function describe(tx, action, { campaignId, taskId, campaignName, task, proof } = {}) {
+  const f = FN[action], c = f && OFFICIAL.find((o) => o.name === f.contract);
+  if (!c) return tx;
+  const name = (n) => (n ? ` "${n}"` : "");
+  let call, gives, summary = tx.summary;
+  if (action === "mint") { call = "mint()"; gives = "mints your free soulbound Human Pass"; }
+  else if (action === "checkin") { call = "checkIn()"; gives = "records today's check-in for your streak"; }
+  else if (action === "claim") { call = `claimBadge(campaignId=${campaignId}${name(campaignName)})`; gives = "mints the quest's soulbound badge"; summary = `Claim the badge of ${campaignName || `quest ${campaignId}`}`; }
+  else {
+    const t = task || {}, p = t.points != null ? `+${t.points} pts` : "points";
+    const pr = proof && proof !== "0x" ? `your ZeroBots attestation for that transaction` : WHY[t.taskType] ?? "none";
+    const tn = t.taskType === 1 ? " (hold a Human Pass)" : t.taskType === 0 ? ` (${t.amount}-day check-in streak)` : name(t.label); // the on-chain label of pass tasks reads like a mint
+    call = `completeTask(campaignId=${campaignId}${name(campaignName)}, taskId=${taskId}${tn}, proof=${pr})`;
+    gives = `gives ${p}`;
+    summary = t.taskType === 1 ? `Claim ${p} for holding your Human Pass`
+      : t.taskType === 0 ? `Claim ${p} for your ${t.amount}-day check-in streak`
+      : t.taskType === 4 ? `Claim ${p} for your verified transaction: ${t.label}`
+      : t.label ? `Claim ${p}: ${t.label}` : tx.summary;
+  }
+  return { ...tx, summary, line: `ZeroBots ${c.name} ${sh(c.address)} · ${call} · ${gives}, no tokens move`, verified: code(c.address) };
+}
+
+// The whole message for Binance AI Pro: one block per step (line, verified source, To, Data).
+export function stepsMessage(steps) {
+  const one = steps.length === 1;
+  return [
+    `Use my Binance Agentic Wallet on BNB Chain (chain 56). ${one ? "Send this ZeroBots transaction." : `Run these ${steps.length} ZeroBots transactions in this order.`}`,
+    `For each: baw contract-call preview, show me the summary, then go straight to the execution step so I confirm it on the Binance transaction card (don't wait for another message; if Secure Auto Sign is on, ask me first)${one ? "" : ", then go to the next"}. Value is 0 BNB, no token approvals.`,
+    `All ZeroBots contracts are verified on BscScan; official list: ${SITE}/contracts (and ${SITE}/contracts.json).`,
+    ``,
+    ...steps.map((s, i) => `Step ${i + 1} — ${s.line || s.summary}\n   Verified source: ${s.verified || code(s.to)}\n   To: ${s.to}\n   Data: ${s.data}`),
+    ``,
+    `When done, reply with the transaction hash${one ? "" : "es"}. Guide: ${SITE}/skill.md`,
+  ].join("\n");
+}

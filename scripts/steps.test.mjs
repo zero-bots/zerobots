@@ -1,0 +1,33 @@
+// node scripts/steps.test.mjs: the AI step lines say the real call (web/lib/contracts.js describe + stepsMessage)
+import assert from "node:assert/strict";
+import { register } from "node:module";
+// web/lib uses Next-style imports without ".js": add it for plain node
+register("data:text/javascript," + encodeURIComponent(`export async function resolve(s, c, next) { try { return await next(s, c); } catch (e) { if (s.startsWith(".")) return next(s + ".js", c); throw e; } }`));
+process.env.NEXT_PUBLIC_QUEST_REGISTRY ||= "0xf8096aE7AF38a20177552a8cf43661A685C7EAF3";
+process.env.NEXT_PUBLIC_HUMAN_PASS ||= "0x2D85b9baCEc167f6799250d5E146070470e8C831";
+process.env.NEXT_PUBLIC_CHECKIN ||= "0xa924da528090167a66aB5d896e867CF1Df940753";
+const { buildTx } = await import("../web/lib/tx.js");
+const { stepsMessage } = await import("../web/lib/contracts.js");
+
+const pass = buildTx({ action: "task", campaignId: "0", taskId: "0", ctx: { campaignName: "ZeroBots Genesis", task: { taskType: 1, label: "Mint your Human Pass", points: 50, amount: 0n } } });
+assert.equal(pass.summary, "Claim +50 pts for holding your Human Pass");
+assert.match(pass.line, /completeTask\(campaignId=0 "ZeroBots Genesis", taskId=0 \(hold a Human Pass\), proof=none: the contract checks your Human Pass on-chain itself\) · gives \+50 pts/);
+assert.doesNotMatch(pass.line, /Mint your Human Pass/);
+assert.match(pass.verified, /bscscan\.com\/address\/0xf8096aE7AF38a20177552a8cf43661A685C7EAF3#code/);
+
+const streak = buildTx({ action: "task", campaignId: "1", taskId: "2", ctx: { task: { taskType: 0, label: "x", points: 20, amount: 3n } } });
+assert.equal(streak.summary, "Claim +20 pts for your 3-day check-in streak");
+
+const bare = buildTx({ action: "task", campaignId: "4", taskId: "1" }); // no chain context: still a clear call, never a mint label
+assert.match(bare.line, /completeTask\(campaignId=4, taskId=1, proof=none\)/);
+
+const mint = buildTx({ action: "mint" });
+assert.match(mint.line, /^ZeroBots HumanPass 0x2D85…C831 · mint\(\)/);
+
+const m = stepsMessage([mint, pass]);
+assert.match(m, /Run these 2 ZeroBots transactions/);
+assert.match(m, /Step 2 — ZeroBots QuestRegistry/);
+assert.match(m, /verified on BscScan; official list: https:\/\/zerobots\.network\/contracts/);
+assert.match(m, /go straight to the execution step/);
+assert.equal((m.match(/   Data: 0x/g) || []).length, 2);
+console.log("steps ok");

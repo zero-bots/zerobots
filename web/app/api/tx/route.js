@@ -9,9 +9,14 @@ import { REASONS, revertName, streakGap } from "../../../lib/eligible";
 export async function GET(req) {
   if (!configured()) return json({ error: "contracts not configured yet" }, 503);
   const q = new URL(req.url).searchParams;
-  let tx;
+  let tx, ctx = {};
+  if (/^(task|claim)$/.test(q.get("action")) && /^\d+$/.test(q.get("campaignId") || "")) { // names for the AI message: what the call really does
+    const id = BigInt(q.get("campaignId"));
+    const [c, tasks] = await Promise.all(["getCampaign", "getTasks"].map((f) => client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: f, args: [id] }).catch(() => null)));
+    ctx = { campaignName: c?.name, task: tasks?.[Number(q.get("taskId"))] };
+  }
   try {
-    tx = buildTx({ action: q.get("action"), from: q.get("from"), campaignId: q.get("campaignId"), taskId: q.get("taskId"), proof: q.get("proof") });
+    tx = buildTx({ action: q.get("action"), from: q.get("from"), campaignId: q.get("campaignId"), taskId: q.get("taskId"), proof: q.get("proof"), ctx });
   } catch (e) {
     return json({ error: e.message }, 400);
   }

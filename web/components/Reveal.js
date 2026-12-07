@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 
-// Orchestrated entrance (.ld, uses --d delay) + scroll-linked blur->sharp reveal (.sr) + frosted header.
+// Orchestrated entrance (.ld, uses --d delay) + blur->sharp reveal when a section enters the view (.sr) + frosted header.
 export default function Reveal() {
   useEffect(() => {
     const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,7 +23,6 @@ export default function Reveal() {
       ticking = false;
       hd && hd.classList.toggle("solid", scrollY > 120);
       const vh = innerHeight;
-      document.querySelectorAll(".sr").forEach((e) => apply(rm ? 1 : (vh - e.getBoundingClientRect().top - 40) / (vh * 0.32), e));
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
     const ld = [...document.querySelectorAll(".ld")];
@@ -36,10 +35,15 @@ export default function Reveal() {
       if (n - start < 2500) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
+    // .sr: one-shot reveal when it enters the view; ends sharp (filter none) and never blurs again, even if the page is not scrolled.
+    const io = "IntersectionObserver" in window && !rm
+      ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -8% 0px" })
+      : null;
+    document.querySelectorAll(".sr").forEach((e) => (io ? io.observe(e) : e.classList.add("in")));
     frame();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (par) removeEventListener("mousemove", onMove); };
+    return () => { io?.disconnect(); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (par) removeEventListener("mousemove", onMove); };
   }, []);
   return null;
 }

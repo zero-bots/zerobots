@@ -1,11 +1,12 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { copy } from "../../lib/copy";
 
 export function CopyBtn({ text, big }) {
   const [ok, setOk] = useState(false);
   return (
     <button type="button" className={`cp${big ? " big" : ""}${ok ? " ok" : ""}`} aria-label="Copy"
-      onClick={() => navigator.clipboard.writeText(text).then(() => { setOk(true); setTimeout(() => setOk(false), 1600); })}>
+      onClick={() => copy(text).then((y) => { if (y) { setOk(true); setTimeout(() => setOk(false), 1600); } })}>
       {ok ? "copied ✓" : "Copy"}
     </button>
   );

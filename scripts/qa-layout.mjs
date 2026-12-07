@@ -1,0 +1,62 @@
+// Layout QA for every page: node scripts/qa-layout.mjs [baseUrl]
+// Needs Playwright (PW=path or URL of playwright-core's index.mjs if it is not installed) and Chrome (CHROME=path).
+// Loops routes x widths x themes (+ an installed-app pass), and reports: sideways scroll (with the element that causes it),
+// cut-off text, overlapping fixed bars, broken images, failed requests and console errors. Writes
+// docs/qa/round2/full-audit/report.md + screenshots. Exit code 1 when anything is found.
+import { mkdirSync, writeFileSync } from "node:fs";
+const { chromium } = await import(process.env.PW || "playwright-core");
+const BASE = process.argv[2] || "http://localhost:3311";
+const OUT = "docs/qa/round2/full-audit/";
+const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
+const ROUTES = ["/", "/app", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/demo", "/judges", "/agents", "/contracts", "/create", `/u/${DEMO}`, "/no-such-page"];
+const WIDTHS = [320, 360, 390, 414, 768, 1024, 1280, 1440, 1920];
+const SHOT = new Set([390, 1440]);
+mkdirSync(OUT, { recursive: true });
+
+// runs in the page: what is wrong with the layout right now
+const probe = () => {
+  const iw = innerWidth, out = [];
+  const sel = (e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (typeof e.className === "string" && e.className ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : "");
+  if (document.documentElement.scrollWidth > iw) {
+    const wide = [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > iw + 1 && getComputedStyle(e).position !== "fixed"; });
+    const leaf = wide.filter((e) => !wide.some((o) => o !== e && e.contains(o))).slice(0, 3);
+    out.push(`sideways scroll ${document.documentElement.scrollWidth}>${iw}: ${leaf.map(sel).join(", ")}`);
+  }
+  for (const e of document.querySelectorAll("button, a.btn, .pill, h1, h2, h3, b, .btn")) {
+    const s = getComputedStyle(e); if (s.display === "none" || s.visibility === "hidden" || !e.offsetParent) continue;
+    if (e.scrollWidth > e.clientWidth + 2 && s.overflow !== "visible" && s.textOverflow !== "ellipsis") out.push(`cut text: ${sel(e)} "${e.textContent.trim().slice(0, 30)}"`);
+    const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > iw + 1) && !e.closest("[aria-hidden=true], .mq, .mq-row")) out.push(`off screen: ${sel(e)} "${e.textContent.trim().slice(0, 30)}"`);
+  }
+  for (const i of document.images) if (i.complete && i.naturalWidth === 0 && i.getAttribute("src")) out.push(`broken image: ${i.getAttribute("src").slice(0, 60)}`);
+  return [...new Set(out)].slice(0, 12);
+};
+
+const b = await chromium.launch({ executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+const found = [];
+async function run(path, w, theme, standalone = false) {
+  const mobile = w < 768;
+  const ctx = await b.newContext({ viewport: { width: w, height: mobile ? 800 : 900 }, isMobile: mobile, hasTouch: mobile, colorScheme: theme, reducedMotion: "reduce" });
+  const p = await ctx.newPage(), errs = [];
+  p.on("console", (m) => m.type() === "error" && !/favicon|Failed to load resource/.test(m.text()) && errs.push("console: " + m.text().slice(0, 120)));
+  p.on("pageerror", (e) => errs.push("page error: " + e.message.slice(0, 120)));
+  p.on("response", (r) => r.status() >= 400 && !r.url().includes("no-such-page") && r.status() !== 429 /* rate limit under QA load */ && !(r.status() === 503 && /localhost/.test(BASE) && r.url().includes("/api/attest")) /* no attestation key locally */ && errs.push(`HTTP ${r.status()} ${r.url().replace(BASE, "").slice(0, 80)}`));
+  if (standalone) { const s = await ctx.newCDPSession(p); await s.send("Emulation.setEmulatedMedia", { features: [{ name: "display-mode", value: "standalone" }] }); }
+  const [route, hash] = path.split("#");
+  await p.goto(BASE + route, { waitUntil: "networkidle", timeout: 45000 }).catch((e) => errs.push("load: " + e.message.slice(0, 80)));
+  await p.waitForTimeout(900);
+  if (hash) await p.getByRole("button", { name: hash[0].toUpperCase() + hash.slice(1) }).first().click().catch(() => {});
+  await p.waitForTimeout(400);
+  const issues = [...await p.evaluate(probe), ...errs];
+  const tag = `${route.replace(/[^a-z0-9]+/gi, "_")}${hash ? "_" + hash : ""}-${w}-${theme}${standalone ? "-pwa" : ""}`;
+  if (SHOT.has(w) || standalone || issues.length) await p.screenshot({ path: OUT + tag + ".png", fullPage: !standalone });
+  if (issues.length) found.push({ tag, issues });
+  await ctx.close();
+}
+for (const path of ROUTES) for (const w of WIDTHS) for (const t of ["dark", "light"]) await run(path, w, t);
+for (const path of ["/app?demo=1", "/app?demo=1#pass", "/app"]) for (const t of ["dark", "light"]) await run(path, 390, t, true);
+await b.close();
+const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app`, "",
+  found.length ? found.map((f) => `- **${f.tag}**\n${f.issues.map((i) => `  - ${i}`).join("\n")}`).join("\n") : "No issues found."].join("\n");
+writeFileSync(OUT + "report.md", md + "\n");
+console.log(md.split("\n").slice(0, 80).join("\n"));
+process.exit(found.length ? 1 : 0);

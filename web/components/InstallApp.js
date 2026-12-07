@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { copy } from "../lib/copy";
 import "./installApp.css";
 
 // "Install app" for the ZeroBots PWA.
@@ -168,7 +169,7 @@ export function InstallGuide({ kind, onClose }) {
           <p className="ia-sub">This in-app browser can't add apps to your Home Screen. Open ZeroBots in Safari (iPhone) or Chrome (Android), then install it there.</p>
           <HeroArt />
           <Step n="01" art={null}>Tap <b>⋯</b> or <b>⋮</b> in this app, then <b>Open in browser</b>. Or copy the link and paste it in Safari / Chrome.</Step>
-          <button type="button" className="ia-copy" onClick={() => { navigator.clipboard?.writeText(link).then(() => setCopied(true)).catch(() => {}); }}>{copied ? "Link copied ✓" : "Copy link"}</button>
+          <button type="button" className="ia-copy" onClick={() => { copy(link).then((y) => y && setCopied(true)); }}>{copied ? "Link copied ✓" : "Copy link"}</button>
           <p className="ia-note ia-link">{link}</p>
         </>) : (<>
           <b id="ia-t" className="ia-title">Add to Home Screen</b>

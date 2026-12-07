@@ -52,7 +52,8 @@ section{padding:110px 0}
 .final{text-align:center;padding:120px 0 90px;position:relative}
 .final::before{content:"";position:absolute;left:50%;top:40%;width:700px;height:400px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#c6ff3d26,transparent)}
 footer{border-top:1px solid #ffffff12;padding:28px 0;font-size:12px;color:var(--dim)}
-.sr{will-change:opacity,filter,transform}
+.sr{filter:blur(10px);transform:translateY(32px) scale(.98);transition:opacity .8s cubic-bezier(.2,.7,.2,1),filter .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.sr.in{opacity:1;filter:none;transform:none}
 @media(prefers-reduced-motion:reduce){.float{animation:none}}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;font-family:inherit}
@@ -236,3 +237,20 @@ html[data-theme=light] .tgl,html[data-theme=light] .zm .sideuser button.tgl{box-
 @media(min-width:901px){header nav{gap:26px;margin-left:56px;margin-right:auto}}
 @media(min-width:901px) and (max-width:1180px){header nav{gap:18px;margin-left:36px;font-size:13.5px}}
 html[data-theme=light] .tgl.on,html[data-theme=light] .zm .sideuser button.tgl.on{background:#9CD62A;box-shadow:none}
+/* Where to paste (Binance AI Pro, not the regular assistant chat) */
+.wp{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;text-align:left;background:rgba(255,255,255,.02)}
+.wp-h{display:block;font-size:13px;margin-bottom:6px}
+.wp ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wp li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--mute)}
+.wp li b{color:var(--ink)}
+.wp li i{flex:none;width:18px;height:18px;border-radius:50%;background:#C6FF3D;color:#0B0D10;font:700 11px/18px Inter,sans-serif;text-align:center;font-style:normal}
+.wp-shots{display:flex;gap:8px;margin-top:8px}.wp-shots img{width:30%;border-radius:10px;border:1px solid var(--line)}
+.wp-warn{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--coral)}
+.wp.c{padding:10px 12px}
+
+/* hero phone: no clipped outer shadows (the bottom fade mask cut them into a square box); robot clear of the header */
+@media(min-width:901px){
+  .stage .hp-frame{box-shadow:inset 0 0 0 1px #ffffff38,inset 0 0 0 2.5px #05060899,inset 0 1px 1px #ffffff55}
+  .o3d-robot{top:-56px!important}
+}
+@media(min-width:901px){html[data-theme=light] .stage .hp{-webkit-mask-image:radial-gradient(140% 70% at 50% 18%,#000 62%,transparent 78%);mask-image:radial-gradient(140% 70% at 50% 18%,#000 62%,transparent 78%)}} /* light: soft rounded fade, no grey band with straight edges */

@@ -104,6 +104,8 @@ The formula is a constant in the contract (`HumanScore.RULES`, hash `RULES_HASH`
 
 ## 👩‍💻 For developers
 
+**Run a quest for your project:** [zerobots.network/create](https://zerobots.network/create) builds the `createCampaign` + `addTask` transactions (up to 10 tasks: use our app, hold our NFT or token, check-in streak, hold a Human Pass). Send them from your wallet with Binance AI Pro or a connected wallet. Creating needs creator access: the owner allowlists wallets with `setCreator`; the page opens a prefilled GitHub issue to ask for it.
+
 Gate your airdrop, mint or whitelist to real humans with one call.
 
 **Solidity**

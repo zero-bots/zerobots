@@ -112,6 +112,7 @@ export default async function Home() {
           <div className="way sr"><h3 style={{ fontSize: 26 }}>In your wallet</h3><p className="mute" style={{ marginTop: 6 }}>Open ZeroBots in Binance Wallet. You see a simple preview before you approve.</p>
             <div className="pvc"><div><span>Action</span><b>Daily check-in</b></div><div><span>Cost</span><b>gas only</b></div><div><span>Safety</span><b style={{ color: "var(--lime)" }}>No tokens leave your wallet</b></div></div></div>
           <div className="way sr"><h3 style={{ fontSize: 26 }}>With your AI</h3><p className="mute" style={{ marginTop: 6 }}>Paste one line into Binance AI Pro or your own agent. It prepares the transaction and you approve.</p>
+            <p className="wp-warn" style={{ marginTop: 8 }}>Use Binance AI Pro, not the regular Binance AI assistant chat: that one can&apos;t use your Agentic Wallet.</p>
             <div className="code">baw contract-call preview<br />to&nbsp;&nbsp;&nbsp;<b>ZeroBots CheckIn</b><br />call checkIn() · value 0 BNB</div></div>
         </div>
       </div></section>

@@ -9,7 +9,7 @@ export default function Footer() {
       <Social className="fsoc" size={20} />
       <span style={{ flex: "1 1 420px" }}>{ALL} Not affiliated with Binance. Contracts not audited.</span>
       <span style={{ marginLeft: "auto" }}>
-        <a href="/demo">Demo video</a> · <a href="/agents">For agents</a> · <a href="/contracts">Contracts</a> · <a href="/judges">For judges</a> · <a href="https://github.com/zero-bots/zerobots/blob/main/docs/PERMISSIONS.md">Permissions</a>
+        <a href="/demo">Demo video</a> · <a href="/agents">For agents</a> · <a href="/create">Create a quest</a> · <a href="/contracts">Contracts</a> · <a href="/judges">For judges</a> · <a href="https://github.com/zero-bots/zerobots/blob/main/docs/PERMISSIONS.md">Permissions</a>
       </span>
     </div></footer>
   );
