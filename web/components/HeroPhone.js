@@ -44,13 +44,13 @@ function Tabs({ on }) {
 function Chat() {
   return (
     <div className="hp-scene hp-chat">
-      <div className="hp-chathd"><span className="hp-av">AI</span><div><b>Your AI</b><small>prepares · you approve</small></div></div>
+      <div className="hp-chathd"><span className="hp-av" data-no-i18n>AI</span><div><b>Your AI</b><small>prepares · you approve</small></div></div>
       <div className="hp-msg me">Do my ZeroBots daily</div>
       <div className="hp-stack">
         <div className="hp-msg ai hp-typing"><i /><i /><i /></div>
         <div className="hp-msg ai hp-reply">On it. Your check-in, step by step:</div>
       </div>
-      <div className="hp-term">
+      <div className="hp-term" dir="ltr" data-no-i18n>
         {TERM.map(([k, t], i) => (
           <div key={i} className={`hp-line ${k === "ok" ? "ok" : ""}`} style={{ "--i": i, "--n": t.length + 2 }}>
             {k === "$" && <span className="p">$ </span>}<span className="t">{t}</span>

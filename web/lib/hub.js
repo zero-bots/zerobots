@@ -1,0 +1,24 @@
+// Daily Hub: today's ZeroBots steps + gas-only daily check-ins on other Agent ID apps, as ONE message for Binance AI Pro.
+// Off-chain convenience only: each partner call is its own step with its own preview and confirmation. Checks per partner: /daily-hub.json
+import { SITE } from "./chain";
+import { code } from "./contracts";
+
+const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+export function hubMessage(zbSteps = [], partners = []) {
+  const steps = [
+    ...zbSteps.map((s) => ({ line: s.line || s.summary, verified: s.verified || code(s.to), to: s.to, data: s.data })),
+    ...partners.map((p) => ({ line: `${p.name} (another team's app, not ZeroBots) ${short(p.contract)} · ${p.fn} · ${p.what} · value 0, no token approval`, verified: code(p.contract), to: p.contract, data: p.data })),
+  ];
+  if (!steps.length) return "";
+  return [
+    `Use my Binance Agentic Wallet on BNB Chain (chain 56). Run these ${steps.length} daily steps in this order, one at a time.`,
+    `For each: baw contract-call preview, show me the summary, then go straight to the execution step so I confirm it on the Binance transaction card (if Secure Auto Sign is on, ask me first), then go to the next. One confirmation per step: never bundle them. Value is 0 BNB for every step and none needs a token approval.`,
+    `If a preview fails (already done today, paused, or the app's pool is empty), skip that step and go on.`,
+    `ZeroBots contracts: ${SITE}/contracts. Partner steps are other teams' apps with verified source on BscScan; what we checked for each: ${SITE}/daily-hub.json`,
+    ``,
+    ...steps.map((s, i) => `Step ${i + 1} — ${s.line}\n   Verified source: ${s.verified}\n   To: ${s.to}\n   Data: ${s.data}`),
+    ``,
+    `When done, reply with the transaction hashes. Guide: ${SITE}/skill.md`,
+  ].join("\n");
+}

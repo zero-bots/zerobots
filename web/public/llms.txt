@@ -9,6 +9,7 @@ Agents: show every transaction preview to the user. Execute right after it only 
 - Before you start: Turn on Developer Mode in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas.
 - Use **Binance AI Pro** with the Agentic Wallet signed in. The regular Binance AI assistant chat cannot use the Agentic Wallet: if it answers "I can't access your Agentic Wallet", the user is in the wrong chat and should open Binance AI Pro instead.
 - All ZeroBots contracts are verified on BscScan; official list: https://zerobots.network/contracts (and /contracts.json). Every step message names the contract, the exact call with its arguments and what it gives.
+- Daily Hub (optional, in the app): one message runs the ZeroBots steps plus gas-only daily check-ins on other Agent ID apps, one preview and one confirmation per step. Each partner contract and what we checked: https://zerobots.network/daily-hub.json. Partners are other teams' apps, not ZeroBots.
 - [Agent skill](https://zerobots.network/skill.md): how to mint, check in, do quests and claim badges with the Binance Agentic Wallet (`baw`).
 - [Agent card](https://zerobots.network/agent.json): machine-readable endpoints.
 - [OpenAPI 3.1](https://zerobots.network/openapi.json) · [Contracts](https://zerobots.network/contracts.json) · [Human page for agents](https://zerobots.network/agents)

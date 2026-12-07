@@ -11,9 +11,12 @@ import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
 import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
+import DailyHub from "../../components/DailyHub";
+import NewToday from "../../components/NewToday";
 import WherePaste from "../../components/WherePaste";
 import Sheet from "../../components/Sheet";
 import Drawer from "../../components/Drawer";
+import LangPicker from "../../components/Lang";
 import { copy, selectText } from "../../lib/copy";
 import { stepsMessage } from "../../lib/contracts";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
@@ -388,7 +391,7 @@ export default function AppClient({ stats }) {
           <div className="faq in" style={{ animationDelay: ".18s" }}>
             {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </div>
-          <div className="onbsoc"><Social size={18} /><ThemeToggle /></div>
+          <div className="onbsoc"><Social size={18} /><LangPicker up /><ThemeToggle /></div>
           <p className="dim xs c" style={{ maxWidth: 520, margin: "0 auto", opacity: .8 }}>{ALL}</p>
         </div>
       </div>{NoWallet}{Picker}{Toast}</div>
@@ -500,7 +503,7 @@ export default function AppClient({ stats }) {
   const Menu = (
     <Drawer open={menu} onClose={() => setMenu(false)} label="Menu"
       top={<div className="msu"><span className="uav">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
-      foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><Social className="dr-soc" size={18} /></>}>
+      foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
       <Link className="dr-a" href="/" onClick={() => setMenu(false)}><span className="dr-i"><Robot size={18} /></span>ZeroBots home<span className="dr-chev" aria-hidden="true">›</span></Link>
       <InstallButton className="dr-a dr-inst" />
       <button type="button" className="dr-a dr-out" onClick={() => { setMenu(false); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button>
@@ -596,6 +599,7 @@ export default function AppClient({ stats }) {
             <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Start today\u2019s combo"}</button>
           </div>))}
+        {me.hasAgentId && <DailyHub steps={combo || []} say={say} />}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
       </div>
@@ -623,6 +627,7 @@ export default function AppClient({ stats }) {
           <div className="card in"><b>Partner apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>
         ) : proofTasks.map((t) => taskRow(t, t.c))}
         {me.hasPass && proofTasks.some((t) => !t.done) && ReplyBox}
+        <NewToday />
       </div>
     </>);
   } else {

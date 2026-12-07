@@ -382,3 +382,30 @@ html[data-theme=light] .zm .devchip b{color:#3D2C00!important}
 .zm .sh-x:active{transform:scale(.92)}.zm .sh-x:disabled{opacity:.35}
 @media(min-width:900px){.zm .sh-hd{margin:-22px -24px 0;padding:12px 12px 0}}
 .zm .pwa-note{font-size:14px;padding:12px 16px;color:var(--mute);margin:0}
+/* Daily Hub */
+.zm .hub .hub-l{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:6px}
+.zm .hub .hub-l li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.zm .hub .hub-l label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;min-height:40px}
+.zm .hub .hub-l input{width:18px;height:18px;accent-color:#C6FF3D;flex:none}
+.zm .hub .hub-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font:700 11px 'JetBrains Mono',monospace;background:#1B2029;color:#C6FF3D}
+.zm .hub .hub-t{display:flex;flex-direction:column;min-width:0}
+.zm .hub .hub-t b{font-size:14px}
+.zm .hub .hub-t small{font-size:12px;line-height:1.35}
+.zm .hub .hub-a{flex:none;text-decoration:none;padding:8px 4px}
+@media(min-width:901px){.zm .hub .hub-l{grid-template-columns:1fr 1fr}}
+html[data-theme=light] .zm .hub .hub-ic{background:#EEF3E2;color:#3F6B00}
+/* New on BNB Chain (Explorer) */
+.zm .nt .nt-l{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.zm .nt .nt-l li{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}
+.zm .nt .nt-t{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#9AA3B0}
+.zm .nt .nt-v{font-weight:700;margin-left:4px}
+.zm .nt .nt-v.ok{color:#C6FF3D}.zm .nt .nt-v.warn{color:#FFB547}
+html[data-theme=light] .zm .nt .nt-v.ok{color:#3F7A00}html[data-theme=light] .zm .nt .nt-v.warn{color:#B25E00}
+html[data-theme=light] .zm .nt .nt-t{color:#5B6472}
+.zm .hub .kick,.zm .nt .kick{display:block;font:600 11px Inter,sans-serif;color:var(--lime);letter-spacing:.04em;text-transform:uppercase}
+.zm .hub .ct,.zm .nt .ct{display:block;font:700 20px/1.25 'Space Grotesk',sans-serif;margin-top:4px}
+.zm .hub .hub-l,.zm .nt .nt-l{grid-template-columns:minmax(0,1fr)}
+.zm .hub .hub-l li,.zm .nt .nt-l li{min-width:0}
+.zm .nt .nt-v{display:inline;padding:0;background:none;border:0;width:auto;height:auto}
+html[data-theme=light] .zm .hub .kick,html[data-theme=light] .zm .nt .kick{color:#3F7A00}
+@media(min-width:901px){.zm .hub .hub-l{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

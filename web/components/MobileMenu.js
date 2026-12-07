@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import Social from "./Social";
 import ThemeToggle from "./ThemeToggle";
+import LangPicker from "./Lang";
 
 // Phones/tablets: the header's menu button opens a drawer from the right (left in RTL). Any link closes it.
 const I = {
@@ -31,7 +32,7 @@ export default function MobileMenu() {
     </button>
     <Drawer open={open} onClose={close}
       top={<Link href="/" onClick={close} aria-label="ZeroBots home"><Logo height={20} className="zlogo" /></Link>}
-      foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><Social className="dr-soc" size={18} /></>}>
+      foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
       <Link href="/app" className="btn dr-cta" onClick={close}>Open the app</Link>
       {GROUPS.map(([g, links]) => (
         <div key={g} className="dr-g">

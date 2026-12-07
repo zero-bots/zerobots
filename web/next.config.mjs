@@ -14,7 +14,7 @@ export default {
     return [
       { source: "/:path*", headers: security },
       { source: "/:file(skill.md|llms.txt)", headers: [cors, { key: "content-type", value: "text/plain; charset=utf-8" }] },
-      { source: "/:file(agent.json|openapi.json|contracts.json|embed.js)", headers: [cors] },
+      { source: "/:file(agent.json|openapi.json|contracts.json|daily-hub.json|embed.js)", headers: [cors] },
       { source: "/.well-known/:file*", headers: [cors] },
       { source: "/sw.js", headers: [{ key: "cache-control", value: "no-cache" }, { key: "content-type", value: "application/javascript; charset=utf-8" }] },
     ];

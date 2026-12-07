@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 // node scripts/steps.test.mjs: the AI step lines say the real call (web/lib/contracts.js describe + stepsMessage)
 import assert from "node:assert/strict";
 import { register } from "node:module";
@@ -30,4 +31,15 @@ assert.match(m, /Step 2 — ZeroBots QuestRegistry/);
 assert.match(m, /verified on BscScan; official list: https:\/\/zerobots\.network\/contracts/);
 assert.match(m, /go straight to the execution step/);
 assert.equal((m.match(/   Data: 0x/g) || []).length, 2);
+// Daily Hub: one step per partner, each its own preview + confirmation, data = the vetted selector
+const { hubMessage } = await import("../web/lib/hub.js");
+const hub = JSON.parse(readFileSync(new URL("../web/public/daily-hub.json", import.meta.url), "utf8"));
+const { toFunctionSelector } = await import("viem");
+for (const p of hub.partners) assert.equal(p.data, toFunctionSelector("function " + p.fn), p.name);
+const hm = hubMessage([mint], hub.partners.slice(0, 2));
+assert.match(hm, /Run these 3 daily steps/);
+assert.match(hm, /never bundle them/);
+assert.match(hm, /not ZeroBots/);
+assert.equal((hm.match(/   Data: 0x/g) || []).length, 3);
+assert.equal(hubMessage([], []), "");
 console.log("steps ok");

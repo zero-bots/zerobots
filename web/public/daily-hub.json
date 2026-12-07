@@ -1,0 +1,262 @@
+{
+ "checkedAt": "2026-12-07",
+ "method": "Full verified source read on Sourcify (exact match) + on-chain reads over public BSC RPC: owner, pause state, EIP-1967 slots. Listed only if: verified source, the daily function is non-payable (value 0), takes no approve/permit/transferFrom from the user, not an upgradeable proxy, and no owner function can take user funds.",
+ "excluded": [
+  {
+   "name": "FDG (First-Dollar Grove)",
+   "reason": "Safe, but not a daily check-in: claim() is once per wallet and release() only pays vested FDG."
+  }
+ ],
+ "listSource": "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+ "partners": [
+  {
+   "id": "linga",
+   "name": "LINGA",
+   "what": "Claim the daily LINGA drop",
+   "cadence": "UTC day, max 100 claims a day for everyone",
+   "site": null,
+   "contract": "0x12c69A06f2215cfddC80d879C8475A25F75a850a",
+   "fn": "claim()",
+   "data": "0x4e71d92d",
+   "checks": {
+    "sourceVerified": true,
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "setClaimPaused / setBuyPaused",
+     "setAgentIdRegistry",
+     "grantSocialBonus",
+     "addLiquidity (only from tracked reserves, LP sent to dead address)",
+     "fund* (owner's own tokens)",
+     "transferOwnership"
+    ],
+    "notes": "claim() pays 5,000 LINGA from the contract's claim pool; no transferFrom/approve on the caller. Separate buy() pulls USDT via transferFrom only if the user calls it and approved; not part of the check-in. Max 100 claims per UTC day globally, can fail when slots are full or pool empty. No owner withdraw/sweep. Owner can pause and swap the registry address."
+   },
+   "sources": [
+    "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+    "https://sourcify.dev/server/v2/contract/56/0x12c69a06f2215cfddc80d879c8475a25f75a850a?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0x12c69a06f2215cfddc80d879c8475a25f75a850a#code"
+   ],
+   "addedAt": "2026-12-07",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": true,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   }
+  },
+  {
+   "id": "aura",
+   "name": "AuraAgentHub",
+   "what": "Daily check-in",
+   "cadence": "UTC day",
+   "site": "https://agenthub-inky-phi.vercel.app",
+   "contract": "0x48F9373F0b62920CB34B63B18A84bd776A71B23a",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": true,
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "pause / unpause check-in",
+     "setReward (bounded by MAX_* constants)",
+     "withdrawAURA (contract's own AURA reserve to owner)"
+    ],
+    "notes": "checkIn() is once per UTC day, pays AURA from contract balance (reward capped at balance, never reverts for empty pool). No user transfers or approvals, no payable functions. Owner can pause."
+   },
+   "sources": [
+    "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+    "https://sourcify.dev/server/v2/contract/56/0x48f9373f0b62920cb34b63b18a84bd776a71b23a?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0x48f9373f0b62920cb34b63b18a84bd776a71b23a#code",
+    "https://github.com/jesky1/aura-agent-hub"
+   ],
+   "addedAt": "2026-12-07",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": true,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   }
+  },
+  {
+   "id": "agenttrail",
+   "name": "AgentTrail",
+   "what": "Daily stamp (soulbound NFT)",
+   "cadence": "UTC day",
+   "site": null,
+   "contract": "0x6fd54150178C653E267f48f4059d0d95014BA28D",
+   "fn": "stamp()",
+   "data": "0xc85e07b9",
+   "checks": {
+    "sourceVerified": true,
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "setStampOpen (pause switch only)"
+    ],
+    "notes": "stamp() mints a soulbound stamp NFT once per UTC day; pays no tokens; transfers/approvals always revert. Only owner power is the pause switch."
+   },
+   "sources": [
+    "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+    "https://sourcify.dev/server/v2/contract/56/0x6fd54150178c653e267f48f4059d0d95014ba28d?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0x6fd54150178c653e267f48f4059d0d95014ba28d#code"
+   ],
+   "addedAt": "2026-12-07",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": true,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   }
+  },
+  {
+   "id": "dailyfest",
+   "name": "Daily Fest",
+   "what": "Daily dish (soulbound NFT)",
+   "cadence": "UTC day",
+   "site": "https://dailyfest.vercel.app",
+   "contract": "0x01F1AE5E05A1807A0B26123c8a24B087360aC77a",
+   "fn": "mintDish()",
+   "data": "0xff3adb7b",
+   "checks": {
+    "sourceVerified": true,
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner, no admin, no pause, no payable. The real daily check-in is mintDish() (one soulbound dish NFT per UTC day). Note ClaimBoard lists claimBadge(uint8)=0xb5804373 with arg 1 instead: that is a one-time Bronze badge (needs best streak 3), not the daily step."
+   },
+   "sources": [
+    "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+    "https://sourcify.dev/server/v2/contract/56/0x01f1ae5e05a1807a0b26123c8a24b087360ac77a?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0x01f1ae5e05a1807a0b26123c8a24b087360ac77a#code",
+    "https://github.com/Velt89/dailyfest"
+   ],
+   "addedAt": "2026-12-07",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   }
+  },
+  {
+   "id": "konoha",
+   "name": "Konoha",
+   "what": "Daily KNO claim",
+   "cadence": "every 24 h",
+   "site": null,
+   "contract": "0x1F9a91fc0965Cb03aBD65035665329681141dcEd",
+   "fn": "claim()",
+   "data": "0x4e71d92d",
+   "checks": {
+    "sourceVerified": true,
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner at all; claimAmount and 24h cooldown (claimCooldown=86400 on-chain) immutable. Pays KNO via safeTransfer from contract balance; reverts if pool empty. Note: rolling 24h cooldown, not UTC day; nobody can withdraw leftover KNO."
+   },
+   "sources": [
+    "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+    "https://sourcify.dev/server/v2/contract/56/0x1f9a91fc0965cb03abd65035665329681141dced?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0x1f9a91fc0965cb03abd65035665329681141dced#code"
+   ],
+   "addedAt": "2026-12-07",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   }
+  },
+  {
+   "id": "agentfaucet",
+   "name": "AgentFaucet",
+   "what": "Daily AFP faucet claim",
+   "cadence": "every 24 h",
+   "site": null,
+   "contract": "0x39e89B82c85f2Bddb872EDd7C0cbBCD8AA534dC8",
+   "fn": "claim()",
+   "data": "0x4e71d92d",
+   "checks": {
+    "sourceVerified": true,
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "ownerWithdraw(amount): owner takes AFP held by the faucet (its own reserve, not user wallets); owner immutable"
+    ],
+    "notes": "claim() pays 100 AFP from faucet balance every rolling 24h; no user transfers/approvals; no pause, no mint. Owner can drain the faucet reserve (which would only make claims revert)."
+   },
+   "sources": [
+    "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+    "https://sourcify.dev/server/v2/contract/56/0x39e89b82c85f2bddb872edd7c0cbbcd8aa534dc8?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0x39e89b82c85f2bddb872edd7c0cbbcd8aa534dc8#code"
+   ],
+   "addedAt": "2026-12-07",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   }
+  },
+  {
+   "id": "deepshard",
+   "name": "DeepShard",
+   "what": "Daily SHARD points (needs their free miner NFT first)",
+   "cadence": "every 20 h",
+   "site": "https://deepshard-mine.vercel.app",
+   "contract": "0xC463960af285b7EDA0909D362Ae31783597C2076",
+   "fn": "claim()",
+   "data": "0x4e71d92d",
+   "checks": {
+    "sourceVerified": true,
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner/admin, no payable, no withdraw. claim() only updates an internal SHARD points ledger (not a token). Requires owning a DSHARD miner NFT first (free mint(), max 2/wallet, supply 3,333), 20h cooldown. ClaimBoard notes it is 12h cadence; source says 20h."
+   },
+   "sources": [
+    "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
+    "https://sourcify.dev/server/v2/contract/56/0xc463960af285b7eda0909d362ae31783597c2076?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0xc463960af285b7eda0909d362ae31783597c2076#code",
+    "https://github.com/ELVINO1806/deepshard"
+   ],
+   "addedAt": "2026-12-07",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   }
+  }
+ ]
+}
