@@ -1,0 +1,50 @@
+{
+  "chainId": 56,
+  "network": "BNB Chain mainnet",
+  "owner": "0xaA2742D10F42Dc6de9c6ce67C1B356B8bfEE9E6C",
+  "attestationSigner": "0xeCeFDD0430bA8DB63639FEc1DBb3d0A6324215a5",
+  "agentId": {
+    "address": "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+    "note": "Binance Agent ID (SPACE ID BEP-721), external, read-only",
+    "bscscan": "https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F"
+  },
+  "contracts": {
+    "AgentIdVerifier": {
+      "address": "0xBB11fEe62066A90B33B8FAd547cdF5C547712647",
+      "bscscan": "https://bscscan.com/address/0xBB11fEe62066A90B33B8FAd547cdF5C547712647#code",
+      "abi": "https://bscscan.com/address/0xBB11fEe62066A90B33B8FAd547cdF5C547712647#code",
+      "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/AgentIdVerifier.sol"
+    },
+    "HumanPass": {
+      "address": "0x2D85b9baCEc167f6799250d5E146070470e8C831",
+      "bscscan": "https://bscscan.com/address/0x2D85b9baCEc167f6799250d5E146070470e8C831#code",
+      "abi": "https://bscscan.com/address/0x2D85b9baCEc167f6799250d5E146070470e8C831#code",
+      "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/HumanPass.sol"
+    },
+    "CheckIn": {
+      "address": "0xa924da528090167a66aB5d896e867CF1Df940753",
+      "bscscan": "https://bscscan.com/address/0xa924da528090167a66aB5d896e867CF1Df940753#code",
+      "abi": "https://bscscan.com/address/0xa924da528090167a66aB5d896e867CF1Df940753#code",
+      "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/CheckIn.sol"
+    },
+    "QuestRegistry": {
+      "address": "0xf8096aE7AF38a20177552a8cf43661A685C7EAF3",
+      "bscscan": "https://bscscan.com/address/0xf8096aE7AF38a20177552a8cf43661A685C7EAF3#code",
+      "abi": "https://bscscan.com/address/0xf8096aE7AF38a20177552a8cf43661A685C7EAF3#code",
+      "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/QuestRegistry.sol"
+    },
+    "Badges": {
+      "address": "0x0d0834a3e58B86f44634fC234bc95f719C6afC7E",
+      "bscscan": "https://bscscan.com/address/0x0d0834a3e58B86f44634fC234bc95f719C6afC7E#code",
+      "abi": "https://bscscan.com/address/0x0d0834a3e58B86f44634fC234bc95f719C6afC7E#code",
+      "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/Badges.sol"
+    },
+    "HumanScore": {
+      "address": "0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B",
+      "bscscan": "https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#code",
+      "abi": "https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#code",
+      "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/HumanScore.sol"
+    }
+  },
+  "permissions": "https://github.com/zero-bots/zerobots/blob/main/docs/PERMISSIONS.md"
+}

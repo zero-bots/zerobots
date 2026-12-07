@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export function CopyBtn({ text, big }) {
   const [ok, setOk] = useState(false);
@@ -24,4 +24,14 @@ export function TryIt({ url }) {
       {out && out !== "…" && <pre className="json">{out}</pre>}
     </>
   );
+}
+
+// Runs the real public embed.js so the preview is exactly what builders get.
+export function EmbedPreview({ address }) {
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current; if (!el || el.childElementCount) return;
+    const sc = document.createElement("script"); sc.src = "/embed.js"; sc.dataset.address = address; el.appendChild(sc);
+  }, [address]);
+  return <div className="embed" ref={box} />;
 }

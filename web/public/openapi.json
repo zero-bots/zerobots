@@ -1,0 +1,257 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ZeroBots API",
+    "version": "1.0.0",
+    "description": "Anti-bot quests on BNB Chain (chainId 56). Only Binance Agent ID holders count. Every transaction returned has value 0 and needs no token approval; the user approves each one. Points and badges are not tokens and have no cash value.",
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://zerobots.network"
+    }
+  ],
+  "paths": {
+    "/api/human/{address}": {
+      "get": {
+        "summary": "HumanScore, pass, streak and points of a wallet",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ address, hasAgentId, isHuman, score, hasPass, passId, breakdown, checkIn, points }"
+          },
+          "400": {
+            "description": "bad address"
+          }
+        }
+      }
+    },
+    "/api/quests": {
+      "get": {
+        "summary": "Live quests and tasks (with done flags when address is given)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON"
+          },
+          "400": {
+            "description": "bad input"
+          }
+        }
+      }
+    },
+    "/api/combo": {
+      "get": {
+        "summary": "Every pending ZeroBots transaction for today, in order, plus a ready AI message",
+        "description": "",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON"
+          },
+          "400": {
+            "description": "bad input"
+          }
+        }
+      }
+    },
+    "/api/tx": {
+      "get": {
+        "summary": "Unsigned transaction + baw preview command",
+        "description": "",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mint",
+                "checkin",
+                "task",
+                "claim"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "proof",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON"
+          },
+          "400": {
+            "description": "bad input"
+          }
+        }
+      }
+    },
+    "/api/attest/auto": {
+      "get": {
+        "summary": "Find the wallet's partner transactions on-chain and return ready attestations",
+        "description": "Looks back about 24 hours. Rate limited.",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            }
+          },
+          {
+            "name": "campaign",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON"
+          },
+          "400": {
+            "description": "bad input"
+          }
+        }
+      }
+    },
+    "/api/attest": {
+      "post": {
+        "summary": "Verify a partner transaction (Proof-of-Action) and return a signed EIP-712 attestation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "address",
+                      "campaignId",
+                      "taskId",
+                      "txHash"
+                    ],
+                    "properties": {
+                      "address": {
+                        "type": "string"
+                      },
+                      "campaignId": {
+                        "type": "integer"
+                      },
+                      "taskId": {
+                        "type": "integer"
+                      },
+                      "txHash": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "address",
+                      "txHashes"
+                    ],
+                    "properties": {
+                      "address": {
+                        "type": "string"
+                      },
+                      "txHashes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 20
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{ ok, proof, deadline, next } or { results: [...] }"
+          },
+          "400": {
+            "description": "refused, with reason"
+          },
+          "403": {
+            "description": "not human / not sent by this wallet"
+          },
+          "409": {
+            "description": "already done / tx already used"
+          },
+          "429": {
+            "description": "rate limited"
+          }
+        }
+      }
+    }
+  }
+}

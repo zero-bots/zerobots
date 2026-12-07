@@ -119,6 +119,21 @@ curl https://zerobots.network/api/human/0xYourAddress
 # { "isHuman": true, "hasPass": true, "score": 0-100, "checkIn": {...}, "points": n }
 ```
 
+**Embed a "Verified human" badge**
+
+```html
+<script src="https://zerobots.network/embed.js" data-address="0xYourWallet"></script>
+<script src="https://zerobots.network/embed.js" data-campaign="1"></script>  <!-- quest card -->
+```
+
+**AI agents**
+
+```bash
+npx skills add zero-bots/zerobots     # installs skills/zerobots/SKILL.md (same text as zerobots.network/skill.md)
+```
+
+Machine-readable: [`/openapi.json`](https://zerobots.network/openapi.json) · [`/contracts.json`](https://zerobots.network/contracts.json) · [`/agent.json`](https://zerobots.network/agent.json) · [`/llms.txt`](https://zerobots.network/llms.txt) · human page: [`/agents`](https://zerobots.network/agents)
+
 Full guide: [`docs/INTEGRATE.md`](docs/INTEGRATE.md)
 
 ## 📜 Contracts — BNB Chain mainnet (chainId 56)
@@ -150,7 +165,8 @@ Owner powers, limits and what the owner **cannot** do: [`docs/PERMISSIONS.md`](d
 zerobots/
 ├── contracts/        Solidity sources (Hardhat project at the repo root)
 ├── test/             Hardhat tests
-├── scripts/          deploy, verify, create quests
+├── scripts/          deploy, verify, create quests, smoke.mjs (live API checks)
+├── skills/zerobots/  agent skill for `npx skills add` (copy of web/public/skill.md, `npm run sync:skill`)
 ├── deployments/      deployed addresses per network
 ├── web/              Next.js app and API routes (viem)
 └── docs/             Integration guide, permissions, Agent ID notes, assets

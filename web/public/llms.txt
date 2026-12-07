@@ -9,6 +9,8 @@ Agents: show every transaction preview to the user and wait for an explicit yes 
 - Before you start: Turn on Developer Mode in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas.
 - [Agent skill](https://zerobots.network/skill.md): how to mint, check in, do quests and claim badges with the Binance Agentic Wallet (`baw`).
 - [Agent card](https://zerobots.network/agent.json): machine-readable endpoints.
+- [OpenAPI 3.1](https://zerobots.network/openapi.json) · [Contracts](https://zerobots.network/contracts.json) · [Human page for agents](https://zerobots.network/agents)
+- Install the skill: `npx skills add zero-bots/zerobots`
 
 ## API
 - GET /api/human/{address}: isHuman, HumanScore (0-100) with breakdown, check-in streak, points.

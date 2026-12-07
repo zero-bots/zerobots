@@ -42,3 +42,4 @@
 .ag table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 .ag th,.ag td{text-align:left;padding:12px 16px;border-bottom:1px solid #1B2029;vertical-align:top;color:var(--mute)}
 .ag th{color:var(--ink);font-weight:600;background:#0B0E12}.ag tr:last-child td{border-bottom:0}.ag td b{color:var(--ink)}
+.ag .embed{margin:12px 0 4px;min-height:46px}

@@ -2,13 +2,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
-import { CopyBtn, TryIt } from "./AgentsClient";
+import { CopyBtn, TryIt, EmbedPreview } from "./AgentsClient";
 import "./agents.css";
 
 export const metadata = { title: "ZeroBots — For AI agents" };
 
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const PROMPT = "Read https://zerobots.network/skill.md and do my ZeroBots daily for 0x…";
+const INSTALL = "npx skills add zero-bots/zerobots";
+const BADGE = `<script src="https://zerobots.network/embed.js" data-address="0xYourWallet"></script>`;
+const CARD = `<script src="https://zerobots.network/embed.js" data-campaign="1"></script>`;
+const SOL = `require(IHumanScore(0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B).isHuman(msg.sender), "humans only");`;
 const ENDPOINTS = [
   ["GET", "/api/human/{address}", "Pass, HumanScore, streak and points", `/api/human/${DEMO}`],
   ["GET", "/api/combo?address={address}", "Every pending step for today, in order, plus a ready message", `/api/combo?address=${DEMO}`],
@@ -60,10 +64,13 @@ export default function Agents() {
             <h1>Let your AI play <span className="l">ZeroBots</span></h1>
             <p className="mute lead">Paste one line into Binance AI Pro or any agent with a Binance Agentic Wallet. It reads the skill, prepares every transaction and waits for you to approve each one.</p>
             <div className="prompt"><span className="l">&gt;</span><code>{PROMPT}</code><CopyBtn text={PROMPT} big /></div>
+            <div className="prompt" style={{ marginTop: 12 }}><span className="l">$</span><code>{INSTALL}</code><CopyBtn text={INSTALL} big /></div>
             <div className="links">
               <a className="btn sm" href="/skill.md">skill.md</a>
               <a className="btn sm ghost" href="/llms.txt">llms.txt</a>
               <a className="btn sm ghost" href="/agent.json">agent.json</a>
+              <a className="btn sm ghost" href="/openapi.json">openapi.json</a>
+              <a className="btn sm ghost" href="/contracts.json">contracts.json</a>
               <a className="btn sm ghost" href="/app?demo=1">Live demo</a>
             </div>
           </div>
@@ -82,6 +89,18 @@ export default function Agents() {
             <p className="mute">{what}</p>
             {demo ? <TryIt url={demo} /> : <p className="dim xs">POST from your agent; see Quests above.</p>}
           </div>))}
+        </div>
+
+        <h2 className="h2">For builders</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Show who is a real player on your site, or gate your contract to Agent ID humans.</p>
+        <div className="eps">
+          <div className="ep"><b>Verified human badge</b><p className="mute">Live preview with a demo wallet:</p>
+            <EmbedPreview address={DEMO} />
+            <div className="prompt"><code style={{ fontSize: 12 }}>{BADGE}</code><CopyBtn text={BADGE} big /></div></div>
+          <div className="ep"><b>Quest card</b><p className="mute">Send your users to a ZeroBots quest:</p>
+            <div className="prompt"><code style={{ fontSize: 12 }}>{CARD}</code><CopyBtn text={CARD} big /></div>
+            <b style={{ display: "block", marginTop: 16 }}>Solidity gate</b>
+            <div className="prompt"><code style={{ fontSize: 12 }}>{SOL}</code><CopyBtn text={SOL} big /></div></div>
         </div>
       </main>
       <Footer />

@@ -5,6 +5,7 @@
   "scripts": {
     "test": "hardhat test",
     "compile": "hardhat compile",
+    "sync:skill": "node -e \"require('fs').copyFileSync('web/public/skill.md','skills/zerobots/SKILL.md')\"",
     "deploy:testnet": "hardhat run scripts/deploy.js --network bscTestnet",
     "deploy:mainnet": "hardhat run scripts/deploy.js --network bsc"
   },
