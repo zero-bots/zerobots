@@ -302,7 +302,7 @@ export default function AppClient({ stats }) {
         <div className="onb-l in">
           <div className="hd" style={{ justifyContent: "space-between" }}><Brand /><Link href="/" className="homelink">← Home</Link></div>
           <div style={{ padding: "0 clamp(16px,3vw,0px)" }}>
-            <h1>Play with<br /><span className="l">your AI</span></h1>
+            <div className="onbh"><h1>Play with<br /><span className="l">your AI</span></h1><img className="onb3d" src="/3d/robot.webp" alt="" width="150" height="150" /></div>
             <ol>
               <li><i>1</i><span><b>Have a Binance Agent ID</b><small>The on-chain ID of your Binance Agentic Wallet. It can&apos;t be sold or moved, so one Agent ID is one player.</small></span></li>
               <li><i>2</i><span><b>Turn on Developer Mode</b><small>Binance app, Agentic Wallet, Settings, Developer Mode. Keep about 0.001 BNB for gas.</small></span></li>

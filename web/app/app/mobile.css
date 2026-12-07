@@ -225,3 +225,13 @@
 .zm .homepill:hover{border-color:var(--lime)}
 .zm .nav{grid-template-columns:88px 1fr 88px}
 @media(min-width:900px){.zm .col.withnav .homepill{display:none!important}}
+/* signed-out: both columns start at the same line, 3D robot next to the title */
+.zm .onbh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.zm .onb3d{width:clamp(84px,9vw,150px);height:auto;flex:none;filter:drop-shadow(0 18px 30px #000c) drop-shadow(0 0 26px #c6ff3d22);animation:bob3 7s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.zm .onb3d{animation:none}}
+@media(min-width:900px){
+  .zm.onb{justify-content:flex-start;padding-top:clamp(40px,9vh,120px)}
+  .zm.onb .col{align-items:start;max-width:1160px}
+  .zm .onb-l{position:sticky;top:40px}
+  .zm .onb-r .hero{box-shadow:0 30px 80px #000a,0 0 0 1px #3a4a1c}
+}
