@@ -24,7 +24,7 @@ export default async function Player({ params }) {
   return (
     <>
       <Header />
-      <div className="wrap" style={{ padding: "40px 0 60px", display: "flex", flexDirection: "column", alignItems: "center", gap: 22, textAlign: "center" }}>
+      <div className="wrap" style={{ padding: "clamp(104px,12vw,140px) 0 60px", display: "flex", flexDirection: "column", alignItems: "center", gap: 22, textAlign: "center" }}>
         <h1 className="sh" style={{ fontSize: "clamp(30px,5vw,52px)" }}>{short(a)}</h1>
         <p className="mute" style={{ marginTop: -10 }}>Live from BNB Chain mainnet</p>
         <img src={`/api/card?address=${a}`} alt={`ZeroBots card of ${short(a)}: HumanScore, streak, points and badges`} width="1200" height="675"

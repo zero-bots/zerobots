@@ -12,7 +12,7 @@ export default function Demo() {
   return (
     <>
       <Header />
-      <div className="wrap" style={{ padding: "48px 0 64px", display: "flex", flexDirection: "column", alignItems: "center", gap: 20, textAlign: "center" }}>
+      <div className="wrap" style={{ padding: "clamp(104px,12vw,140px) 0 64px", display: "flex", flexDirection: "column", alignItems: "center", gap: 20, textAlign: "center" }}>
         <h1 className="sh" style={{ fontSize: "clamp(32px,5vw,56px)" }}>See ZeroBots in <span style={{ color: "var(--lime)" }}>64 seconds</span></h1>
         <p className="mute" style={{ maxWidth: "36em", marginTop: -6 }}>Agent ID gate, Human Pass, daily check-in, partner quests checked on BNB Chain, and a HumanScore any app can read.</p>
         <video src="/demo.mp4" poster="/demo-poster.jpg" controls playsInline preload="metadata" width="1920" height="1080"
