@@ -498,7 +498,7 @@ export default function AppClient({ stats }) {
   } else if (tab === "home") {
     const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
-      <div className="hd"><Link href="/" style={{ display: "flex" }}><Robot size={30} /></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">Signed in · remembered on this device</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
+      <div className="hd"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">Remembered on this device</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
         <button className="avatar" onClick={logout}>Log out</button></div>
       <div className="scroll">
         <div className="card hero in half scorecard"><Ring value={me.score} /><div><div className="dim xs">HumanScore · out of 100</div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><div className="row" style={{ gap: 6, justifyContent: "flex-start", flexWrap: "wrap" }}><span className="up">{me.points} points</span>{me.checkIn.longestStreak > 0 && <span className="up">best streak {me.checkIn.longestStreak}</span>}</div></div></div>
@@ -534,7 +534,7 @@ export default function AppClient({ stats }) {
     </>);
   } else if (tab === "quests") {
     body = (<>
-      <div className="nav"><Link href="/" className="navlogo" aria-label="ZeroBots home"><Robot size={22} /></Link><span>Quests</span><span /></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as partner apps join.</span></div>}
         <div className="qgrid">{quests.map((c, i) => questCard(c, i))}</div>
@@ -545,7 +545,7 @@ export default function AppClient({ stats }) {
     const n = ex ? ex.tasks.filter((t) => t.done).length : 0;
     const goal = ex ? ex.tasks.length : 3;
     body = (<>
-      <div className="nav"><Link href="/" className="navlogo" aria-label="ZeroBots home"><Robot size={22} /></Link><span>Explorer</span><span /></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Explorer</span><span /></div>
       <div className="scroll">
         <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
           <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
@@ -559,7 +559,7 @@ export default function AppClient({ stats }) {
     </>);
   } else {
     body = (<>
-      <div className="nav"><Link href="/" className="navlogo" aria-label="ZeroBots home"><Robot size={22} /></Link><span>Human Pass</span><a className="l s" style={{ fontWeight: 600 }} target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.`)}&url=${encodeURIComponent(`https://zerobots.network/app?address=${addr}`)}`}>Share</a></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Human Pass</span><a className="l s" style={{ fontWeight: 600 }} target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.`)}&url=${encodeURIComponent(`https://zerobots.network/app?address=${addr}`)}`}>Share</a></div>
       <div className="scroll">
         <div className="passc in half"><div className="row" style={{ alignItems: "flex-start" }}><div><div className="pl">HUMAN PASS{me.passId ? ` · #${String(me.passId).padStart(6, "0")}` : ""}</div><div className="pn">{short(addr)}</div><div className="dim xs">{me.hasPass ? "Soulbound · BNB Chain" : "Not minted yet"}</div></div><Ring value={me.score} size={86} stroke={8} font={24} /></div>
           <div className="ps"><div><b>{me.points}</b><span>Points</span></div><div><b>{me.checkIn.longestStreak}</b><span>Best streak</span></div><div><b>{badges.length}</b><span>Badges</span></div><div><b>{me.checkIn.totalDays}</b><span>Days</span></div></div></div>
