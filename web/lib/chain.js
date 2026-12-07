@@ -1,0 +1,74 @@
+// Server + client chain config. Addresses come from env (set after deploy).
+import { createPublicClient, http, parseAbi, defineChain } from "viem";
+import { bsc, bscTestnet } from "viem/chains";
+
+const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 56);
+const localhost = defineChain({
+  id: 31337, name: "Hardhat", nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+  rpcUrls: { default: { http: ["http://127.0.0.1:8545"] } },
+});
+export const chain = CHAIN_ID === 56 ? bsc : CHAIN_ID === 97 ? bscTestnet : localhost;
+export const rpcUrl = process.env.RPC_URL || chain.rpcUrls.default.http[0];
+export const client = createPublicClient({ chain, transport: http(rpcUrl) });
+
+export const ADDR = {
+  pass: process.env.NEXT_PUBLIC_HUMAN_PASS,
+  checkIn: process.env.NEXT_PUBLIC_CHECKIN,
+  registry: process.env.NEXT_PUBLIC_QUEST_REGISTRY,
+  badges: process.env.NEXT_PUBLIC_BADGES,
+  score: process.env.NEXT_PUBLIC_HUMAN_SCORE,
+  agentId: process.env.NEXT_PUBLIC_AGENT_ID || "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F",
+};
+
+export const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://zerobots.network";
+
+export const TASK_TYPES = ["CHECKIN_STREAK", "HOLD_PASS", "HOLD_EXTERNAL_NFT", "HOLD_TOKEN", "CONTRACT_CALL"];
+
+export const passAbi = parseAbi([
+  "function mint() returns (uint256)",
+  "function hasPass(address) view returns (bool)",
+  "function passOf(address) view returns (uint256)",
+  "function totalMinted() view returns (uint256)",
+  "function blockedAttempts() view returns (uint256)",
+]);
+export const checkInAbi = parseAbi([
+  "function checkIn()",
+  "function currentStreak(address) view returns (uint256)",
+  "function longestStreak(address) view returns (uint256)",
+  "function totalDays(address) view returns (uint256)",
+  "function checkedInToday(address) view returns (bool)",
+  "function totalCheckIns() view returns (uint256)",
+]);
+export const registryAbi = parseAbi([
+  "struct Campaign { address creator; uint64 startTime; uint64 endTime; bool hidden; string name; string metadataURI; }",
+  "struct Task { uint8 taskType; address target; uint256 amount; uint32 points; string label; }",
+  "function campaignCount() view returns (uint256)",
+  "function getCampaign(uint256) view returns (Campaign)",
+  "function getTasks(uint256) view returns (Task[])",
+  "function completed(uint256,uint256,address) view returns (bool)",
+  "function badgeClaimed(uint256,address) view returns (bool)",
+  "function points(address) view returns (uint256)",
+  "function usedTx(bytes32) view returns (bool)",
+  "function completeTask(uint256 campaignId, uint256 taskId, bytes proof) returns (bool)",
+  "function claimBadge(uint256 campaignId)",
+]);
+export const scoreAbi = parseAbi([
+  "struct Breakdown { bool human; uint256 base; uint256 streak; uint256 badges; uint256 dapps; uint256 days_; uint256 total; }",
+  "function isHuman(address) view returns (bool)",
+  "function scoreOf(address) view returns (uint256)",
+  "function breakdownOf(address) view returns (Breakdown)",
+  "function RULES() view returns (string)",
+  "function RULES_HASH() view returns (bytes32)",
+]);
+export const erc721Abi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
+
+export function configured() {
+  return Boolean(ADDR.pass && ADDR.checkIn && ADDR.registry && ADDR.score);
+}
+
+export function json(data, status = 200) {
+  return new Response(JSON.stringify(data, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2), {
+    status,
+    headers: { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" },
+  });
+}

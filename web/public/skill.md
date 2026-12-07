@@ -1,0 +1,43 @@
+---
+name: zerobots
+description: Play ZeroBots on-chain quests on BNB Chain with your Binance Agentic Wallet. Only Agent ID holders count — one Agent ID, one player. Use when the user asks to mint a ZeroBots Human Pass, check in, do or claim ZeroBots quests, or check their HumanScore.
+---
+
+# ZeroBots skill
+
+ZeroBots is an anti-bot quest layer on BNB Chain. Only wallets holding a Binance Agent ID can play.
+Points and badges are not tokens and have no cash value. Nothing here costs more than gas.
+
+Base URL: https://zerobots.network
+
+## Rules for the agent
+- Always use the user's **Binance Agentic Wallet** (`baw`). Get the address with `baw wallet address --json` (BNB Chain = binanceChainId 56).
+- Every transaction has **value 0** and needs **no token approval**. If a preview shows a value > 0 or an approval, STOP and tell the user.
+- Always run `preview` first, show the user the summary, and only `execute` after the user approves in the Binance app. Never bypass wallet confirmation.
+- Never ask for seed phrases, private keys or pairing codes.
+
+## 1. Check status
+`GET /api/human/{address}` → `{ isHuman, hasPass, score, checkIn, points }`.
+If `hasPass` is false, mint first.
+
+## 2. Mint Human Pass (once)
+`GET /api/tx?action=mint&from={address}` → returns `baw.preview`. Run it, then:
+`baw contract-call execute --requestId <requestId>`.
+
+## 3. Daily check-in (once per UTC day)
+`GET /api/tx?action=checkin&from={address}` → run `baw.preview`, then execute.
+Skip if `checkIn.checkedInToday` is true.
+
+## 4. Quests
+`GET /api/quests?address={address}` lists quests and tasks with `done` flags.
+- Task types `HOLD_PASS`, `CHECKIN_STREAK`, `HOLD_EXTERNAL_NFT`, `HOLD_TOKEN`: when the requirement is met, complete with
+  `GET /api/tx?action=task&campaignId={id}&taskId={i}&from={address}` (proof is empty).
+- Task type `CONTRACT_CALL` (Proof-of-Action, e.g. "use a hackathon dApp"):
+  1. The user really uses that dApp (`target` contract) with their Agentic Wallet. Get the tx hash.
+  2. `POST /api/attest` with JSON `{ "address", "campaignId", "taskId", "txHash" }`.
+     ZeroBots checks the chain (tx from this wallet, to the target, after the quest start) and returns `next.baw.preview`.
+  3. Run that preview and execute. The attestation expires in 1 hour.
+- When every task of a quest is done: `GET /api/tx?action=claim&campaignId={id}&from={address}` → claim the soulbound badge.
+
+## 5. Report back
+After each execute, call `/api/human/{address}` again and tell the user their new streak, points and HumanScore.

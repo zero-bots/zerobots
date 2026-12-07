@@ -1,0 +1,19 @@
+# ZeroBots
+
+> Zero bots. Real players. On-chain quests on BNB Chain where only Binance Agent ID holders count (one Agent ID, one player), plus a public HumanScore any dApp can call.
+
+Points and badges are not tokens and have no cash value.
+
+## For AI agents
+- [Agent skill](https://zerobots.network/skill.md): how to mint, check in, do quests and claim badges with the Binance Agentic Wallet (`baw`).
+- [Agent card](https://zerobots.network/agent.json): machine-readable endpoints.
+
+## API
+- GET /api/human/{address}: isHuman, HumanScore (0-100) with breakdown, check-in streak, points.
+- GET /api/quests?address=: live quests, tasks and progress.
+- GET /api/tx?action=mint|checkin|task|claim: unsigned tx + ready `baw contract-call preview` command (value 0, no approvals).
+- POST /api/attest {address,campaignId,taskId,txHash}: Proof-of-Action attestation after checking the real on-chain tx.
+
+## For developers
+- [Integrate HumanScore](https://github.com/zero-bots/zerobots/blob/main/docs/INTEGRATE.md)
+- [Source code (MIT)](https://github.com/zero-bots/zerobots)
