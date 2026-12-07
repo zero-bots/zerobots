@@ -455,7 +455,10 @@ html[data-theme=light] .zm .hub .hs-no{color:#9A5B00}
 .zm .hub-mini .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .zm .hub-mini .hub-warn{margin:0 0 10px}
 html[data-theme=light] .zm .hub-av i{background:#EEF3E2;color:#3F6B00;border-color:#fff}
-.zm .sheet.hub-sheet{min-height:92dvh}
+.zm .sheet.hub-sheet{min-height:min(86dvh,720px);max-height:86dvh}
 @media(min-width:900px){.zm .sheet.hub-sheet{width:min(760px,calc(100% - 48px));min-height:0;max-height:88dvh}}
 .zm .hub-mx small b{font-size:inherit}
 .zm .hub-mini .hub-rdy{display:inline-flex;align-items:center;white-space:nowrap;padding:0 10px;font-size:12px;font-weight:700}.zm .hub-mini .hub-rdy b{font-size:13px}
+@media(max-width:899px){.zm.onb>.col{width:100%;min-width:0}}
+.zm .onbsoc{flex-wrap:wrap;row-gap:10px}
+.zm .onbtop{display:flex;align-items:center;gap:16px}.zm .onbhelp{background:none;border:0;padding:10px 0;cursor:pointer;font:inherit;font-size:13px}@media(min-width:900px){.zm .onbhelp{display:none}}

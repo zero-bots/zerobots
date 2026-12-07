@@ -421,3 +421,4 @@ html[data-theme=light] .pk-st.pk-yes{background:#3F7A0018}
 .lp-camps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
 .lp-camp{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:600}.lp-camp:hover{border-color:#C6FF3D88}
 .lp-camp span{width:7px;height:7px;border-radius:50%;background:var(--dim)}.lp-camp span.on{background:var(--lime)}
+@media(min-width:901px) and (max-width:1100px){#hd .cta-l{display:none}#hd .cta-s{display:inline}header nav{gap:12px;margin-left:20px}}

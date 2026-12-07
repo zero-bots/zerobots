@@ -671,6 +671,9 @@ html[data-theme=light] .cb-prev {
 html[data-theme=light] .cb-tasks i {
     background: #e7e9ef
 }
+html[data-theme=light] .cb-chk input {
+    accent-color: #6fa300
+}
 /* components/installApp.css */
 html[data-theme=light] .ia-bg {
     background: #ffffffbb

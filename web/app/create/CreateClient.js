@@ -73,7 +73,7 @@ function Preview({ p, tasks }) {
 
 export default function CreateClient() {
   const [step, setStep] = useState(-1); // -1 = pick a template first
-  const [p, setP] = useState({ project: "", name: "", description: "", website: "", x: "", logo: "", cover: "", accent: "#C6FF3D", start: "", days: "30" });
+  const [p, setP] = useState({ project: "", name: "", description: "", website: "", x: "", logo: "", cover: "", accent: "#C6FF3D", start: "", days: "30", hub: false });
   const [tasks, setTasks] = useState([blank()]);
   const [info, setInfo] = useState(null);
   const [me, setMe] = useState("");
@@ -149,6 +149,7 @@ export default function CreateClient() {
       `**Project:** ${p.project.trim()}`, `**Campaign:** ${p.name.trim()}`, `**Website / X:** ${[p.website.trim(), p.x.trim()].filter(Boolean).join(" · ")}`,
       `**Creator wallet:** ${me || "0x… (connect on /create to fill this in)"}`, "", "**Tasks:**",
       ...tasks.map((t, i) => `${i + 1}. ${t.label || "…"} — ${ty(t).k}${t.target ? `, contract \`${t.target}\`` : ""}${t.method ? `, method \`${t.method}\`` : ""}, +${t.points} points`),
+      ...(p.hub ? ["", "**Daily Hub:** please review our daily function for the Daily Hub (gas-only, value 0, no approvals)."] : []),
       "", `**Calldata (to QuestRegistry \`${ADDR.registry}\`, value 0):**`,
       grant ? `- owner: setCreator(${me}, true) → \`${grant}\`` : "- owner: setCreator(<creator wallet>, true)",
       ...txs.map((t, i) => `- ${i + 1}. ${t.what} → \`${t.data}\``),
@@ -213,6 +214,7 @@ export default function CreateClient() {
           {step === 4 && <>
             <label>Start (empty = right away)<input type="datetime-local" className="inp" {...f("start")} /></label>
             <label>Runs for<select className="inp" {...f("days")}><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="0">No end date</option></select></label>
+            <label className="cb-chk"><input type="checkbox" checked={p.hub} onChange={(e) => setP((o) => ({ ...o, hub: e.target.checked }))} /><span>Also ask to list our daily function in the Daily Hub (optional; ZeroBots reviews it first: verified source, value 0, no approvals)</span></label>
           </>}
           {step === 5 && <>
             {allErrs.length ? <ul className="cr-errs">{allErrs.map((e) => <li key={e}>{e}</li>)}</ul> : (

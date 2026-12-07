@@ -84,7 +84,7 @@ if (ONLY !== "popups") {
 async function popups() {
   const cases = [
     ["site menu", "/", ".mmb", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
-    ["app menu", "/app?demo=1", ".menub", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
+    ["app menu", "/app?demo=1", ".menub:not(.helpb)", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
     ["connect wallet", "/app?connect=1", null, ".zm .sheet", ".zm .sheet .sh-x", ".zm .scrim"],
     ["daily hub", "/app?demo=1&hub=1", null, ".zm .sheet.hub-sheet", ".zm .sheet.hub-sheet .sh-x", ".zm .scrim"],
   ];

@@ -414,7 +414,7 @@ export default function AppClient({ stats }) {
     return (
       <div className="zm onb"><div className="col">
         <div className="onb-l in">
-          <div className="hd" style={{ justifyContent: "space-between" }}><Brand /><Link href="/" className="homelink">← Home</Link></div>
+          <div className="hd" style={{ justifyContent: "space-between" }}><Brand /><span className="onbtop"><button type="button" className="homelink onbhelp" onClick={() => dispatchEvent(new Event("zb:helper"))}>Help</button><Link href="/" className="homelink">← Home</Link></span></div>
           <div style={{ padding: "0 clamp(16px,3vw,0px)" }}>
             <div className="onbh"><h1>Play with<br /><span className="l">your AI</span></h1><img className="onb3d" src="/3d/robot.webp" alt="" width="150" height="150" /></div>
             <ol>

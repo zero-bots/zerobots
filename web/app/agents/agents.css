@@ -165,3 +165,6 @@
 .cr .fold{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}.cr .fold summary{cursor:pointer;color:var(--mute);font-weight:600;font-size:13.5px;min-height:40px;display:flex;align-items:center}
 .cr .xs{font-size:12.5px}
 .cr .cr-out{padding:0}
+.cr label.cb-chk{flex-direction:row;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.45}.cb-chk input{margin-top:3px;width:18px;height:18px;accent-color:#C6FF3D;flex:none}
+@media(max-width:1023px){.agl{overflow-x:clip}} /* the sideways toc must not widen the page (sticky still works with clip) */
+.ag .tbl{position:relative} /* keeps the visually hidden header inside the sideways scroller, so the page itself never gets wider */
