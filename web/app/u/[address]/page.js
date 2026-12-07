@@ -1,12 +1,16 @@
-// Public player page: /u/0x… shows the wallet's share card (also its social preview image).
+// Public player page: /u/0x… shows the wallet's collectible card, live from BNB Chain (its social preview is the same card).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAddress, isAddress } from "viem";
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
-import { SITE } from "../../../lib/chain";
+import ProfileCard from "../../../components/ProfileCard";
+import CopyLink from "../../../components/CopyLink";
+import { SITE, configured } from "../../../lib/chain";
+import { getProfile } from "../../../lib/profile";
 import { ALL } from "../../../lib/legal";
 
+export const revalidate = 60;
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export async function generateMetadata({ params }) {
@@ -20,19 +24,25 @@ export async function generateMetadata({ params }) {
 export default async function Player({ params }) {
   const { address } = await params;
   if (!isAddress(address || "")) notFound();
-  const a = getAddress(address);
+  const a = getAddress(address), url = `${SITE}/u/${a}`;
+  const p = configured() ? await getProfile(a).catch(() => null) : null;
+  const text = p ? `${p.name || short(a)} on @zero_bots: HumanScore ${p.score}, ${p.points} points on BNB Chain. One Agent ID, one player.` : "My ZeroBots card on BNB Chain.";
   return (
     <>
       <Header />
       <div className="wrap" style={{ padding: "clamp(104px,12vw,140px) 0 60px", display: "flex", flexDirection: "column", alignItems: "center", gap: 22, textAlign: "center" }}>
-        <h1 className="sh" style={{ fontSize: "clamp(30px,5vw,52px)" }}>{short(a)}</h1>
-        <p className="mute" style={{ marginTop: -10 }}>Live from BNB Chain mainnet</p>
-        <img src={`/api/card?address=${a}`} alt={`ZeroBots card of ${short(a)}: HumanScore, streak, points and badges`} width="1200" height="675"
-          style={{ width: "min(100%, 900px)", height: "auto", borderRadius: 24, border: "1px solid #232A34", boxShadow: "0 30px 80px #000" }} />
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
-          <Link href="/app?connect=1" className="btn w">Get your own card</Link>
-          <Link href={`/app?address=${a}`} className="btn ghost">Open in the app</Link>
+        <p className="mute">Live from BNB Chain mainnet</p>
+        {p ? <div style={{ width: "min(100%, 440px)", textAlign: "left" }}>
+          <ProfileCard p={{ ...p, hasAgentId: p.isHuman, badgeCount: p.badges.length }}
+            badges={p.badges.map((b) => <span key={b.id} title={b.name} style={{ display: "grid", placeItems: "center", width: 34, height: 34, borderRadius: 10, background: b.color, color: "#000", font: "700 12px 'Space Grotesk'" }}>{b.mono}</span>)} />
+        </div> : <img src={`/api/card?address=${a}`} alt={`ZeroBots card of ${short(a)}`} width="1200" height="675" style={{ width: "min(100%, 900px)", height: "auto", borderRadius: 24 }} />}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+          <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}>Share on X</a>
+          <a className="btn ghost" href={`/api/card?address=${a}`} download="zerobots-card.png">Download image</a>
+          <a className="btn ghost" href={`/api/card?address=${a}&f=story`} download="zerobots-story.png">Download story</a>
+          <CopyLink url={url} />
         </div>
+        <Link href="/app" className="dim" style={{ fontSize: 14, textDecoration: "underline" }}>Get your own card</Link>
         <p className="dim" style={{ fontSize: 12, maxWidth: 620 }}>{ALL}</p>
       </div>
       <Footer />

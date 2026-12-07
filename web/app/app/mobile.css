@@ -358,3 +358,4 @@
 .zm .sharesheet .dbtns .btn:first-child{grid-column:1/-1}
 .zm .sharesheet .dclose{position:static}
 .zm .dbtns .btn{gap:8px;justify-content:center}
+.zm .sharesheet .dbtns .btn:nth-child(4){grid-column:1/-1}

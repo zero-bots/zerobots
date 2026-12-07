@@ -1,0 +1,53 @@
+// Collectible profile card (Pass tab and /u/0x…): every number comes from BNB Chain; the frame gets rarer as HumanScore grows.
+import { rankOf, levelOf, avatarOf, TIER } from "../lib/rank";
+import "./profileCard.css";
+
+const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+export function Avatar({ address, size = 64 }) {
+  return (
+    <svg className="pc-av" width={size} height={size} viewBox="-1 -1 11 11" role="img" aria-label="Pixel robot made from this wallet address">
+      {avatarOf(address).map((p, i) => <rect key={i} x={p.x + 0.06} y={p.y + 0.06} width=".88" height=".88" rx=".16" fill={p.c} />)}
+    </svg>
+  );
+}
+
+function Ring({ value, size = 84 }) {
+  const s = 7, r = size / 2 - s, c = 2 * Math.PI * r;
+  return (
+    <svg className="pc-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={`HumanScore ${value} out of 100`} role="img">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth={s} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--pa)" strokeWidth={s} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <text x="50%" y="50%" dy=".35em" textAnchor="middle" style={{ fill: "var(--ink)", font: "700 26px 'Space Grotesk',sans-serif" }}>{value}</text>
+    </svg>
+  );
+}
+
+// p: { address, name, hasAgentId, score, points, streak, longest, days, passId, hasPass, badgeCount }; badges: rendered icons
+export default function ProfileCard({ p, badges = null }) {
+  const rank = rankOf({ score: p.score, hasPass: p.hasPass, longest: p.longest, badges: p.badgeCount });
+  const t = TIER[rank.tier], lv = levelOf(p.points);
+  return (
+    <div className={`pcard t-${rank.tier}`} style={{ "--pa": t.a, "--pb": t.b }}>
+      <span className="pc-shine" aria-hidden="true" />
+      <div className="pc-top"><span className="pc-brand">ZEROBOTS</span><span className="pc-tier">{t.label} · Lv {lv}</span></div>
+      <div className="pc-id">
+        <Avatar address={p.address} />
+        <div className="pc-who">
+          <b className="pc-name">{p.name || short(p.address)}{p.hasAgentId && <span className="pc-ok" title="Holds a Binance Agent ID">✓</span>}</b>
+          <span className="pc-rank">{rank.title}</span>
+          <span className="pc-addr">{short(p.address)}</span>
+        </div>
+        <Ring value={p.score} />
+      </div>
+      <div className="pc-stats">
+        <div><b>{p.points}</b><span>Points</span></div>
+        <div><b>{p.streak > 0 ? <span className="pc-fl" aria-hidden="true">🔥</span> : null}{p.streak}</b><span>Streak</span></div>
+        <div><b>{p.longest}</b><span>Best streak</span></div>
+        <div><b>{p.days}</b><span>Days active</span></div>
+      </div>
+      <div className="pc-badges">{p.badgeCount ? badges : <span className="pc-none">No badges yet: finish a quest to earn one</span>}</div>
+      <div className="pc-foot"><span>{p.hasPass ? `Human #${p.passId}` : "No Human Pass yet"}</span><span>Soulbound · BNB Chain</span></div>
+    </div>
+  );
+}

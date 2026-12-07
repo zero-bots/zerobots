@@ -1,20 +1,20 @@
 // One wallet's public ZeroBots profile, read straight from BNB Chain (used by the share card and /u/[address]).
 import { getAddress } from "viem";
-import { client, ADDR, scoreAbi, checkInAbi, registryAbi, passAbi } from "./chain";
+import { client, ADDR, scoreAbi, checkInAbi, registryAbi, passAbi, agentNameOf } from "./chain";
 import { PARTNERS } from "./partners";
 
 export async function getProfile(address) {
   const user = getAddress(address);
   const r = (a, abi, fn, args = [user]) => client.readContract({ address: a, abi, functionName: fn, args });
-  const [b, hasPass, passId, streak, days, points, n] = await Promise.all([
+  const [b, hasPass, passId, streak, days, points, n, longest, name] = await Promise.all([
     r(ADDR.score, scoreAbi, "breakdownOf"), r(ADDR.pass, passAbi, "hasPass"), r(ADDR.pass, passAbi, "passOf").catch(() => 0n),
     r(ADDR.checkIn, checkInAbi, "currentStreak"), r(ADDR.checkIn, checkInAbi, "totalDays"), r(ADDR.registry, registryAbi, "points"),
-    r(ADDR.registry, registryAbi, "campaignCount", []),
+    r(ADDR.registry, registryAbi, "campaignCount", []), r(ADDR.checkIn, checkInAbi, "longestStreak"), agentNameOf(user),
   ]);
   const camps = await Promise.all(Array.from({ length: Number(n) }, async (_, id) => {
     const [c, claimed] = await Promise.all([r(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]), r(ADDR.registry, registryAbi, "badgeClaimed", [BigInt(id), user])]);
     const p = PARTNERS.find((x) => x.quest === id && !/Explorer/.test(c.name));
     return claimed && !c.hidden ? { id, name: c.name, color: p?.color || "#C6FF3D", mono: p ? (p.mono || p.name.slice(0, 2).toUpperCase()) : c.name.slice(0, 2).toUpperCase() } : null;
   }));
-  return { address: user, isHuman: b.human, score: Number(b.total), hasPass, passId: Number(passId), streak: Number(streak), days: Number(days), points: Number(points), badges: camps.filter(Boolean) };
+  return { address: user, isHuman: b.human, score: Number(b.total), hasPass, passId: Number(passId), streak: Number(streak), longest: Number(longest), name, days: Number(days), points: Number(points), badges: camps.filter(Boolean) };
 }

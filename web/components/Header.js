@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "./Logo";
 import Social from "./Social";
 import ThemeToggle from "./ThemeToggle";
+import MobileMenu from "./MobileMenu";
 
 export default function Header({ solid = false }) {
   return (
@@ -19,7 +20,8 @@ export default function Header({ solid = false }) {
         </nav>
         <Social className="hsoc" size={17} />
         <ThemeToggle className="htgl" />
-        <Link href="/app?connect=1" className="btn sm w cta">Connect wallet</Link>
+        <Link href="/app?connect=1" className="btn sm w cta"><span className="cta-l">Connect wallet</span><span className="cta-s">Connect</span></Link>
+        <MobileMenu />
       </div>
     </header>
   );

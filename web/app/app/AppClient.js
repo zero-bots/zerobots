@@ -5,6 +5,8 @@ import Robot from "../../components/Robot";
 import Logo from "../../components/Logo";
 import { TabIcon } from "../../components/tabIcons";
 import Social from "../../components/Social";
+import ProfileCard from "../../components/ProfileCard";
+import ShareScreen from "../../components/ShareScreen";
 import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
 import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
@@ -397,23 +399,12 @@ export default function AppClient({ stats }) {
     <div className="skel" style={{ height: 150 }} /><div className="skel half" style={{ height: 150 }} /><div className="skel" style={{ height: 120 }} />
     <div className="wait"><span className="spin" />Reading BNB Chain…</div></div></div></div>{Toast}</div>;
 
-  const ShareSheet = share && (<>
-    <div className="scrim" onClick={() => setShare(null)} />
-    <div className="sheet sharesheet" role="dialog" aria-label="Share">
-      <span className="grab" />
-      <div className="row"><h3>Share</h3><button type="button" className="dclose" aria-label="Close" onClick={() => setShare(null)}>✕</button></div>
-      <div className="cardprev"><img src={share.img} alt="Your ZeroBots share card" width="1200" height="675" /></div>
-      <div className="dbtns">
-        <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(share.text)}&url=${encodeURIComponent(share.url)}`}>Share on X</a>
-        <a className="btn ghost" href={share.img} download="zerobots-card.png">Download image</a>
-        <button type="button" className="btn ghost" onClick={() => copyText(share.url)}>Copy link</button>
-      </div>
-    </div>
-  </>);
+  const ShareSheet = share && <ShareScreen s={share} onClose={() => setShare(null)}
+    onPlay={() => { setShare(null); setDone(null); setQuest(null); setTab("home"); window.scrollTo(0, 0); }}
+    onPass={() => { setShare(null); setDone(null); setQuest(null); setTab("pass"); window.scrollTo(0, 0); }} />;
 
   if (done) {
     const dp = (done.pointsAfter ?? 0) - (done.pointsBefore ?? 0);
-    const card = `/api/card?address=${addr}${done.hash ? `&tx=${done.hash}` : ""}&v=${done.pointsAfter ?? ""}&l=block`;
     const home = () => { setDone(null); setTab("home"); setQuest(null); };
     return (
       <div className="zm"><div className="donewrap" onClick={(e) => { if (e.target === e.currentTarget) home(); }}><div className="donecard in" role="dialog" aria-modal="true" aria-labelledby="donet">
@@ -429,7 +420,7 @@ export default function AppClient({ stats }) {
         </div>
         <div className="dbtns">
           <button type="button" className="btn" onClick={home}>Back to home</button>
-          <button type="button" className="btn ghost" onClick={() => setShare({ img: card, text: `I just proved I'm a real player on @zero_bots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`, url: `https://zerobots.network/u/${addr}` })}><ShareIcon /> Share</button>
+          <button type="button" className="btn ghost" onClick={() => setShare({ address: addr, tx: done.hash, title: "Show off your progress", text: `I just proved I'm a real player on @zero_bots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.` })}><ShareIcon /> Share</button>
         </div>
         <div className="row xs dfoot">
           <a className="dim" target="_blank" rel="noreferrer" href={done.hash ? `https://bscscan.com/tx/${done.hash}` : `https://bscscan.com/address/${addr}`}>Proof on BscScan ↗</a>
@@ -646,12 +637,12 @@ export default function AppClient({ stats }) {
     </>);
   } else {
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Human Pass</span><button type="button" className="linkb l s" style={{ fontWeight: 600 }} onClick={() => setShare({ img: `/api/card?address=${addr}`, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.`, url: `https://zerobots.network/u/${addr}` })}>Share</button></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Human Pass</span><button type="button" className="linkb l s" style={{ fontWeight: 600 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}>Share</button></div>
       <div className="scroll">
-        <div className="passc in half"><div className="row" style={{ alignItems: "flex-start" }}><div><div className="pl">HUMAN PASS{me.passId ? ` · #${String(me.passId).padStart(6, "0")}` : ""}</div><div className="pn">{display(me, addr)}</div>{me.agentName && <div className="dim xs mono">{short(addr)}</div>}<div className="dim xs">{me.hasPass ? "Soulbound · BNB Chain" : "Not minted yet"}</div></div><Ring value={me.score} size={86} stroke={8} font={24} /></div>
-          <div className="ps"><div><b>{me.points}</b><span>Points</span></div><div><b>{me.checkIn.longestStreak}</b><span>Best streak</span></div><div><b>{badges.length}</b><span>Badges</span></div><div><b>{me.checkIn.totalDays}</b><span>Days</span></div></div></div>
+        <div className="in"><ProfileCard p={{ address: addr, name: me.agentName, hasAgentId: me.hasAgentId, score: me.score, points: me.points, streak: me.checkIn.currentStreak, longest: me.checkIn.longestStreak, days: me.checkIn.totalDays, passId: me.passId, hasPass: me.hasPass, badgeCount: badges.length }}
+          badges={badges.map((c) => <span key={c.id} title={c.name}><QuestIcon c={c} size={34} /></span>)} /></div>
         <div className="row" style={{ gap: 10 }}>
-          <button type="button" className="btn sm" style={{ marginTop: 0 }} onClick={() => setShare({ img: `/api/card?address=${addr}`, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.`, url: `https://zerobots.network/u/${addr}` })}><ShareIcon /> Share my card</button>
+          <button type="button" className="btn sm" style={{ marginTop: 0 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}><ShareIcon /> Share my card</button>
           <InstallButton className="btn sm ghost pinst" /></div>
         <VerifyWalletCard addr={addr} verified={localStorage.getItem("zb.verified") === addr} onLink={signInLink} say={say} />
         <div className="card in half"><div className="row"><b>How your score is made</b><a className="dim xs" href="https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#readContract" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Public formula</a></div>

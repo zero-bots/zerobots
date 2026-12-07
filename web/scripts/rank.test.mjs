@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { rankOf, levelOf, avatarOf } from "../lib/rank.js";
+assert.equal(rankOf({ score: 10 }).title, "Rookie");
+assert.equal(rankOf({ score: 33, hasPass: true }).title, "Verified Human");
+assert.equal(rankOf({ score: 33, hasPass: true, longest: 7 }).title, "Streak Keeper");
+assert.equal(rankOf({ score: 60, badges: 2 }).tier, "gold");
+assert.equal(rankOf({ score: 85 }).tier, "holo");
+assert.equal(levelOf(70), 2);
+const a = avatarOf("0x7C31435E13391D793452a5F2ddeaFCf01aE885b6"), b = avatarOf("0x7C31435E13391D793452a5F2ddeaFCf01aE885b6");
+assert.deepEqual(a, b);
+assert.notDeepEqual(avatarOf("0x1111111111111111111111111111111111111111"), avatarOf("0x2222222222222222222222222222222222222222"));
+assert.ok(a.every((p) => p.x >= 0 && p.x < 9 && p.y >= 0 && p.y < 9));
+console.log("rank ok");
