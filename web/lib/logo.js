@@ -1,4 +1,4 @@
-// The one ZeroBots logo (dots version, brand kit 2026-12-07): pixel robot + dotted wordmark.
+// The one ZeroBots logo (solid-block version, brand kit 2026-12-07, owner pick C): pixel robot + block wordmark.
 // Same rects as web/public/logo.svg, as inline SVG for next/og images (which cannot load /logo.svg).
 import { LOGO_RECTS, LOGO_VIEWBOX } from "./logoWord";
 const [, , VW, VH] = LOGO_VIEWBOX.split(" ").map(Number);

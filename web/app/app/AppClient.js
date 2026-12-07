@@ -40,7 +40,7 @@ const I = {
   explorer: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
   pass: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 10h5M7 14h8" /></>,
 };
-const Brand = ({ size = 34 }) => (
+const Brand = ({ size = 23 }) => (
   <Link href="/" className="row" style={{ gap: 12, alignItems: "center", textDecoration: "none", justifyContent: "flex-start" }} aria-label="ZeroBots home">
     <Logo height={size} /></Link>);
 
@@ -55,7 +55,7 @@ const comboMessage = (steps) => [
 function Tabs({ tab, go, addr, me, logout }) {
   return (
     <nav className="tabs">
-      <div className="sidebrand"><Brand size={30} /><Link href="/" className="homelink">← Home</Link></div>
+      <div className="sidebrand"><Brand /><Link href="/" className="homelink">← Home</Link></div>
       {["home", "quests", "explorer", "pass"].map((k) => (
         <button key={k} className={`tb ${tab === k ? "on" : ""}`} onClick={() => go(k)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">{I[k]}</svg>
