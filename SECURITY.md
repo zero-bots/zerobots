@@ -8,7 +8,7 @@ ZeroBots runs smart contracts on **BNB Chain mainnet**. We take security reports
 
 1. Use GitHub's private reporting: **Security → Report a vulnerability** on the affected repository
    (for example [zerobots → Report a vulnerability](https://github.com/zero-bots/zerobots/security/advisories/new)).
-2. If that is not possible, send a direct message to an admin of the Telegram group [@ZeroBots_Chat](https://t.me/ZeroBots_Chat) asking for a private contact. Do not post details in the group.
+2. If that is not possible, send a direct message to an admin of the Telegram group [@zerobots_chat](https://t.me/zerobots_chat) asking for a private contact. Do not post details in the group.
 
 Please include: affected contract or URL, steps to reproduce, impact, and (if you have one) a suggested fix.
 

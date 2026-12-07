@@ -10,7 +10,7 @@
   <a href="https://zerobots.network"><b>Launch app</b></a> ·
   <a href="#-for-developers"><b>Integrate HumanScore</b></a> ·
   <a href="docs/PERMISSIONS.md"><b>Permissions</b></a> ·
-  <a href="https://t.me/ZeroBots_Chat"><b>Community</b></a>
+  <a href="https://t.me/zerobots_chat"><b>Community</b></a>
 </p>
 
 <p align="center">
@@ -22,8 +22,8 @@
   <img alt="Built with Foundry" src="https://img.shields.io/badge/built%20with-Foundry-A3ABB8?style=flat-square&labelColor=12161C">
   <br>
   <a href="https://x.com/zero_bots"><img alt="Follow on X" src="https://img.shields.io/badge/follow-@zero__bots-F2F4F7?style=flat-square&labelColor=12161C&logo=x&logoColor=F2F4F7"></a>
-  <a href="https://t.me/ZeroBots"><img alt="Telegram channel" src="https://img.shields.io/badge/channel-@ZeroBots-C6FF3D?style=flat-square&labelColor=12161C&logo=telegram&logoColor=C6FF3D"></a>
-  <a href="https://t.me/ZeroBots_Chat"><img alt="Telegram group" src="https://img.shields.io/badge/chat-@ZeroBots__Chat-C6FF3D?style=flat-square&labelColor=12161C&logo=telegram&logoColor=C6FF3D"></a>
+  <a href="https://t.me/zerobots_news"><img alt="Telegram channel" src="https://img.shields.io/badge/channel-@zerobots__news-C6FF3D?style=flat-square&labelColor=12161C&logo=telegram&logoColor=C6FF3D"></a>
+  <a href="https://t.me/zerobots_chat"><img alt="Telegram group" src="https://img.shields.io/badge/chat-@zerobots__chat-C6FF3D?style=flat-square&labelColor=12161C&logo=telegram&logoColor=C6FF3D"></a>
 </p>
 
 ---
@@ -193,6 +193,6 @@ Issues and PRs are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 <p align="center">
   <img src="docs/assets/logo-mark.svg" width="56" alt="ZeroBots"><br>
   <b>Zero bots. Real players.</b><br>
-  <a href="https://zerobots.network">zerobots.network</a> · <a href="https://x.com/zero_bots">X</a> · <a href="https://t.me/ZeroBots">Telegram</a> · <a href="https://t.me/ZeroBots_Chat">Chat</a><br>
+  <a href="https://zerobots.network">zerobots.network</a> · <a href="https://x.com/zero_bots">X</a> · <a href="https://t.me/zerobots_news">Telegram</a> · <a href="https://t.me/zerobots_chat">Chat</a><br>
   <sub>Built for the Binance Wallet × BNB Chain Agent ID Hackathon. ZeroBots is an independent project and is not affiliated with or endorsed by Binance or BNB Chain. Points and badges are not tokens and have no cash value.</sub>
 </p>
