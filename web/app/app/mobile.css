@@ -116,3 +116,17 @@
 @media(min-width:900px){.zm .sheet{bottom:50%;transform:translate(-50%,50%);border-radius:28px;border-bottom:1px solid #2A313C;animation:zfade .25s}}
 /* the landing page .hero (760px tall, 40-110px top padding) must not leak into app cards */
 .zm .hero{height:auto;padding:16px;grid-template-columns:none}
+/* onboarding explainer + FAQ */
+.zm .onb-l li{align-items:flex-start}
+.zm .onb-l li span{display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.zm .onb-l li b{color:var(--ink);font-weight:600}
+.zm .onb-l li small{font-size:13px;line-height:1.45;color:var(--mute)}
+.zm .faq{border:1px solid #1B2029;border-radius:20px;background:#0B0E12;padding:4px 16px}
+.zm .faq details{border-bottom:1px solid #1B2029}.zm .faq details:last-child{border-bottom:0}
+.zm .faq summary{cursor:pointer;list-style:none;padding:14px 0;min-height:44px;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.zm .faq summary::-webkit-details-marker{display:none}
+.zm .faq summary::after{content:"+";color:var(--lime);font-size:18px}.zm .faq details[open] summary::after{content:"–"}
+.zm .faq p{color:var(--mute);font-size:13.5px;line-height:1.55;padding:0 0 14px}
+.zm :focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:8px}
+.zm .homelink{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.zm a.brandlink,.zm .hd > a:first-child{display:inline-flex;align-items:center;min-height:44px}

@@ -9,6 +9,13 @@ import { connect, sendTx, aiPrompt, short, getProvider } from "../../lib/wallet"
 import "./mobile.css";
 
 const api = (p, opt) => fetch(p, opt).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "BNB Chain is busy. Try again in a moment."); return j; });
+const FAQ = [
+  ["Does it cost anything?", "No fee. Each step is one on-chain transaction with value 0, so you only pay gas (a fraction of a cent on BNB Chain)."],
+  ["Can ZeroBots move my tokens?", "No. Every transaction has value 0 and asks for no token approval. You see a preview and approve each one."],
+  ["Why do I need an Agent ID?", "It is how we keep bots out: wallets without one are blocked on-chain, and the blocked attempts are counted."],
+  ["What do points get me?", "A HumanScore any app can read and soulbound badges. Points and badges are not tokens and have no cash value."],
+  ["Do I sign in every time?", "No. Your address is remembered on this device. Only new on-chain actions need an approval in the Binance app."],
+];
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D", "#9CE36B", "#5FD3E6"];
 const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
@@ -252,9 +259,9 @@ export default function AppClient({ stats }) {
           <div style={{ padding: "0 clamp(16px,3vw,0px)" }}>
             <h1>Play with<br /><span className="l">your AI</span></h1>
             <ol>
-              <li><i>1</i>Paste your Agentic Wallet address</li>
-              <li><i>2</i>Copy one message to Binance AI Pro</li>
-              <li><i>3</i>Approve each step in the Binance app</li>
+              <li><i>1</i><span><b>Have a Binance Agent ID</b><small>The on-chain ID of your Binance Agentic Wallet. It can&apos;t be sold or moved, so one Agent ID is one player.</small></span></li>
+              <li><i>2</i><span><b>Turn on Developer Mode</b><small>Binance app, Agentic Wallet, Settings, Developer Mode. Keep about 0.001 BNB for gas.</small></span></li>
+              <li><i>3</i><span><b>Paste your address, then ask your AI</b><small>Copy one message to Binance AI Pro and approve each step in the Binance app.</small></span></li>
             </ol>
             {stats && <div className="stats"><div><b>{stats.passes}</b><span>Human Passes</span></div><div><b>{stats.checkIns}</b><span>Check-ins</span></div><div><b>{stats.blocked}</b><span>Bots blocked</span></div></div>}
           </div>
@@ -274,7 +281,10 @@ export default function AppClient({ stats }) {
             <p className="mute s" style={{ marginTop: 4 }}>MetaMask or the Binance Wallet app browser.</p>
             <button className="btn ghost sm" onClick={onConnect}>Connect wallet</button>
           </div>
-          <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer", padding: 8 }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
+          <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer", padding: 12, minHeight: 44 }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
+          <div className="faq in" style={{ animationDelay: ".18s" }}>
+            {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
           <p className="dim xs c"><a href="https://x.com/zero_bots" target="_blank" rel="noreferrer">X @zero_bots</a> · <a href="https://t.me/zerobots_news" target="_blank" rel="noreferrer">Telegram</a> · <a href="https://t.me/zerobots_chat" target="_blank" rel="noreferrer">Chat</a></p>
           <p className="dim xs c" style={{ maxWidth: 520, margin: "0 auto", opacity: .8 }}>{ALL}</p>
         </div>

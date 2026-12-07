@@ -21,9 +21,9 @@
 .ag .step b{color:var(--ink)}
 .ag .cmd{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle}
 .ag .cmd code{background:#000;border:1px solid #232A34;padding:3px 8px}
-.ag .cp{flex:none;font:600 11px Inter,sans-serif;color:var(--mute);background:#151A21;border:1px solid #2A313C;border-radius:8px;padding:3px 8px;cursor:pointer}
+.ag .cp{flex:none;font:600 11px Inter,sans-serif;color:var(--mute);background:#151A21;border:1px solid #2A313C;border-radius:8px;padding:0 10px;min-height:32px;cursor:pointer}
 .ag .cp:hover{color:var(--ink)}.ag .cp.ok{color:#000;background:var(--lime);border-color:var(--lime)}
-.ag .cp.big{font-size:13px;padding:9px 14px;border-radius:10px;color:#000;background:var(--lime);border-color:var(--lime)}
+.ag .cp.big{font-size:13px;padding:0 16px;min-height:44px;border-radius:10px;color:#000;background:var(--lime);border-color:var(--lime)}
 .ag .eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px;margin-top:18px}
 .ag .ep{border:1px solid #1B2029;border-radius:18px;background:#0B0E12;padding:16px 18px;min-width:0}
 .ag .ep .mute{font-size:14px;margin-top:8px}
