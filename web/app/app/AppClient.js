@@ -5,6 +5,7 @@ import Robot from "../../components/Robot";
 import Logo from "../../components/Logo";
 import { TabIcon } from "../../components/tabIcons";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
+import { AiSignInCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
 import { partnerByTarget } from "../../lib/partners";
@@ -114,8 +115,19 @@ export default function AppClient({ stats }) {
     return { h, q: q.quests || [] };
   }, []);
 
+  // "Sign in with my AI" link (?login=&addr=&sig=): view-only sign-in, the params are removed from the URL at once.
+  const signInLink = async (l) => {
+    const r = await verifyLogin(l);
+    if (r.error) return say(r.error, true);
+    localStorage.setItem("zb.verified", r.verified ? r.address : "");
+    setAddr(r.address);
+    say(r.verified ? "Signed in · Verified ✓" : "Signed in (view-only)");
+  };
+
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    const login = parseLoginLink(window.location.search);
+    if (login) { ["login", "addr", "sig"].forEach((k) => p.delete(k)); history.replaceState(null, "", location.pathname + (p.toString() ? `?${p}` : "") + location.hash); signInLink(login); }
     const qid = p.get("quest");
     if (qid != null && /^\d+$/.test(qid)) setQuest(Number(qid));
     const q = p.get("address") || (p.get("demo") ? DEMO : "") || localStorage.getItem("zb.addr") || "";
@@ -314,18 +326,19 @@ export default function AppClient({ stats }) {
             <ol>
               <li><i>1</i><span><b>Have a Binance Agent ID</b><small>The on-chain ID of your Binance Agentic Wallet. It can&apos;t be sold or moved, so one Agent ID is one player.</small></span></li>
               <li><i>2</i><span><b>Turn on Developer Mode</b><small>Binance app, Agentic Wallet, Settings, Developer Mode. Keep about 0.001 BNB for gas.</small></span></li>
-              <li><i>3</i><span><b>Paste your address, then ask your AI</b><small>Copy one message to Binance AI Pro and approve each step in the Binance app.</small></span></li>
+              <li><i>3</i><span><b>Sign in with your AI, then play</b><small>Your AI sends a sign-in link. Then copy one message per day to Binance AI Pro and approve each step in the Binance app.</small></span></li>
             </ol>
             {stats && <div className="stats"><div><b>{stats.passes}</b><span>Human Passes</span></div><div><b>{stats.checkIns}</b><span>Check-ins</span></div><div><b>{stats.blocked}</b><span>Bots blocked</span></div></div>}
           </div>
         </div>
         <div className="scroll onb-r">
-          <div className="card hero in" style={{ display: "block", animationDelay: ".05s" }}>
-            <b style={{ fontSize: 18 }}>Your Agentic Wallet address</b>
+          <AiSignInCard onLink={signInLink} say={say} />
+          <div className="card in" style={{ display: "block", animationDelay: ".08s" }}>
+            <b>Or paste your address</b>
             <p className="mute s" style={{ marginTop: 4 }}>Binance app, Agentic Wallet, Receive. We remember it on this device; no keys, no sign-up.</p>
             <form onSubmit={(e) => { e.preventDefault(); const v = e.target.a.value.trim(); if (/^0x[0-9a-fA-F]{40}$/.test(v)) setAddr(v); else say("That is not a wallet address (0x…)", true); }}>
               <input name="a" ref={addrInput} className="inp" placeholder="0x…" autoComplete="off" spellCheck="false" />
-              <button className="btn sm" style={{ marginTop: 12 }}>Continue</button>
+              <button className="btn ghost sm" style={{ marginTop: 12 }}>Continue</button>
             </form>
             <p className="dim xs" style={{ marginTop: 10 }}>First time? Turn on Developer Mode (Agentic Wallet, Settings) and keep about 0.001 BNB for gas.</p>
           </div>
@@ -428,7 +441,7 @@ export default function AppClient({ stats }) {
 
   const ms = 86400000 - (now % 86400000); // to the next 00:00 UTC
   const resetIn = `${String(Math.floor(ms / 3600000)).padStart(2, "0")}:${String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0")}`;
-  const logout = () => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); };
+  const logout = () => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); };
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
   const proofTasks = allTasks.filter((t) => t.needsProof);
@@ -508,7 +521,7 @@ export default function AppClient({ stats }) {
   } else if (tab === "home") {
     const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
-      <div className="hd"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">{standalone ? `Signed in as ${short(addr)} · remembered in this app` : "Remembered on this device"}</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
+      <div className="hd"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><div><div className="hi">gm, <b>{short(addr)}</b></div><div className="dim xs">{localStorage.getItem("zb.verified") === addr ? "Verified ✓ · " : ""}{standalone ? `Signed in as ${short(addr)} · remembered in this app` : "Remembered on this device"}</div><div className="xs" style={{ color: me.hasAgentId ? "var(--lime)" : "var(--coral)" }}>{me.hasAgentId ? "Agent ID verified ✓" : "No Agent ID on this wallet"}</div></div>
         <button className="avatar" onClick={logout}>Log out</button></div>
       <div className="scroll">
         <InstallBanner />

@@ -252,6 +252,60 @@
           }
         }
       }
+    },
+    "/api/login/nonce": {
+      "get": {
+        "summary": "One-time sign-in nonce (valid 5-10 min, single use) and the EIP-712 SignIn typed data",
+        "responses": {
+          "200": {
+            "description": "{nonce, expiry, validFor, typedData}"
+          },
+          "503": {
+            "description": "sign-in not configured"
+          }
+        }
+      }
+    },
+    "/api/login/verify": {
+      "post": {
+        "summary": "View-only sign-in check. verified=true when sig is a valid EIP-712 SignIn by address (EOA or ERC-1271)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "nonce"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "nonce": {
+                    "type": "string"
+                  },
+                  "sig": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{ok, address, verified, note}"
+          },
+          "400": {
+            "description": "bad address"
+          },
+          "410": {
+            "description": "nonce expired or used"
+          }
+        }
+      }
     }
   }
 }

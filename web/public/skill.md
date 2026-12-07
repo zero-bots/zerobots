@@ -77,6 +77,17 @@ Read the custom error name from the failed preview (or `reason` from `/api/tx`) 
 | `NotActive` / `CampaignIsHidden` | Quest not running / closed | "This quest is not open right now" |
 | `BadCampaign` / `BadTask` | Wrong id | Re-read `GET /api/quests` |
 
+## Sign in ("Sign in to ZeroBots")
+
+View-only sign-in for the player's device. No QR, no wallet pairing, no session that can act: every transaction is still approved by the player in the Binance app.
+
+1. The player taps **Copy for my AI** on zerobots.network/app. The message holds a one-time nonce (8 characters, valid 5-10 minutes, used once). Agents can also get one: `GET /api/login/nonce` -> `{nonce, expiry, typedData}`.
+2. Get the address: `baw wallet address --json` (BNB Chain).
+3. Optional, proves the wallet is the player's: `baw sign-message --signType EIP712` on the typed data from the message (domain `ZeroBots`, version `1`, chainId 56; `SignIn {address, nonce, expiry}`), with the player's address filled in.
+4. Reply with only the link: `https://zerobots.network/app?login=NONCE&addr=ADDRESS`, plus `&sig=0x…` if step 3 worked.
+
+The app checks it with `POST /api/login/verify {address, nonce, sig?}`. A valid signature (EOA or ERC-1271 smart wallet) shows "Verified ✓". Without a signature, or with a wrong one, the player is still signed in view-only.
+
 ## Links
 - Site: https://zerobots.network
 - X: https://x.com/zero_bots

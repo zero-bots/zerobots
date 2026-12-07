@@ -264,3 +264,13 @@
 .zm .ibanner .ix{background:none;border:0;color:var(--dim);font-size:14px;width:32px;height:40px;cursor:pointer;flex:none}
 /* inside the installed app: keep clear of the iPhone status bar and home indicator */
 @media(display-mode:standalone){.zm .main{padding-top:env(safe-area-inset-top)}.zm .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}}
+/* Sign in with my AI (components/AiSignIn.js) */
+.zm .aisign .ais-hd{display:flex;align-items:center;gap:12px}
+.zm .aisign .ais-hd>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zm .aisign .ais-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#1B2029;font-size:22px;flex:none}
+.zm .aisign .ais-steps{list-style:none;margin:14px 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.zm .aisign .ais-steps li{display:flex;align-items:center;gap:10px}
+.zm .aisign .ais-steps i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:#0B0E11;font-size:12px;font-weight:700;flex:none}
+.zm .aisign .ais-paste{display:flex;gap:8px;margin-top:10px}
+.zm .aisign .ais-paste .inp{flex:1;min-width:0;margin:0;height:44px;font-size:13px}
+.zm .aisign .ais-paste .btn{width:auto;flex:none;margin:0}

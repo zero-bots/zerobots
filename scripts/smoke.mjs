@@ -39,6 +39,11 @@ await check("attest auto", `/api/attest/auto?address=${DEMO}&campaign=1`, (r, j)
 await check("attest fake hash", "/api/attest", (r, j) => (r.status >= 400 && !!j.error) || `status ${r.status}`, post({ address: DEMO, campaignId: 1, taskId: 0, txHash: FAKE }));
 await check("attest batch fake", "/api/attest", (r, j) => (r.ok && !!j.results?.[0]?.error) || JSON.stringify(j).slice(0, 120), post({ address: DEMO, txHashes: [FAKE] }));
 await check("attest bad json", "/api/attest", (r) => r.status === 400 || `status ${r.status}`, { method: "POST", body: "x" });
+let nonce;
+await check("login nonce", "/api/login/nonce", (r, j) => (r.ok && /^[a-z2-9]{8}$/.test(j.nonce) && j.typedData?.primaryType === "SignIn" && (nonce = j.nonce, true)) || JSON.stringify(j).slice(0, 120));
+await check("login view-only", "/api/login/verify", (r, j) => (r.ok && j.ok && j.verified === false) || JSON.stringify(j).slice(0, 120), post({ address: DEMO, nonce }));
+await check("login forged nonce", "/api/login/verify", (r) => r.status === 410 || `status ${r.status}`, post({ address: DEMO, nonce: "aaaaaaaa" }));
+await check("login bad checksum", "/api/login/verify", (r) => r.status === 400 || `status ${r.status}`, post({ address: DEMO.replace("C31", "c31"), nonce: "aaaaaaaa" }));
 await check("security headers", "/", (r) => r.headers.get("x-content-type-options") === "nosniff" && !!r.headers.get("content-security-policy") || "missing headers");
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
