@@ -181,3 +181,18 @@ html[data-theme=light] .lg-d{display:none}html[data-theme=light] .lg-l{display:b
 .zm .sideuser .sidetheme span{color:var(--mute);font-size:13px}
 html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
 @media(max-width:900px){footer .wrap > span{flex:none!important;margin-left:0!important}}
+/* hero matched to keeperwallet.com at 1440/1920 (measured 2026-12-07): 223px from header to headline, 60/72 headline,
+   20/28 subtitle at 450px, 52px buttons, 362px phone starting 73px above the headline, bottom fully faded */
+@media(min-width:901px){
+  .hero{height:880px;align-items:start;padding-top:0;grid-template-columns:1fr 540px}
+  .hero > div:first-child{padding-top:291px}
+  .hero h1{font-size:60px;line-height:72px;letter-spacing:-.035em}
+  .hero h1 + p{font-size:20px!important;line-height:28px;max-width:450px!important;margin-top:24px!important}
+  .hero .btn{height:52px;padding:0 26px;font-size:16px}
+  .stage{height:660px;margin-top:218px}
+  .stage .hp{left:90px;top:0;zoom:1.13;-webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 76%);mask-image:linear-gradient(180deg,#000 58%,transparent 76%)}
+  .stage::before{left:20px;top:40px;width:500px;height:560px;-webkit-mask-image:linear-gradient(180deg,#000 40%,transparent 85%);mask-image:linear-gradient(180deg,#000 40%,transparent 85%)}
+  .o3d-robot{left:380px!important;top:-100px!important;width:180px!important}
+  .o3d-shield{left:-70px!important;top:150px!important;width:170px!important}
+  .o3d-coin{left:400px!important;top:370px!important;width:140px!important}
+}
