@@ -444,3 +444,17 @@ html[data-theme=light] .zm .hub .hs-no{color:#9A5B00}
 .zm .hub .hub-st{display:block;background:none;width:auto;height:auto;border-radius:0;padding:0}
 .zm .hub .hub-ga button{white-space:nowrap}
 .zm .hub .hub-l li.hub-done{opacity:.72}
+/* Daily Hub: compact card on Home, full list in a sheet (/app?hub=1) */
+.zm .hub-mini .hub-mt{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.zm .hub-mini .hub-ic{width:40px;height:40px;border-radius:12px}
+.zm .hub-mx{display:flex;flex-direction:column;min-width:0;flex:1}
+.zm .hub-mx b{font-size:16px}.zm .hub-mx small{font-size:12px}
+.zm .hub-av{display:flex;flex:none}
+.zm .hub-av i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 9px 'JetBrains Mono',monospace;font-style:normal;background:#1B2029;color:#C6FF3D;border:2px solid #0E1116;margin-left:-8px}
+.zm .hub-av i:first-child{margin-left:0}
+.zm .hub-mini .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.zm .hub-mini .hub-warn{margin:0 0 10px}
+html[data-theme=light] .zm .hub-av i{background:#EEF3E2;color:#3F6B00;border-color:#fff}
+.zm .sheet.hub-sheet{min-height:92dvh}
+@media(min-width:900px){.zm .sheet.hub-sheet{width:min(760px,calc(100% - 48px));min-height:0;max-height:88dvh}}
+.zm .hub-mx small b{font-size:inherit}

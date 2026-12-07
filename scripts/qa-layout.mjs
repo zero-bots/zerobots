@@ -86,6 +86,7 @@ async function popups() {
     ["site menu", "/", ".mmb", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
     ["app menu", "/app?demo=1", ".menub", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
     ["connect wallet", "/app?connect=1", null, ".zm .sheet", ".zm .sheet .sh-x", ".zm .scrim"],
+    ["daily hub", "/app?demo=1&hub=1", null, ".zm .sheet.hub-sheet", ".zm .sheet.hub-sheet .sh-x", ".zm .scrim"],
   ];
   for (const [name, path, opener, open, x, scrim] of cases) for (const how of ["x", "backdrop", "back"]) {
     const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
@@ -108,6 +109,19 @@ async function popups() {
   }
 }
 await popups();
+// Home tab on a 390x844 phone: the first quest card must start inside the first screen (Daily Hub stays a compact card).
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  const fail = (m) => found.push({ tag: "home first screen 390x844", issues: [m] });
+  try {
+    await p.goto(BASE + "/app?demo=1", { waitUntil: "networkidle" }); await p.waitForTimeout(800);
+    const r = await p.locator(".qgrid .qcard, .qgrid > *").first().boundingBox();
+    if (!r) fail("no quest card on Home");
+    else if (r.y >= 844) fail(`first quest starts at y=${Math.round(r.y)}, below the first screen (844)`);
+  } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
+  await ctx.close();
+}
 await b.close();
 const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app + Arabic and Vietnamese at 5 widths + WebKit (Safari engine) at 393`, "",
   found.length ? found.map((f) => `- **${f.tag}**\n${f.issues.map((i) => `  - ${i}`).join("\n")}`).join("\n") : "No issues found."].join("\n");

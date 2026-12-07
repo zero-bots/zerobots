@@ -86,7 +86,7 @@ export default function LangPicker({ className = "", up = false }) {
   return (
     <div className={`lp ${className}`} ref={box} data-no-i18n>
       <button type="button" className="lp-b" aria-haspopup="listbox" aria-expanded={open} aria-label="Language" onClick={() => setOpen((o) => !o)}>
-        <Globe /><span>{cur.toUpperCase()}</span>
+        <Globe /><span>{cur.toUpperCase()}</span><svg className="lp-cv" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
         <ul className={`lp-l${up ? " up" : ""}`} role="listbox" aria-label="Language">

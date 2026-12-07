@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import hub from "../public/daily-hub.json";
 import { hubMessage } from "../lib/hub";
 import { copy, selectText } from "../lib/copy";
+import Sheet from "./Sheet";
 
 const KEY = (addr) => `zb.hub.v2.${(addr || "anon").toLowerCase()}`;
 const FOLD = 6, NEW_DAYS = 7;
@@ -32,6 +33,13 @@ function load(addr) {
 export default function DailyHub({ steps = [], say, addr }) {
   const [on, setOn] = useState(null);
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (new URLSearchParams(location.search).get("hub") === "1") setOpen(true); }, []); // deep link /app?hub=1
+  const close = () => {
+    setOpen(false);
+    const u = new URL(location.href);
+    if (u.searchParams.has("hub")) { u.searchParams.delete("hub"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+  };
   const [copied, setCopied] = useState(false);
   const [chk, setChk] = useState(null); // gas pre-check from /api/hub
   const fold = useRef(null);
@@ -90,8 +98,22 @@ export default function DailyHub({ steps = [], say, addr }) {
     if (fold.current) { fold.current.open = true; selectText(fold.current.querySelector(".msg")); }
     say?.("Copy blocked by this browser. Long-press the message → Copy.", true);
   };
-  return (
-    <div className="card in hub">
+  const next = picked.filter((p) => !isDone(p)).slice(0, 5);
+  const card = (
+    <div className="card in hub hub-mini">
+      <div className="hub-mt">
+        <span className="hub-ic" aria-hidden="true">ZB</span>
+        <div className="hub-mx"><b>Daily Hub</b>
+          <small className="dim">{chk ? <><b data-no-i18n>{doneN}/{hub.partners.length}</b> <span>done today</span>{n > 0 && <> · <b data-no-i18n>~{bnb(need)} BNB</b> <span data-no-i18n>gas</span></>}</> : <span>Every daily check-in, one message</span>}</small>
+        </div>
+        {next.length > 0 && <span className="hub-av" aria-hidden="true">{next.map((p) => <i key={p.id} data-no-i18n>{ICO[p.id] || p.name.slice(0, 2).toUpperCase()}</i>)}</span>}
+      </div>
+      {low && <p className="hub-warn xs" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b></p>}
+      <button className="btn" onClick={() => setOpen(true)}><span>Open Daily Hub</span><span className="hub-n">{n}</span></button>
+    </div>);
+  return (<>
+    {card}
+    {open && <Sheet onClose={close} label="Daily Hub" className="hub hub-sheet">
       <div className="hub-top"><span className="kick">Daily Hub · one message a day</span>
         <button type="button" className={`hub-rf${busy ? " spin" : ""}`} onClick={refresh} aria-label="Refresh status" title="Refresh status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg></button></div>
       <b className="ct">Every daily check-in, one message</b>
@@ -137,5 +159,6 @@ export default function DailyHub({ steps = [], say, addr }) {
       <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro" : <><span>Copy for Binance AI Pro</span><span className="hub-n">{n}</span></>}</button>
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
       <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
-    </div>);
+    </Sheet>}
+  </>);
 }

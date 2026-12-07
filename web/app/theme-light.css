@@ -168,6 +168,18 @@ html[data-theme=light] .lp-l {
         mask-image: radial-gradient(closest-side,#ffffff 55%,transparent)
     }
 }
+html[data-theme=light] .lp-b {
+    background: #00000007
+}
+html[data-theme=light] .thb {
+    background: #00000007
+}
+html[data-theme=light] .thb:hover,html[data-theme=light] .lp-b:hover {
+    border-color: #00000029
+}
+html[data-theme=light] .social a {
+    background: #00000005
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;
@@ -483,6 +495,11 @@ html[data-theme=light] .zm .nt .nt-v.ok {
 }
 html[data-theme=light] .zm .hub .hub-rf:hover {
     background: #0000000c
+}
+html[data-theme=light] .zm .hub-av i {
+    background: #e7e9ef;
+    color: #6fa300;
+    border: 2px solid #f2f4f6
 }
 /* app/agents/agents.css */
 html[data-theme=light] .ag .term {

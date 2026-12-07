@@ -43,6 +43,8 @@
 .hp-line{white-space:pre;overflow:hidden;width:calc(var(--n) * 1ch);max-width:100%;animation:hpType .3s steps(var(--n)) both;animation-delay:calc(1.2s + var(--i) * .32s)}
 .hp-line .p{color:#C6FF3D;font-weight:700}
 .hp-line.ok{color:#8ee07a}
+.hp-line.ask{color:#fff;font-weight:600}
+.hp-line.me{color:#C6FF3D;margin-left:auto;text-align:right}
 .hp-cursor{display:inline-block;width:6px;height:11px;background:#C6FF3D;vertical-align:-2px;animation:hpCur 1s steps(1) infinite}
 .hp-input{margin-top:auto;display:flex;align-items:center;justify-content:space-between;border:1px solid #232A34;background:#0d1116;border-radius:20px;padding:8px 8px 8px 14px;font-size:12px;color:#6c7480}
 .hp-input i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#C6FF3D;color:#000;font-weight:800}

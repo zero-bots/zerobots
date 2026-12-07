@@ -11,8 +11,8 @@
 
 ## Checklist
 
-- [ ] `pnpm lint && pnpm test` pass
-- [ ] Contract changes: `forge test` passes and new logic has tests
+- [ ] `npx hardhat test` passes (contracts)
+- [ ] `cd web` then `npm run build` passes (web)
 - [ ] No secrets, `.env` files or private keys committed
 - [ ] No unlimited approvals; user-facing copy keeps "Points and badges are not tokens and have no cash value."
 - [ ] Screenshots attached for UI changes (mobile 390px)

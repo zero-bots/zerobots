@@ -38,7 +38,8 @@ const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D", "#9CE36B", "#5FD3E6"];
 const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
 const COST = "Gas only, under $0.01. No tokens leave your wallet.";
-const display = (me, addr) => me?.agentName || short(addr); // the holder's own Agent ID name, else the short address
+// the holder's own Agent ID name, else the short address; the public demo wallet shows "ZeroBots", never a person's name
+const display = (me, addr) => (addr && addr.toLowerCase() === DEMO.toLowerCase() ? "ZeroBots" : me?.agentName || short(addr));
 const IdBadge = () => (
   <svg className="idbadge" width="18" height="18" viewBox="0 0 24 24" aria-label="Agent ID verified" role="img">
     <path d="M12 2l7.5 3v6c0 4.6-3.1 8.8-7.5 10-4.4-1.2-7.5-5.4-7.5-10V5L12 2z" fill="#C6FF3D" /><path d="M8.2 12.2l2.6 2.6 5-5.2" fill="none" stroke="#0B0E11" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -617,6 +618,9 @@ export default function AppClient({ stats }) {
             <Week streak={me.checkIn.currentStreak} today={me.checkIn.checkedInToday} />
             <button className="btn" disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
             <p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
+        {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
+        {open.length > 0 && <div className="sec">Keep going</div>}
+        <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
         {me.hasAgentId && (combo && combo.length === 0 ? (
           <div className="card in combo alldone">
             <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
@@ -634,9 +638,6 @@ export default function AppClient({ stats }) {
             <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Start today\u2019s combo"}</button>
           </div>))}
-        {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
-        {open.length > 0 && <div className="sec">Keep going</div>}
-        <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
       </div>
     </>);
   } else if (tab === "quests") {

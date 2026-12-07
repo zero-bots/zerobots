@@ -13,8 +13,9 @@ const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 const TERM = [
   ["$", "baw contract-call preview \\"],
   ["", "  --to 0xa924…0753 --data checkIn()"],
-  ["ok", "✓ preview ready · value 0 BNB"],
-  ["ok", "  gas ~0.00003 BNB"],
+  ["ok", "✓ preview · value 0 BNB · gas ~0.00003"],
+  ["ask", "AI: Execute step 1? (yes/no)"],
+  ["me", "you: yes"],
   ["$", "baw contract-call execute \\"],
   ["", "  --requestId 7f3c…"],
   ["ok", "✓ confirmed on BNB Chain"],
@@ -52,7 +53,7 @@ function Chat() {
       </div>
       <div className="hp-term" dir="ltr" data-no-i18n>
         {TERM.map(([k, t], i) => (
-          <div key={i} className={`hp-line ${k === "ok" ? "ok" : ""}`} style={{ "--i": i, "--n": t.length + 2 }}>
+          <div key={i} className={`hp-line ${k === "ok" || k === "ask" || k === "me" ? k : ""}`} style={{ "--i": i, "--n": t.length + 2 }}>
             {k === "$" && <span className="p">$ </span>}<span className="t">{t}</span>
           </div>
         ))}
