@@ -49,6 +49,8 @@ export const registryAbi = parseAbi([
   "function getTasks(uint256) view returns (Task[])",
   "function completed(uint256,uint256,address) view returns (bool)",
   "function badgeClaimed(uint256,address) view returns (bool)",
+  "function campaignBlocked(uint256) view returns (uint256)",
+  "function campaignCompletions(uint256) view returns (uint256)",
   "function points(address) view returns (uint256)",
   "function usedTx(bytes32) view returns (bool)",
   "function completeTask(uint256 campaignId, uint256 taskId, bytes proof) returns (bool)",
@@ -62,7 +64,7 @@ export const scoreAbi = parseAbi([
   "function RULES() view returns (string)",
   "function RULES_HASH() view returns (bytes32)",
 ]);
-export const erc721Abi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
+export const erc721Abi = parseAbi(["function balanceOf(address) view returns (uint256)", "function ownerOf(uint256) view returns (address)"]);
 
 export function configured() {
   return Boolean(ADDR.pass && ADDR.checkIn && ADDR.registry && ADDR.score);

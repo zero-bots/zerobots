@@ -24,7 +24,7 @@ async function check(name, path, test, init) {
 }
 const post = (b) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
 
-for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/opengraph-image.png", "/app/opengraph-image", "/logo.svg", "/contracts", "/demo", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
+for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/opengraph-image.png", "/app/opengraph-image", "/logo.svg", "/contracts", "/demo", "/create", "/c/0", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
   await check(`page ${p}`, p, (r) => r.ok || `status ${r.status}`);
 await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
 await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score === "number" && j.isHuman === true || JSON.stringify(j).slice(0, 120));
@@ -32,6 +32,7 @@ await check("human bot", `/api/human/${BOT}`, (r, j) => r.ok && j.isHuman === fa
 await check("human bad", "/api/human/nope", (r) => r.status === 400 || `status ${r.status}`);
 await check("quests", `/api/quests?address=${DEMO}`, (r, j) => r.ok && Array.isArray(j.quests ?? j.campaigns ?? j) || JSON.stringify(j).slice(0, 120));
 await check("quests eligibility", `/api/quests?address=${DEMO}`, (r, j) => { const t = j.quests?.[0]?.tasks?.[2]; return r.ok && t && typeof t.eligible === "boolean" && (t.done || t.eligible || /^streak \d+\/3/.test(t.detail)) || JSON.stringify(t).slice(0, 160); });
+await check("campaign csv", "/api/campaign/0/csv", (r, j) => r.ok && String(j).startsWith("address,tasks_completed") || String(j).slice(0, 120));
 await check("tx checkin", "/api/tx?action=checkin", (r, j) => r.ok && j.value === "0" && /^0x/.test(j.data) || JSON.stringify(j).slice(0, 120));
 await check("tx mint", "/api/tx?action=mint", (r, j) => r.ok && j.value === "0" || JSON.stringify(j).slice(0, 120));
 // with `from` the tx is simulated first: a call that would revert is refused with 409 + reason, never calldata

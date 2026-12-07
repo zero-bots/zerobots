@@ -9,7 +9,7 @@ const { chromium, webkit } = await import(process.env.PW || "playwright-core");
 const BASE = process.argv[2] || "http://localhost:3311";
 const OUT = "docs/qa/round2/full-audit/";
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
-const ROUTES = ["/", "/app", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/demo", "/judges", "/agents", "/contracts", "/create", `/u/${DEMO}`, "/no-such-page"];
+const ROUTES = ["/", "/app", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/demo", "/judges", "/agents", "/contracts", "/create", "/c/0", "/c/1", `/u/${DEMO}`, "/no-such-page"];
 const WIDTHS = [320, 360, 390, 414, 768, 1024, 1280, 1440, 1920];
 const SHOT = new Set([390, 1440]);
 const ONLY = process.env.QA_ONLY; // "popups": skip the page loop

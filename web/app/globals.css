@@ -389,3 +389,35 @@ html[data-theme=light] .pk-st.pk-yes{background:#3F7A0018}
 .zm .cw .cw-b{justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
 .zm .cw .cw-b .btn{margin-top:0}
 .zm .cw.cw-done{border-color:#C6FF3D66}
+/* campaign page /c/[id] */
+.cp{padding:clamp(84px,10vw,110px) 0 60px;display:flex;flex-direction:column;gap:26px}.cp .xs{font-size:12.5px}
+.cp-cover{aspect-ratio:3/1;border-radius:24px;border:1px solid var(--line);background:center/cover no-repeat,radial-gradient(120% 140% at 85% 0%,var(--c,#C6FF3D) 0%,transparent 55%),linear-gradient(135deg,#141A22,#0B0E12);max-height:300px;width:100%}
+.cp-head{display:flex;gap:18px;align-items:flex-end;margin-top:-64px;padding:0 clamp(12px,3vw,28px);flex-wrap:wrap}
+.cp-logo{display:grid;place-items:center;flex:none;border-radius:18px;overflow:hidden;background:#0E1116;border:3px solid var(--bg);box-shadow:0 8px 24px #0006}.cp-logo img{width:100%;height:100%;object-fit:cover}
+.cp-logo.mono{background:linear-gradient(135deg,var(--c),#0E1116 140%)}.cp-logo.mono b{font:700 22px 'Space Grotesk';color:#000}
+.cp-title{flex:1;min-width:220px}.cp-title h1{font:700 clamp(26px,4vw,40px)/1.1 'Space Grotesk';letter-spacing:-.02em;margin:6px 0 4px}.cp-title p{margin:0}
+.cp-st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:600 12px Inter;background:#1B2029;color:var(--mute)}
+.cp-st.live{background:#C6FF3D22;color:var(--lime)}.cp-st.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.cp-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cp-proof{border-radius:24px;background:var(--card);border:1px solid var(--line);padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px}
+.cp-ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.cp-ph h2,.cp-h2{font:700 22px 'Space Grotesk';margin:0}
+.cp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cp-stats div{border-radius:16px;background:#11151B;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:4px}
+.cp-stats b{font:700 clamp(28px,4vw,40px)/1 'Space Grotesk';color:var(--lime);font-variant-numeric:tabular-nums}.cp-stats span{font-size:13px;color:var(--mute)}
+.cp-stats .bad b{color:var(--coral)}
+.cp-proof p{margin:0}.cp-dl{display:flex;gap:10px;flex-wrap:wrap}
+.cp-h2{margin-bottom:12px}
+.cp-tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cp-task{display:flex;gap:14px;align-items:center;border-radius:18px;background:var(--card);border:1px solid var(--line);padding:14px 16px}
+.cp-task>i{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#1B2029;font:700 14px 'Space Grotesk';font-style:normal}
+.cp-tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cp-tb b{overflow-wrap:anywhere}.cp-tb a{color:var(--mute);text-decoration:underline}
+.cp-bar{height:6px;border-radius:9px;background:var(--track);overflow:hidden;margin-top:4px}.cp-bar span{display:block;height:100%;background:var(--lime);border-radius:9px;min-width:2px}
+.cp-tn{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:64px}.cp-tn b{font:700 22px 'Space Grotesk'}
+.cp-pts{font:600 12px Inter;color:var(--lime)}
+.cp-foot{text-align:center}.cp-foot a{color:var(--mute);text-decoration:underline}
+@media (max-width:720px){.cp-stats{grid-template-columns:repeat(2,1fr)}.cp-head{margin-top:-40px}.cp-cover{border-radius:18px}.cp-cta{width:100%}.cp-cta .btn{flex:1;justify-content:center}}
+.cp>section:not(.cp-proof){padding:0}
+.lp-ban{display:flex;flex-direction:column;gap:4px;max-width:760px;margin:26px auto 0;text-align:center;border:1px solid #C6FF3D55;background:linear-gradient(90deg,#C6FF3D14,#C6FF3D08);border-radius:18px;padding:16px 20px}.lp-ban .mute{font-size:14px}
+.lp-camps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.lp-camp{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:600}.lp-camp:hover{border-color:#C6FF3D88}
+.lp-camp span{width:7px;height:7px;border-radius:50%;background:var(--dim)}.lp-camp span.on{background:var(--lime)}

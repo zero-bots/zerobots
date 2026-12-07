@@ -8,6 +8,8 @@ import HeroPhone from "../components/HeroPhone";
 import Social from "../components/Social";
 import Perks from "../components/Perks";
 import { getStats } from "../lib/stats";
+import { listCampaigns } from "../lib/campaign";
+import { configured } from "../lib/chain";
 import { PARTNERS } from "../lib/partners";
 
 export const revalidate = 60;
@@ -33,7 +35,7 @@ function Ring({ size, value, stroke, font }) {
 }
 
 export default async function Home() {
-  const s = await getStats();
+  const [s, camps] = await Promise.all([getStats(), configured() ? listCampaigns().catch(() => []) : []]);
   return (
     <>
       <Header />
@@ -132,6 +134,8 @@ export default async function Home() {
           <li><i>2</i><b>The ZeroBots team reviews it</b><span className="mute">We check it and approve your wallet on-chain.</span></li>
           <li><i>3</i><b>You publish</b><span className="mute">It shows up on ZeroBots by itself and players can start right away.</span></li>
         </ol>
+        <div className="lp-ban sr"><b>Building for the hackathon? Need real Agent ID users?</b><span className="mute">Open a free campaign pointing at your contract. Your campaign page shows the proof: unique Agent ID players, blocked bots, completions per task.</span></div>
+        {camps.length > 0 && <div className="lp-camps sr" aria-label="Live campaigns">{camps.map((c) => <Link key={c.id} href={`/c/${c.id}`} className="lp-camp"><span className={c.live ? "on" : ""} aria-hidden="true" />{c.name}</Link>)}</div>}
         <div className="sr" style={{ display: "flex", justifyContent: "center", marginTop: 26 }}><a className="btn" href="/create">Create campaign</a></div>
       </div></section>
 

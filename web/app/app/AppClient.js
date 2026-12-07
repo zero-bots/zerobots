@@ -593,7 +593,7 @@ export default function AppClient({ stats }) {
       <div className="nav"><button className="back" onClick={() => setQuest(null)}>←</button><span>Quest</span><span /></div>
       <div className="scroll">
         <div className="qh in"><QuestIcon c={camp} size={64} /><div><div className="dim xs">ZeroBots quest</div><h2>{camp.name}</h2></div></div>
-        <div className="chips in"><span className="ch l">+{pts} points</span><span className="ch">Badge: {camp.name}</span><span className="ch">{n}/{camp.tasks.length} done</span></div>
+        <div className="chips in"><span className="ch l">+{pts} points</span><span className="ch">Badge: {camp.name}</span><span className="ch">{n}/{camp.tasks.length} done</span><a className="ch" href={`/c/${camp.id}`}>Proof of real users ↗</a></div>
         <div className="card in"><b>How it works</b>
           <div className="step"><i>1</i><div><b className="s">Do the task</b><div className="dim xs">From the wallet that holds your Agent ID.</div></div></div>
           <div className="step"><i>2</i><div><b className="s">We check BNB Chain</b><div className="dim xs">Only real transactions count. Nothing to upload.</div></div></div>

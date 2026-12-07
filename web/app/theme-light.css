@@ -203,6 +203,28 @@ html[data-theme=light] .pk-w {
 html[data-theme=light] .pk-soon {
     color: #505761
 }
+html[data-theme=light] .cp-cover {
+    background: center/cover no-repeat,radial-gradient(120% 140% at 85% 0%,var(--c,#C6FF3D) 0%,transparent 55%),linear-gradient(135deg,#eceef2,#f5f6f8)
+}
+html[data-theme=light] .cp-logo {
+    background: #f2f4f6;
+    box-shadow: 0 8px 24px #0000001a
+}
+html[data-theme=light] .cp-logo.mono {
+    background: linear-gradient(135deg,var(--c),#f2f4f6 140%)
+}
+html[data-theme=light] .cp-logo.mono b {
+    color: #ffffff
+}
+html[data-theme=light] .cp-st {
+    background: #e7e9ef
+}
+html[data-theme=light] .cp-stats div {
+    background: #eff1f4
+}
+html[data-theme=light] .cp-task>i {
+    background: #e7e9ef
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;
@@ -636,6 +658,18 @@ html[data-theme=light] .ag .codeb pre {
 }
 html[data-theme=light] .ag .file {
     border: 1px solid #e7e9ef
+}
+html[data-theme=light] .cb-tcard {
+    background: #f5f6f8
+}
+html[data-theme=light] .cb-steps i {
+    background: #e7e9ef
+}
+html[data-theme=light] .cb-prev {
+    background: #f5f6f8
+}
+html[data-theme=light] .cb-tasks i {
+    background: #e7e9ef
 }
 /* components/installApp.css */
 html[data-theme=light] .ia-bg {
