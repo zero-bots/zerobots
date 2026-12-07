@@ -18,7 +18,7 @@ async function check(name, path, test, init) {
 }
 const post = (b) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
 
-for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/opengraph-image"])
+for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/opengraph-image.png", "/app/opengraph-image", "/logo.svg"])
   await check(`page ${p}`, p, (r) => r.ok || `status ${r.status}`);
 await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
 await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score === "number" && j.isHuman === true || JSON.stringify(j).slice(0, 120));
