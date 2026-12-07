@@ -216,14 +216,17 @@ export default function AppClient({ stats }) {
     catch { say("Copy failed. Long-press the message to copy it.", true); }
   }
 
+  // Opens at once with the ready steps (fast read); the partner-log search runs meanwhile and adds what it finds.
   async function openCombo() {
-    setBusy(true);
+    const mk = (steps, message, scanning) => ({ tx: steps[0], title: `Today's combo: ${steps.length} step${steps.length > 1 ? "s" : ""}`, kind: "ai", message: message || comboMessage(steps), steps, scanning });
+    const ready = combo?.length ? combo : null;
+    if (ready) { const f = mk(ready, null, true); setFlow(f); startWatch(f); } else setBusy(true);
     try {
       const r = await api(`/api/combo?address=${addr}`);
-      if (!r.steps.length) return say(r.note || "Nothing to do right now. Come back tomorrow for your check-in.");
-      const f = { tx: r.steps[0], title: `Today's combo: ${r.steps.length} step${r.steps.length > 1 ? "s" : ""}`, kind: "ai", message: r.message, steps: r.steps };
-      setFlow(f); startWatch(f);
-    } catch (e) { say(e.message, true); } finally { setBusy(false); }
+      if (!r.steps.length) { setFlow(null); clearInterval(poll.current); return say(r.note || "Nothing to do right now. Come back tomorrow for your check-in."); }
+      setFlow((cur) => (ready && !cur) ? cur : mk(r.steps, r.message, false)); // keep closed if the user left
+      if (!ready) startWatch(mk(r.steps, r.message, false));
+    } catch (e) { if (ready) setFlow((cur) => cur && { ...cur, scanning: false }); else say(e.message, true); } finally { setBusy(false); }
   }
 
   // Paste the AI's whole reply: every 0x…64 hash in it is checked against the wallet's pending partner tasks at once.
@@ -396,6 +399,7 @@ export default function AppClient({ stats }) {
                 {n > 4 && <div><span>And</span><b>{n - 4} more</b></div>}
                 <div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div>
               </div>
+              {flow.scanning && <p className="dim xs" style={{ marginTop: 10 }}>Looking for partner transactions on BNB Chain… found ones are added here.</p>}
               <div className="wait live"><span className="spin" />Waiting… we detect it automatically</div>
               <details className="fold"><summary>Paste AI reply / tx hash instead</summary>{ReplyInner}</details>
               <p className="dim xs" style={{ marginTop: 12 }}>{AI_DISCLAIMER} {RISK}</p>
@@ -522,7 +526,7 @@ export default function AppClient({ stats }) {
             {combo ? <div className="chips cchips">{combo.slice(0, 4).map((x, i) => <span key={i} className="ch">{x.summary.replace(/^Complete quest \d+, task \d+: /, "")}</span>)}{combo.length > 4 && <span className="ch">+{combo.length - 4} more</span>}</div>
               : <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Everything you can do today in one message: check-in, ready claims and partner tasks we found.</p>}
             <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
-            <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Preparing…" : "Build my combo message"}</button>
+            <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Build my combo message"}</button>
           </div>))}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>

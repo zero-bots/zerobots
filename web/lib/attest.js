@@ -75,35 +75,34 @@ const TRANSFER = keccak256(toHex("Transfer(address,address,uint256)"));
 const TOPIC_FILTER = { "0xA07c5b74C9B40447a954e1466938b865b6BBea36": (u) => [TRANSFER, null, u] };
 
 // Finds candidate tx hashes the wallet sent to `target` since `startTime`, from the target's own event logs.
+// All windows go out at once; how many is estimated from the block time instead of reading old blocks.
 export async function findTxs(user, target, startTime) {
   const u = pad(user.toLowerCase());
-  const latest = await logs.getBlockNumber();
+  const latest = await logs.getBlock();
+  const perBlock = 0.75; // BSC block time in seconds (shortcut: estimate; a few extra blocks at the edge are harmless, attestTx re-checks the time)
+  const need = Math.ceil((Number(latest.timestamp) - startTime) / perBlock / Number(SPAN)) + 1;
   const filt = TOPIC_FILTER[target];
-  const found = new Set();
-  for (let w = 0; w < MAX_WINDOWS; w += 4) { // 4 windows at a time
-    const ws = [w, w + 1, w + 2, w + 3].filter((x) => x < MAX_WINDOWS);
-    const res = await Promise.all(ws.map((x) => {
-      const toBlock = latest - SPAN * BigInt(x), fromBlock = toBlock - SPAN + 1n;
-      return logs.request({ method: "eth_getLogs", params: [{ address: target, fromBlock: toHex(fromBlock), toBlock: toHex(toBlock), ...(filt ? { topics: filt(u) } : {}) }] });
-    }));
-    for (const l of res.flat()) if (l.topics.slice(1).some((t) => t.toLowerCase() === u)) found.add(l.transactionHash);
-    const oldest = await logs.getBlock({ blockNumber: latest - SPAN * BigInt(ws.at(-1) + 1) + 1n });
-    if (Number(oldest.timestamp) <= startTime) break;
-  }
-  return [...found];
+  const res = await Promise.all(Array.from({ length: Math.max(1, Math.min(MAX_WINDOWS, need)) }, (_, x) => {
+    const toBlock = latest.number - SPAN * BigInt(x), fromBlock = toBlock - SPAN + 1n;
+    return logs.request({ method: "eth_getLogs", params: [{ address: target, fromBlock: toHex(fromBlock), toBlock: toHex(toBlock), ...(filt ? { topics: filt(u) } : {}) }] }).catch((e) => { console.error("getLogs", target, x, e.shortMessage || e.message); return []; });
+  }));
+  return [...new Set(res.flat().filter((l) => l.topics.slice(1).some((t) => t.toLowerCase() === u)).map((l) => l.transactionHash))];
 }
 
 // Auto-detect: for each pending partner task, find the wallet's tx in the partner's logs and attest the first that passes every check.
+// Each partner contract is scanned once and all tasks are checked in parallel.
 export async function autoProofs(user, campaign) {
   const pending = await pendingCallTasks(user, campaign);
+  const byTarget = {};
+  for (const t of pending) (byTarget[t.target] ||= []).push(t);
+  const found = Object.fromEntries(await Promise.all(Object.entries(byTarget).map(async ([target, ts]) =>
+    [target, await findTxs(user, target, Math.min(...ts.map((t) => t.startTime))).catch((e) => { console.error("findTxs", target, e.shortMessage || e.message); return []; })])));
   const used = new Set();
-  const out = [];
-  for (const t of pending) {
-    const hashes = await findTxs(user, t.target, t.startTime).catch((e) => { console.error("findTxs", t.target, e.shortMessage || e.message); return []; });
-    for (const h of hashes) {
-      if (used.has(h)) continue;
-      try { out.push(await attestTx(user, t.campaignId, t.taskId, h)); used.add(h); break; } catch { /* not a match, try next */ }
+  const out = await Promise.all(pending.map(async (t) => {
+    for (const h of found[t.target]) {
+      try { const r = await attestTx(user, t.campaignId, t.taskId, h); if (used.has(h)) continue; used.add(h); return r; } catch { /* not a match, try next */ }
     }
-  }
-  return out;
+    return null;
+  }));
+  return out.filter(Boolean);
 }
