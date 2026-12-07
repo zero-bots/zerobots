@@ -77,12 +77,12 @@ function LinkPaste({ onLink, say, placeholder }) {
   );
 }
 
-export function AiSignInCard({ onLink, say }) {
+export function AiSignInCard({ onLink, say, easiest = true }) {
   const n = useNonce();
   const [copied, copy] = useCopy(say);
   return (
     <div className="card hero in aisign" style={{ display: "block", animationDelay: ".05s" }}>
-      <div className="ais-hd"><span className="ais-ic" aria-hidden="true">🤖</span><div><b style={{ fontSize: 18 }}>Sign in with my AI</b><span className="rec">Easiest</span></div></div>
+      <div className="ais-hd"><span className="ais-ic" aria-hidden="true">🤖</span><div><b style={{ fontSize: 18 }}>Sign in with my AI</b>{easiest && <span className="rec">Easiest</span>}</div></div>
       <ol className="ais-steps">
         <li><i>1</i>Copy one message for Binance AI Pro</li>
         <li><i>2</i>Your AI replies with a sign-in link</li>

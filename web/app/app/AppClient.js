@@ -109,6 +109,9 @@ export default function AppClient({ stats }) {
   const poll = useRef(null);
   const addrInput = useRef(null);
   const [addrDraft, setAddrDraft] = useState("");
+  // Phones: "Read address from QR screenshot" first (the owner's tested easiest way); desktop: Sign in with my AI first.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => { setPhone(matchMedia("(max-width: 899px)").matches); }, []);
 
   const say = (msg, err) => { setToast({ msg, err }); setTimeout(() => setToast(null), 4000); };
 
@@ -345,8 +348,9 @@ export default function AppClient({ stats }) {
           </div>
         </div>
         <div className="scroll onb-r">
-          <AiSignInCard onLink={signInLink} say={say} />
-          <QrSignInCard onAddress={signInAddr} say={say} />
+          {phone && <QrSignInCard primary onAddress={signInAddr} say={say} />}
+          <AiSignInCard onLink={signInLink} say={say} easiest={!phone} />
+          {!phone && <QrSignInCard onAddress={signInAddr} say={say} />}
           <TxSignInCard onTx={signInTx} />
           <div className="card in" style={{ display: "block", animationDelay: ".08s" }}>
             <b>Or paste your address</b>

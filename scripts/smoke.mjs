@@ -46,6 +46,8 @@ await check("login forged nonce", "/api/login/verify", (r) => r.status === 410 |
 await check("login bad checksum", "/api/login/verify", (r) => r.status === 400 || `status ${r.status}`, post({ address: DEMO.replace("C31", "c31"), nonce: "aaaaaaaa" }));
 await check("login by tx", "/api/login/tx", (r, j) => (r.ok && j.address === DEMO && j.hasAgentId === true) || JSON.stringify(j).slice(0, 120), post({ txHash: "https://bscscan.com/tx/0x29d3c8f16aeab34cf9536803e0afb10b603b6aacb4f36d0919c428473ed5c088" }));
 await check("login by tx bad", "/api/login/tx", (r) => r.status === 400 || `status ${r.status}`, post({ txHash: "nope" }));
+await check("contracts page", "/contracts", (r, j) => (r.ok && String(j).includes("0x2D85b9baCEc167f6799250d5E146070470e8C831") && String(j).includes("0x1249c58b")) || `status ${r.status}`);
+await check("tx names contract", "/api/tx?action=mint", (r, j) => (r.ok && /HumanPass/.test(j.trust?.[0]) && /0x1249c58b/.test(j.trust?.[1])) || JSON.stringify(j).slice(0, 120));
 await check("security headers", "/", (r) => r.headers.get("x-content-type-options") === "nosniff" && !!r.headers.get("content-security-policy") || "missing headers");
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");

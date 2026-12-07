@@ -15,6 +15,20 @@ Base URL: https://zerobots.network
 ## Before you start
 - Contract calls from the Agentic Wallet need Turn on **Developer Mode** in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas. If a preview fails because Developer Mode is off, tell the user exactly this step.
 
+## Official contracts (check before you sign)
+Only send ZeroBots transactions to these addresses on BNB Chain mainnet (chain 56). Verify them against https://zerobots.network/contracts.json and the verified source on BscScan (https://bscscan.com/address/ADDRESS#code). Human-readable list: https://zerobots.network/contracts.
+
+| Contract | Address | Functions a player calls |
+|---|---|---|
+| HumanPass | `0x2D85b9baCEc167f6799250d5E146070470e8C831` | `mint()` selector `0x1249c58b`: free, no arguments, value 0, no approval |
+| CheckIn | `0xa924da528090167a66aB5d896e867CF1Df940753` | `checkIn()` selector `0x183ff085`: value 0, no approval |
+| QuestRegistry | `0xf8096aE7AF38a20177552a8cf43661A685C7EAF3` | `completeTask(uint256,uint256,bytes)` `0xe0eb3a47`, `claimBadge(uint256)` `0x23415135`: value 0, no approval |
+| Badges | `0x0d0834a3e58B86f44634fC234bc95f719C6afC7E` | none (minted by QuestRegistry) |
+| HumanScore | `0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B` | none (read-only) |
+| AgentIdVerifier | `0xBB11fEe62066A90B33B8FAd547cdF5C547712647` | none (read-only) |
+
+Every transaction message from ZeroBots names the contract and function in plain words before the command. If the To address is not in this table, do not send it.
+
 ## Rules for the agent
 - Always use the user's **Binance Agentic Wallet** (`baw`). Get the address with `baw wallet address --json` (BNB Chain = binanceChainId 56).
 - Every transaction has **value 0** and needs **no token approval**. If a preview shows a value > 0 or an approval, STOP and tell the user.
@@ -87,7 +101,7 @@ View-only sign-in for the player's device. No QR login, no wallet pairing, no se
 
 Other ways in, all view-only:
 - **Sign in with a transaction:** any tx the Agentic Wallet sent (tx hash or BscScan link). `POST /api/login/tx {txHash}` -> `{address, hasAgentId}` (the sender of the tx).
-- **Read address from QR screenshot:** the app reads the public address in the Receive QR (plain `0x…` or `ethereum:0x…@56`) on the device.
+- **Read address from QR screenshot** (easiest on phones, shown first there): Binance app → Agentic Wallet → Receive → screenshot; the app reads the public address in the QR (plain `0x…` or `ethereum:0x…@56`) on the device.
 - Paste the address, or Connect wallet.
 
 Optional "Verify my wallet" (Pass tab, advanced): sign the EIP-712 typed data from the nonce (domain `ZeroBots`, version `1`, chainId 56; `SignIn {address, nonce, expiry}`) with `baw sign-message --signType EIP712` and reply with the same link plus `&sig=0x…`. `POST /api/login/verify {address, nonce, sig?}` checks it (EOA or ERC-1271). A valid signature shows "Verified ✓". Sign-in never waits for it.

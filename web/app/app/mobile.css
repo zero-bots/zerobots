@@ -297,3 +297,13 @@
 .qr-cam p{color:#F2F4F7;text-align:center}
 .qr-cam .qr-frame{position:absolute;width:220px;height:220px;border:3px solid #C6FF3D;border-radius:22px;top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none}
 .qr-cam .btn{width:auto}
+.zm .aisign .ais-steps b{color:var(--lime);font-weight:600}
+/* Icon + text buttons: icon centred on the label (no baseline offset) */
+.zm .sideuser .sideinst{display:flex;align-items:center;justify-content:center;gap:8px;height:20px;padding:10px 12px;font-weight:600;color:#0B0E11;background:var(--lime);border:1px solid var(--lime)}
+.zm .sideuser .sideinst:hover{color:#0B0E11;border-color:var(--lime);filter:brightness(1.08)}
+.zm .sideuser button{height:20px;line-height:20px}
+.zm .sideuser b{font:600 14px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+.zm .btn svg,.zm .pill svg,.zm .sideinst svg{display:block;flex:none;width:16px;height:16px}
+.zm .pfb svg{display:block;flex:none}
+.zm .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.zm .ibanner .btn{display:inline-flex}

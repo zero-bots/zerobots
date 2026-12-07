@@ -54,8 +54,9 @@ export async function GET(req) {
     `For each one: baw contract-call preview, show me the preview, execute after I approve, then go to the next. Value is 0 for all of them.`,
     `When done, reply with all the transaction hashes.`,
     ``,
-    ...steps.map((s, i) => `${i + 1}) ${s.summary}\n   To: ${s.to}\n   Data: ${s.data}`),
+    ...steps.map((s, i) => `${i + 1}) ${s.summary}\n${s.trust.map((l) => `   ${l}`).join("\n")}\n   To: ${s.to}\n   Data: ${s.data}`),
     ``,
+    `Official contract list: https://zerobots.network/contracts (machine-readable: /contracts.json)`,
     `Guide: https://zerobots.network/skill.md`,
   ].join("\n") : "";
   return json({ steps, message, foundPartnerProofs: proofs.length });

@@ -12,6 +12,7 @@ export default function Header({ solid = false }) {
           <Link href="/#explorer">Explorer</Link>
           <Link href="/demo">Demo</Link>
           <Link href="/judges">For judges</Link>
+          <Link href="/contracts">Contracts</Link>
           <Link href="/agents">For agents</Link>
         </nav>
         <Link href="/app?connect=1" className="btn sm w cta">Connect wallet</Link>

@@ -45,11 +45,12 @@ Airdrops and quests on BNB Chain are farmed by bots and sybil wallets. Real user
 | 🎯 **Quests** | Task types `HOLD_PASS`, `CHECKIN_STREAK`, `HOLD_EXTERNAL_NFT`, `HOLD_TOKEN` and `CONTRACT_CALL` (Proof-of-Action: a real tx to a partner app, checked on-chain and signed by the server, EIP-712). |
 | 🌐 **Hackathon Explorer** | Quests that send players to other Agent ID apps on BNB Chain (LORDHOLD, Souk, Show of Hands, Parley, PancakeSwap, Venus, YellowSlot, Wicket). |
 | 🤖 **Play with your AI** | `skill.md`, `/api/combo` (every step of the day in one message) and auto-detect of partner txs for Binance AI Pro and other agents. You approve each transaction. |
+| 🔑 **Easy, view-only sign-in** | Read the address from a screenshot of the Binance Receive QR (easiest on phones), ask your AI for a one-time sign-in link, or paste any tx your wallet sent. No QR login, no pairing, no keys. Installable as an app (PWA). |
 | 🧮 **HumanScore** | Public on-chain `isHuman(address)` and `scoreOf(address)` that **any dApp can call**. |
 
 > Points and badges are not tokens and have no cash value.
 
-**Try it:** [64-second demo video](https://zerobots.network/demo) · judge demo (no wallet) [`/app?demo=1`](https://zerobots.network/app?demo=1) · [`/judges`](https://zerobots.network/judges) (live on-chain numbers, verifiable HumanScore rules) · [`/agents`](https://zerobots.network/agents) (skill, API, embed).
+**Try it:** [64-second demo video](https://zerobots.network/demo) · judge demo (no wallet) [`/app?demo=1`](https://zerobots.network/app?demo=1) · [`/judges`](https://zerobots.network/judges) (live on-chain numbers, verifiable HumanScore rules) · [`/agents`](https://zerobots.network/agents) (skill, API, embed) · [`/contracts`](https://zerobots.network/contracts) (official addresses, what each function does).
 
 ### Live quests (QuestRegistry, BNB Chain mainnet)
 

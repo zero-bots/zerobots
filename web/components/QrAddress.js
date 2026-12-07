@@ -53,7 +53,15 @@ function Camera({ onFound, onClose }) {
   );
 }
 
-export function QrSignInCard({ onAddress, say }) {
+const QrPhone = () => (
+  <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+    <rect x="5" y="1.5" width="16" height="23" rx="3.5" stroke="#C6FF3D" strokeWidth="1.6" />
+    <g fill="#F2F4F7"><rect x="8.5" y="6" width="4" height="4" rx=".8" /><rect x="13.5" y="6" width="4" height="4" rx=".8" /><rect x="8.5" y="11" width="4" height="4" rx=".8" /><rect x="14.5" y="12" width="2" height="2" /><rect x="13.5" y="14" width="2" height="2" /><rect x="15.5" y="14" width="2" height="2" /></g>
+    <rect x="10" y="19.5" width="6" height="1.6" rx=".8" fill="#C6FF3D" />
+  </svg>
+);
+
+export function QrSignInCard({ onAddress, say, primary = false }) {
   const [found, setFound] = useState(null);
   const [busy, setBusy] = useState(false);
   const [cam, setCam] = useState(false);
@@ -69,9 +77,13 @@ export function QrSignInCard({ onAddress, say }) {
     } catch { say("Could not read that picture. Try another screenshot.", true); } finally { setBusy(false); }
   };
   return (
-    <div className="card in aisign qrcard" style={{ display: "block", animationDelay: ".07s" }}>
-      <b>Read address from QR screenshot</b>
-      <p className="mute s" style={{ marginTop: 4 }}>Binance app, Agentic Wallet, Receive: take a screenshot, then choose it here. We only read the public address in the QR. Nothing is signed or connected.</p>
+    <div className={`card in aisign qrcard${primary ? " hero" : ""}`} style={{ display: "block", animationDelay: ".05s" }}>
+      <div className="ais-hd"><span className="ais-ic" aria-hidden="true"><QrPhone /></span><div><b style={{ fontSize: primary ? 18 : 16 }}>Read address from QR screenshot</b>{primary && <span className="rec">Easiest on phones</span>}</div></div>
+      <ol className="ais-steps">
+        <li><i>1</i><span>Binance app → <b>Agentic Wallet</b> → <b>Receive</b> → take a screenshot</span></li>
+        <li><i>2</i><span>Tap <b>Choose screenshot</b> and pick it: you are in</span></li>
+      </ol>
+      <p className="dim xs" style={{ margin: "0 0 2px" }}>We only read the public address in the QR. Nothing is signed or connected.</p>
       {found ? (
         <div className="qr-ok">
           <span>Is this your Agentic Wallet?</span>
@@ -83,7 +95,7 @@ export function QrSignInCard({ onAddress, say }) {
         </div>
       ) : (
         <div className="qr-row">
-          <label className={`btn sm ghost${busy ? " dis" : ""}`}>
+          <label className={`btn sm${primary ? "" : " ghost"}${busy ? " dis" : ""}`}>
             {busy ? "Reading…" : "Choose screenshot"}
             <input type="file" accept="image/*" onChange={pick} hidden disabled={busy} />
           </label>
