@@ -18,6 +18,8 @@ import Sheet from "../../components/Sheet";
 import Drawer from "../../components/Drawer";
 import LangPicker from "../../components/Lang";
 import { copy, selectText } from "../../lib/copy";
+import Perks from "../../components/Perks";
+import CleanWallet from "../../components/CleanWallet";
 import { stepsMessage } from "../../lib/contracts";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
@@ -626,6 +628,7 @@ export default function AppClient({ stats }) {
         {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
+        {me.hasAgentId && <CleanWallet addr={addr} say={say} />}
         {me.hasAgentId && (combo && combo.length === 0 ? (
           <div className="card in combo alldone">
             <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
@@ -687,6 +690,8 @@ export default function AppClient({ stats }) {
           <div className="sl"><span>Badges</span><b>+{b.badges || 0}</b></div>
           <div className="sl"><span>Apps explored</span><b>+{b.dapps || 0}</b></div>
           <div className="sl"><span>Check-in days</span><b>+{b.days || 0}</b></div></div>
+        <div className="sec">HumanScore Perks</div>
+        <Perks score={me.score} />
         <div className="sec">Badges</div>
         {badges.length === 0 ? <div className="empty"><img src="/3d/medal.webp" alt="" width="88" height="88" /><b>No badges yet</b><span className="dim s">Finish a quest to collect your first badge.</span></div> :
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{badges.map((c) => <div key={c.id} className="card c" style={{ padding: 10 }}><span style={{ display: "flex", justifyContent: "center" }}><QuestIcon c={c} size={48} /></span><div className="xs mute" style={{ marginTop: 6 }}>{c.name}</div></div>)}</div>}

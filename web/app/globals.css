@@ -363,3 +363,29 @@ footer.ft .wrap{display:block}
   .ft-col ul{padding-bottom:10px}
   .ft-col a{padding:10px 0}
 }
+/* HumanScore Perks (components/Perks.js): landing + app Pass tab */
+.perks{display:grid;gap:14px}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pk{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;border:1px dashed #2A313C;background:#0E1116b3;text-align:start}
+.pk.open{border-style:solid;border-color:#C6FF3D66}
+.pk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.pk-min{font:600 11px 'JetBrains Mono',monospace;color:var(--mute,#9AA3AF);letter-spacing:.02em}
+.pk-min b{color:var(--lime,#C6FF3D)}
+.pk-st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#1B2029;color:#9AA3AF;white-space:nowrap}
+.pk-st.pk-yes{background:#C6FF3D22;color:#C6FF3D}
+.pk-t{font-size:16px}
+.pk-w{margin:0;font-size:13px;line-height:1.45;color:var(--mute,#9AA3AF)}
+.pk-soon{margin-top:auto;padding-top:6px;font-size:11px;font-weight:600;color:#7E8794}
+.pk-cta{justify-self:center;text-decoration:none}
+.perks.compact .pk-grid{grid-template-columns:1fr 1fr}
+.zm .perks .pk-grid{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.zm .perks .pk-grid{grid-template-columns:1fr}}
+html[data-theme=light] .pk{background:#fff;border-color:#D5DBE2}
+html[data-theme=light] .pk.open{border-color:#3F7A0099}
+html[data-theme=light] .pk-min b,html[data-theme=light] .pk-st.pk-yes{color:#3F7A00}
+html[data-theme=light] .pk-st{background:#EEF1F4;color:#5B6573}
+html[data-theme=light] .pk-st.pk-yes{background:#3F7A0018}
+/* Clean wallet card (components/CleanWallet.js) */
+.zm .cw .cw-b{justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
+.zm .cw .cw-b .btn{margin-top:0}
+.zm .cw.cw-done{border-color:#C6FF3D66}

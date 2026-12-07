@@ -6,6 +6,7 @@ import Robot from "../components/Robot";
 import Tile from "../components/Tile";
 import HeroPhone from "../components/HeroPhone";
 import Social from "../components/Social";
+import Perks from "../components/Perks";
 import { getStats } from "../lib/stats";
 import { PARTNERS } from "../lib/partners";
 
@@ -115,6 +116,12 @@ export default async function Home() {
             <p className="wp-warn" style={{ marginTop: 8 }}>Use Binance AI Pro, not the regular Binance AI assistant chat: that one can&apos;t use your Agentic Wallet.</p>
             <div className="code">baw contract-call preview<br />to&nbsp;&nbsp;&nbsp;<b>ZeroBots CheckIn</b><br />call checkIn() · value 0 BNB</div></div>
         </div>
+      </div></section>
+
+      <section id="perks" style={{ paddingTop: 40 }}><div className="wrap">
+        <h2 className="sh sr" style={{ maxWidth: 760, marginInline: "auto" }}>HumanScore Perks</h2>
+        <p className="sub sr">Partners can reward verified humans by HumanScore, read on-chain. Slots open for partners now.</p>
+        <div className="sr" style={{ marginTop: 26 }}><Perks /></div>
       </div></section>
 
       <section id="projects" style={{ paddingTop: 40 }}><div className="wrap">

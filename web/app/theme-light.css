@@ -180,6 +180,29 @@ html[data-theme=light] .thb:hover,html[data-theme=light] .lp-b:hover {
 html[data-theme=light] .social a {
     background: #00000005
 }
+html[data-theme=light] .pk {
+    border: 1px dashed #dbdfe6;
+    background: #f2f4f6b3
+}
+html[data-theme=light] .pk-min {
+    color: var(--mute,#3c434c)
+}
+html[data-theme=light] .pk-min b {
+    color: var(--lime,#6fa300)
+}
+html[data-theme=light] .pk-st {
+    background: #e7e9ef;
+    color: #3c434c
+}
+html[data-theme=light] .pk-st.pk-yes {
+    color: #6fa300
+}
+html[data-theme=light] .pk-w {
+    color: var(--mute,#3c434c)
+}
+html[data-theme=light] .pk-soon {
+    color: #505761
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;
