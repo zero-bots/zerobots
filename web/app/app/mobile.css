@@ -349,3 +349,12 @@
 .zm .sideuser button.tgl.on{background:#C6FF3D}
 .zm .sideuser .sidetheme{flex-direction:row!important;padding:0 4px}
 .zm .onbsoc{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0}
+/* share sheet: card image only when the player taps Share */
+.zm .sharesheet{z-index:61}
+.zm .sharesheet ~ .scrim,.zm .donewrap ~ .scrim{z-index:60}
+.zm .sharesheet .row h3{margin:0}
+.zm .sharesheet .cardprev{margin:12px 0 14px}
+.zm .sharesheet .dbtns{grid-template-columns:1fr 1fr}
+.zm .sharesheet .dbtns .btn:first-child{grid-column:1/-1}
+.zm .sharesheet .dclose{position:static}
+.zm .dbtns .btn{gap:8px;justify-content:center}
