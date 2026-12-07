@@ -5,7 +5,7 @@ export default function Header({ solid = false }) {
   return (
     <header id="hd" className={solid ? "solid" : ""}>
       <div className="wrap">
-        <Link href="/" className="row" style={{ alignItems: "center" }} aria-label="ZeroBots home"><Logo height={36} /></Link>
+        <Link href="/" className="row" style={{ alignItems: "center" }} aria-label="ZeroBots home"><Logo height={34} /></Link>
         <nav>
           <Link href="/#how">How it works</Link>
           <Link href="/app">Quests</Link>

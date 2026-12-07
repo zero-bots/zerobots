@@ -9,7 +9,7 @@ export function RobotSvg({ height }) {
     </svg>
   );
 }
-// Same lockup as the site header and public/logo-lockup.svg.
+// Same rects as public/logo.svg (the brand-kit dots file), drawn inline because next/og cannot load an <img> from the site.
 export function OgLogo({ size }) { return <LogoSvg height={size} />; }
 export const GRID = "linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px)";
 
