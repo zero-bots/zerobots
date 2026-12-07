@@ -79,14 +79,18 @@ Read the custom error name from the failed preview (or `reason` from `/api/tx`) 
 
 ## Sign in ("Sign in to ZeroBots")
 
-View-only sign-in for the player's device. No QR, no wallet pairing, no session that can act: every transaction is still approved by the player in the Binance app.
+View-only sign-in for the player's device. No QR login, no wallet pairing, no session that can act: every transaction is still approved by the player in the Binance app.
 
 1. The player taps **Copy for my AI** on zerobots.network/app. The message holds a one-time nonce (8 characters, valid 5-10 minutes, used once). Agents can also get one: `GET /api/login/nonce` -> `{nonce, expiry, typedData}`.
-2. Get the address: `baw wallet address --json` (BNB Chain).
-3. Optional, proves the wallet is the player's: `baw sign-message --signType EIP712` on the typed data from the message (domain `ZeroBots`, version `1`, chainId 56; `SignIn {address, nonce, expiry}`), with the player's address filled in.
-4. Reply with only the link: `https://zerobots.network/app?login=NONCE&addr=ADDRESS`, plus `&sig=0x…` if step 3 worked.
+2. Sign in to the player's Agentic Wallet, read its address on BNB Chain and check that it holds an Agent ID.
+3. Reply with the link `https://zerobots.network/app?login=NONCE&addr=ADDRESS`, ADDRESS replaced by that address.
 
-The app checks it with `POST /api/login/verify {address, nonce, sig?}`. A valid signature (EOA or ERC-1271 smart wallet) shows "Verified ✓". Without a signature, or with a wrong one, the player is still signed in view-only.
+Other ways in, all view-only:
+- **Sign in with a transaction:** any tx the Agentic Wallet sent (tx hash or BscScan link). `POST /api/login/tx {txHash}` -> `{address, hasAgentId}` (the sender of the tx).
+- **Read address from QR screenshot:** the app reads the public address in the Receive QR (plain `0x…` or `ethereum:0x…@56`) on the device.
+- Paste the address, or Connect wallet.
+
+Optional "Verify my wallet" (Pass tab, advanced): sign the EIP-712 typed data from the nonce (domain `ZeroBots`, version `1`, chainId 56; `SignIn {address, nonce, expiry}`) with `baw sign-message --signType EIP712` and reply with the same link plus `&sig=0x…`. `POST /api/login/verify {address, nonce, sig?}` checks it (EOA or ERC-1271). A valid signature shows "Verified ✓". Sign-in never waits for it.
 
 ## Links
 - Site: https://zerobots.network

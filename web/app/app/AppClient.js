@@ -5,7 +5,9 @@ import Robot from "../../components/Robot";
 import Logo from "../../components/Logo";
 import { TabIcon } from "../../components/tabIcons";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
-import { AiSignInCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
+import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
+import { QrSignInCard } from "../../components/QrAddress";
+import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
 import { partnerByTarget } from "../../lib/partners";
@@ -106,6 +108,7 @@ export default function AppClient({ stats }) {
   const [devSeen, setDevSeen] = useState(true);
   const poll = useRef(null);
   const addrInput = useRef(null);
+  const [addrDraft, setAddrDraft] = useState("");
 
   const say = (msg, err) => { setToast({ msg, err }); setTimeout(() => setToast(null), 4000); };
 
@@ -123,6 +126,16 @@ export default function AppClient({ stats }) {
     setAddr(r.address);
     say(r.verified ? "Signed in · Verified ✓" : "Signed in (view-only)");
   };
+  // "Sign in with a transaction": the sender of any tx from the Agentic Wallet is the address (view-only).
+  const signInTx = async (txHash) => {
+    try {
+      const r = await api("/api/login/tx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ txHash }) });
+      localStorage.setItem("zb.verified", "");
+      setAddr(r.address);
+      say(r.hasAgentId ? "Signed in (view-only) · Agent ID ✓" : "Signed in (view-only). This wallet has no Agent ID.", !r.hasAgentId);
+    } catch (e) { say(e.message, true); }
+  };
+  const signInAddr = (a) => { localStorage.setItem("zb.verified", ""); setAddr(a); };
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -182,8 +195,8 @@ export default function AppClient({ stats }) {
     } catch (e) { say(e.message, true); }
   }
 
-  async function verifyProof(c, t) {
-    const txHash = (proofTx[`${c.id}-${t.id}`] || "").trim();
+  async function verifyProof(c, t, pasted) {
+    const txHash = (pasted ?? proofTx[`${c.id}-${t.id}`] ?? "").trim();
     if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) return say("Paste the transaction hash (0x… 66 characters) of what you did in that app.", true);
     setBusy(true);
     try {
@@ -250,8 +263,8 @@ export default function AppClient({ stats }) {
   }
 
   // Paste the AI's whole reply: every 0x…64 hash in it is checked against the wallet's pending partner tasks at once.
-  async function verifyReply() {
-    const hashes = [...new Set(reply.match(/0x[0-9a-fA-F]{64}/g) || [])];
+  async function verifyReply(text = reply) {
+    const hashes = [...new Set(text.match(/0x[0-9a-fA-F]{64}/g) || [])];
     if (!hashes.length) return say("No transaction hash found in that text.", true);
     setBusy(true);
     try {
@@ -280,8 +293,8 @@ export default function AppClient({ stats }) {
 
   const Toast = toast && <div className={`toast ${toast.err ? "err" : ""}`} role="status">{toast.msg}</div>;
   const ReplyInner = (<>
-    <textarea className="inp" value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Paste the AI reply or tx hashes (0x…)" />
-    <button className="btn sm ghost" disabled={busy || !reply.trim()} onClick={verifyReply}>{busy ? "Checking…" : "Verify all"}</button></>);
+    <PasteField textarea value={reply} onChange={setReply} pick={(s) => (pickTx(s) ? s : null)} onValid={verifyReply} placeholder="Paste the AI reply or tx hashes (0x…)" aria-label="AI reply or transaction hashes" />
+    <button className="btn sm ghost" disabled={busy || !reply.trim()} onClick={() => verifyReply()}>{busy ? "Checking…" : "Verify all"}</button></>);
   const ReplyBox = (
     <div className="card in">
       <b>Paste your AI&apos;s reply</b>
@@ -333,11 +346,13 @@ export default function AppClient({ stats }) {
         </div>
         <div className="scroll onb-r">
           <AiSignInCard onLink={signInLink} say={say} />
+          <QrSignInCard onAddress={signInAddr} say={say} />
+          <TxSignInCard onTx={signInTx} />
           <div className="card in" style={{ display: "block", animationDelay: ".08s" }}>
             <b>Or paste your address</b>
             <p className="mute s" style={{ marginTop: 4 }}>Binance app, Agentic Wallet, Receive. We remember it on this device; no keys, no sign-up.</p>
             <form onSubmit={(e) => { e.preventDefault(); const v = e.target.a.value.trim(); if (/^0x[0-9a-fA-F]{40}$/.test(v)) setAddr(v); else say("That is not a wallet address (0x…)", true); }}>
-              <input name="a" ref={addrInput} className="inp" placeholder="0x…" autoComplete="off" spellCheck="false" />
+              <PasteField name="a" ref={addrInput} value={addrDraft} onChange={setAddrDraft} pick={pickAddr} onValid={setAddr} placeholder="0x…" aria-label="Wallet address" />
               <button className="btn ghost sm" style={{ marginTop: 12 }}>Continue</button>
             </form>
             <p className="dim xs" style={{ marginTop: 10 }}>First time? Turn on Developer Mode (Agentic Wallet, Settings) and keep about 0.001 BNB for gas.</p>
@@ -481,7 +496,7 @@ export default function AppClient({ stats }) {
         </div>)}
       {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
         <div style={{ width: "100%", display: "flex", gap: 8 }}>
-          <input className="inp" style={{ marginTop: 4, height: 42, fontSize: 12 }} placeholder="Paste your tx hash 0x…" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(e) => setProofTx({ ...proofTx, [`${c.id}-${t.id}`]: e.target.value })} />
+          <PasteField wrapStyle={{ flex: 1, marginTop: 4 }} style={{ height: 42, fontSize: 12 }} placeholder="Paste your tx hash 0x…" aria-label="Transaction hash" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(v) => setProofTx((p) => ({ ...p, [`${c.id}-${t.id}`]: v }))} pick={pickTx} onValid={(v) => verifyProof(c, t, v)} />
           <button className="pill" style={{ marginTop: 4 }} disabled={busy} onClick={() => verifyProof(c, t)}>Verify</button>
         </div>)}
     </div>
@@ -591,6 +606,7 @@ export default function AppClient({ stats }) {
           <a className="btn sm" style={{ marginTop: 0 }} href={`/u/${addr}`} target="_blank" rel="noreferrer">Share my card</a>
           <a className="btn sm ghost" style={{ marginTop: 0 }} href={`/api/card?address=${addr}`} download="zerobots-card.png">Download image</a>
           <InstallButton className="btn sm ghost pinst" /></div>
+        <VerifyWalletCard addr={addr} verified={localStorage.getItem("zb.verified") === addr} onLink={signInLink} say={say} />
         <div className="card in half"><div className="row"><b>How your score is made</b><a className="dim xs" href="https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#readContract" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Public formula</a></div>
           <div className="sl"><span>Agent ID + Human Pass</span><b>+{b.agentIdAndPass || 0}</b></div>
           <div className="sl"><span>Check-in streak</span><b>+{b.streak || 0}</b></div>

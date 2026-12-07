@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import PasteField, { pickTx } from "./PasteField";
 
 // "Sign in with my AI": the AI replies with a link carrying a one-time nonce + the wallet address (+ optional EIP-712 signature).
 // View-only identification: no QR, no wallet pairing, no server session that can act. Every action is still approved in the Binance app.
@@ -22,22 +23,23 @@ export async function verifyLogin({ nonce, address, sig }) {
   } catch { return { error: "Network error. Try again." }; }
 }
 
-function promptFor(n) {
-  const td = JSON.stringify({ ...n.typedData, message: { ...n.typedData.message, address: "MY_ADDRESS" } });
+// Default: plain words Binance AI Pro already handles (its own "Sign in Agentic Wallet" / Agent ID check). No signing needed.
+function simplePrompt(n) {
+  return `Sign in to my Agentic Wallet. Then tell me my Agentic Wallet address on BNB Chain and check that it holds an Agent ID. Reply with this link, with ADDRESS replaced by that address: ${location.origin}/app?login=${n.nonce}&addr=ADDRESS`;
+}
+
+// Advanced (Pass tab): EIP-712 proof that the wallet is yours. Optional; login never waits for it.
+function verifyPrompt(n, address) {
+  const td = JSON.stringify({ ...n.typedData, message: { ...n.typedData.message, address } });
   return [
-    "Sign me in to ZeroBots (view-only: no transaction, nothing to approve).",
-    "1. Get my Binance Agentic Wallet address on BNB Chain: baw wallet address --json",
-    "2. Optional, proves the wallet is mine: run baw sign-message --signType EIP712 on this typed data, with MY_ADDRESS replaced by my address:",
+    `Sign this EIP-712 message with my Agentic Wallet ${address} (baw sign-message --signType EIP712). It is a ZeroBots sign-in proof, not a transaction: nothing is sent and no gas is used.`,
     td,
-    "3. Reply with ONLY this link, ADDRESS replaced by my address. If step 2 worked, add &sig= and the signature at the end:",
-    `${location.origin}/app?login=${n.nonce}&addr=ADDRESS`,
+    `Then reply with this link, with SIGNATURE replaced by the signature: ${location.origin}/app?login=${n.nonce}&addr=${address}&sig=SIGNATURE`,
   ].join("\n");
 }
 
-export function AiSignInCard({ onLink, say }) {
+function useNonce() {
   const [n, setN] = useState(null);
-  const [copied, setCopied] = useState(false);
-  const [paste, setPaste] = useState("");
   useEffect(() => {
     let live = true;
     const get = () => fetch("/api/login/nonce").then((r) => r.json()).then((j) => live && j.nonce && setN(j)).catch(() => {});
@@ -45,16 +47,39 @@ export function AiSignInCard({ onLink, say }) {
     const t = setInterval(get, 4 * 60_000); // keep a fresh nonce so Copy works synchronously (iOS needs the tap gesture)
     return () => { live = false; clearInterval(t); };
   }, []);
-  const copy = () => {
-    if (!n) return say("Getting a sign-in code, try again in a second", true);
-    navigator.clipboard?.writeText(promptFor(n)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => say("Copy failed. Long-press to select instead.", true));
+  return n;
+}
+
+function useCopy(say) {
+  const [copied, setCopied] = useState(false);
+  const copy = (text) => {
+    if (!text) return say("Getting a sign-in code, try again in a second", true);
+    navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => say("Copy failed. Long-press to select instead.", true));
   };
+  return [copied, copy];
+}
+
+const pickLink = (s) => (parseLoginLink(s) ? s : null);
+
+function LinkPaste({ onLink, say, placeholder }) {
+  const [paste, setPaste] = useState("");
   const submit = (e) => {
     e.preventDefault();
     const l = parseLoginLink(paste);
     if (!l) return say("Paste the whole link your AI sent (it starts with zerobots.network/app?login=)", true);
     onLink(l);
   };
+  return (
+    <form onSubmit={submit} className="ais-paste">
+      <PasteField wrapStyle={{ flex: 1, minWidth: 0 }} value={paste} onChange={setPaste} pick={pickLink} onValid={(s) => onLink(parseLoginLink(s))} placeholder={placeholder} aria-label="Link from your AI" />
+      <button className="btn ghost sm" disabled={!paste.trim()}>Go</button>
+    </form>
+  );
+}
+
+export function AiSignInCard({ onLink, say }) {
+  const n = useNonce();
+  const [copied, copy] = useCopy(say);
   return (
     <div className="card hero in aisign" style={{ display: "block", animationDelay: ".05s" }}>
       <div className="ais-hd"><span className="ais-ic" aria-hidden="true">🤖</span><div><b style={{ fontSize: 18 }}>Sign in with my AI</b><span className="rec">Easiest</span></div></div>
@@ -63,12 +88,41 @@ export function AiSignInCard({ onLink, say }) {
         <li><i>2</i>Your AI replies with a sign-in link</li>
         <li><i>3</i>Open the link: you are in</li>
       </ol>
-      <button type="button" className="btn sm" onClick={copy} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it to your AI" : "Copy for my AI"}</button>
-      <form onSubmit={submit} className="ais-paste">
-        <input className="inp" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Or paste the link from your AI here" autoComplete="off" spellCheck="false" aria-label="Link from your AI" />
-        <button className="btn ghost sm" disabled={!paste.trim()}>Go</button>
-      </form>
+      <p className="ais-tip">Use Binance AI Pro with your Agentic Wallet signed in (Developer Mode on).</p>
+      <button type="button" className="btn sm" onClick={() => copy(n && simplePrompt(n))} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it to your AI" : "Copy for my AI"}</button>
+      <LinkPaste onLink={onLink} say={say} placeholder="Or paste the link from your AI here" />
       <p className="dim xs" style={{ marginTop: 10 }}>View-only sign-in: no QR, no pairing, no keys. The link works once, for 10 minutes. Every action is still approved by you in the Binance app.</p>
+    </div>
+  );
+}
+
+// Fallback that always works: any tx sent from the Agentic Wallet names the wallet (tx.from).
+export function TxSignInCard({ onTx }) {
+  const [v, setV] = useState("");
+  const go = (e) => { e?.preventDefault(); onTx(pickTx(v) || v); };
+  return (
+    <div className="card in aisign" style={{ display: "block", animationDelay: ".07s" }}>
+      <b>Sign in with a transaction</b>
+      <p className="mute s" style={{ marginTop: 4 }}>Paste any transaction your Agentic Wallet sent: your AI&apos;s reply after a step, a tx hash or a BscScan link. We read the sender on BNB Chain.</p>
+      <form onSubmit={go} className="ais-paste">
+        <PasteField wrapStyle={{ flex: 1, minWidth: 0 }} value={v} onChange={setV} pick={pickTx} onValid={onTx} placeholder="0x… tx hash or BscScan link" aria-label="Transaction hash or BscScan link" />
+        <button className="btn ghost sm" disabled={!v.trim()}>Go</button>
+      </form>
+    </div>
+  );
+}
+
+// Pass tab: optional EIP-712 proof -> "Verified ✓". Never needed to play.
+export function VerifyWalletCard({ addr, verified, onLink, say }) {
+  const n = useNonce();
+  const [copied, copy] = useCopy(say);
+  if (verified) return <div className="card in aisign"><b>Wallet verified ✓</b><p className="mute s" style={{ marginTop: 4 }}>This wallet signed a ZeroBots sign-in proof on this device.</p></div>;
+  return (
+    <div className="card in aisign" style={{ display: "block" }}>
+      <b>Verify my wallet <span className="dim xs">(advanced, optional)</span></b>
+      <p className="mute s" style={{ marginTop: 4 }}>Ask your AI to sign a free message (no transaction, no gas) to show &quot;Verified ✓&quot;. You can play without it.</p>
+      <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => copy(n && verifyPrompt(n, addr))} disabled={!n}>{copied ? "Copied ✓ Now paste it to your AI" : "Copy the verify message"}</button>
+      <LinkPaste onLink={onLink} say={say} placeholder="Paste the link with the signature" />
     </div>
   );
 }

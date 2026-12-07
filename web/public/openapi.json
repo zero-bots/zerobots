@@ -306,6 +306,41 @@
           }
         }
       }
+    },
+    "/api/login/tx": {
+      "post": {
+        "summary": "View-only sign-in by a transaction: returns tx.from and whether it holds a Binance Agent ID",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "txHash"
+                ],
+                "properties": {
+                  "txHash": {
+                    "type": "string",
+                    "description": "tx hash, or any text/BscScan link containing one"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{ok, address, hasAgentId}"
+          },
+          "400": {
+            "description": "no tx hash"
+          },
+          "404": {
+            "description": "tx not found"
+          }
+        }
+      }
     }
   }
 }

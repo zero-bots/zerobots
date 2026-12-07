@@ -1,6 +1,6 @@
 // ZeroBots service worker: app shell offline, live data always from the network.
-// Navigations and /api/*: network first (fallback: cached page, then /offline.html). Hashed build files, icons and fonts: cache first.
-const V = "zb-v1";
+// Navigations and /api/*: network first (fallback: cached page, then /offline.html). Hashed build files and fonts: cache first; images: stale-while-revalidate.
+const V = "zb-v2";
 const SHELL = ["/app", "/offline.html", "/logo.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -23,7 +23,9 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fetch(req).then((r) => put(req, r)).catch(() => caches.match(req).then((r) => r || caches.match("/offline.html"))));
     return;
   }
-  if (fonts || url.pathname.startsWith("/_next/static/") || /^\/(icons|3d|eco)\/|\.(svg|png|webp|woff2?)$/.test(url.pathname)) {
+  if (fonts || url.pathname.startsWith("/_next/static/")) { // hashed / immutable: cache first
     e.respondWith(caches.match(req).then((r) => r || fetch(req).then((res) => put(req, res))));
+  } else if (/^\/(icons|3d|eco)\/|\.(svg|png|webp|woff2?)$/.test(url.pathname)) { // same name can change (logo): cached copy now, fresh copy for next time
+    e.respondWith(caches.match(req).then((r) => { const f = fetch(req).then((res) => put(req, res)); return r || f; }));
   }
 });

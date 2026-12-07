@@ -274,3 +274,26 @@
 .zm .aisign .ais-paste{display:flex;gap:8px;margin-top:10px}
 .zm .aisign .ais-paste .inp{flex:1;min-width:0;margin:0;height:44px;font-size:13px}
 .zm .aisign .ais-paste .btn{width:auto;flex:none;margin:0}
+/* Paste pill inside paste fields (components/PasteField.js) */
+.zm .pf{position:relative;margin-top:12px;min-width:0}
+.zm .pf .inp{margin-top:0;padding-right:96px}
+.zm .pf .pfb{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:#1B2029;color:var(--ink);font:600 12px Inter;cursor:pointer;white-space:nowrap}
+.zm .pf .pfb.on{background:var(--lime);border-color:var(--lime);color:#0B0E11}
+.zm .pf .pfb:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.zm .pf.ta .pfb{top:8px;transform:none}
+.zm .pf .pfh{display:block;margin-top:6px;font-size:11.5px;color:var(--lime)}
+.zm .aisign .ais-paste .pf{margin-top:0}
+.zm .aisign .ais-tip{margin:0 0 10px;font-size:12.5px;color:var(--lime);line-height:1.4}
+/* Read address from QR screenshot (components/QrAddress.js) */
+.zm .qrcard .qr-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.zm .qrcard .qr-row .btn{width:auto;flex:1;margin:0;min-width:140px;cursor:pointer}
+.zm .qrcard label.btn{display:inline-flex;align-items:center;justify-content:center}
+.zm .qrcard .dis{opacity:.6;pointer-events:none}
+.zm .qrcard .qr-ok{margin-top:12px;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1px solid var(--lime);background:#0B0E11}
+.zm .qrcard .qr-ok>span{font-size:13px;color:var(--dim)}
+.zm .qrcard .qr-ok .mono{font:600 18px 'JetBrains Mono',ui-monospace,monospace}
+.qr-cam{position:fixed;inset:0;z-index:95;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.qr-cam video{width:min(100%,480px);border-radius:18px}
+.qr-cam p{color:#F2F4F7;text-align:center}
+.qr-cam .qr-frame{position:absolute;width:220px;height:220px;border:3px solid #C6FF3D;border-radius:22px;top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none}
+.qr-cam .btn{width:auto}
