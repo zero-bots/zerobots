@@ -50,6 +50,16 @@ async function run(path, w, theme, standalone = false, lang = "") {
   if (hash) await p.getByRole("button", { name: hash[0].toUpperCase() + hash.slice(1) }).first().click().catch(() => {});
   await p.waitForTimeout(400);
   const issues = [...await p.evaluate(probe), ...errs];
+  // Phone tab bar floats over the page: at the very bottom, the last content and every main button must end above it.
+  if (mobile) issues.push(...await p.evaluate(async () => {
+    const bar = document.querySelector(".zm .tabs"); if (!bar || getComputedStyle(bar).position !== "fixed") return [];
+    window.scrollTo({ top: 1e6, behavior: "instant" }); await new Promise((r) => setTimeout(r, 300));
+    const top = bar.getBoundingClientRect().top, out = [];
+    const kids = [...document.querySelectorAll(".zm .main .scroll > *")].filter((e) => e.offsetParent);
+    const last = kids[kids.length - 1]; if (last && last.getBoundingClientRect().bottom > top + 1) out.push("last content ends under the tab bar");
+    for (const b of document.querySelectorAll(".zm .main .btn")) { if (!b.offsetParent) continue; b.scrollIntoView({ block: "end", behavior: "instant" }); await new Promise((r) => setTimeout(r, 250)); const r = b.getBoundingClientRect(); if (r.bottom > bar.getBoundingClientRect().top + 1) out.push(`button under the tab bar: "${b.textContent.trim().slice(0, 30)}"`); }
+    window.scrollTo(0, 0); return out;
+  }));
   const tag = `${route0.replace(/[^a-z0-9]+/gi, "_")}${hash ? "_" + hash : ""}-${w}-${theme}${standalone ? "-pwa" : ""}${lang ? "-" + lang : ""}`;
   if (SHOT.has(w) || standalone || issues.length) await p.screenshot({ path: OUT + tag + ".png", fullPage: !standalone });
   if (issues.length) found.push({ tag, issues });
