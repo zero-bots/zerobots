@@ -34,7 +34,7 @@ export async function sendTx(from, tx) {
 
 export function aiPrompt(tx) {
   return [
-    `Use my Binance Agentic Wallet on BNB Chain to send this ZeroBots transaction. Show me the preview first and wait for my approval.`,
+    `Use my Binance Agentic Wallet on BNB Chain (chain 56) to send this ZeroBots transaction with baw contract-call preview, show me the preview, and execute only after I approve.`,
     `Action: ${tx.summary}`,
     `To: ${tx.to}`,
     `Value: 0 BNB (no tokens leave my wallet, no approvals)`,

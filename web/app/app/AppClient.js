@@ -92,19 +92,19 @@ export default function AppClient() {
     <main className="wrap app">
       {!viewAddr && (
         <div className="grid2">
-          <div className="card">
-            <h2 style={{ fontSize: 28 }}>Play in your wallet</h2>
-            <p className="mute" style={{ marginTop: 8 }}>Open zerobots.network in the Binance Wallet browser and connect. No QR codes, no sign-up.</p>
-            <button className="btn" style={{ marginTop: 18 }} onClick={onConnect}>Connect wallet</button>
-          </div>
           <div className="card" id="ai">
             <h2 style={{ fontSize: 28 }}>Play with your AI</h2>
-            <p className="mute" style={{ marginTop: 8 }}>Your Agent ID lives in your Binance <b>Agentic Wallet</b>. Paste its address (Agentic Wallet → Receive) to see your quests. Each step gives you one line to paste into Binance AI Pro.</p>
+            <p className="mute" style={{ marginTop: 8 }}>Your Agent ID lives in your Binance <b>Agentic Wallet</b>, which has no web browser. Paste its address (Agentic Wallet, Receive) to see your quests. Each step gives you one message to paste into your Agent (Agentic Wallet prompt box or Binance AI Pro), then you approve.</p>
             <form onSubmit={(e) => { e.preventDefault(); const v = e.target.a.value.trim(); if (/^0x[0-9a-fA-F]{40}$/.test(v)) setViewAddr(v); else say("That is not a wallet address (0x…)", true); }} style={{ display: "flex", gap: 8, marginTop: 18 }}>
               <input name="a" placeholder="0x… your Agentic Wallet address" style={{ flex: 1, minWidth: 0, height: 48, borderRadius: 14, border: "1px solid var(--line)", background: "#000", color: "var(--ink)", padding: "0 14px", font: "14px Inter" }} />
               <button className="btn">View</button>
             </form>
             <p className="dim" style={{ fontSize: 12, marginTop: 10 }}>For AI agents: <a href="/skill.md" style={{ color: "var(--lime)" }}>zerobots.network/skill.md</a></p>
+          </div>
+          <div className="card">
+            <h2 style={{ fontSize: 28 }}>Play in your wallet</h2>
+            <p className="mute" style={{ marginTop: 8 }}>Open zerobots.network in the Binance Wallet browser and connect. No QR codes, no sign-up. Works with wallets that open websites (e.g. MetaMask). The Agentic Wallet uses the AI option.</p>
+            <button className="btn" style={{ marginTop: 18 }} onClick={onConnect}>Connect wallet</button>
           </div>
         </div>
       )}
