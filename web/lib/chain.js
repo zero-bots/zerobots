@@ -1,5 +1,5 @@
 // Server + client chain config. Addresses come from env (set after deploy).
-import { createPublicClient, http, fallback, parseAbi, defineChain } from "viem";
+import { createPublicClient, http, fallback, parseAbi, defineChain, decodeAbiParameters } from "viem";
 import { bsc, bscTestnet } from "viem/chains";
 
 const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 56);
@@ -73,4 +73,13 @@ export function json(data, status = 200) {
     status,
     headers: { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" },
   });
+}
+
+// The Agent ID name of a wallet (e.g. "khanhuet"), "" when it has none. The SPACE ID Agent ID contract has no published ABI;
+// selector 0xc50a1514 takes an address and returns the holder's name string (checked on mainnet 2026-12-07).
+export async function agentNameOf(user) {
+  try {
+    const r = await client.call({ to: ADDR.agentId, data: "0xc50a1514" + user.slice(2).toLowerCase().padStart(64, "0") });
+    return r.data && r.data !== "0x" ? decodeAbiParameters([{ type: "string" }], r.data)[0].slice(0, 40) : "";
+  } catch { return ""; }
 }

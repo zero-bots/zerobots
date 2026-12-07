@@ -146,3 +146,11 @@ a.tx{display:inline-block;padding:10px 0}
 .stage{height:700px}
 .stage::before{left:0;top:30px;width:520px;height:620px}
 @media(max-width:900px){.hero{height:auto}.stage{transform:none;zoom:.95;height:700px}.o3d-shield{left:-6px!important;top:262px!important}.o3d-coin{top:470px!important}}
+/* hero option A (owner 2026-12-07): Keeper-style crop, the phone's bottom fades into the page, shorter hero */
+.hero{height:660px}
+.stage{height:560px}
+.hp{-webkit-mask-image:linear-gradient(180deg,#000 52%,transparent 86%);mask-image:linear-gradient(180deg,#000 52%,transparent 86%)}
+.hp-tabs{display:none}
+.o3d-coin{top:330px!important}
+@media(max-width:900px){.hero{height:auto}.stage{height:470px}.stage::before{top:0;height:100%;filter:blur(30px)}.o3d-coin{top:300px!important}}
+.hp-dots{display:none}

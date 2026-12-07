@@ -78,7 +78,7 @@ export function QrSignInCard({ onAddress, say, primary = false }) {
   };
   return (
     <div className={`card in aisign qrcard${primary ? " hero" : ""}`} style={{ display: "block", animationDelay: ".05s" }}>
-      <div className="ais-hd"><span className="ais-ic" aria-hidden="true"><QrPhone /></span><div><b style={{ fontSize: primary ? 18 : 16 }}>Read address from QR screenshot</b>{primary && <span className="rec">Easiest on phones</span>}</div></div>
+      <div className="ais-hd"><span className="ais-ic" aria-hidden="true"><QrPhone /></span><div><b style={{ fontSize: primary ? 18 : 16 }}>Scan my wallet QR</b>{primary && <span className="rec">Easiest on phones</span>}</div></div>
       <ol className="ais-steps">
         <li><i>1</i><span>Binance app → <b>Agentic Wallet</b> → <b>Receive</b> → take a screenshot</span></li>
         <li><i>2</i><span>Tap <b>Choose screenshot</b> and pick it: you are in</span></li>

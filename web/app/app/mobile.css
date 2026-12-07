@@ -159,7 +159,7 @@
   .zm .col.withnav > .main{max-width:1120px}
   .zm .col.withnav .tabs{top:24px;height:calc(100dvh - 48px);border-radius:26px;padding:18px 12px}
   .zm .col.withnav .sideuser{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--line)}
-  .zm .sideuser > div{display:flex;flex-direction:column;font-size:13px}.zm .sideuser b{font:600 14px 'JetBrains Mono',monospace}.zm .sideuser span{color:var(--dim);font-size:12px}
+  .zm .sideuser > div:not(.suname){display:flex;flex-direction:column;font-size:13px}.zm .sideuser b{font:600 14px 'JetBrains Mono',monospace}.zm .sideuser span{color:var(--dim);font-size:12px}
   .zm .sideuser .sdot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
   .zm .sideuser button{all:unset;cursor:pointer;font-size:13px;color:var(--mute);padding:10px 12px;border-radius:12px;border:1px solid #232A34;text-align:center}.zm .sideuser button:hover{color:var(--ink);border-color:#3a4252}
   .zm .col.withnav .hd .avatar{display:none}
@@ -307,3 +307,41 @@
 .zm .pfb svg{display:block;flex:none}
 .zm .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
 .zm .ibanner .btn{display:inline-flex}
+/* Round 2: user chip with Agent ID name, borderless Log out, "Other ways to sign in" */
+.zm .idbadge{display:inline-block;vertical-align:-3px;flex:none}
+.zm .hiw{min-width:0}
+.zm .hi b{overflow-wrap:anywhere}
+.zm .avatar.logout{background:none;border:0;display:inline-flex;align-items:center;gap:6px;padding:0 6px;color:var(--mute);cursor:pointer}
+.zm .avatar.logout:hover{color:var(--ink)}
+.zm .sideuser .suname{display:flex;align-items:center;gap:10px;min-width:0}
+.zm .sideuser .suname>div{display:flex;flex-direction:column;min-width:0}
+.zm .sideuser .suname b{font:700 15px 'Space Grotesk',Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zm .sideuser .suname span{color:var(--dim);font-size:12px}
+.zm .sideuser button.logout{border:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);padding:8px 12px}
+.zm .sideuser button.logout:hover{color:var(--ink);background:#151a21}
+.zm .others{border:1px solid #1B2029;border-radius:20px;background:#0B0E12}
+.zm .others>summary{cursor:pointer;list-style:none;padding:14px 18px;min-height:48px;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+.zm .others>summary::-webkit-details-marker{display:none}
+.zm .others>summary::after{content:"+";color:var(--lime);font-size:20px}.zm .others[open]>summary::after{content:"–"}
+.zm .othersb{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+.zm .othersb .card{margin:0}
+/* round 2: one-row user header, menu sheet on phones */
+.zm .uhd{gap:10px}
+.zm .uav{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#1E2630,#12171D);border:1px solid #2A313C;color:var(--lime)}
+.zm .uhd .hiw{flex:1;min-width:0}
+.zm .uhd .hi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px;line-height:1.25}
+.zm .uhd .hi b{overflow-wrap:normal}
+.zm .hsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zm .menub{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:none;border:0;color:var(--ink);cursor:pointer;transition:transform .12s,background .15s}
+.zm .menub:active,.zm .mrow:active{transform:scale(.96)}
+.zm .menub:hover{background:#1B2029}
+.zm .uhd .avatar.logout{display:none}
+@media(min-width:900px){.zm .menub{display:none}.zm .uhd .avatar.logout{display:inline-flex}}
+.zm .menusheet{display:flex;flex-direction:column;gap:4px}
+.zm .msu{display:flex;align-items:center;gap:12px;padding:6px 4px 14px;border-bottom:1px solid #232A34;margin-bottom:6px}
+.zm .msu b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+.zm .mrow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 10px;border-radius:12px;font:600 15px Inter;color:var(--ink);cursor:pointer;transition:transform .12s,background .15s}
+.zm .mrow:hover{background:#161B22}
+.zm .mrow svg{flex:none;color:var(--mute)}
+.zm .mrow.mout{color:var(--coral)}.zm .mrow.mout svg{color:var(--coral)}
+.zm .btn:active,.zm .pill:active,.zm .qcard:active{transform:scale(.97)}
