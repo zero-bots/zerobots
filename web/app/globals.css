@@ -133,7 +133,10 @@ a.tx{display:inline-block;padding:10px 0}
 .o3d img{display:block;width:100%;height:auto;animation:bob3 7s ease-in-out infinite;filter:drop-shadow(0 24px 30px #000c) drop-shadow(0 0 22px #c6ff3d22)}
 @keyframes bob3{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.o3d img{animation:none}.o3d{transition:none}}
-@media(max-width:900px){.o3d.m-hide{display:none}.o3d{scale:.72}.phone.tilt{transform:rotateY(-8deg) rotateX(3deg)}}
+
 .bx3d{position:absolute;right:14px;top:12px;width:72px;height:72px;filter:drop-shadow(0 12px 18px #000a);pointer-events:none}
-@media(max-width:900px){.o3d-robot{left:auto!important;right:-2px;top:8px!important;width:100px!important}.o3d-shield{left:-4px!important;top:170px!important;width:96px!important}.o3d-coin{left:auto!important;right:-4px;top:330px!important;width:84px!important}.o3d{scale:1}}
+/* straight phone, soft lime glow behind it (Keeper-style layout, our palette) */
+.stage::before{content:"";position:absolute;left:-40px;top:20px;width:540px;height:560px;background:radial-gradient(closest-side,#c6ff3d2e,#c6ff3d0a 60%,transparent);filter:blur(10px);pointer-events:none}
+.stage .phone{z-index:2}
+@media(max-width:900px){.stage::before{left:50%;margin-left:-260px;width:520px}.o3d-robot{left:auto!important;right:6px;top:-6px!important;width:104px!important}.o3d-shield{left:-16px!important;top:250px!important;width:78px!important}.o3d-coin{left:auto!important;right:6px;top:420px!important;width:92px!important}}
 .bx:has(.bx3d) > h3,.bx:has(.bx3d) > p{padding-right:78px}

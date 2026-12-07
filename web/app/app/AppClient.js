@@ -103,6 +103,9 @@ export default function AppClient({ stats }) {
   const onConnectRef = useRef(null);
   const [found, setFound] = useState({});
   const [reply, setReply] = useState("");
+  const [combo, setCombo] = useState(null); // today's ready steps (quick: without the partner-log search)
+  const [now, setNow] = useState(() => Date.now());
+  const [devSeen, setDevSeen] = useState(true);
   const poll = useRef(null);
   const addrInput = useRef(null);
 
@@ -130,6 +133,13 @@ export default function AppClient({ stats }) {
   }, []);
   useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
   useEffect(() => () => clearInterval(poll.current), []);
+  useEffect(() => { setDevSeen(!!localStorage.getItem("zb.dev")); const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, []);
+  useEffect(() => {
+    if (!addr || !me?.hasAgentId || flow || done) return;
+    let stop = false;
+    api(`/api/combo?address=${addr}&quick=1`).then((r) => { if (!stop) setCombo(r.steps); }).catch(() => {});
+    return () => { stop = true; };
+  }, [addr, me?.hasAgentId, me?.points, me?.hasPass, me?.checkIn?.checkedInToday, flow, done]);
   // Auto-detect partner transactions (no hash pasting): every 20s while a quest or the Explorer is open.
   const watching = me?.hasPass && (quest != null || tab === "explorer") && !flow && !done;
   useEffect(() => {
@@ -165,7 +175,7 @@ export default function AppClient({ stats }) {
 
   function startWatch(f) {
     const before = me && fingerprint(me, quests);
-    const scoreBefore = me?.score;
+    const scoreBefore = me?.score, pointsBefore = me?.points;
     clearInterval(poll.current);
     let n = 0;
     poll.current = setInterval(async () => {
@@ -175,7 +185,8 @@ export default function AppClient({ stats }) {
         if (fingerprint(h, q) !== before) {
           clearInterval(poll.current);
           setFlow(null);
-          setDone({ title: f.title, hash: f.hash, scoreBefore, scoreAfter: h.score, streak: h.checkIn.currentStreak });
+          localStorage.setItem("zb.dev", "1"); setDevSeen(true);
+          setDone({ title: f.title, hash: f.hash, scoreBefore, scoreAfter: h.score, pointsBefore, pointsAfter: h.points, streak: h.checkIn.currentStreak, checkin: h.checkIn.checkedInToday && !me?.checkIn?.checkedInToday });
         }
       } catch {}
       if (n > 90) clearInterval(poll.current); // stop after about 12 minutes
@@ -245,12 +256,14 @@ export default function AppClient({ stats }) {
   }
 
   const Toast = toast && <div className={`toast ${toast.err ? "err" : ""}`} role="status">{toast.msg}</div>;
+  const ReplyInner = (<>
+    <textarea className="inp" value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Paste the AI reply or tx hashes (0x…)" />
+    <button className="btn sm ghost" disabled={busy || !reply.trim()} onClick={verifyReply}>{busy ? "Checking…" : "Verify all"}</button></>);
   const ReplyBox = (
     <div className="card in">
       <b>Paste your AI&apos;s reply</b>
       <p className="dim xs">Partner app done? Paste the whole reply here. We find every transaction hash in it and verify them all at once.</p>
-      <textarea className="inp" value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Paste the AI reply or tx hashes (0x…)" />
-      <button className="btn sm ghost" disabled={busy || !reply.trim()} onClick={verifyReply}>{busy ? "Checking…" : "Verify all"}</button>
+      {ReplyInner}
     </div>);
 
   onConnectRef.current = onConnect;
@@ -326,53 +339,82 @@ export default function AppClient({ stats }) {
     <div className="wait"><span className="spin" />Reading BNB Chain…</div></div></div></div>{Toast}</div>;
 
   if (done) {
+    const dp = (done.pointsAfter ?? 0) - (done.pointsBefore ?? 0);
+    const card = `/api/card?address=${addr}${done.hash ? `&tx=${done.hash}` : ""}&v=${done.pointsAfter ?? ""}`;
+    const home = () => { setDone(null); setTab("home"); setQuest(null); };
     return (
-      <div className="zm"><div className="col"><div className="scroll done">
+      <div className="zm"><div className="donewrap"><div className="donecard in">
         <div className="glow" />
-        <div className="okc in">✓</div>
-        <h2 className="in">Done</h2>
-        <p className="mute in">{done.title}. {done.streak ? `${done.streak}-day streak. ` : ""}HumanScore {done.scoreBefore} → {done.scoreAfter}.</p>
-        <div className="card in" style={{ width: "100%", textAlign: "left" }}>
-          <div className="row xs"><span className="dim">Proof on BNB Chain</span><span className="l">Confirmed</span></div>
-          <div className="mono">{short(done.hash || addr)}</div>
-          <a className="dim xs" target="_blank" rel="noreferrer" href={done.hash ? `https://bscscan.com/tx/${done.hash}` : `https://bscscan.com/address/${addr}`} style={{ textDecoration: "underline" }}>View on BscScan</a>
+        <img className="done3d" src={`/3d/${done.checkin ? "flame" : "medal"}.webp`} alt="" width="120" height="120" />
+        <h2>Done <span className="l">✓</span></h2>
+        <p className="mute">{done.title}</p>
+        <div className="chips dchips">
+          {dp > 0 && <span className="ch l">+{dp} points</span>}
+          {done.streak > 0 && <span className="ch">{done.streak}-day streak</span>}
+          <span className="ch">HumanScore {done.scoreBefore} → <b className="l">{done.scoreAfter}</b></span>
+        </div>
+        <div className="cardprev"><img src={card} alt="Your ZeroBots share card" width="1200" height="675" /></div>
+        <div className="dbtns">
+          <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`I just proved I'm a real player on @zero_bots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`)}&url=${encodeURIComponent(`https://zerobots.network/u/${addr}`)}`}>Share on X</a>
+          <a className="btn ghost" href={card} download="zerobots-card.png">Download image</a>
+        </div>
+        <div className="row xs dfoot">
+          <a className="dim" target="_blank" rel="noreferrer" href={done.hash ? `https://bscscan.com/tx/${done.hash}` : `https://bscscan.com/address/${addr}`}>Proof on BscScan ↗</a>
+          <button className="linkb" onClick={home}>Back to home</button>
         </div>
         <p className="dim xs">{ALL}</p>
-      </div>
-      <div className="dock">
-        <button className="btn" onClick={() => { setDone(null); setTab("home"); setQuest(null); }}>Back to home</button>
-        <a className="btn ghost sm" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`I just proved I'm a real player on @zero_bots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`)}&url=${encodeURIComponent("https://zerobots.network")}`}>Share on X</a>
       </div></div>{Toast}</div>
     );
   }
 
   if (flow) {
+    const n = flow.steps?.length || 1;
+    const close = () => { clearInterval(poll.current); setFlow(null); };
+    const label = (x) => (x.summary || flow.title).replace(/^Complete quest \d+, task \d+: /, "");
     return (
-      <div className="zm"><div className="col">
-        <div className="nav"><button className="back" onClick={() => { clearInterval(poll.current); setFlow(null); }}>←</button><span>{flow.kind === "ai" ? "Ask my AI" : "Sent"}</span><span /></div>
-        <div className="scroll" style={{ paddingBottom: 110 }}>
-          {flow.kind === "ai" ? (<>
-            <div className="note in"><b>First time only:</b> turn on Developer Mode in the Binance app (Agentic Wallet, Settings, Developer Mode) and keep about 0.001 BNB for gas.</div>
-            <div className="card in"><div className="step" style={{ padding: 0 }}><i>1</i><div className="f"><b>Copy this message</b>
-              <div className="msg">{flow.message || aiPrompt(flow.tx)}</div>
-              <button className="btn sm" onClick={copyAI}>Copy message</button></div></div></div>
-            <div className="card in" style={{ animationDelay: ".08s" }}><div className="step" style={{ padding: 0 }}><i>2</i><div className="f"><b>Paste it in Binance AI Pro</b>
-              <p className="dim xs">Your AI prepares the transaction and shows a preview. If no approve button shows up, reply “Approve, execute it”.</p></div></div></div>
-            <div className="card in" style={{ animationDelay: ".16s" }}><div className="step" style={{ padding: 0 }}><i>3</i><div className="f"><b>Approve in the Binance app</b>
-              <p className="dim xs">It should match this:</p>
-              <div className="pvc"><div><span>What happens</span><b>{flow.title}</b></div><div><span>{flow.steps ? "Approvals" : "Contract"}</span><b>{flow.steps ? `${flow.steps.length}, one per step` : short(flow.tx.to)}</b></div><div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div></div></div></div></div>
-            {ReplyBox}
-            <p className="dim xs" style={{ margin: "4px 4px 0" }}>{AI_DISCLAIMER} {RISK}</p>
-          </>) : (
-            <div className="card in"><b>Transaction sent</b><div className="mono">{short(flow.hash)}</div>
-              <a className="dim xs" target="_blank" rel="noreferrer" href={`https://bscscan.com/tx/${flow.hash}`} style={{ textDecoration: "underline" }}>View on BscScan</a></div>
-          )}
-        </div>
-        <div className="dock"><div className="wait"><span className="spin" />Waiting for it on BNB Chain…</div></div>
+      <div className="zm"><div className="col flowc">
+        <div className="nav"><button className="back" aria-label="Back" onClick={close}>←</button><span>{flow.kind === "ai" ? "Ask my AI" : "Sent"}</span><span /></div>
+        {flow.kind === "ai" ? (
+          <div className="flowg">
+            <div className="card in fl">
+              <span className="kick">{n} approval{n > 1 ? "s" : ""} · gas only</span>
+              <h2 className="ft">{flow.title}</h2>
+              <ol className="fsteps">
+                <li><i>1</i><span><b>Copy the message</b></span></li>
+                <li><i>2</i><span><b>Paste it in Binance AI Pro</b><small>No approve button? Reply “Approve, execute it”.</small></span></li>
+                <li><i>3</i><span><b>Approve in the Binance app</b><small>One tap per step. We see it on-chain by ourselves.</small></span></li>
+              </ol>
+              <button className="btn dcopy" onClick={copyAI}>Copy message</button>
+              <details className="fold"><summary>Show message</summary><div className="msg">{flow.message || aiPrompt(flow.tx)}</div></details>
+              {!devSeen && <div className="devchip"><span><b>First time?</b> Binance app, Agentic Wallet, Settings: turn on Developer Mode. Keep about 0.001 BNB for gas.</span>
+                <button aria-label="Dismiss" onClick={() => { localStorage.setItem("zb.dev", "1"); setDevSeen(true); }}>×</button></div>}
+            </div>
+            <div className="card in fr" style={{ animationDelay: ".08s" }}>
+              <b>You will approve</b>
+              <div className="pvc">
+                {(flow.steps || [flow.tx]).slice(0, 4).map((x, i) => <div key={i}><span>{n > 1 ? `Step ${i + 1}` : "Action"}</span><b>{label(x)}</b></div>)}
+                {n > 4 && <div><span>And</span><b>{n - 4} more</b></div>}
+                <div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div>
+              </div>
+              <div className="wait live"><span className="spin" />Waiting… we detect it automatically</div>
+              <details className="fold"><summary>Paste AI reply / tx hash instead</summary>{ReplyInner}</details>
+              <p className="dim xs" style={{ marginTop: 12 }}>{AI_DISCLAIMER} {RISK}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="flowg one"><div className="card in fr">
+            <b>Transaction sent</b><div className="mono">{short(flow.hash)}</div>
+            <a className="dim xs" target="_blank" rel="noreferrer" href={`https://bscscan.com/tx/${flow.hash}`} style={{ textDecoration: "underline" }}>View on BscScan</a>
+            <div className="wait live"><span className="spin" />Waiting for it on BNB Chain…</div>
+          </div></div>
+        )}
+        {flow.kind === "ai" && <div className="dock mcopy"><button className="btn" onClick={copyAI}>Copy message</button></div>}
       </div>{Toast}</div>
     );
   }
 
+  const ms = 86400000 - (now % 86400000); // to the next 00:00 UTC
+  const resetIn = `${String(Math.floor(ms / 3600000)).padStart(2, "0")}:${String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0")}`;
   const logout = () => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); };
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
@@ -465,14 +507,23 @@ export default function AppClient({ stats }) {
             <Week streak={me.checkIn.currentStreak} today={me.checkIn.checkedInToday} />
             <button className="btn" disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
             <p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
-        {me.hasAgentId && (
+        {me.hasAgentId && (combo && combo.length === 0 ? (
+          <div className="card in combo alldone">
+            <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
+            <span className="kick">Today&apos;s combo</span>
+            <b className="ct">All done for today <span className="l">✓</span></b>
+            <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Next check-in opens in <b className="l">{resetIn}</b> (00:00 UTC = 07:00 Vietnam).</p>
+            <button className="linkb" disabled={busy} onClick={openCombo}>{busy ? "Looking…" : "Did a partner app today? Look for it"}</button>
+          </div>) : (
           <div className="card in combo">
             <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
             <span className="kick">Recommended · fastest way</span>
-            <b className="ct">Today&apos;s combo</b>
-            <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Everything you can do today in one message: check-in, ready claims and partner tasks we found. Copy once, paste in Binance AI Pro, approve each step.</p>
+            <b className="ct">Today&apos;s combo{combo ? ` · ${combo.length} step${combo.length > 1 ? "s" : ""} ready` : ""}</b>
+            {combo ? <div className="chips cchips">{combo.slice(0, 4).map((x, i) => <span key={i} className="ch">{x.summary.replace(/^Complete quest \d+, task \d+: /, "")}</span>)}{combo.length > 4 && <span className="ch">+{combo.length - 4} more</span>}</div>
+              : <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Everything you can do today in one message: check-in, ready claims and partner tasks we found.</p>}
+            <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Preparing…" : "Build my combo message"}</button>
-          </div>)}
+          </div>))}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
       </div>
@@ -508,6 +559,9 @@ export default function AppClient({ stats }) {
       <div className="scroll">
         <div className="passc in half"><div className="row" style={{ alignItems: "flex-start" }}><div><div className="pl">HUMAN PASS{me.passId ? ` · #${String(me.passId).padStart(6, "0")}` : ""}</div><div className="pn">{short(addr)}</div><div className="dim xs">{me.hasPass ? "Soulbound · BNB Chain" : "Not minted yet"}</div></div><Ring value={me.score} size={86} stroke={8} font={24} /></div>
           <div className="ps"><div><b>{me.points}</b><span>Points</span></div><div><b>{me.checkIn.longestStreak}</b><span>Best streak</span></div><div><b>{badges.length}</b><span>Badges</span></div><div><b>{me.checkIn.totalDays}</b><span>Days</span></div></div></div>
+        <div className="row" style={{ gap: 10 }}>
+          <a className="btn sm" style={{ marginTop: 0 }} href={`/u/${addr}`} target="_blank" rel="noreferrer">Share my card</a>
+          <a className="btn sm ghost" style={{ marginTop: 0 }} href={`/api/card?address=${addr}`} download="zerobots-card.png">Download image</a></div>
         <div className="card in half"><div className="row"><b>How your score is made</b><a className="dim xs" href="https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#readContract" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Public formula</a></div>
           <div className="sl"><span>Agent ID + Human Pass</span><b>+{b.agentIdAndPass || 0}</b></div>
           <div className="sl"><span>Check-in streak</span><b>+{b.streak || 0}</b></div>

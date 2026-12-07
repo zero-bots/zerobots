@@ -11,6 +11,7 @@ export async function GET(req) {
   if (!isAddress(a || "")) return json({ error: "need address" }, 400);
   const user = getAddress(a);
   const r = (address, abi, functionName, args = [user]) => client.readContract({ address, abi, functionName, args });
+  const quick = new URL(req.url).searchParams.get("quick");
   const [agentBal, hasPass, today, longest, n] = await Promise.all([
     r(ADDR.agentId, erc721Abi, "balanceOf").catch(() => 0n), r(ADDR.pass, passAbi, "hasPass"),
     r(ADDR.checkIn, checkInAbi, "checkedInToday"), r(ADDR.checkIn, checkInAbi, "longestStreak"),
@@ -23,7 +24,7 @@ export async function GET(req) {
   if (!hasPass) add({ action: "mint" });
   if (!today) add({ action: "checkin" });
 
-  const proofs = process.env.ATTESTATION_PK ? await autoProofs(user, null).catch(() => []) : [];
+  const proofs = process.env.ATTESTATION_PK && !quick ? await autoProofs(user, null).catch(() => []) : [];
   const campaigns = await Promise.all(Array.from({ length: Number(n) }, async (_, id) => {
     const [c, tasks, claimed] = await Promise.all([
       r(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]), r(ADDR.registry, registryAbi, "getTasks", [BigInt(id)]),
@@ -46,7 +47,7 @@ export async function GET(req) {
     });
     if (!claimed && left === 0 && tasks.length) add({ action: "claim", campaignId: id });
   }
-  steps.forEach((s, i) => { s.summary = s.summary.replace(/quest (\d+), task (\d+)/, (_, q, t) => `quest ${q}, task ${t}: ${campaigns[q]?.tasks[t]?.label || ""}`); });
+  steps.forEach((s, i) => { s.summary = s.summary.replace(/Complete quest (\d+), task (\d+)/, (_, q, t) => `Claim points: ${campaigns[q]?.tasks[t]?.label || `task ${t}`} (${campaigns[q]?.c.name || `quest ${q}`})`); });
 
   const message = steps.length ? [
     `Use my Binance Agentic Wallet on BNB Chain (chain 56). Run these ${steps.length} ZeroBots transactions in this order, one after another.`,
