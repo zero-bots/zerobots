@@ -101,7 +101,7 @@ export default async function Home() {
                 </div>))}
             </div>
             <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-              <span className="dim" style={{ fontSize: 14 }}>3 quests live · Explorer badge</span>
+              <span className="dim" style={{ fontSize: 14 }}>{new Set(PARTNERS.map((p) => p.quest).filter((q) => q != null)).size} partner quests live · hover to pause</span>
               <Link href="/app?quest=1" className="btn sm">Open quest</Link>
             </div>
           </div>
