@@ -4,6 +4,7 @@ import Footer from "../components/Footer";
 import Reveal from "../components/Reveal";
 import Robot from "../components/Robot";
 import Tile from "../components/Tile";
+import HeroPhone from "../components/HeroPhone";
 import { getStats } from "../lib/stats";
 import { PARTNERS } from "../lib/partners";
 
@@ -12,7 +13,7 @@ export const revalidate = 60;
 const SOUK = PARTNERS.find((p) => p.slug === "souk");
 // Original 3D brand objects (rendered offline by tools/3d) around the straight phone: [name, left, top, size, parallax depth, bob delay]
 const O3D = [ // three objects, Keeper-style: top-right over the phone corner, mid-left on the phone edge, bottom-right
-  ["robot", 300, 0, 150, 1.4, "0s"], ["shield", -20, 230, 140, 1, "-2s"], ["coin", 300, 430, 130, 1.8, "-4s"],
+  ["robot", 318, 6, 150, 1.4, "0s"], ["shield", -34, 300, 136, 1, "-2s"], ["coin", 322, 540, 130, 1.8, "-4s"],
 ];
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -51,26 +52,7 @@ export default async function Home() {
           </p>
         </div>
         <div className="stage ld" style={{ "--d": ".2s" }}>
-          <div className="phone">
-            <span className="isl" />
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--lime)" }} /><b>you.ai</b><span className="dim" style={{ marginLeft: "auto", fontSize: 11, border: "1px solid #2A313C", borderRadius: 99, padding: "1px 8px" }}>Example</span>
-            </div>
-            <div className="pc ring"><Ring size={74} value={60} stroke={8} font={21} /><div><b style={{ fontSize: 15 }}>HumanScore</b><div className="dim" style={{ fontSize: 12 }}>Readable by any dApp</div></div></div>
-            <div className="pc">
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><b>Daily check-in</b><span style={{ color: "var(--lime)", fontWeight: 700 }}>5 days</span></div>
-              <div className="days" style={{ marginTop: 10, gap: 4 }}>{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div>
-            </div>
-            <div className="pc" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <Tile p={SOUK} size={36} />
-              <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Mint a free Souk Chest</b><div className="tx">verified <b>on-chain</b></div></div>
-              <span style={{ fontSize: 12, color: "var(--lime)", fontWeight: 700 }}>+30</span>
-            </div>
-            <div className="pc" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <span className="ico logo" style={{ width: 36, height: 36 }}><Robot size={22} /></span>
-              <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Hackathon Explorer</b><div className="dim" style={{ fontSize: 12 }}>Use 3 partner apps</div></div>
-            </div>
-          </div>
+          <HeroPhone />
           {O3D.map(([n, x, y, size, d, delay]) => (
             <span key={n} className={`o3d o3d-${n}`} style={{ left: x, top: y, width: size, "--depth": d }} aria-hidden="true">
               <img src={`/3d/${n}.webp`} alt="" width={size} height={size} style={{ animationDelay: delay }} />
