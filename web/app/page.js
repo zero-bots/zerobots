@@ -23,10 +23,10 @@ function Ring({ size, value, stroke, font }) {
   const c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1B2029" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" style={{ stroke: "var(--track)" }} strokeWidth={stroke} />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#C6FF3D" strokeWidth={stroke} strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-      <text x={size / 2} y={size / 2 + font * 0.36} textAnchor="middle" fontFamily="Space Grotesk" fontWeight="700" fontSize={font} fill="#F2F4F7">{value}</text>
+      <text x={size / 2} y={size / 2 + font * 0.36} textAnchor="middle" fontFamily="Space Grotesk" fontWeight="700" fontSize={font} style={{ fill: "var(--ink)" }}>{value}</text>
     </svg>
   );
 }
@@ -66,7 +66,7 @@ export default async function Home() {
         <h2 className="sh sr">Everything a real player needs.<br />One ZeroBots.</h2>
         <div className="bento">
           <div className="bx wide sr"><h3>Quests with proof</h3><p>A quest counts only when your wallet really sends the transaction. Clicking a button never counts.</p>
-            <div className="pc" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center", background: "#000" }}>
+            <div className="pc" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center" }}>
               <Tile p={SOUK} size={46} />
               <div style={{ flex: 1 }}><b>Mint a free Souk Chest</b><div className="tx">found on BNB Chain · <b>verified tx</b></div></div>
               <Link href="/app?quest=1" className="btn sm">Open quest</Link>

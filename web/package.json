@@ -4,6 +4,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/theme-light.mjs",
     "build": "next build",
     "start": "next start"
   },

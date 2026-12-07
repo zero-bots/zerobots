@@ -1,0 +1,28 @@
+"use client";
+import { useEffect, useState } from "react";
+
+// iPhone-style switch: moon = dark (default look), sun = light. First visit follows the device setting; a tap is remembered (zb.theme).
+// The <head> script in app/layout.js sets data-theme before paint, so there is no flash.
+export const THEME_SCRIPT = `try{var t=localStorage.getItem("zb.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}`;
+
+export default function ThemeToggle({ className = "" }) {
+  const [t, setT] = useState(null);
+  useEffect(() => { setT(document.documentElement.dataset.theme || "dark"); }, []);
+  const flip = () => {
+    const n = t === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = n;
+    try { localStorage.setItem("zb.theme", n); } catch {}
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", n === "light" ? "#F6F7F9" : "#0B0E11");
+    setT(n);
+  };
+  const light = t === "light";
+  return (
+    <button type="button" role="switch" aria-checked={light} aria-label="Light theme" title={light ? "Switch to dark" : "Switch to light"} className={`tgl ${light ? "on" : ""} ${className}`} onClick={flip} suppressHydrationWarning>
+      <span className="tgl-k" aria-hidden="true">
+        {light
+          ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>
+          : <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" /></svg>}
+      </span>
+    </button>
+  );
+}

@@ -1,4 +1,6 @@
 import "./globals.css";
+import "./theme-light.css";
+import { THEME_SCRIPT } from "../components/ThemeToggle";
 
 export const metadata = {
   title: "ZeroBots — Zero bots. Real players.",
@@ -12,8 +14,9 @@ export const viewport = { width: "device-width", initialScale: 1, themeColor: "#
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Silkscreen:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" />
       </head>

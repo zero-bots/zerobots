@@ -1,4 +1,4 @@
-:root{--bg:#0A0C0F;--card:#0E1116;--line:#1E242D;--ink:#F2F4F7;--mute:#9AA3B0;--dim:#6F7885;--lime:#C6FF3D;--coral:#FF6B5A}
+:root{--track:#1B2029;--bg:#0A0C0F;--card:#0E1116;--line:#1E242D;--ink:#F2F4F7;--mute:#9AA3B0;--dim:#6F7885;--lime:#C6FF3D;--coral:#FF6B5A}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:radial-gradient(900px 600px at 85% 10%,#c6ff3d1f,transparent 60%),radial-gradient(700px 500px at 10% 60%,#c6ff3d10,transparent 60%),linear-gradient(#ffffff08 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/56px 56px,#0A0C0F;background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,sans-serif;overflow-x:hidden}
@@ -165,3 +165,19 @@ a.tx{display:inline-block;padding:10px 0}
 .hsocial{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:13px}
 .hsocial .social{margin-left:-6px}
 footer .fsoc{flex:0 0 100%;margin:-8px 0 0 -10px}
+/* theme switch (components/ThemeToggle.js) + logo per theme */
+.lg-d,.lg-any{display:block}.lg-l{display:none}
+html[data-theme=light] .lg-d{display:none}html[data-theme=light] .lg-l{display:block}
+.tgl{all:unset;box-sizing:border-box;flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:#2A313C;cursor:pointer;transition:background .25s;box-shadow:inset 0 1px 2px #0006}
+.tgl:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.tgl-k{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#F2F4F7;color:#0B0E11;display:grid;place-items:center;box-shadow:0 2px 6px #0005;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.tgl.on{background:#C6FF3D}
+.tgl.on .tgl-k{transform:translateX(20px);color:#6FA300;background:#fff}
+@media(prefers-reduced-motion:reduce){.tgl-k{transition:none}}
+#hd .htgl{margin-right:10px}
+@media(max-width:1100px){#hd .htgl{margin-left:auto}}
+.zm .sidetheme,.zm .mtheme{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.zm .mtheme{font:600 15px Inter;color:var(--ink);cursor:default}
+.zm .sideuser .sidetheme span{color:var(--mute);font-size:13px}
+html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+@media(max-width:900px){footer .wrap > span{flex:none!important;margin-left:0!important}}

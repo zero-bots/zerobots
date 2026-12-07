@@ -345,3 +345,7 @@
 .zm .mrow svg{flex:none;color:var(--mute)}
 .zm .mrow.mout{color:var(--coral)}.zm .mrow.mout svg{color:var(--coral)}
 .zm .btn:active,.zm .pill:active,.zm .qcard:active{transform:scale(.97)}
+.zm .sideuser button.tgl{all:unset;box-sizing:border-box;flex:none;position:relative;width:50px;height:30px;padding:0;border:0;border-radius:99px;background:#2A313C;cursor:pointer;transition:background .25s;box-shadow:inset 0 1px 2px #0006}
+.zm .sideuser button.tgl.on{background:#C6FF3D}
+.zm .sideuser .sidetheme{flex-direction:row!important;padding:0 4px}
+.zm .onbsoc{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0}

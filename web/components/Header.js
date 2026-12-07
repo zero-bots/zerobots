@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import Social from "./Social";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Header({ solid = false }) {
   return (
@@ -17,6 +18,7 @@ export default function Header({ solid = false }) {
           <Link href="/agents">For agents</Link>
         </nav>
         <Social className="hsoc" size={17} />
+        <ThemeToggle className="htgl" />
         <Link href="/app?connect=1" className="btn sm w cta">Connect wallet</Link>
       </div>
     </header>

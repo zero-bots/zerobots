@@ -5,6 +5,7 @@ import Robot from "../../components/Robot";
 import Logo from "../../components/Logo";
 import { TabIcon } from "../../components/tabIcons";
 import Social from "../../components/Social";
+import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
 import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
@@ -39,10 +40,10 @@ function Ring({ value, size = 110, stroke = 10, font = 30 }) {
   const r = size / 2 - stroke, c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ flex: "none" }}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1B2029" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" style={{ stroke: "var(--track)" }} strokeWidth={stroke} />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#C6FF3D" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
         strokeDashoffset={c * (1 - (value || 0) / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: "stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)" }} />
-      <text x={size / 2} y={size / 2 + font * 0.36} textAnchor="middle" fontFamily="Space Grotesk" fontWeight="700" fontSize={font} fill="#F2F4F7">{value ?? "–"}</text>
+      <text x={size / 2} y={size / 2 + font * 0.36} textAnchor="middle" fontFamily="Space Grotesk" fontWeight="700" fontSize={font} style={{ fill: "var(--ink)" }}>{value ?? "–"}</text>
     </svg>
   );
 }
@@ -69,7 +70,7 @@ function Tabs({ tab, go, addr, me, logout }) {
           {k[0].toUpperCase() + k.slice(1)}
         </button>
       ))}
-      {addr && <div className="sideuser"><div className="suname">{me?.hasAgentId ? <IdBadge /> : <span className="sdot" />}<div><b>{display(me, addr)}</b><span>{me?.agentName ? `${short(addr)} · ` : ""}{me?.points ?? 0} pts</span></div></div><InstallButton className="sideinst" /><button className="logout" onClick={logout}><LogoutIcon /> Log out</button></div>}
+      {addr && <div className="sideuser"><div className="suname">{me?.hasAgentId ? <IdBadge /> : <span className="sdot" />}<div><b>{display(me, addr)}</b><span>{me?.agentName ? `${short(addr)} · ` : ""}{me?.points ?? 0} pts</span></div></div><div className="sidetheme"><span>Light mode</span><ThemeToggle /></div><InstallButton className="sideinst" /><button className="logout" onClick={logout}><LogoutIcon /> Log out</button></div>}
     </nav>
   );
 }
@@ -382,7 +383,7 @@ export default function AppClient({ stats }) {
           <div className="faq in" style={{ animationDelay: ".18s" }}>
             {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </div>
-          <p className="dim xs c"><a href="https://x.com/zero_bots" target="_blank" rel="noreferrer">X @zero_bots</a> · <a href="https://t.me/zerobots_news" target="_blank" rel="noreferrer">Telegram</a> · <a href="https://t.me/zerobots_chat" target="_blank" rel="noreferrer">Chat</a></p>
+          <div className="onbsoc"><Social size={18} /><ThemeToggle /></div>
           <p className="dim xs c" style={{ maxWidth: 520, margin: "0 auto", opacity: .8 }}>{ALL}</p>
         </div>
       </div>{NoWallet}{Picker}{Toast}</div>
@@ -502,6 +503,7 @@ export default function AppClient({ stats }) {
       <span className="grab" />
       <div className="msu"><span className="uav">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>
       <Link className="mrow" href="/"><Robot size={18} /> ZeroBots home</Link>
+      <div className="mrow mtheme"><span>Light mode</span><ThemeToggle /></div>
       <InstallButton className="mrow minst" />
       <button className="mrow mout" onClick={() => { setMenu(false); logout(); }}><LogoutIcon /> Log out</button>
       <Social className="msoc" size={20} />
