@@ -373,7 +373,7 @@ export default function AppClient({ stats }) {
   if (flow) {
     const n = flow.steps?.length || 1;
     const close = () => { clearInterval(poll.current); setFlow(null); };
-    const label = (x) => (x.summary || flow.title).replace(/^Complete quest \d+, task \d+: /, "");
+    const label = (x) => (flow.steps ? x.summary || flow.title : flow.title).replace(/^Complete quest \d+, task \d+: /, "");
     return (
       <div className="zm"><div className="col flowc">
         <div className="nav"><button className="back" aria-label="Back" onClick={close}>←</button><span>{flow.kind === "ai" ? "Ask my AI" : "Sent"}</span><span /></div>
