@@ -83,7 +83,7 @@ export default async function Judges() {
           <a className="btn sm ghost" href={GH}>Source code (MIT)</a>
           <a className="btn sm ghost" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>Permissions</a>
           <a className="btn sm ghost" href="/agents">For agents</a>
-          <a className="btn sm ghost" href="/skill.md">skill.md</a>
+          <a className="btn sm ghost" href="/skill.md">Raw skill.md (for AI agents)</a>
           <a className="btn sm ghost" href={`${GH}/actions`}>Smoke test status</a>
         </div>
       </main>

@@ -66,7 +66,7 @@ export default function Agents() {
             <div className="prompt"><span className="l">&gt;</span><code>{PROMPT}</code><CopyBtn text={PROMPT} big /></div>
             <div className="prompt" style={{ marginTop: 12 }}><span className="l">$</span><code>{INSTALL}</code><CopyBtn text={INSTALL} big /></div>
             <div className="links">
-              <a className="btn sm" href="/skill.md">skill.md</a>
+              <a className="btn sm" href="/skill.md">Raw skill.md (for AI agents)</a>
               <a className="btn sm ghost" href="/llms.txt">llms.txt</a>
               <a className="btn sm ghost" href="/agent.json">agent.json</a>
               <a className="btn sm ghost" href="/openapi.json">openapi.json</a>
