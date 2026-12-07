@@ -10,7 +10,7 @@ export default function Header({ solid = false }) {
       <div className="wrap">
         <Link href="/" className="row" style={{ alignItems: "center" }} aria-label="ZeroBots home"><Logo /></Link>
         <nav>
-          <Link href="/#how">How it works</Link>
+          <Link href="/#how">Guide</Link>
           <Link href="/app">Quests</Link>
           <Link href="/#explorer">Explorer</Link>
           <Link href="/demo">Demo</Link>

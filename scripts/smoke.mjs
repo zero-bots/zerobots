@@ -5,20 +5,26 @@ const BOT = "0x000000000000000000000000000000000000dEaD";
 const FAKE = "0x" + "11".repeat(32);
 let failed = 0;
 
+// Each check gets 20 s and one retry after 5 s, so a cold start or a slow public RPC does not turn the run red;
+// a real break fails both tries.
 async function check(name, path, test, init) {
   const t = Date.now();
-  try {
-    const r = await fetch(BASE + path, init);
-    const body = await r.text();
-    let j; try { j = JSON.parse(body); } catch { j = body; }
-    const why = test(r, j);
-    if (why !== true) throw new Error(why || `unexpected (${r.status})`);
-    console.log(`ok   ${name} ${Date.now() - t}ms`);
-  } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); }
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(BASE + path, { ...init, signal: AbortSignal.timeout(20_000) });
+      const body = await r.text();
+      let j; try { j = JSON.parse(body); } catch { j = body; }
+      const why = test(r, j);
+      if (why !== true) throw new Error(why || `unexpected (${r.status})`);
+      return console.log(`ok   ${name} ${Date.now() - t}ms${i ? " (retry)" : ""}`);
+    } catch (e) {
+      if (i) { failed++; console.log(`FAIL ${name}: ${e.message}`); } else await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
 }
 const post = (b) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
 
-for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/opengraph-image.png", "/app/opengraph-image", "/logo.svg"])
+for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/opengraph-image.png", "/app/opengraph-image", "/logo.svg", "/contracts", "/demo", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
   await check(`page ${p}`, p, (r) => r.ok || `status ${r.status}`);
 await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
 await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score === "number" && j.isHuman === true || JSON.stringify(j).slice(0, 120));
