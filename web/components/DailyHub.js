@@ -109,7 +109,7 @@ export default function DailyHub({ steps = [], say, addr }) {
         {next.length > 0 && <span className="hub-av" aria-hidden="true">{next.map((p) => <i key={p.id} data-no-i18n>{ICO[p.id] || p.name.slice(0, 2).toUpperCase()}</i>)}</span>}
       </div>
       {low && <p className="hub-warn xs" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b></p>}
-      <button className="btn" onClick={() => setOpen(true)}><span>Open Daily Hub</span><span className="hub-n">{n}</span></button>
+      <button className="btn" onClick={() => setOpen(true)}><span>Open Daily Hub</span>{n > 0 && <span className="hub-n hub-rdy"><b data-no-i18n>{n}</b>&nbsp;<span>ready</span></span>}</button>
     </div>);
   return (<>
     {card}

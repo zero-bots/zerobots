@@ -1,6 +1,6 @@
 // One wallet's public ZeroBots profile, read straight from BNB Chain (used by the share card and /u/[address]).
 import { getAddress } from "viem";
-import { client, ADDR, scoreAbi, checkInAbi, registryAbi, passAbi, agentNameOf } from "./chain";
+import { client, ADDR, scoreAbi, checkInAbi, registryAbi, passAbi, agentNameOf, DEMO_WALLET } from "./chain";
 import { PARTNERS } from "./partners";
 
 export async function getProfile(address) {
@@ -9,7 +9,7 @@ export async function getProfile(address) {
   const [b, hasPass, passId, streak, days, points, n, longest, name] = await Promise.all([
     r(ADDR.score, scoreAbi, "breakdownOf"), r(ADDR.pass, passAbi, "hasPass"), r(ADDR.pass, passAbi, "passOf").catch(() => 0n),
     r(ADDR.checkIn, checkInAbi, "currentStreak"), r(ADDR.checkIn, checkInAbi, "totalDays"), r(ADDR.registry, registryAbi, "points"),
-    r(ADDR.registry, registryAbi, "campaignCount", []), r(ADDR.checkIn, checkInAbi, "longestStreak"), agentNameOf(user),
+    r(ADDR.registry, registryAbi, "campaignCount", []), r(ADDR.checkIn, checkInAbi, "longestStreak"), (user.toLowerCase() === DEMO_WALLET ? "ZeroBots" : agentNameOf(user)), // public pages never show the demo holder's own name
   ]);
   const camps = await Promise.all(Array.from({ length: Number(n) }, async (_, id) => {
     const [c, claimed] = await Promise.all([r(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]), r(ADDR.registry, registryAbi, "badgeClaimed", [BigInt(id), user])]);

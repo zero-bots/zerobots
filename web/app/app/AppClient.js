@@ -38,8 +38,7 @@ const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D", "#9CE36B", "#5FD3E6"];
 const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
 const COST = "Gas only, under $0.01. No tokens leave your wallet.";
-// the holder's own Agent ID name, else the short address; the public demo wallet shows "ZeroBots", never a person's name
-const display = (me, addr) => (addr && addr.toLowerCase() === DEMO.toLowerCase() ? "ZeroBots" : me?.agentName || short(addr));
+const display = (me, addr) => me?.agentName || short(addr); // the holder's own Agent ID name, else the short address
 const IdBadge = () => (
   <svg className="idbadge" width="18" height="18" viewBox="0 0 24 24" aria-label="Agent ID verified" role="img">
     <path d="M12 2l7.5 3v6c0 4.6-3.1 8.8-7.5 10-4.4-1.2-7.5-5.4-7.5-10V5L12 2z" fill="#C6FF3D" /><path d="M8.2 12.2l2.6 2.6 5-5.2" fill="none" stroke="#0B0E11" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -104,6 +103,7 @@ function QuestIcon({ c, size = 48 }) {
 
 export default function AppClient({ stats }) {
   const [account, setAccount] = useState(null);
+  const accountRef = useRef(null); accountRef.current = account;
   const [addr, setAddr] = useState("");
   const [me, setMe] = useState(null);
   const [quests, setQuests] = useState([]);
@@ -141,6 +141,9 @@ export default function AppClient({ stats }) {
 
   const load = useCallback(async (a) => {
     const [h, q] = await Promise.all([api(`/api/human/${a}`), api(`/api/quests?address=${a}`)]);
+    // The public demo wallet shows "ZeroBots" to visitors; its holder sees the real name once signed in with proof (verified link or connected wallet).
+    const own = a.toLowerCase() === (accountRef.current || "").toLowerCase() || (localStorage.getItem("zb.verified") || "").toLowerCase() === a.toLowerCase();
+    if (a.toLowerCase() === DEMO.toLowerCase() && !own && h?.agentName) h.agentName = "ZeroBots";
     setMe(h); setQuests(q.quests || []);
     return { h, q: q.quests || [] };
   }, []);
@@ -540,6 +543,7 @@ export default function AppClient({ stats }) {
       top={<div className="msu"><span className="uav">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
       foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
       <Link className="dr-a" href="/" onClick={() => setMenu(false)}><span className="dr-i"><Robot size={18} /></span>ZeroBots home<span className="dr-chev" aria-hidden="true">›</span></Link>
+      <button type="button" className="dr-a" onClick={() => { setMenu(false); setTimeout(() => dispatchEvent(new Event("zb:helper")), 250); }}><span className="dr-i"><Robot size={18} /></span>Help · ZeroBots Helper<span className="dr-chev" aria-hidden="true">›</span></button>
       <InstallButton className="dr-a dr-inst" />
       <button type="button" className="dr-a dr-out" onClick={() => { setMenu(false); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button>
     </Drawer>);
@@ -605,6 +609,7 @@ export default function AppClient({ stats }) {
         <span className="uav" aria-hidden="true">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span>
         <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? `${short(addr)} · ` : ""}{localStorage.getItem("zb.verified") === addr ? "Verified ✓" : me.hasAgentId ? "Agent ID ✓" : <span style={{ color: "var(--coral)" }}>No Agent ID on this wallet</span>}</div></div>
         <button className="avatar logout" onClick={logout}><LogoutIcon /> Log out</button>
+        <button className="menub helpb" aria-label="ZeroBots Helper" title="ZeroBots Helper" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
         <button className="menub" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button></div>
       <div className="scroll">
         <InstallBanner />

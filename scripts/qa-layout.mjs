@@ -119,6 +119,8 @@ await popups();
     const r = await p.locator(".qgrid .qcard, .qgrid > *").first().boundingBox();
     if (!r) fail("no quest card on Home");
     else if (r.y >= 844) fail(`first quest starts at y=${Math.round(r.y)}, below the first screen (844)`);
+    if (await p.locator(".hl-fab").isVisible()) fail("Helper bubble floats over app content on a phone (it belongs in the top bar)");
+    if (!(await p.locator(".helpb").isVisible())) fail("no Helper button in the app top bar");
   } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
   await ctx.close();
 }

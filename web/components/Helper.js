@@ -22,6 +22,7 @@ export default function Helper() {
   const [busy, setBusy] = useState("");
   const inp = useRef(null);
   useOverlay(open, () => setOpen(false));
+  useEffect(() => { const o = () => setOpen(true); addEventListener("zb:helper", o); return () => removeEventListener("zb:helper", o); }, []); // opened from the app top bar / menu
   useEffect(() => { if (!open) { setPick(null); setHits(null); setQ(""); setBusy(""); } }, [open]);
 
   const ask = (text) => { const m = match(text); setHits(m); setPick(m.length === 1 ? m[0] : null); };

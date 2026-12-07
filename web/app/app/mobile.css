@@ -458,3 +458,4 @@ html[data-theme=light] .zm .hub-av i{background:#EEF3E2;color:#3F6B00;border-col
 .zm .sheet.hub-sheet{min-height:92dvh}
 @media(min-width:900px){.zm .sheet.hub-sheet{width:min(760px,calc(100% - 48px));min-height:0;max-height:88dvh}}
 .zm .hub-mx small b{font-size:inherit}
+.zm .hub-mini .hub-rdy{display:inline-flex;align-items:center;white-space:nowrap;padding:0 10px;font-size:12px;font-weight:700}.zm .hub-mini .hub-rdy b{font-size:13px}
