@@ -19,3 +19,11 @@ contracts/broadcast/*/31337/
 contracts/broadcast/**/dry-run/
 
 .DS_Store
+
+# hardhat
+cache/
+artifacts/
+coverage/
+typechain-types/
+deployments/localhost.json
+deployments/hardhat.json
