@@ -95,6 +95,7 @@ export default function AppClient() {
           <div className="card" id="ai">
             <h2 style={{ fontSize: 28 }}>Play with your AI</h2>
             <p className="mute" style={{ marginTop: 8 }}>Your Agent ID lives in your Binance <b>Agentic Wallet</b>, which has no web browser. Paste its address (Agentic Wallet, Receive) to see your quests. Each step gives you one message to paste into your Agent (Agentic Wallet prompt box or Binance AI Pro), then you approve.</p>
+            <p className="dim" style={{ fontSize: 12, marginTop: 8 }}>First time? In the Binance app open Agentic Wallet, Settings, turn on Developer Mode, and keep about 0.001 BNB for gas.</p>
             <form onSubmit={(e) => { e.preventDefault(); const v = e.target.a.value.trim(); if (/^0x[0-9a-fA-F]{40}$/.test(v)) setViewAddr(v); else say("That is not a wallet address (0x…)", true); }} style={{ display: "flex", gap: 8, marginTop: 18 }}>
               <input name="a" placeholder="0x… your Agentic Wallet address" style={{ flex: 1, minWidth: 0, height: 48, borderRadius: 14, border: "1px solid var(--line)", background: "#000", color: "var(--ink)", padding: "0 14px", font: "14px Inter" }} />
               <button className="btn">View</button>

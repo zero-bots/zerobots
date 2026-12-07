@@ -10,6 +10,9 @@ Points and badges are not tokens and have no cash value. Nothing here costs more
 
 Base URL: https://zerobots.network
 
+## Before you start
+- Contract calls from the Agentic Wallet need Turn on **Developer Mode** in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas. If a preview fails because Developer Mode is off, tell the user exactly this step.
+
 ## Rules for the agent
 - Always use the user's **Binance Agentic Wallet** (`baw`). Get the address with `baw wallet address --json` (BNB Chain = binanceChainId 56).
 - Every transaction has **value 0** and needs **no token approval**. If a preview shows a value > 0 or an approval, STOP and tell the user.

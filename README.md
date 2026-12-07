@@ -69,6 +69,8 @@ flowchart LR
 
 **How Agent ID is used:** the Agent ID is a non-transferable ERC-721 on BNB Chain mainnet. ZeroBots' `AgentIdVerifier` reads `balanceOf(user) > 0` on that contract, behind a swappable `IHumanVerifier` interface. It is checked on Human Pass mint, check-in, task completion and inside `isHuman`. Details and sources: [`docs/AGENT_ID_VERIFICATION.md`](docs/AGENT_ID_VERIFICATION.md).
 
+**Before you play with the Agentic Wallet:** Turn on **Developer Mode** in the Binance App (Agentic Wallet management page → Settings → Developer Mode) and keep a little BNB (about 0.001) in the Agentic Wallet for gas.
+
 ### HumanScore (0–100)
 
 | Signal | Max |
