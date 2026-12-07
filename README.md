@@ -56,11 +56,11 @@ Airdrops and quests on BNB Chain are farmed by bots and sybil wallets. Real user
 |---|---|---|---|
 | 0 | ZeroBots Genesis | `HOLD_PASS`, `CHECKIN_STREAK` | ZeroBots contracts |
 | 1 | Hackathon Explorer | `CONTRACT_CALL` ×3 | LORDHOLD `0xF068…C967`, Souk Chests `0xD121…9bEe`, Show of Hands `0x0EB3…aC4` |
-| 2 | Parley | `CONTRACT_CALL` | `0x6304…3bb2` |
+| 2 | Parley: take a seat | `CONTRACT_CALL` | `0x6304…3bb2` |
 | 3 | PancakeSwap: first swap | `CONTRACT_CALL` | Router v2 `0x10ED…024E` |
 | 4 | Venus: first supply | `CONTRACT_CALL` | vBNB `0xA07c…ea36` |
-| 5 | YellowSlot | `CONTRACT_CALL` | `0xCCdB…409B` |
-| 6 | Wicket | `CONTRACT_CALL` | `0xf455…4E10` |
+| 5 | Yellowslot: enter a raffle | `CONTRACT_CALL` | `0xCCdB…409B` |
+| 6 | Wicket: join a room | `CONTRACT_CALL` | `0xf455…4E10` |
 
 `CONTRACT_CALL` = Proof-of-Action: the server checks on-chain that this wallet really sent a successful tx to the target after the quest started, then signs an EIP-712 attestation (1 hour, each tx once). `/api/attest/auto` finds the tx by itself from the target's logs, so nobody pastes hashes.
 
