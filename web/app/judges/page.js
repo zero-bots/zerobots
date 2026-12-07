@@ -49,7 +49,7 @@ export default async function Judges() {
         </ul>
         <h2 style={{ fontSize: 28, marginTop: 40 }}>Agent-native</h2>
         <p className="mute" style={{ marginTop: 10 }}>
-          <a href="/skill.md" style={{ color: "var(--lime)" }}>/skill.md</a> · <a href="/llms.txt" style={{ color: "var(--lime)" }}>/llms.txt</a> · <a href="/agent.json" style={{ color: "var(--lime)" }}>/agent.json</a> ·
+          <a href="/agents" style={{ color: "var(--lime)" }}>/agents</a> · <a href="/skill.md" style={{ color: "var(--lime)" }}>/skill.md</a> · <a href="/llms.txt" style={{ color: "var(--lime)" }}>/llms.txt</a> · <a href="/agent.json" style={{ color: "var(--lime)" }}>/agent.json</a> ·
           {" "}every action has “Copy for my AI”, which produces a <code>baw contract-call preview</code> the user approves in the Binance app.
         </p>
         <p className="mute" style={{ marginTop: 10 }}>Source (MIT): <a href="https://github.com/zero-bots/zerobots" style={{ color: "var(--lime)" }}>github.com/zero-bots/zerobots</a></p>

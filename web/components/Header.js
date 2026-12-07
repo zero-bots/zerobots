@@ -11,9 +11,9 @@ export default function Header({ solid = false }) {
           <Link href="/app">Quests</Link>
           <Link href="/#explorer">Explorer</Link>
           <Link href="/judges">For judges</Link>
-          <a href="/skill.md">For AI agents</a>
+          <Link href="/agents">For agents</Link>
         </nav>
-        <Link href="/app" className="btn sm w cta">Connect wallet</Link>
+        <Link href="/app?connect=1" className="btn sm w cta">Connect wallet</Link>
       </div>
     </header>
   );

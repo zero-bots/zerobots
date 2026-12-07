@@ -45,6 +45,12 @@ Skip if `checkIn.checkedInToday` is true.
 ## 5. Report back
 After each execute, call `/api/human/{address}` again and tell the user their new streak, points and HumanScore.
 
+## Daily routine ("Do my ZeroBots daily for 0x…")
+1. `GET /api/combo?address={address}` returns `steps` (every pending ZeroBots transaction for today, in order: mint pass if missing, check-in, claimable tasks including partner tasks it found on-chain by itself, badges) and a ready `message`.
+2. For each step in order: `baw contract-call preview --binanceChainId 56 --from {address} --to {step.to} --value 0 --inputData {step.data}`, show the preview, `execute` after the user approves, then continue with the next step.
+3. Reply with all transaction hashes, then `GET /api/human/{address}` and tell the user their streak, points and HumanScore.
+- Partner quests (`needsProof`): do the partner action first (see each task label), then `GET /api/attest/auto?address={address}` finds it and returns `next` to claim; or `POST /api/attest` with `{ "address", "txHashes": [...] }` to verify many hashes at once.
+
 ## Links
 - Site: https://zerobots.network
 - X: https://x.com/zero_bots

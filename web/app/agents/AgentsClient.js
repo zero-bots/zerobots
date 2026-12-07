@@ -1,0 +1,27 @@
+"use client";
+import { useState } from "react";
+
+export function CopyBtn({ text, big }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button type="button" className={`cp${big ? " big" : ""}${ok ? " ok" : ""}`} aria-label="Copy"
+      onClick={() => navigator.clipboard.writeText(text).then(() => { setOk(true); setTimeout(() => setOk(false), 1600); })}>
+      {ok ? "copied ✓" : "Copy"}
+    </button>
+  );
+}
+
+export function TryIt({ url }) {
+  const [out, setOut] = useState(null);
+  const run = async () => {
+    setOut("…");
+    try { const r = await fetch(url); const t = await r.text(); try { setOut(JSON.stringify(JSON.parse(t), null, 2)); } catch { setOut(t); } }
+    catch (e) { setOut(String(e)); }
+  };
+  return (
+    <>
+      <button type="button" className="btn sm ghost try" onClick={run}>{out === "…" ? "Running…" : "Try it"}</button>
+      {out && out !== "…" && <pre className="json">{out}</pre>}
+    </>
+  );
+}

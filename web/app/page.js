@@ -38,7 +38,7 @@ export default async function Home() {
             Quests on BNB Chain where only Binance Agent ID holders count. Play from your wallet or let your AI do it. You approve every step.
           </p>
           <div className="ld" style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap", "--d": ".4s" }}>
-            <Link href="/app" className="btn w">Connect wallet</Link>
+            <Link href="/app?connect=1" className="btn w">Connect wallet</Link>
             <Link href="/app#ai" className="btn ghost">Use with my AI</Link>
           </div>
           <p className="dim ld" style={{ fontSize: 13, marginTop: 16, "--d": ".5s" }}>
@@ -86,11 +86,21 @@ export default async function Home() {
           </div>
           <div className="bx tall sr" style={{ display: "flex", flexDirection: "column" }}><h3>HumanScore</h3><p>One number from 0 to 100 that any app can read on-chain.</p>
             <div style={{ margin: "auto" }}><Ring size={170} value={60} stroke={14} font={44} /></div></div>
-          <div className="bx tall sr" id="explorer" style={{ display: "flex", flexDirection: "column" }}><h3>Hackathon Explorer</h3><p>Try 3 apps other teams built for Agent ID holders and earn the Explorer badge.</p>
-            <Link href="/app?quest=1" style={{ margin: "auto", display: "grid", gridTemplateColumns: "repeat(5,44px)", gap: 10 }} aria-label="Open the Hackathon Explorer quest">
-              {PARTNERS.map((p) => <Tile key={p.slug} p={p} size={44} />)}
-            </Link></div>
           <div className="bx sr"><h3>Daily check-in</h3><p>One tap a day keeps your streak.</p><div className="days">{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div></div>
+          <div className="bx wide sr" id="explorer" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div><h3>Hackathon Explorer</h3><p>Try apps other teams built for Agent ID holders. Only real transactions count.</p></div>
+            <div className="mq" aria-label="Partner apps">
+              {[PARTNERS.slice(0, 5), PARTNERS.slice(5)].map((row, r) => (
+                <div key={r} className={`mq-row${r ? " rev" : ""}`}>
+                  {[...row, ...row, ...row, ...row].map((p, i) => (
+                    <a key={i} href={p.url} target="_blank" rel="noreferrer" title={`${p.name} · ${p.what}`} className={i >= row.length ? "dup" : ""} aria-hidden={i >= row.length || undefined} tabIndex={i >= row.length ? -1 : undefined}><Tile p={p} size={46} /></a>))}
+                </div>))}
+            </div>
+            <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+              <span className="dim" style={{ fontSize: 14 }}>3 quests live · Explorer badge</span>
+              <Link href="/app?quest=1" className="btn sm">Open quest</Link>
+            </div>
+          </div>
           <div className="bx coral sr"><h3>Bots stay out</h3><p>Wallets without an Agent ID can&apos;t play. Blocked so far:</p>
             <div style={{ font: "700 52px 'Space Grotesk'", color: "var(--coral)", marginTop: 14, letterSpacing: "-.03em" }}>{s ? s.blocked : "—"}</div></div>
         </div>
@@ -123,7 +133,7 @@ export default async function Home() {
         <h2 className="sh sr" style={{ marginTop: 26 }}>Prove you&apos;re real.</h2>
         <p className="sub sr">One Agent ID, one player.</p>
         <div className="sr" style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 30, flexWrap: "wrap" }}>
-          <Link href="/app" className="btn w">Connect wallet</Link><Link href="/app#ai" className="btn ghost">Use with my AI</Link>
+          <Link href="/app?connect=1" className="btn w">Connect wallet</Link><Link href="/app#ai" className="btn ghost">Use with my AI</Link>
         </div>
       </div></div>
       <Footer />
