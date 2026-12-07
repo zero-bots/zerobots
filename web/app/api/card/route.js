@@ -1,7 +1,7 @@
 // GET /api/card?address=0x..(&tx=0x..) -> 1200x675 PNG share card in the site fonts; every number is read from BNB Chain.
 import { ImageResponse } from "next/og";
 import { isAddress } from "viem";
-import { RobotSvg, GRID, font } from "../../../lib/og";
+import { RobotSvg, OgLogo, GRID, font } from "../../../lib/og";
 import { getProfile } from "../../../lib/profile";
 import { configured, json } from "../../../lib/chain";
 
@@ -21,7 +21,7 @@ export async function GET(req) {
     <div style={{ display: "flex", width: "100%", height: "100%", display: "flex", flexDirection: "column", padding: "56px 72px", color: "#F2F4F7", fontFamily: "Inter",
       backgroundColor: "#0A0C0F", backgroundImage: `radial-gradient(700px 480px at 85% 15%, #c6ff3d33, transparent), radial-gradient(500px 400px at 5% 95%, #c6ff3d14, transparent), ${GRID}`, backgroundSize: "100% 100%, 100% 100%, 56px 56px, 56px 56px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <RobotSvg height={48} /><div style={{ display: "flex", fontFamily: "Silkscreen", fontSize: 30, letterSpacing: 4 }}>ZEROBOTS</div>
+        <OgLogo size={56} />
         <div style={{ display: "flex", marginLeft: "auto", fontSize: 22, color: p.isHuman ? "#C6FF3D" : "#FF6B5A", border: `1px solid ${p.isHuman ? "#3a4a1c" : "#5a2a24"}`, borderRadius: 99, padding: "8px 20px", background: p.isHuman ? "#141c0d" : "#1F1414" }}>
           {p.isHuman ? "Verified human on BNB Chain ✓" : "Not verified yet"}</div>
       </div>
