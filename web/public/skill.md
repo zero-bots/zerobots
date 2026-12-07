@@ -33,7 +33,7 @@ Every transaction message from ZeroBots names the contract and function in plain
 ## Rules for the agent
 - Always use the user's **Binance Agentic Wallet** (`baw`). Get the address with `baw wallet address --json` (BNB Chain = binanceChainId 56).
 - Every transaction has **value 0** and needs **no token approval**. If a preview shows a value > 0 or an approval, STOP and tell the user.
-- Always run `preview` first and show the user the summary. If the user's message asks you to go straight to the execution step, run `execute` right after the preview: the user confirms it on the Binance transaction card. Otherwise `execute` only after the user says yes. **If Secure Auto Sign is on (no transaction card), show each preview and wait for an explicit yes before each execute.** One approval per transaction. Never bypass wallet confirmation.
+- Always run `preview` first. Show the user parsedTx, risks and authorityChanges in one short line, then ask "Execute step N? (yes/no)". Run `execute` **only after the user replies yes** (a clear yes, confirm or go ahead; anything else means no). One confirmation per transaction, never bundled. Never bypass wallet confirmation, also when Secure Auto Sign is on.
 - Never ask for seed phrases, private keys or pairing codes.
 
 ## 1. Check status

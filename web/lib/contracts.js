@@ -68,7 +68,7 @@ export function stepsMessage(steps) {
   const one = steps.length === 1;
   return [
     `Use my Binance Agentic Wallet on BNB Chain (chain 56). ${one ? "Send this ZeroBots transaction." : `Run these ${steps.length} ZeroBots transactions in this order.`}`,
-    `For each: baw contract-call preview, show me the summary, then go straight to the execution step so I confirm it on the Binance transaction card (don't wait for another message; if Secure Auto Sign is on, ask me first)${one ? "" : ", then go to the next"}. Value is 0 BNB, no token approvals.`,
+    `For each step: run baw contract-call preview, show me parsedTx, risks and authorityChanges in one short line, then ask \"Execute step N? (yes/no)\". Only run contract-call execute after I reply yes${one ? "" : ", then go to the next"}. One confirmation per step. Value is 0 BNB, no token approvals.`,
     `All ZeroBots contracts are verified on BscScan; official list: ${SITE}/contracts (and ${SITE}/contracts.json).`,
     ``,
     ...steps.map((s, i) => `Step ${i + 1} — ${s.line || s.summary}\n   Verified source: ${s.verified || code(s.to)}\n   To: ${s.to}\n   Data: ${s.data}`),

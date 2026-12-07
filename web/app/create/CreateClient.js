@@ -65,7 +65,7 @@ export default function CreateClient() {
   }, [errs, id, name, site, days, tasks]);
 
   const prompt = txs.length ? [
-    `Use my Binance Agentic Wallet on BNB Chain (chain 56) to send these ${txs.length} ZeroBots transactions in order. For each: baw contract-call preview, show me the summary, then go straight to the execution step so I confirm it on the Binance transaction card (don't wait for another message; if Secure Auto Sign is on, ask me first). Value 0 BNB for all.`,
+    `Use my Binance Agentic Wallet on BNB Chain (chain 56) to send these ${txs.length} ZeroBots transactions in order. For each step: run baw contract-call preview, show me parsedTx, risks and authorityChanges in one short line, then ask \"Execute step N? (yes/no)\". Only run contract-call execute after I reply yes. Value 0 BNB for all.`,
     `Contract (ZeroBots QuestRegistry, check it on https://zerobots.network/contracts): ${ADDR.registry}`,
     ...txs.map((t, i) => `${i + 1}. ${t.what}\n   Data: ${t.data}`),
     `If step 1 fails with NotCreator, stop: this wallet is not allowed to create quests yet.`,

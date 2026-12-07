@@ -29,7 +29,8 @@ const m = stepsMessage([mint, pass]);
 assert.match(m, /Run these 2 ZeroBots transactions/);
 assert.match(m, /Step 2 — ZeroBots QuestRegistry/);
 assert.match(m, /verified on BscScan; official list: https:\/\/zerobots\.network\/contracts/);
-assert.match(m, /go straight to the execution step/);
+assert.match(m, /Only run contract-call execute after I reply yes/); // hackathon rule: never skip the user's confirmation
+assert.doesNotMatch(m, /go straight|don't wait/);
 assert.equal((m.match(/   Data: 0x/g) || []).length, 2);
 // Daily Hub: one step per partner, each its own preview + confirmation, data = the vetted selector
 const { hubMessage } = await import("../web/lib/hub.js");
