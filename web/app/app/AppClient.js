@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Robot from "../../components/Robot";
+import Tile from "../../components/Tile";
+import { partnerByTarget } from "../../lib/partners";
 import { connect, sendTx, aiPrompt, short, getProvider } from "../../lib/wallet";
 import "./mobile.css";
 
@@ -79,6 +81,8 @@ export default function AppClient() {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    const qid = p.get("quest");
+    if (qid != null && /^\d+$/.test(qid)) setQuest(Number(qid));
     const q = p.get("address") || (p.get("demo") ? DEMO : "") || localStorage.getItem("zb.addr") || "";
     if (/^0x[0-9a-fA-F]{40}$/.test(q)) setAddr(q);
     const eth = getProvider();
@@ -150,6 +154,11 @@ export default function AppClient() {
     catch { say("Copy failed. Long-press the message to copy it.", true); }
   }
 
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); say("Copied. Paste it in Binance AI Pro, then paste the tx hash here."); }
+    catch { say("Copy failed. Long-press the text to copy it.", true); }
+  }
+
   async function onConnect() {
     try { const a = await connect(); setAccount(a); setAddr(a); } catch (e) { say(e.message, true); }
   }
@@ -199,7 +208,7 @@ export default function AppClient() {
       </div>
       <div className="dock">
         <button className="btn" onClick={() => { setDone(null); setTab("home"); setQuest(null); }}>Back to home</button>
-        <a className="btn ghost sm" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`I just proved I'm a real player on @zero_bots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`)}&url=${encodeURIComponent("https://zerobots.network")}`}>Share on X</a>
+        <a className="btn ghost sm" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`I just proved I'm a real player on ZeroBots: HumanScore ${done.scoreAfter} on BNB Chain. Zero bots. Real players.`)}&url=${encodeURIComponent("https://zerobots.network")}`}>Share on X</a>
       </div></div>{Toast}</div>
     );
   }
@@ -252,19 +261,24 @@ export default function AppClient() {
     </div>
   </>);
 
-  const taskRow = (t, c) => (
+  const taskRow = (t, c) => { const pt = t.needsProof ? partnerByTarget(t.target) : null; return (
     <div key={`${c.id}-${t.id}`} className="li" style={{ cursor: "default", flexWrap: "wrap" }}>
-      <span className="ico" style={{ background: COLORS[(c.id * 3 + t.id) % COLORS.length] }}>{initials(t.label)}</span>
+      {pt ? <Tile p={pt} size={44} /> : <span className="ico" style={{ background: COLORS[(c.id * 3 + t.id) % COLORS.length] }}>{initials(t.label)}</span>}
       <div className="f"><b>{t.label}</b><div className="dim xs">{t.needsProof ? "Verified from your real transaction" : t.type.replaceAll("_", " ").toLowerCase()} · +{t.points}</div></div>
       {t.done ? <span className="ok">✓</span> : !me.hasPass ? <span className="pill xs">Pass first</span> : t.needsProof ? null :
         <button className="pill" onClick={() => openAction("task", { campaignId: c.id, taskId: t.id }, t.label)}>Claim</button>}
+      {pt && !t.done && (
+        <div style={{ width: "100%", display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <a className="pill" href={pt.url} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Open {pt.name} ↗</a>
+          {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for my AI</button>}
+        </div>)}
       {t.needsProof && !t.done && me.hasPass && (
         <div style={{ width: "100%", display: "flex", gap: 8 }}>
           <input className="inp" style={{ marginTop: 4, height: 42, fontSize: 12 }} placeholder="Paste your tx hash 0x…" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(e) => setProofTx({ ...proofTx, [`${c.id}-${t.id}`]: e.target.value })} />
           <button className="pill" style={{ marginTop: 4 }} disabled={busy} onClick={() => verifyProof(c, t)}>Verify</button>
         </div>)}
     </div>
-  );
+  ); };
 
   const questRow = (c, i, right) => {
     const n = c.tasks.filter((t) => t.done).length;
@@ -322,13 +336,16 @@ export default function AppClient() {
       </div>
     </>);
   } else if (tab === "explorer") {
-    const n = proofTasks.filter((t) => t.done).length;
-    const goal = 3;
+    const ex = quests.find((c) => c.name === "Hackathon Explorer");
+    const n = ex ? ex.tasks.filter((t) => t.done).length : 0;
+    const goal = ex ? ex.tasks.length : 3;
     body = (<>
       <div className="nav"><span /><span>Explorer</span><span /></div>
       <div className="scroll">
         <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
-          <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div></div>
+          <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
+          <p className="dim xs" style={{ marginTop: 10 }}>1. Do the action in the partner app (or tap Copy for my AI). 2. Paste the transaction hash. 3. Verify and claim. Finish all 3 Explorer tasks for the badge.</p>
+          {ex && n === goal && !ex.badgeClaimed && <button className="btn sm" onClick={() => openAction("claim", { campaignId: ex.id }, "Claim the Hackathon Explorer badge")}>Claim Explorer badge</button>}</div>
         {proofTasks.length === 0 ? (
           <div className="card in"><b>Partner apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>
         ) : proofTasks.map((t) => taskRow(t, t.c))}
@@ -336,7 +353,7 @@ export default function AppClient() {
     </>);
   } else {
     body = (<>
-      <div className="nav"><span /><span>Human Pass</span><a className="l s" style={{ fontWeight: 600 }} target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.`)}&url=${encodeURIComponent(`https://zerobots.network/app?address=${addr}`)}`}>Share</a></div>
+      <div className="nav"><span /><span>Human Pass</span><a className="l s" style={{ fontWeight: 600 }} target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(`My HumanScore on ZeroBots is ${me.score}. One Agent ID, one player.`)}&url=${encodeURIComponent(`https://zerobots.network/app?address=${addr}`)}`}>Share</a></div>
       <div className="scroll">
         <div className="passc in"><div className="row" style={{ alignItems: "flex-start" }}><div><div className="pl">HUMAN PASS{me.passId ? ` · #${String(me.passId).padStart(6, "0")}` : ""}</div><div className="pn">{short(addr)}</div><div className="dim xs">{me.hasPass ? "Soulbound · BNB Chain" : "Not minted yet"}</div></div><Ring value={me.score} size={86} stroke={8} font={24} /></div>
           <div className="ps"><div><b>{me.points}</b><span>Points</span></div><div><b>{me.checkIn.longestStreak}</b><span>Best streak</span></div><div><b>{badges.length}</b><span>Badges</span></div><div><b>{me.checkIn.totalDays}</b><span>Days</span></div></div></div>

@@ -3,17 +3,13 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import Reveal from "../components/Reveal";
 import Robot from "../components/Robot";
+import Tile from "../components/Tile";
 import { getStats } from "../lib/stats";
+import { PARTNERS } from "../lib/partners";
 
 export const revalidate = 60;
 
-// Logos come from each project's own site (web/public/eco). Projects without a published logo are left out.
-const ECO = [
-  ["pancakeswap.png", "PancakeSwap", "https://pancakeswap.finance"], ["venus.png", "Venus", "https://venus.io"],
-  ["spaceid.ico", "SPACE ID", "https://space.id"], ["showofhands.png", "Show of Hands", "https://showofhands-jushou.netlify.app"],
-  ["souk.svg", "Souk", "https://soukagent.xyz"], ["yellowslot.png", "Yellowslot", "https://yellowslot.pages.dev"],
-];
-const Logo = ({ f, n, s = 46 }) => <span className="ico logo" style={{ width: s, height: s }}><img src={`/eco/${f}`} alt={n} width={s - 12} height={s - 12} loading="lazy" /></span>;
+const SOUK = PARTNERS.find((p) => p.slug === "souk");
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 function Ring({ size, value, stroke, font }) {
@@ -54,7 +50,7 @@ export default async function Home() {
           <div className="phone">
             <span className="isl" />
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--lime)" }} /><b>you.ai</b><span className="dim" style={{ marginLeft: "auto" }}>Human Pass</span>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--lime)" }} /><b>you.ai</b><span className="dim" style={{ marginLeft: "auto", fontSize: 11, border: "1px solid #2A313C", borderRadius: 99, padding: "1px 8px" }}>Example</span>
             </div>
             <div className="pc ring"><Ring size={74} value={60} stroke={8} font={21} /><div><b style={{ fontSize: 15 }}>HumanScore</b><div className="dim" style={{ fontSize: 12 }}>Readable by any dApp</div></div></div>
             <div className="pc">
@@ -62,18 +58,18 @@ export default async function Home() {
               <div className="days" style={{ marginTop: 10, gap: 4 }}>{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div>
             </div>
             <div className="pc" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-              <Logo f="pancakeswap.png" n="PancakeSwap" s={36} />
-              <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Swap once</b><div className="tx">verified <b>on-chain</b></div></div>
-              <span style={{ fontSize: 12, color: "var(--lime)", fontWeight: 700 }}>+50</span>
+              <Tile p={SOUK} size={36} />
+              <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Mint a free Souk Chest</b><div className="tx">verified <b>on-chain</b></div></div>
+              <span style={{ fontSize: 12, color: "var(--lime)", fontWeight: 700 }}>+30</span>
             </div>
             <div className="pc" style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <span className="ico logo" style={{ width: 36, height: 36 }}><Robot size={22} /></span>
-              <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Hackathon Explorer</b><div className="dim" style={{ fontSize: 12 }}>Use 3 apps</div></div>
+              <div style={{ flex: 1 }}><b style={{ fontSize: 13 }}>Hackathon Explorer</b><div className="dim" style={{ fontSize: 12 }}>Use 3 partner apps</div></div>
             </div>
           </div>
           <div className="float glow-robot" style={{ left: 360, top: -10, "--r": "8deg" }}><Robot size={110} /></div>
           <div className="float chip" style={{ left: -50, top: 200, background: "var(--coral)", color: "#000", "--r": "-6deg", animationDelay: "-2s" }}>Bot wallet blocked</div>
-          <div className="float chip" style={{ left: 350, top: 300, background: "var(--lime)", color: "#000", "--r": "5deg", animationDelay: "-4s" }}>+50 verified on-chain</div>
+          <div className="float chip" style={{ left: 350, top: 300, background: "var(--lime)", color: "#000", "--r": "5deg", animationDelay: "-4s" }}>+30 verified on-chain</div>
           <div className="float chip" style={{ left: -20, top: 500, background: "#11151B", border: "1px solid #2A313C", "--r": "-3deg", animationDelay: "-1s" }}><span className="dim" style={{ fontWeight: 500 }}>Agent ID</span> you.ai ✓</div>
         </div>
       </div>
@@ -83,17 +79,17 @@ export default async function Home() {
         <div className="bento">
           <div className="bx wide sr"><h3>Quests with proof</h3><p>A quest counts only when your wallet really sends the transaction. Clicking a button never counts.</p>
             <div className="pc" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center", background: "#000" }}>
-              <span className="ico" style={{ background: "#FF8A3D" }}>TX</span>
-              <div style={{ flex: 1 }}><b>Use a hackathon app</b><div className="tx">found on BNB Chain · <b>verified tx</b></div></div>
-              <span className="btn sm">Claim +30</span>
+              <Tile p={SOUK} size={46} />
+              <div style={{ flex: 1 }}><b>Mint a free Souk Chest</b><div className="tx">found on BNB Chain · <b>verified tx</b></div></div>
+              <Link href="/app?quest=1" className="btn sm">Open quest</Link>
             </div>
           </div>
           <div className="bx tall sr" style={{ display: "flex", flexDirection: "column" }}><h3>HumanScore</h3><p>One number from 0 to 100 that any app can read on-chain.</p>
             <div style={{ margin: "auto" }}><Ring size={170} value={60} stroke={14} font={44} /></div></div>
           <div className="bx tall sr" id="explorer" style={{ display: "flex", flexDirection: "column" }}><h3>Hackathon Explorer</h3><p>Try 3 apps other teams built for Agent ID holders and earn the Explorer badge.</p>
-            <div style={{ margin: "auto", display: "grid", gridTemplateColumns: "repeat(3,52px)", gap: 12 }}>
-              {ECO.map(([f, n]) => <Logo key={f} f={f} n={n} s={52} />)}
-            </div></div>
+            <Link href="/app?quest=1" style={{ margin: "auto", display: "grid", gridTemplateColumns: "repeat(5,44px)", gap: 10 }} aria-label="Open the Hackathon Explorer quest">
+              {PARTNERS.map((p) => <Tile key={p.slug} p={p} size={44} />)}
+            </Link></div>
           <div className="bx sr"><h3>Daily check-in</h3><p>One tap a day keeps your streak.</p><div className="days">{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div></div>
           <div className="bx coral sr"><h3>Bots stay out</h3><p>Wallets without an Agent ID can&apos;t play. Blocked so far:</p>
             <div style={{ font: "700 52px 'Space Grotesk'", color: "var(--coral)", marginTop: 14, letterSpacing: "-.03em" }}>{s ? s.blocked : "—"}</div></div>
@@ -102,8 +98,13 @@ export default async function Home() {
 
       <section style={{ paddingTop: 20 }}><div className="wrap">
         <h2 className="sh sr">Explore the<br />Agent ID ecosystem</h2>
-        <p className="sub sr">Quests point you to real apps on BNB Chain mainnet.</p>
-        <div className="eco">{ECO.map(([f, n, u]) => <a key={f} href={u} target="_blank" rel="noreferrer" className="sr"><Logo f={f} n={n} />{n}</a>)}</div>
+        <p className="sub sr">Quests point you to real apps on BNB Chain mainnet. Only a real transaction from your wallet counts.</p>
+        <div className="pgrid">{PARTNERS.map((p) => (
+          <div key={p.slug} className="pcard sr">
+            <a href={p.url} target="_blank" rel="noreferrer" style={{ display: "contents" }}><Tile p={p} /><span className="pn2">{p.name}</span></a>
+            <span className="pw">{p.what}</span>
+            {p.quest != null ? <Link href={`/app?quest=${p.quest}`} className="pq">Quest →</Link> : <span className="pq off">No quest yet</span>}
+          </div>))}</div>
         <p className="dim sr" style={{ textAlign: "center", fontSize: 12, marginTop: 22 }}>Logos belong to their projects. Listed apps are independent.</p>
       </div></section>
 

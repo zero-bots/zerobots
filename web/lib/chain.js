@@ -9,7 +9,7 @@ const localhost = defineChain({
 });
 export const chain = CHAIN_ID === 56 ? bsc : CHAIN_ID === 97 ? bscTestnet : localhost;
 export const rpcUrl = process.env.RPC_URL || chain.rpcUrls.default.http[0];
-export const client = createPublicClient({ chain, transport: http(rpcUrl) });
+export const client = createPublicClient({ chain, transport: http(rpcUrl), batch: { multicall: true } }); // parallel reads go out as one multicall
 
 export const ADDR = {
   pass: process.env.NEXT_PUBLIC_HUMAN_PASS,

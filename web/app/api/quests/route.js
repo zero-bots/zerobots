@@ -7,23 +7,22 @@ export async function GET(req) {
   const a = new URL(req.url).searchParams.get("address");
   const user = a && isAddress(a) ? getAddress(a) : null;
   const n = Number(await client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "campaignCount" }));
-  const out = [];
-  for (let id = 0; id < n; id++) {
+  const out = await Promise.all(Array.from({ length: n }, async (_, id) => {
     const [c, tasks] = await Promise.all([
       client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "getCampaign", args: [BigInt(id)] }),
       client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "getTasks", args: [BigInt(id)] }),
     ]);
-    if (c.hidden) continue;
+    if (c.hidden) return null;
     const t = await Promise.all(tasks.map(async (task, i) => ({
       id: i, type: TASK_TYPES[task.taskType], target: task.target, amount: task.amount.toString(),
       points: task.points, label: task.label,
       needsProof: task.taskType === 4,
       done: user ? await client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "completed", args: [BigInt(id), BigInt(i), user] }) : undefined,
     })));
-    out.push({
+    return {
       id, name: c.name, metadataURI: c.metadataURI, startTime: Number(c.startTime), endTime: Number(c.endTime), tasks: t,
       badgeClaimed: user ? await client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "badgeClaimed", args: [BigInt(id), user] }) : undefined,
-    });
-  }
-  return json({ quests: out });
+    };
+  }));
+  return json({ quests: out.filter(Boolean) });
 }
