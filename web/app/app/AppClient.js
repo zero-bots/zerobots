@@ -38,8 +38,14 @@ export default function AppClient() {
 
   useEffect(() => { if (viewAddr) load(viewAddr); }, [viewAddr, load]);
   useEffect(() => {
+    // Read-only demo for judges: /app?demo=1 or /app?address=0x...
+    const p = new URLSearchParams(window.location.search);
+    const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
+    const q = p.get("address") || (p.get("demo") ? DEMO : "");
+    const preset = /^0x[0-9a-fA-F]{40}$/.test(q) ? q : "";
+    if (preset) setViewAddr(preset);
     const eth = getProvider();
-    if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); setViewAddr(a[0]); } }).catch(() => {});
+    if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); if (!preset) setViewAddr(a[0]); } }).catch(() => {});
   }, []);
 
   async function onConnect() {

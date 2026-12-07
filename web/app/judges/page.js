@@ -26,6 +26,10 @@ export default async function Judges() {
           ZeroBots uses Binance Agent ID as the only way in: one Agent ID, one player. Every action re-checks the Agent ID on-chain,
           quests count only real transactions, and HumanScore lets any BNB Chain app reuse the result.
         </p>
+        <div style={{ display: "flex", gap: 12, marginTop: 20, flexWrap: "wrap" }}>
+          <a href="/app?demo=1" className="btn">Open live demo (no wallet needed)</a>
+          <a href="https://bscscan.com/address/0x2D85b9baCEc167f6799250d5E146070470e8C831#code" target="_blank" rel="noreferrer" className="btn ghost">Contracts on BscScan</a>
+        </div>
         {s && <div className="bento" style={{ gridAutoRows: "auto", marginTop: 30 }}>
           {[["Human Passes", s.passes], ["Check-ins", s.checkIns], ["Bots blocked", s.blocked]].map(([k, v]) => (
             <div key={k} className="bx"><p>{k}</p><div style={{ font: "700 44px 'Space Grotesk'", marginTop: 6 }}>{v}</div></div>))}
