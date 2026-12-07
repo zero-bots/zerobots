@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import Social from "./Social";
 
 export default function Header({ solid = false }) {
   return (
@@ -15,6 +16,7 @@ export default function Header({ solid = false }) {
           <Link href="/contracts">Contracts</Link>
           <Link href="/agents">For agents</Link>
         </nav>
+        <Social className="hsoc" size={17} />
         <Link href="/app?connect=1" className="btn sm w cta">Connect wallet</Link>
       </div>
     </header>

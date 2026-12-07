@@ -5,6 +5,7 @@ import Reveal from "../components/Reveal";
 import Robot from "../components/Robot";
 import Tile from "../components/Tile";
 import HeroPhone from "../components/HeroPhone";
+import Social from "../components/Social";
 import { getStats } from "../lib/stats";
 import { PARTNERS } from "../lib/partners";
 
@@ -50,6 +51,7 @@ export default async function Home() {
             Free to play. Gas only. Agent ID required.
             {s ? ` · ${s.passes} Human Passes · ${s.checkIns} check-ins on mainnet` : ""}
           </p>
+          <div className="ld hsocial" style={{ "--d": ".6s" }}><span className="dim">Follow</span><Social size={18} /></div>
         </div>
         <div className="stage ld" style={{ "--d": ".2s" }}>
           <HeroPhone />

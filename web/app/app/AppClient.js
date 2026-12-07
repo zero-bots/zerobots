@@ -4,6 +4,7 @@ import Link from "next/link";
 import Robot from "../../components/Robot";
 import Logo from "../../components/Logo";
 import { TabIcon } from "../../components/tabIcons";
+import Social from "../../components/Social";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
 import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
@@ -503,6 +504,7 @@ export default function AppClient({ stats }) {
       <Link className="mrow" href="/"><Robot size={18} /> ZeroBots home</Link>
       <InstallButton className="mrow minst" />
       <button className="mrow mout" onClick={() => { setMenu(false); logout(); }}><LogoutIcon /> Log out</button>
+      <Social className="msoc" size={20} />
     </div>
   </>);
 
