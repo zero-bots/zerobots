@@ -1,46 +1,140 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import hub from "../public/daily-hub.json";
 import { hubMessage } from "../lib/hub";
 import { copy, selectText } from "../lib/copy";
 
-const OFF = "zb.hub.off";
+const KEY = (addr) => `zb.hub.v2.${(addr || "anon").toLowerCase()}`;
+const FOLD = 6, NEW_DAYS = 7;
 const ICO = { linga: "LI", aura: "AU", agenttrail: "AT", dailyfest: "DF", konoha: "KO", agentfaucet: "AF", deepshard: "DS" };
+const ALL = hub.partners.map((p) => p.id);
+const FIRST = hub.partners.filter((p) => p.launch).map((p) => p.id); // ticked on a first visit; later additions start unticked
+const ZB_GAS = 200000n; // shortcut: fixed gas per ZeroBots step (check-in/claims are ~60-180k); estimate them too if steps get heavier
+const BUF = 13n; // +30% on the estimate, /10
+const bnb = (w) => (Number(w) / 1e18).toFixed(5);
+// A revert like "already claimed today" / "sudah check-in hari ini" means the app is done for today, not broken.
+const DONE = /already|today|hari ini|cooldown|too soon|wait|not yet|come back/i;
+const isNew = (p) => !p.launch && p.addedAt && Date.now() - Date.parse(p.addedAt) < NEW_DAYS * 864e5;
+
+// Selection per address: { on: ids ticked, known: ids the user has already seen }.
+// First visit: the launch apps ticked. Apps added later start unticked (not in `known`) so nobody gets surprised.
+function load(addr) {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY(addr)) || "null");
+    if (s?.on && s?.known) return { on: s.on.filter((id) => ALL.includes(id)), known: s.known };
+    const off = JSON.parse(localStorage.getItem("zb.hub.off") || "[]"); // v1 setting, not per address
+    return { on: FIRST.filter((id) => !off.includes(id)), known: ALL };
+  } catch { return { on: FIRST, known: ALL }; }
+}
 
 // Daily Hub: ZeroBots' own steps for today + gas-only daily check-ins on other Agent ID apps, in one message.
 // Off-chain convenience: nothing is sent from here, every step is previewed and confirmed one by one in the Binance app.
-export default function DailyHub({ steps = [], say }) {
-  const [off, setOff] = useState([]);
+export default function DailyHub({ steps = [], say, addr }) {
+  const [on, setOn] = useState(null);
+  const [all, setAll] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [chk, setChk] = useState(null); // gas pre-check from /api/hub
   const fold = useRef(null);
-  useEffect(() => { try { setOff(JSON.parse(localStorage.getItem(OFF) || "[]")); } catch {} }, []);
-  const toggle = (id) => setOff((o) => { const n = o.includes(id) ? o.filter((x) => x !== id) : [...o, id]; try { localStorage.setItem(OFF, JSON.stringify(n)); } catch {} return n; });
-  const on = hub.partners.filter((p) => !off.includes(p.id));
-  const message = hubMessage(steps, on);
-  const n = steps.length + on.length;
+  const [busy, setBusy] = useState(false);
+  const prev = useRef(null);
+  const check = useCallback(async () => {
+    if (!addr) return;
+    setBusy(true);
+    try {
+      const j = await fetch(`/api/hub?address=${addr}`).then((r) => r.ok ? r.json() : null);
+      if (!j?.apps) return;
+      const doneNow = hub.partners.filter((p) => DONE.test(j.apps[p.id]?.reason || "")).map((p) => p.name);
+      const flipped = prev.current ? doneNow.filter((x) => !prev.current.includes(x)) : [];
+      if (flipped.length) say?.(`Done today ✓ ${flipped.join(", ")}`);
+      prev.current = doneNow; setChk(j);
+    } catch {} finally { setBusy(false); }
+  }, [addr, say]);
+  // Live: on load, when the user comes back from the Binance app, and every 20 s for 5 min after a copy.
+  const [watchTill, setWatchTill] = useState(0);
+  useEffect(() => {
+    check(); let last = Date.now();
+    const again = () => { if (document.visibilityState === "visible" && Date.now() - last > 4000) { last = Date.now(); check(); } };
+    addEventListener("focus", again); document.addEventListener("visibilitychange", again);
+    return () => { removeEventListener("focus", again); document.removeEventListener("visibilitychange", again); };
+  }, [check]);
+  useEffect(() => {
+    if (!watchTill) return;
+    const id = setInterval(() => {
+      if (Date.now() > watchTill) return clearInterval(id);
+      if (document.visibilityState === "visible") { check(); dispatchEvent(new Event("zb:refresh")); }
+    }, 20000);
+    return () => clearInterval(id);
+  }, [watchTill, check]);
+  const refresh = () => { check(); dispatchEvent(new Event("zb:refresh")); };
+  const save = (n) => { setOn(n); try { localStorage.setItem(KEY(addr), JSON.stringify({ on: n, known: ALL })); } catch {} };
+  useEffect(() => { save(load(addr).on); }, [addr]); // eslint-disable-line react-hooks/exhaustive-deps -- also records `known`
+  const sel = on || [];
+  const toggle = (id) => save(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
+  const notReady = (p) => chk?.apps?.[p.id]?.reason;
+  const isDone = (p) => DONE.test(notReady(p) || "");
+  const doneN = hub.partners.filter(isDone).length;
+  const picked = hub.partners.filter((p) => sel.includes(p.id) && !notReady(p));
+  let need = 0n, low = false;
+  if (chk) {
+    const units = ZB_GAS * BigInt(steps.length) + picked.reduce((t, p) => t + BigInt(chk.apps[p.id]?.gas || 120000), 0n);
+    need = (units * BigInt(chk.gasPrice) * BUF) / 10n;
+    low = need > BigInt(chk.balance);
+  }
+  const message = hubMessage(steps, picked, addr);
+  const n = steps.length + picked.length;
+  const list = all ? hub.partners : hub.partners.slice(0, FOLD);
   const doCopy = async () => {
     if (!n) return;
+    setWatchTill(Date.now() + 5 * 60000);
     if (await copy(message)) { setCopied(true); setTimeout(() => setCopied(false), 2500); say?.("Copied ✓ Now paste it in Binance AI Pro."); return; }
     if (fold.current) { fold.current.open = true; selectText(fold.current.querySelector(".msg")); }
     say?.("Copy blocked by this browser. Long-press the message → Copy.", true);
   };
   return (
     <div className="card in hub">
-      <span className="kick">Daily Hub · saves ~10 min a day</span>
+      <div className="hub-top"><span className="kick">Daily Hub · one message a day</span>
+        <button type="button" className={`hub-rf${busy ? " spin" : ""}`} onClick={refresh} aria-label="Refresh status" title="Refresh status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" /></svg></button></div>
       <b className="ct">Every daily check-in, one message</b>
-      <p className="mute s" style={{ marginTop: 4 }}>Your ZeroBots steps plus gas-only daily check-ins on {hub.partners.length} other Agent ID apps. Untick any you don&apos;t use.</p>
+      <p className="mute s" style={{ marginTop: 4 }}>Your ZeroBots steps plus gas-only daily check-ins on other Agent ID apps. Tick the ones you use.</p>
+
+      <div className="hub-g"><span className="hub-gh">ZeroBots</span><span className="dim xs">Always included</span></div>
       <ul className="hub-l">
-        {hub.partners.map((p) => (
-          <li key={p.id}>
+        <li className="hub-zb">
+          <label>
+            <input type="checkbox" checked disabled aria-label="ZeroBots steps, always included" />
+            <span className="hub-ic" aria-hidden="true">ZB</span>
+            <span className="hub-t"><b>Your ZeroBots steps today</b><small className="dim"><span data-no-i18n>{steps.length}</span> <span>{steps.length === 1 ? "step" : "steps"}</span></small></span>
+          </label>
+        </li>
+      </ul>
+
+      <div className="hub-g">
+        <span className="hub-gh">Partner apps</span>
+        <span className="hub-ga">
+          <button type="button" className="l xs" onClick={() => save(ALL)} disabled={sel.length === ALL.length}>Select all</button>
+          <button type="button" className="l xs" onClick={() => save([])} disabled={!sel.length}>Clear all</button>
+        </span>
+      </div>
+      <ul className="hub-l">
+        {list.map((p) => (
+          <li key={p.id} className={isDone(p) ? "hub-done" : undefined}>
             <label>
-              <input type="checkbox" checked={!off.includes(p.id)} onChange={() => toggle(p.id)} />
-              <span className="hub-ic" aria-hidden="true">{ICO[p.id] || p.name.slice(0, 2)}</span>
-              <span className="hub-t"><b>{p.name}</b><small className="dim">{p.what} · {p.cadence}</small></span>
+              <input type="checkbox" checked={sel.includes(p.id) && !notReady(p)} disabled={!!notReady(p)} onChange={() => toggle(p.id)} />
+              <span className="hub-ic" aria-hidden="true">{ICO[p.id] || p.name.slice(0, 2).toUpperCase()}</span>
+              <span className="hub-t"><b>{p.name}{isNew(p) && <span className="hub-new">New</span>}</b><small className="dim">{p.what} · {p.cadence}</small>
+                {chk && (isDone(p) ? <small className="hub-st hs-ok">Done today ✓</small> : notReady(p) ? <small className="hub-st hs-no"><span>Not ready today</span>: <span data-no-i18n>{notReady(p)}</span></small> : <small className="hub-st hs-rd">Ready</small>)}</span>
             </label>
             <a className="hub-a dim xs" href={p.site || `https://bscscan.com/address/${p.contract}#code`} target="_blank" rel="noopener noreferrer">{p.site ? "Site ↗" : "Code ↗"}</a>
           </li>))}
       </ul>
-      <button className="btn" disabled={!n} onClick={doCopy} aria-live="polite">{copied ? "Copied ✓ Paste it in Binance AI Pro" : <><span>Copy for Binance AI Pro</span><span className="hub-n">{n}</span></>}</button>
+      {hub.partners.length > FOLD && <button type="button" className="l xs hub-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? "Show less" : "Show all"}</button>}
+
+      <p className="hub-c xs" aria-live="polite">
+        {chk && <><span>Done today</span> <b data-no-i18n>{doneN}/{hub.partners.length}</b> · </>}<span>Selected</span> <b data-no-i18n>{picked.length}/{hub.partners.length}</b> · <span>Steps in message</span> <b data-no-i18n>{n}</b> · <span>Time saved</span> <b data-no-i18n>~{Math.max(1, n)} min</b>
+      </p>
+      {chk && n > 0 && <p className="hub-gas xs"><span>Estimated gas</span> <b data-no-i18n>~{bnb(need)} BNB</b> · <span>Your balance</span> <b data-no-i18n>{bnb(chk.balance)} BNB</b></p>}
+      {low && <p className="hub-warn s" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b> <span>to your Agentic Wallet first, or untick some apps.</span></p>}
+      <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro" : <><span>Copy for Binance AI Pro</span><span className="hub-n">{n}</span></>}</button>
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
       <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
     </div>);

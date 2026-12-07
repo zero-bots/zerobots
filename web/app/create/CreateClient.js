@@ -88,11 +88,16 @@ export default function CreateClient() {
 
   return (
     <main className="wrap ag cr">
-      <h1>Create a quest</h1>
+      <h1>Create a campaign</h1>
       <p className="mute lead">Run a quest on ZeroBots that only Binance Agent ID holders can finish: one Agent ID, one player, no bot farms. You build the transactions here and send them from your own wallet. ZeroBots never holds your keys.</p>
       <div className="ep cr-rules">
-        <b>Who can create</b>
-        <p className="mute">The QuestRegistry contract lets the owner and allowlisted creator wallets create quests. Each quest gets up to 10 tasks, only its creator can add them, and nothing can be edited later. New here? Fill in the form and tap <b>Request creator access</b>.</p>
+        <b>How it works</b>
+        <ol className="hiw">
+          <li><i>1</i><b>Fill in your campaign</b><span className="mute">Send a request, or connect a creator wallet that is already approved.</span></li>
+          <li><i>2</i><b>The ZeroBots team reviews it</b><span className="mute">We check it and approve your wallet on-chain.</span></li>
+          <li><i>3</i><b>You publish</b><span className="mute">It shows up on ZeroBots by itself and players can start right away.</span></li>
+        </ol>
+        <p className="mute xs">We only accept tasks on verified contracts with value-0 actions. Each campaign gets up to 10 tasks, only its creator can add them, and nothing can be edited later. We can hide campaigns that break the rules.</p>
       </div>
 
       <div className="cr-grid">

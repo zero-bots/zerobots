@@ -131,6 +131,9 @@ export default function AppClient({ stats }) {
   const [addrDraft, setAddrDraft] = useState("");
   // Phones: "Read address from QR screenshot" first (the owner's tested easiest way); desktop: Sign in with my AI first.
   const [phone, setPhone] = useState(false);
+  const [pwa, setPwa] = useState(false); // opened from the Home Screen (class set by the <head> script) or launched via start_url
+  useEffect(() => { setPwa(document.documentElement.classList.contains("pwa") || new URLSearchParams(location.search).get("source") === "pwa"); }, []);
+  useEffect(() => { if (pwa && !addr) api("/api/quests").then((q) => setQuests(q.quests || [])).catch(() => {}); }, [pwa, addr]);
   useEffect(() => { setPhone(matchMedia("(max-width: 899px)").matches); }, []);
 
   const say = (msg, err) => { setToast({ msg, err }); setTimeout(() => setToast(null), 4000); };
@@ -178,6 +181,14 @@ export default function AppClient({ stats }) {
   }, []);
   useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
   useEffect(() => () => clearInterval(poll.current), []);
+  // Live status: back from the Binance app (tab visible / focused again) or a Daily Hub refresh -> re-read on-chain state.
+  useEffect(() => {
+    if (!addr) return;
+    let last = 0;
+    const again = () => { if (document.visibilityState !== "visible" || Date.now() - last < 4000) return; last = Date.now(); load(addr).catch(() => {}); };
+    addEventListener("focus", again); document.addEventListener("visibilitychange", again); addEventListener("zb:refresh", again);
+    return () => { removeEventListener("focus", again); document.removeEventListener("visibilitychange", again); removeEventListener("zb:refresh", again); };
+  }, [addr, load]);
   const { standalone } = useInstall();
   // PWA: the service worker (public/sw.js) keeps the app shell offline; registered from /app only.
   useEffect(() => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}); }, []);
@@ -349,22 +360,7 @@ export default function AppClient({ stats }) {
         <span className="oi">📱</span><span className="f"><b>Open in Binance Wallet app</b><br /><span className="dim xs">In the Binance app open Web3 Wallet, Discover, and enter zerobots.network/app.</span></span></div>
     </Sheet>);
 
-  if (!addr) {
-    return (
-      <div className="zm onb"><div className="col">
-        <div className="onb-l in">
-          <div className="hd" style={{ justifyContent: "space-between" }}><Brand /><Link href="/" className="homelink">← Home</Link></div>
-          <div style={{ padding: "0 clamp(16px,3vw,0px)" }}>
-            <div className="onbh"><h1>Play with<br /><span className="l">your AI</span></h1><img className="onb3d" src="/3d/robot.webp" alt="" width="150" height="150" /></div>
-            <ol>
-              <li><i>1</i><span><b>Have a Binance Agent ID</b><small>The on-chain ID of your Binance Agentic Wallet. It can&apos;t be sold or moved, so one Agent ID is one player.</small></span></li>
-              <li><i>2</i><span><b>Turn on Developer Mode</b><small>Binance app, Agentic Wallet, Settings, Developer Mode. Keep about 0.001 BNB for gas.</small></span></li>
-              <li><i>3</i><span><b>Sign in, then play</b><small>Each day, copy one message to Binance AI Pro and approve each step in the Binance app.</small></span></li>
-            </ol>
-            {stats && <div className="stats"><div><b>{stats.passes}</b><span>Human Passes</span></div><div><b>{stats.checkIns}</b><span>Check-ins</span></div><div><b>{stats.blocked}</b><span>Bots blocked</span></div></div>}
-          </div>
-        </div>
-        <div className="scroll onb-r">
+  const signInCards = (<>
           <p className="pwa-note card in">First time in the app? Sign in once: we&apos;ll remember you.</p>
           {phone ? <QrSignInCard primary onAddress={signInAddr} say={say} /> : <AiSignInCard onLink={signInLink} say={say} />}
           <details className="others in">
@@ -388,6 +384,44 @@ export default function AppClient({ stats }) {
             </div>
           </details>
           <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer", padding: 12, minHeight: 44 }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
+  </>);
+
+  // Opened from the Home Screen and signed out: the full app shell with the 4 tabs, never the website look.
+  if (!addr && pwa) {
+    const goTab = (k) => { setTab(k); window.scrollTo(0, 0); };
+    const nav = (title) => <div className="nav"><span /><span>{title}</span><span /></div>;
+    const signInFirst = (what) => <div className="card in"><b>Sign in to {what}</b><p className="mute s" style={{ marginTop: 4 }}>One time on this device. No keys, nothing to install.</p><button className="btn sm" onClick={() => goTab("home")}>Sign in</button></div>;
+    const qlist = quests.map((c, i) => <div key={c.id} onClickCapture={(e) => { e.stopPropagation(); goTab("home"); say("Sign in once to start a quest."); }}>{questCard(c, i)}</div>);
+    const body = tab === "quests" ? <>{nav("Quests")}<div className="scroll">{signInFirst("start a quest")}<div className="qgrid">{qlist}</div></div></>
+      : tab === "explorer" ? <>{nav("Explorer")}<div className="scroll">{signInFirst("earn from partner apps")}<NewToday /></div></>
+      : tab === "pass" ? <>{nav("Human Pass")}<div className="scroll"><div className="empty"><img src="/3d/card.webp" alt="" width="96" height="96" /><b>Your Human Pass lives here</b><span className="dim s">Score, streak and badges, read on-chain.</span></div>{signInFirst("see your Human Pass")}</div></>
+      : <><div className="nav"><Brand /><span /><LangPicker /></div><div className="scroll">{signInCards}</div></>;
+    return (
+      <div className="zm"><div className="col withnav">
+        <div className="main">{body}</div>
+        <Tabs tab={tab} addr={null} me={null} logout={logout} go={goTab} />
+      </div>{NoWallet}{Picker}{Toast}</div>
+    );
+  }
+
+  if (!addr) {
+    return (
+      <div className="zm onb"><div className="col">
+        <div className="onb-l in">
+          <div className="hd" style={{ justifyContent: "space-between" }}><Brand /><Link href="/" className="homelink">← Home</Link></div>
+          <div style={{ padding: "0 clamp(16px,3vw,0px)" }}>
+            <div className="onbh"><h1>Play with<br /><span className="l">your AI</span></h1><img className="onb3d" src="/3d/robot.webp" alt="" width="150" height="150" /></div>
+            <ol>
+              <li><i>1</i><span><b>Have a Binance Agent ID</b><small>The on-chain ID of your Binance Agentic Wallet. It can&apos;t be sold or moved, so one Agent ID is one player.</small></span></li>
+              <li><i>2</i><span><b>Turn on Developer Mode</b><small>Binance app, Agentic Wallet, Settings, Developer Mode. Keep about 0.001 BNB for gas.</small></span></li>
+              <li><i>3</i><span><b>Sign in, then play</b><small>Each day, copy one message to Binance AI Pro and approve each step in the Binance app.</small></span></li>
+            </ol>
+            {stats && <div className="stats"><div><b>{stats.passes}</b><span>Human Passes</span></div><div><b>{stats.checkIns}</b><span>Check-ins</span></div><div><b>{stats.blocked}</b><span>Bots blocked</span></div></div>}
+          </div>
+        </div>
+        <div className="scroll onb-r">
+          {signInCards}
+          {phone && <div className="c"><InstallButton className="btn sm ghost" label="Add to Home Screen" /></div>}
           <div className="faq in" style={{ animationDelay: ".18s" }}>
             {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </div>
@@ -479,7 +513,7 @@ export default function AppClient({ stats }) {
 
   const ms = 86400000 - (now % 86400000); // to the next 00:00 UTC
   const resetIn = `${String(Math.floor(ms / 3600000)).padStart(2, "0")}:${String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0")}`;
-  const logout = () => { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); };
+  function logout() { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); }
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
   const proofTasks = allTasks.filter((t) => t.needsProof);
@@ -531,7 +565,8 @@ export default function AppClient({ stats }) {
     </div>
   ); };
 
-  const questCard = (c, i) => {
+  // function declarations: hoisted, also used by the signed-out Home Screen shell above
+  function questCard(c, i) {
     const n = c.tasks.filter((t) => t.done).length, total = c.tasks.length;
     const pts = c.tasks.reduce((x, t) => x + Number(t.points), 0);
     const st = c.badgeClaimed || (total && n === total) ? ["Done", "done"] : n ? ["In progress", "prog"] : ["New", "new"];
@@ -541,7 +576,7 @@ export default function AppClient({ stats }) {
       <span className="dim xs">{total} task{total === 1 ? "" : "s"} · +{pts} points{c.badgeClaimed ? " · badge ✓" : ""}</span>
       <span className="bar" style={{ display: "block" }}><i style={{ width: `${(100 * n) / Math.max(1, total)}%` }} /></span>
     </button>);
-  };
+  }
 
   let body;
   if (camp) {
@@ -599,7 +634,7 @@ export default function AppClient({ stats }) {
             <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Start today\u2019s combo"}</button>
           </div>))}
-        {me.hasAgentId && <DailyHub steps={combo || []} say={say} />}
+        {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
       </div>

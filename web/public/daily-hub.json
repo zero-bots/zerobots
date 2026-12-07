@@ -1,10 +1,120 @@
 {
- "checkedAt": "2026-12-07",
+ "checkedAt": "2026-12-08",
  "method": "Full verified source read on Sourcify (exact match) + on-chain reads over public BSC RPC: owner, pause state, EIP-1967 slots. Listed only if: verified source, the daily function is non-payable (value 0), takes no approve/permit/transferFrom from the user, not an upgradeable proxy, and no owner function can take user funds.",
  "excluded": [
   {
    "name": "FDG (First-Dollar Grove)",
    "reason": "Safe, but not a daily check-in: claim() is once per wallet and release() only pays vested FDG."
+  },
+  {
+   "name": "AgentPulse",
+   "contract": "0x0eB425B03D848BdC7Dc5029099a2d187678cdF94",
+   "reason": "Live contract is a one-vote-per-topic poll (castSignal), not daily; the AgentPulseDaily contract in the repo is not deployed/linked"
+  },
+  {
+   "name": "Balajis Claim",
+   "contract": "0xBf97958DBa2Ad574C2005d2887af6c980112692c",
+   "reason": "claim(uint256) payable 0.0018 BNB fee, one claim per NFT token (not daily); from claimboard hidden_files/abis"
+  },
+  {
+   "name": "Dune Claim",
+   "contract": "0xE6EA35e6De0e01b7aAdA661e8fA3fF0D73972fe2",
+   "reason": "Same BalajisClaim template: payable fee, one-time per NFT"
+  },
+  {
+   "name": "Triforge Claim",
+   "contract": "0x59450CC58E680FCD51D2247fE786CB7421Da215B",
+   "reason": "Same BalajisClaim template: payable fee, one-time per NFT"
+  },
+  {
+   "name": "TalvioGenerate (DOTFIELD)",
+   "contract": "0xFfC521D504F20bd7bCd0871B9B39BA9501F5dB2C",
+   "reason": "Mint/pass NFT with paid functions and owner withdraw; no daily function"
+  },
+  {
+   "name": "Noctivell",
+   "contract": "0x8918082302CB4Cc675F47771535A00c0b1ed41C2",
+   "reason": "checkIn() is payable (refunds value) and the reward needs a paid claim(id) (claimFee); window ended 1796435976 (closed)"
+  },
+  {
+   "name": "Sepal",
+   "contract": "0x461b8E3B161ab0B69Aed422Bc68afc7c4bFa7894",
+   "reason": "Noctivell clone: payable entry, paid opening, window closed 1796473471"
+  },
+  {
+   "name": "PolyplineCard",
+   "contract": "0xf8d546Bf2CCcbF32cB9aD78c81cC13b7e6E858Ae",
+   "reason": "checkIn() payable; reward cards redeemed with paid claim (claimFee)"
+  },
+  {
+   "name": "PyrevowRelics",
+   "contract": "0xA46c0048dE23BFEBEbb55e2adCe9AcD51c88652a",
+   "reason": "Daily free relic via payable calls (also sells relics); reward needs paid claim/claimBurn"
+  },
+  {
+   "name": "AgentDraw",
+   "contract": "0x1Db77327a7025Fc493DECD7Dba4CBf44f4e42543",
+   "reason": "Raffle: ticket mint functions payable, owner sets price/sweeps unclaimed; not a free daily claim (also v2 0xdC167f998341aA37D734de94db2108F0983bf2A7)"
+  },
+  {
+   "name": "AgentDrop (Dadangbachtiar)",
+   "contract": "0xaF37d6b276B6423ac6AC491f3B56e197Dc386F10",
+   "reason": "One-time drop claims; owner emergencyWithdraw(token,amount,to) can move deposited drop funds"
+  },
+  {
+   "name": "AgentHavenPass",
+   "contract": "0xf8118d518a228B704947eCf89C264B4F4F79aC5D",
+   "reason": "One-time pass claim, not daily (V2 0xFa4ad465FDff3b9b6d8cbd1bb31613a466aFfA0e has payable claim + owner withdraw)"
+  },
+  {
+   "name": "ShiftMine v1",
+   "contract": "0xe7860DAC56C91e903114029f8B19c52eC49b24b8",
+   "reason": "Superseded by ShiftMine v2 (old SHIFT token 0x479a...); README lists v2 only"
+  },
+  {
+   "name": "Skymavis7 daily check-in",
+   "contract": "0x1B1a24D9c111e620bF72BC7888B4Cbc781F492f7",
+   "reason": "No Sourcify match (BscScan not checked)"
+  },
+  {
+   "name": "Agent Daily Spin",
+   "contract": "0x1c6798642fee5e309e74803557747cf306da02f5",
+   "reason": "No Sourcify match (BscScan not checked)"
+  },
+  {
+   "name": "Unge32 daily check-in",
+   "contract": "0xf68D075FCFA4d6C47F115685ec1D2Aae0E036D8b",
+   "reason": "No Sourcify match (BscScan not checked)"
+  },
+  {
+   "name": "Agent red packets",
+   "contract": "0xA39660B43c3F797d4bBEab8Df0e40D771565b8CE",
+   "reason": "No Sourcify match; red-packet claims, not daily"
+  },
+  {
+   "name": "AgentCosmos / GroveTree / PxioMiners (MintBoard)",
+   "contract": null,
+   "reason": "Mint NFTs (some payable, owner withdraw); no daily function"
+  },
+  {
+   "name": "AgentCheckIn",
+   "contract": "0x6fdf173ee419b14b61b161380fccd9903fe88b3c",
+   "reason": "Passes the safety checks, but checkIn(string) needs a per-user argument (a tokenId or text), so it cannot be one fixed step in a shared message."
+  },
+  {
+   "name": "QuestID",
+   "contract": "0xc8bb78fF0B7aF4173f34e8dcE9d2733785c27FE5",
+   "reason": "Passes the safety checks, but checkIn(uint256) needs a per-user argument (a tokenId or text), so it cannot be one fixed step in a shared message."
+  },
+  {
+   "name": "AgentShift ShiftMine v2",
+   "contract": "0xa8aaCd3681e245EFA6C6292769150e948C07A17F",
+   "reason": "Passes the safety checks, but clockIn(uint256) needs a per-user argument (a tokenId or text), so it cannot be one fixed step in a shared message. It is the only one with a token reward (SHIFT) and needs a soulbound Worker NFT minted first."
+  },
+  {
+   "name": "AgentWall",
+   "contract": "0x3407Ba9cB2D16715cC812788c3D9EdbE9060EE1F",
+   "reason": "Passes the safety checks, but checkIn(uint256) needs a per-user argument (a tokenId or text), so it cannot be one fixed step in a shared message."
   }
  ],
  "listSource": "https://github.com/Victorcollin123/claimboard-agent-id/blob/main/docs/claims.json",
@@ -47,7 +157,8 @@
     "ownerCanMint": false,
     "blacklist": false,
     "asksUnlimitedApproval": false
-   }
+   },
+   "launch": true
   },
   {
    "id": "aura",
@@ -85,7 +196,8 @@
     "ownerCanMint": false,
     "blacklist": false,
     "asksUnlimitedApproval": false
-   }
+   },
+   "launch": true
   },
   {
    "id": "agenttrail",
@@ -120,7 +232,8 @@
     "ownerCanMint": false,
     "blacklist": false,
     "asksUnlimitedApproval": false
-   }
+   },
+   "launch": true
   },
   {
    "id": "dailyfest",
@@ -154,7 +267,8 @@
     "ownerCanMint": false,
     "blacklist": false,
     "asksUnlimitedApproval": false
-   }
+   },
+   "launch": true
   },
   {
    "id": "konoha",
@@ -187,7 +301,8 @@
     "ownerCanMint": false,
     "blacklist": false,
     "asksUnlimitedApproval": false
-   }
+   },
+   "launch": true
   },
   {
    "id": "agentfaucet",
@@ -222,7 +337,8 @@
     "ownerCanMint": false,
     "blacklist": false,
     "asksUnlimitedApproval": false
-   }
+   },
+   "launch": true
   },
   {
    "id": "deepshard",
@@ -256,7 +372,595 @@
     "ownerCanMint": false,
     "blacklist": false,
     "asksUnlimitedApproval": false
-   }
+   },
+   "launch": true
+  },
+  {
+   "id": "agentstreak",
+   "name": "Agent Streak",
+   "what": "Daily check-in, points, streak badges",
+   "cadence": "once per UTC day",
+   "site": "https://frontend-red-delta-10.vercel.app",
+   "contract": "0x23e9f9d45A3783CC34b55a79873D055038fc9Dd2",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner at all. day = block.timestamp / 1 days. Points are on-chain counters only; 7/30-day badge NFT via claimBadge(). EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x23e9f9d45A3783CC34b55a79873D055038fc9Dd2?fields=sources,abi,proxyResolution",
+    "https://github.com/edwinibnu97/agent-streak",
+    "https://bscscan.com/address/0x23e9f9d45A3783CC34b55a79873D055038fc9Dd2#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentidhub",
+   "name": "AgentIDHub",
+   "what": "Daily check-in streak, soulbound badges",
+   "cadence": "once per UTC day",
+   "site": "https://agentidhub.pages.dev/",
+   "contract": "0x14D5D6b97b7c3d22c49FC6De7667374692de5462",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "pause()/unpause() of tipByName only (check-in not pausable)"
+    ],
+    "notes": "Owner immutable, no fund access; tipByName is payable but forwards 100% to recipient in same tx. checkIn also calls registry.handleOf(msg.sender). EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x14D5D6b97b7c3d22c49FC6De7667374692de5462?fields=sources,abi,proxyResolution",
+    "https://github.com/faisalridhomp/agent-id-hub",
+    "https://bscscan.com/address/0x14D5D6b97b7c3d22c49FC6De7667374692de5462#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentgate",
+   "name": "AgentGate",
+   "what": "Daily lounge check-in, badge after 3",
+   "cadence": "once per UTC day",
+   "site": "https://garp702.github.io/agentgate/",
+   "contract": "0x0Acc263D5EC9A457c1FE3d3ED690E4E084021803",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "setBadge(address) once (already set to 0x7F01B066E21157B8C9D4E8ED12a61AE9cE3F9BCa)",
+     "transferOwnership/renounceOwnership"
+    ],
+    "notes": "Holds no funds. Low usage (1 member). EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x0Acc263D5EC9A457c1FE3d3ED690E4E084021803?fields=sources,abi,proxyResolution",
+    "https://github.com/garp702/agentgate",
+    "https://bscscan.com/address/0x0Acc263D5EC9A457c1FE3d3ED690E4E084021803#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentboard",
+   "name": "AgentBoard",
+   "what": "Daily check-in board",
+   "cadence": "24h cooldown",
+   "site": null,
+   "contract": "0x19093A50424D9bA3E4D22b35F4e7CcdaEae4C22c",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner. Cooldown 1 days since last check-in (rolling 24h, not UTC day). Registry is a constant. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x19093A50424D9bA3E4D22b35F4e7CcdaEae4C22c?fields=sources,abi,proxyResolution",
+    "https://github.com/stokacc989-lang/agentboard",
+    "https://bscscan.com/address/0x19093A50424D9bA3E4D22b35F4e7CcdaEae4C22c#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentstreak2",
+   "name": "AgentStreak",
+   "what": "Daily check-in streak",
+   "cadence": "once per UTC day",
+   "site": "https://risa19.github.io/agentstreak/",
+   "contract": "0x2993602cb38eC33ff90AFcDdB3110Dd49A5C171B",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner, minimal contract, counters only. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x2993602cb38eC33ff90AFcDdB3110Dd49A5C171B?fields=sources,abi,proxyResolution",
+    "https://github.com/Risa19/agentstreak",
+    "https://bscscan.com/address/0x2993602cb38eC33ff90AFcDdB3110Dd49A5C171B#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "dailycheckin",
+   "name": "Agent ID Daily Check-in",
+   "what": "Daily check-in streak",
+   "cadence": "once per UTC day",
+   "site": null,
+   "contract": "0x3077930b6707fa0c0Ef19EE3ACafce7c933eb3D1",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner, counters only. Very low usage (1 check-in). EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x3077930b6707fa0c0Ef19EE3ACafce7c933eb3D1?fields=sources,abi,proxyResolution",
+    "https://github.com/romliftrman/agent-id-daily-checkin",
+    "https://bscscan.com/address/0x3077930b6707fa0c0Ef19EE3ACafce7c933eb3D1#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentrally",
+   "name": "AgentRally",
+   "what": "Daily check-in, soulbound tier badges",
+   "cadence": "once per UTC day",
+   "site": "https://salikamarlisa3-cell.github.io/agent-rally/",
+   "contract": "0x3745dE1B6F2d2f818b680ecb2533e2703eAc77fd",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify match (partial: metadata differs, bytecode matches)",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner; badges auto-minted at 1/3/7/14 check-ins, soulbound. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x3745dE1B6F2d2f818b680ecb2533e2703eAc77fd?fields=sources,abi,proxyResolution",
+    "https://github.com/salikamarlisa3-cell/agent-rally",
+    "https://bscscan.com/address/0x3745dE1B6F2d2f818b680ecb2533e2703eAc77fd#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentcheck",
+   "name": "AgentCheck",
+   "what": "Daily check-in, points, soulbound badge",
+   "cadence": "once per UTC day",
+   "site": null,
+   "contract": "0x3bce1dabf3a78041c0b37d7e28e448bdf6bd5192",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner; badge minted on first check-in; points on-chain counters. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x3bce1dabf3a78041c0b37d7e28e448bdf6bd5192?fields=sources,abi,proxyResolution",
+    "https://github.com/agentcheck-app/agentcheck",
+    "https://bscscan.com/address/0x3bce1dabf3a78041c0b37d7e28e448bdf6bd5192#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "stampid",
+   "name": "StampID",
+   "what": "Daily check-in, soulbound badge",
+   "cadence": "once per UTC day",
+   "site": "https://keizoki.github.io/stampid/",
+   "contract": "0xF6c58d10C67B7bfF014c1FB3112088CA32FD044C",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner; registry constant. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0xF6c58d10C67B7bfF014c1FB3112088CA32FD044C?fields=sources,abi,proxyResolution",
+    "https://github.com/Keizoki/stampid",
+    "https://bscscan.com/address/0xF6c58d10C67B7bfF014c1FB3112088CA32FD044C#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentdaily",
+   "name": "Agent Daily",
+   "what": "Daily check-in streak",
+   "cadence": "once per UTC day",
+   "site": null,
+   "contract": "0xd66212454040CD9223E9C4079A40bfe30A531601",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner, counters only. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0xd66212454040CD9223E9C4079A40bfe30A531601?fields=sources,abi,proxyResolution",
+    "https://github.com/Myu1210/agent-daily",
+    "https://bscscan.com/address/0xd66212454040CD9223E9C4079A40bfe30A531601#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentpass",
+   "name": "AgentPass",
+   "what": "Daily check-in, soulbound badge",
+   "cadence": "once per UTC day",
+   "site": "https://fengbuilds.github.io/agentpass/",
+   "contract": "0xef5EA1277Ed12E6FAf8383ddDDC14F0934543019",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner; badge minted on first check-in. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0xef5EA1277Ed12E6FAf8383ddDDC14F0934543019?fields=sources,abi,proxyResolution",
+    "https://github.com/fengbuilds/agentpass",
+    "https://bscscan.com/address/0xef5EA1277Ed12E6FAf8383ddDDC14F0934543019#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentpassport",
+   "name": "Agent Passport",
+   "what": "Daily check-in, levels",
+   "cadence": "once per UTC day",
+   "site": "https://aneukbate.github.io/agent-passport/",
+   "contract": "0xff47c1d24884660d5d7de472cc5172f8ad3a6c6b",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner/admin/payable; first check-in reads registry.handleOf. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0xff47c1d24884660d5d7de472cc5172f8ad3a6c6b?fields=sources,abi,proxyResolution",
+    "https://github.com/Aneukbate/agent-passport",
+    "https://bscscan.com/address/0xff47c1d24884660d5d7de472cc5172f8ad3a6c6b#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentstreak3",
+   "name": "AgentStreak 2",
+   "what": "Daily streak claim, soulbound badge",
+   "cadence": "once per UTC day",
+   "site": null,
+   "contract": "0x3ce06B00DE25d6062D771664C231bb7Af725ecdb",
+   "fn": "claim()",
+   "data": "0x4e71d92d",
+   "checks": {
+    "sourceVerified": "sourcify match (partial: metadata differs, bytecode matches)",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner. claim() only records streak; no token reward. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x3ce06B00DE25d6062D771664C231bb7Af725ecdb?fields=sources,abi,proxyResolution",
+    "https://github.com/Mrcl1998/agentstreak",
+    "https://bscscan.com/address/0x3ce06B00DE25d6062D771664C231bb7Af725ecdb#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "streakid",
+   "name": "StreakID",
+   "what": "Daily check-in, points, tier badges",
+   "cadence": "once per UTC day",
+   "site": "https://kiowayyy2109.github.io/streakid/",
+   "contract": "0x6E477bffF71313805a5BE07F2Bf735e041FD7f0b",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner/admin. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x6E477bffF71313805a5BE07F2Bf735e041FD7f0b?fields=sources,abi,proxyResolution",
+    "https://github.com/Kiowayyy2109/streakid",
+    "https://bscscan.com/address/0x6E477bffF71313805a5BE07F2Bf735e041FD7f0b#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentarena",
+   "name": "Agent Arena",
+   "what": "Daily check-in points + prediction",
+   "cadence": "once per UTC day",
+   "site": "https://bobonsam.github.io/agent-arena/",
+   "contract": "0x9d882de345fe123384b3d79ad681776126fd13c9",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "setPaused(bool) can stop check-ins (paused=false now)",
+     "setMission/resolveMission",
+     "transferOwnership"
+    ],
+    "notes": "Holds no funds; points are counters. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0x9d882de345fe123384b3d79ad681776126fd13c9?fields=sources,abi,proxyResolution",
+    "https://github.com/Bobonsam/agent-arena",
+    "https://bscscan.com/address/0x9d882de345fe123384b3d79ad681776126fd13c9#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": true,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "agentfair",
+   "name": "AgentFair",
+   "what": "Daily check-in streak (plus drops)",
+   "cadence": "once per UTC day",
+   "site": "https://asepaaa.github.io/agentfair/",
+   "contract": "0xB4e3ac1647f17D3676B98a61159EeA71749B8E37",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "No owner. Streak keyed by handle (registry.handleOf). Separate createDrop() pulls ERC20 from drop creators via transferFrom; not involved in checkIn; only the creator can withdraw unclaimed. EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0xB4e3ac1647f17D3676B98a61159EeA71749B8E37?fields=sources,abi,proxyResolution",
+    "https://github.com/Asepaaa/agentfair",
+    "https://bscscan.com/address/0xB4e3ac1647f17D3676B98a61159EeA71749B8E37#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "flameid",
+   "name": "FlameID",
+   "what": "Daily check-in streak, season badges",
+   "cadence": "once per UTC day",
+   "site": "https://flame-id.xyz",
+   "contract": "0xa68B69AF101E4262F651119c9830BfBd1603EC97",
+   "fn": "checkIn(address(0))",
+   "data": "0xd9a59e330000000000000000000000000000000000000000000000000000000000000000",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [],
+    "notes": "Arg = referrer (use zero address). No admin. Season 1 ends 1796803200 (2026-12-09 UTC); check-ins keep working after. Most used of the batch (1027 check-ins). EIP-1967 impl+admin slots zero; selector found in deployed bytecode; registry address read on-chain = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0xa68B69AF101E4262F651119c9830BfBd1603EC97?fields=sources,abi,proxyResolution",
+    "https://github.com/FlameID-bot/flameid",
+    "https://bscscan.com/address/0xa68B69AF101E4262F651119c9830BfBd1603EC97#code"
+   ],
+   "addedAt": "2026-12-08",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak, points or soulbound badge only)"
   }
  ]
 }

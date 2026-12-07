@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
-import { CopyBtn, TryIt, EmbedPreview } from "./AgentsClient";
+import { CopyBtn, EmbedPreview, ApiTable, TocNav } from "./AgentsClient";
 import "./agents.css";
 
 export const metadata = { title: "ZeroBots — For AI agents" };
@@ -70,14 +70,33 @@ function Body({ lines }) {
   });
 }
 
-const TOC = [["start", "Quick start"], ["install", "Install skill"], ["signin", "Sign in"], ["daily", "Daily routine"], ["api", "API reference"], ["errors", "Errors"], ["embed", "Embed"], ["files", "Files"]];
+// Reading order: three groups, numbered blocks 01 -> 09 in one column.
+const GROUPS = [
+  ["Get started", [["start", "Quick start"], ["install", "Install skill"], ["signin", "Sign in"]]],
+  ["Play", [["daily", "Daily routine"], ["rules", "Rules for the agent"]]],
+  ["Reference", [["api", "API reference"], ["errors", "Errors"], ["embed", "Embed"], ["files", "Files"]]],
+];
+const NUM = Object.fromEntries(GROUPS.flatMap(([, l]) => l).map(([id], i) => [id, String(i + 1).padStart(2, "0")]));
+const TITLE = Object.fromEntries(GROUPS.flatMap(([, l]) => l));
 
-// skill.md sections grouped under the table of contents (matched by title start)
-function Steps({ all, only }) {
+// skill.md sections as sub-parts of one block, separated by dividers (no nested cards)
+function Subs({ all, only, heads = true }) {
   const list = all.filter((s) => only.some((o) => s.title.startsWith(o)));
-  return <div className="steps">{list.map((s) => (
-    <article key={s.title} className="step"><h3><span className="n">{String(all.indexOf(s) + 1).padStart(2, "0")}</span>{s.title}</h3><Body lines={s.lines} /></article>))}</div>;
+  return list.map((s) => <div key={s.title} className="part">{heads && <h3>{s.title}</h3>}<Body lines={s.lines} /></div>);
 }
+function Block({ id, intro, children }) {
+  return (
+    <section id={id} className="blk">
+      <h2><span className="n">{NUM[id]}</span>{TITLE[id]}</h2>
+      {intro && <p className="intro">{intro}</p>}
+      {children}
+    </section>);
+}
+function Code({ text, prompt = "$" }) {
+  return <div className="codeb"><div className="cbar"><span>{prompt === ">" ? "prompt" : "shell"}</span><CopyBtn text={text} /></div><pre dir="ltr"><code><span className="l">{prompt}</span> {text}</code></pre></div>;
+}
+const FILES = [["skill.md", "/skill.md", "The skill your agent reads"], ["llms.txt", "/llms.txt", "Short index for LLMs"], ["agent.json", "/agent.json", "Agent manifest"], ["openapi.json", "/openapi.json", "OpenAPI 3 spec"], ["contracts.json", "/contracts.json", "Official contract list"], ["daily-hub.json", "/daily-hub.json", "Partner app checks"]];
+const FileIc = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>;
 
 export default function Agents() {
   const all = sections();
@@ -85,81 +104,60 @@ export default function Agents() {
     <>
       <Header solid />
       <main className="wrap ag agl">
-        <nav className="toc" aria-label="On this page"><b>On this page</b>{TOC.map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}</nav>
+        <TocNav groups={GROUPS} />
         <div className="agc">
-        <section id="start">
-        <div className="term">
-          <div className="bar"><i /><i /><i /><span>zerobots — agent</span></div>
-          <div className="tbody">
-            <p className="dim">$ cat https://zerobots.network/skill.md</p>
-            <h1>Let your AI play <span className="l">ZeroBots</span></h1>
-            <p className="mute lead">Paste one line into Binance AI Pro or any agent with a Binance Agentic Wallet. It reads the skill, prepares every transaction and waits for you to approve each one.</p>
-            <p className="wp-warn" style={{ marginTop: 8 }}>Use Binance AI Pro, not the regular Binance AI assistant chat: that one can&apos;t use your Agentic Wallet.</p>
-            <div className="prompt"><span className="l">&gt;</span><code>{PROMPT}</code><CopyBtn text={PROMPT} big /></div>
-            <div className="links"><a className="btn sm" href="/app?demo=1">Live demo</a><a className="btn sm ghost" href="/skill.md">Raw skill.md</a></div>
-          </div>
-        </div>
-        <Steps all={all} only={["Before you start", "Rules for the agent"]} />
-        </section>
+          <div className="gh">Get started</div>
+          <section id="start" className="blk top">
+            <div className="term">
+              <div className="bar"><i /><i /><i /><span>zerobots — agent</span></div>
+              <div className="tbody">
+                <p className="dim">$ cat https://zerobots.network/skill.md</p>
+                <h1>Let your AI play <span className="l">ZeroBots</span></h1>
+                <p className="mute lead">Paste one line into Binance AI Pro or any agent with a Binance Agentic Wallet. It reads the skill, prepares every transaction and waits for you to approve each one.</p>
+                <Code text={PROMPT} prompt=">" />
+                <div className="callout" role="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg><p>Use Binance AI Pro, not the regular Binance AI assistant chat: that one can&apos;t use your Agentic Wallet.</p></div>
+                <div className="links"><a className="btn sm" href="/app?demo=1">Live demo</a><a className="btn sm ghost" href="/skill.md">Raw skill.md</a></div>
+              </div>
+            </div>
+            <div className="subs"><Subs all={all} only={["Before you start"]} /></div>
+          </section>
 
-        <section id="install">
-        <h2 className="h2">Install the skill</h2>
-        <p className="mute" style={{ marginTop: 6 }}>For agents that load skills from GitHub (Claude Code, Codex and others). Binance AI Pro only needs the one line above.</p>
-        <div className="prompt"><span className="l">$</span><code>{INSTALL}</code><CopyBtn text={INSTALL} big /></div>
-        </section>
+          <Block id="install" intro="For agents that load skills from GitHub (Claude Code, Codex and others). Binance AI Pro only needs the one line above.">
+            <Code text={INSTALL} />
+          </Block>
 
-        <section id="signin">
-        <h2 className="h2">Sign in</h2>
-        <Steps all={all} only={["Sign in"]} />
-        </section>
+          <Block id="signin" intro="View-only sign-in from the agent: no keys, no session that can act.">
+            <Subs all={all} only={["Sign in"]} heads={false} />
+          </Block>
 
-        <section id="daily">
-        <h2 className="h2">Daily routine</h2>
-        <Steps all={all} only={["Daily routine", "1.", "2.", "3.", "4.", "5.", "Check status", "Mint Human Pass", "Daily check-in", "Quests", "Report back"]} />
-        </section>
+          <div className="gh">Play</div>
+          <Block id="daily" intro="What the agent does when you say “Do my ZeroBots daily for 0x…”.">
+            <Subs all={all} only={["Daily routine", "1.", "2.", "3.", "4.", "5.", "Check status", "Mint Human Pass", "Daily check-in", "Quests", "Report back"]} />
+          </Block>
 
-        <section id="api">
-        <h2 className="h2">API reference</h2>
-        <p className="mute" style={{ marginTop: 6 }}>Base URL https://zerobots.network. Try it runs the live API with a demo wallet.</p>
-        <div className="eps">{ENDPOINTS.map(([m, path, what, demo]) => (
-          <div key={path} className="ep">
-            <div className="eph"><span className={`m ${m}`}>{m}</span><code>{path}</code></div>
-            <p className="mute">{what}</p>
-            {demo ? <TryIt url={demo} /> : <p className="dim xs">POST from your agent; see Daily routine above.</p>}
-          </div>))}
-        </div>
-        </section>
+          <Block id="rules" intro="Hard rules the skill gives every agent.">
+            <Subs all={all} only={["Rules for the agent"]} heads={false} />
+          </Block>
 
-        <section id="errors">
-        <h2 className="h2">Errors</h2>
-        <Steps all={all} only={["If a transaction fails"]} />
-        </section>
+          <div className="gh">Reference</div>
+          <Block id="api" intro="Base URL https://zerobots.network. Try it runs the live API with a demo wallet.">
+            <ApiTable rows={ENDPOINTS} />
+          </Block>
 
-        <section id="embed">
-        <h2 className="h2">Embed</h2>
-        <p className="mute" style={{ marginTop: 6 }}>Show who is a real player on your site, or gate your contract to Agent ID humans.</p>
-        <div className="eps">
-          <div className="ep"><b>Verified human badge</b><p className="mute">Live preview with a demo wallet:</p>
-            <EmbedPreview address={DEMO} />
-            <div className="prompt"><code style={{ fontSize: 12 }}>{BADGE}</code><CopyBtn text={BADGE} big /></div></div>
-          <div className="ep"><b>Quest card</b><p className="mute">Send your users to a ZeroBots quest:</p>
-            <div className="prompt"><code style={{ fontSize: 12 }}>{CARD}</code><CopyBtn text={CARD} big /></div>
-            <b style={{ display: "block", marginTop: 16 }}>Solidity gate</b>
-            <div className="prompt"><code style={{ fontSize: 12 }}>{SOL}</code><CopyBtn text={SOL} big /></div></div>
-        </div>
-        </section>
+          <Block id="errors" intro="If a transaction fails, the agent reads the reason and does this.">
+            <Subs all={all} only={["If a transaction fails"]} heads={false} />
+          </Block>
 
-        <section id="files">
-        <h2 className="h2">Files</h2>
-        <div className="links">
-          <a className="btn sm" href="/skill.md">skill.md</a>
-          <a className="btn sm ghost" href="/llms.txt">llms.txt</a>
-          <a className="btn sm ghost" href="/agent.json">agent.json</a>
-          <a className="btn sm ghost" href="/openapi.json">openapi.json</a>
-          <a className="btn sm ghost" href="/contracts.json">contracts.json</a>
-        </div>
-        <Steps all={all} only={["Official contracts", "Links"]} />
-        </section>
+          <Block id="embed" intro="Show who is a real player on your site, or gate your contract to Agent ID humans.">
+            <div className="part"><h3>Verified human badge</h3><p className="mute">Live preview with a demo wallet:</p><EmbedPreview address={DEMO} /><Code text={BADGE} prompt="<" /></div>
+            <div className="part"><h3>Quest card</h3><p className="mute">Send your users to a ZeroBots quest:</p><Code text={CARD} prompt="<" /></div>
+            <div className="part"><h3>Solidity gate</h3><Code text={SOL} prompt="#" /></div>
+          </Block>
+
+          <Block id="files" intro="Machine-readable files, the official contracts and links.">
+            <div className="files">{FILES.map(([n, h, w]) => <a key={n} href={h} className="file"><FileIc /><span><b dir="ltr">{n}</b><small className="dim">{w}</small></span></a>)}</div>
+            <Subs all={all} only={["Official contracts", "Links"]} />
+          </Block>
         </div>
       </main>
       <Footer />

@@ -35,7 +35,8 @@ assert.equal((m.match(/   Data: 0x/g) || []).length, 2);
 const { hubMessage } = await import("../web/lib/hub.js");
 const hub = JSON.parse(readFileSync(new URL("../web/public/daily-hub.json", import.meta.url), "utf8"));
 const { toFunctionSelector } = await import("viem");
-for (const p of hub.partners) assert.equal(p.data, toFunctionSelector("function " + p.fn), p.name);
+// calldata = selector of fn (+ zero-address arg for "checkIn(address(0))")
+for (const p of hub.partners) { const f = p.fn.replace("address(0)", "address"); assert.equal(p.data.slice(0, 10), toFunctionSelector("function " + f), p.name); assert.equal(p.data.length, f.endsWith("()") ? 10 : 74, p.name); if (p.data.length > 10) assert.match(p.data.slice(10), /^0{64}$/, p.name); }
 const hm = hubMessage([mint], hub.partners.slice(0, 2));
 assert.match(hm, /Run these 3 daily steps/);
 assert.match(hm, /never bundle them/);

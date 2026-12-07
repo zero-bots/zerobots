@@ -5,7 +5,7 @@ import { code } from "./contracts";
 
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
-export function hubMessage(zbSteps = [], partners = []) {
+export function hubMessage(zbSteps = [], partners = [], addr = "") {
   const steps = [
     ...zbSteps.map((s) => ({ line: s.line || s.summary, verified: s.verified || code(s.to), to: s.to, data: s.data })),
     ...partners.map((p) => ({ line: `${p.name} (another team's app, not ZeroBots) ${short(p.contract)} · ${p.fn} · ${p.what} · value 0, no token approval`, verified: code(p.contract), to: p.contract, data: p.data })),
@@ -13,8 +13,10 @@ export function hubMessage(zbSteps = [], partners = []) {
   if (!steps.length) return "";
   return [
     `Use my Binance Agentic Wallet on BNB Chain (chain 56). Run these ${steps.length} daily steps in this order, one at a time.`,
+    ...(addr ? [`These steps were prepared for wallet ${addr}. If my Agentic Wallet has a different address, STOP and tell me to sign in to ${SITE}/app with that wallet first.`] : []),
     `For each: baw contract-call preview, show me the summary, then go straight to the execution step so I confirm it on the Binance transaction card (if Secure Auto Sign is on, ask me first), then go to the next. One confirmation per step: never bundle them. Value is 0 BNB for every step and none needs a token approval.`,
     `If a preview fails (already done today, paused, or the app's pool is empty), skip that step and go on.`,
+    `If any step fails because my wallet does not have enough BNB for gas, STOP there: tell me how much BNB to add to my Agentic Wallet and do not simulate the remaining steps.`,
     `ZeroBots contracts: ${SITE}/contracts. Partner steps are other teams' apps with verified source on BscScan; what we checked for each: ${SITE}/daily-hub.json`,
     ``,
     ...steps.map((s, i) => `Step ${i + 1} — ${s.line}\n   Verified source: ${s.verified}\n   To: ${s.to}\n   Data: ${s.data}`),

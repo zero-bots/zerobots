@@ -117,6 +117,17 @@ export default async function Home() {
         </div>
       </div></section>
 
+      <section id="projects" style={{ paddingTop: 40 }}><div className="wrap">
+        <h2 className="sh sr" style={{ maxWidth: 760, marginInline: "auto" }}>Run a campaign for Agent ID holders</h2>
+        <p className="sub sr">One Agent ID, one player: your quest reaches real people, not bot farms.</p>
+        <ol className="hiw sr">
+          <li><i>1</i><b>Fill in your campaign</b><span className="mute">Send a request, or connect a creator wallet that is already approved.</span></li>
+          <li><i>2</i><b>The ZeroBots team reviews it</b><span className="mute">We check it and approve your wallet on-chain.</span></li>
+          <li><i>3</i><b>You publish</b><span className="mute">It shows up on ZeroBots by itself and players can start right away.</span></li>
+        </ol>
+        <div className="sr" style={{ display: "flex", justifyContent: "center", marginTop: 26 }}><a className="btn" href="/create">Create campaign</a></div>
+      </div></section>
+
       <div className="final"><div className="wrap" style={{ position: "relative" }}>
         <div className="sr" style={{ display: "flex", justifyContent: "center" }}><Robot size={90} /></div>
         <h2 className="sh sr" style={{ marginTop: 26 }}>Prove you&apos;re real.</h2>

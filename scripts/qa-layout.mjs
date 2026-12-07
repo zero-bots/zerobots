@@ -5,7 +5,7 @@
 // on a phone (✕, backdrop, Back button). Writes
 // docs/qa/round2/full-audit/report.md + screenshots. Exit code 1 when anything is found.
 import { mkdirSync, writeFileSync } from "node:fs";
-const { chromium } = await import(process.env.PW || "playwright-core");
+const { chromium, webkit } = await import(process.env.PW || "playwright-core");
 const BASE = process.argv[2] || "http://localhost:3311";
 const OUT = "docs/qa/round2/full-audit/";
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
@@ -24,6 +24,12 @@ const probe = () => {
     const leaf = wide.filter((e) => !wide.some((o) => o !== e && e.contains(o))).slice(0, 3);
     out.push(`sideways scroll ${document.documentElement.scrollWidth}>${iw}: ${leaf.map(sel).join(", ")}`);
   }
+  // Theme switches: knob vertically centred in the track and big enough to see
+  for (const t of document.querySelectorAll(".tgl")) {
+    if (!t.offsetParent) continue;
+    const r = t.getBoundingClientRect(), k = t.querySelector(".tgl-k")?.getBoundingClientRect();
+    if (!k || k.width < 14 || Math.abs(k.top + k.height / 2 - (r.top + r.height / 2)) > 1) out.push(`theme switch knob off: ${Math.round(r.width)}x${Math.round(r.height)} track, knob ${k ? Math.round(k.width) : 0}px`);
+  }
   for (const e of document.querySelectorAll("button, a.btn, .pill, h1, h2, h3, b, .btn")) {
     const s = getComputedStyle(e); if (s.display === "none" || s.visibility === "hidden" || !e.offsetParent) continue;
     if (e.scrollWidth > e.clientWidth + 2 && s.overflow !== "visible" && s.textOverflow !== "ellipsis") out.push(`cut text: ${sel(e)} "${e.textContent.trim().slice(0, 30)}"`);
@@ -35,9 +41,9 @@ const probe = () => {
 
 const b = await chromium.launch({ executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
 const found = [];
-async function run(path, w, theme, standalone = false, lang = "") {
-  const mobile = w < 768;
-  const ctx = await b.newContext({ viewport: { width: w, height: mobile ? 800 : 900 }, isMobile: mobile, hasTouch: mobile, colorScheme: theme, reducedMotion: "reduce" });
+async function run(path, w, theme, standalone = false, lang = "", br = b) {
+  const mobile = w < 768, wk = br !== b;
+  const ctx = await br.newContext({ viewport: { width: w, height: mobile ? 800 : 900 }, isMobile: mobile, hasTouch: mobile, colorScheme: theme, reducedMotion: "reduce" });
   const p = await ctx.newPage(), errs = [];
   p.on("console", (m) => m.type() === "error" && !/favicon|Failed to load resource/.test(m.text()) && errs.push("console: " + m.text().slice(0, 120)));
   p.on("pageerror", (e) => errs.push("page error: " + e.message.slice(0, 120)));
@@ -60,7 +66,7 @@ async function run(path, w, theme, standalone = false, lang = "") {
     for (const b of document.querySelectorAll(".zm .main .btn")) { if (!b.offsetParent) continue; b.scrollIntoView({ block: "end", behavior: "instant" }); await new Promise((r) => setTimeout(r, 250)); const r = b.getBoundingClientRect(); if (r.bottom > bar.getBoundingClientRect().top + 1) out.push(`button under the tab bar: "${b.textContent.trim().slice(0, 30)}"`); }
     window.scrollTo(0, 0); return out;
   }));
-  const tag = `${route0.replace(/[^a-z0-9]+/gi, "_")}${hash ? "_" + hash : ""}-${w}-${theme}${standalone ? "-pwa" : ""}${lang ? "-" + lang : ""}`;
+  const tag = `${route0.replace(/[^a-z0-9]+/gi, "_")}${hash ? "_" + hash : ""}-${w}-${theme}${standalone ? "-pwa" : ""}${lang ? "-" + lang : ""}${wk ? "-webkit" : ""}`;
   if (SHOT.has(w) || standalone || issues.length) await p.screenshot({ path: OUT + tag + ".png", fullPage: !standalone });
   if (issues.length) found.push({ tag, issues });
   await ctx.close();
@@ -70,6 +76,9 @@ if (ONLY !== "popups") {
   for (const path of ["/app?demo=1", "/app?demo=1#pass", "/app"]) for (const t of ["dark", "light"]) await run(path, 390, t, true);
   // Translated pages: Arabic (right-to-left) and Vietnamese (long words) must not overflow or break either.
   for (const lang of ["ar", "vi"]) for (const path of ROUTES.filter((r) => !r.includes("#") && r !== "/no-such-page")) for (const w of [320, 390, 768, 1280, 1440]) await run(path, w, "dark", false, lang);
+  // Safari engine (WebKit) at iPhone 15 width: catches iOS-only layout bugs Chrome hides. Needs `npx playwright install webkit`.
+  const wkb = await webkit.launch().catch((e) => { console.log("WebKit pass skipped: " + e.message.split(String.fromCharCode(10))[0]); return null; });
+  if (wkb) { for (const path of ROUTES) for (const t of ["dark", "light"]) await run(path, 393, t, false, "", wkb); await wkb.close(); }
 }
 // Every popup must close on a phone: visible ✕ inside the screen, then backdrop, then the Back button.
 async function popups() {
@@ -100,7 +109,7 @@ async function popups() {
 }
 await popups();
 await b.close();
-const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app + Arabic and Vietnamese at 5 widths`, "",
+const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app + Arabic and Vietnamese at 5 widths + WebKit (Safari engine) at 393`, "",
   found.length ? found.map((f) => `- **${f.tag}**\n${f.issues.map((i) => `  - ${i}`).join("\n")}`).join("\n") : "No issues found."].join("\n");
 writeFileSync(OUT + "report.md", md + "\n");
 console.log(md.split("\n").slice(0, 80).join("\n"));

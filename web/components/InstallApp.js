@@ -180,6 +180,7 @@ export function InstallGuide({ kind, onClose }) {
             <Step n="01" art={<ChromeBar />}>In Chrome, tap the <b>⋮ menu</b> at the top right</Step>
             <Step n="02" art={<ChromeMenu />}>Choose <b>Install app</b> or <b>Add to Home screen</b></Step>
           </>) : (<>
+            <p className="ia-note">Do it on this page (<b>zerobots.network/app</b>) so the icon opens straight into the app.</p>
             <Step n="01" art={<SafariBar />}>In your Safari browser menu, tap the <b>Share icon</b></Step>
             <Step n="02" art={<ShareSheet />}>Choose <b>Add to Home Screen</b> in the options</Step>
             <p className="ia-note">On iPhone the Home Screen app keeps its own storage, so it asks for your wallet address once more the first time. After that it remembers it.</p>

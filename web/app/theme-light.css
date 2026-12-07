@@ -156,6 +156,18 @@ html[data-theme=light] .dr {
 html[data-theme=light] .lp-l {
     box-shadow: 0 20px 50px #00000022
 }
+@media (max-width:900px) {
+    html[data-theme=light] .stage {
+        -webkit-mask-image: linear-gradient(180deg,#ffffff 0%,#ffffff 55%,rgba(0,0,0,.35) 78%,transparent 100%);
+        mask-image: linear-gradient(180deg,#ffffff 0%,#ffffff 55%,rgba(0,0,0,.35) 78%,transparent 100%)
+    }
+}
+@media (max-width:900px) {
+    html[data-theme=light] .stage::before {
+        -webkit-mask-image: radial-gradient(closest-side,#ffffff 55%,transparent);
+        mask-image: radial-gradient(closest-side,#ffffff 55%,transparent)
+    }
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;
@@ -469,6 +481,9 @@ html[data-theme=light] .zm .nt .nt-t {
 html[data-theme=light] .zm .nt .nt-v.ok {
     color: #6fa300
 }
+html[data-theme=light] .zm .hub .hub-rf:hover {
+    background: #0000000c
+}
 /* app/agents/agents.css */
 html[data-theme=light] .ag .term {
     border: 1px solid #e0e4ea;
@@ -551,6 +566,36 @@ html[data-theme=light] .ag .fn code {
 }
 html[data-theme=light] .ag .fn .sel {
     color: #474d57
+}
+html[data-theme=light] .ag .blk {
+    border: 1px solid #e7e9ef;
+    background: #f5f6f8
+}
+html[data-theme=light] .ag .blk.top {
+    background: #f8f9fa
+}
+html[data-theme=light] .ag .blk.top .subs {
+    border-top: 1px solid #e7e9ef
+}
+html[data-theme=light] .ag .blk .n {
+    background: #f3f5f0;
+    border: 1px solid #e6ece2
+}
+html[data-theme=light] .ag .part {
+    border-top: 1px solid #e7e9ef
+}
+html[data-theme=light] .ag .codeb {
+    background: #ffffff;
+    border: 1px solid #e0e4ea
+}
+html[data-theme=light] .ag .cbar {
+    border-bottom: 1px solid #e7e9ef
+}
+html[data-theme=light] .ag .codeb pre {
+    color: #0c0e12
+}
+html[data-theme=light] .ag .file {
+    border: 1px solid #e7e9ef
 }
 /* components/installApp.css */
 html[data-theme=light] .ia-bg {
