@@ -1,13 +1,10 @@
 // GET /api/card?address=0x..(&tx=0x..) -> 1200x675 PNG share card in the site fonts; every number is read from BNB Chain.
 import { ImageResponse } from "next/og";
 import { isAddress } from "viem";
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import { RobotSvg, GRID } from "../../../lib/og";
+import { RobotSvg, GRID, font } from "../../../lib/og";
 import { getProfile } from "../../../lib/profile";
 import { configured, json } from "../../../lib/chain";
 
-const font = (f) => readFile(fileURLToPath(new URL(`../../../lib/fonts/${f}`, import.meta.url)));
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export async function GET(req) {
