@@ -204,7 +204,7 @@ export default function AppClient({ stats }) {
     // signed in on this device (not a ?demo=1 / ?address= view) counts as own: the name is the player's own, read from the Agent ID contract
     // Agent ID names: the server gives one only to its proven holder (owner token); a connected wallet reads its own through the wallet.
     if (h && !h.agentName && a.toLowerCase() === (accountRef.current || "").toLowerCase()) { const eth = getProvider(); if (eth) h.agentName = await walletAgentName(eth, a); }
-    if (h && !h.agentName && a.toLowerCase() === DEMO.toLowerCase()) h.agentName = "ZeroBots";
+    if (h && !h.agentName && a.toLowerCase() === DEMO.toLowerCase() && new URLSearchParams(location.search).get("demo")) h.agentName = "ZeroBots"; // only ?demo views; its holder sees the real name or the short address
     setMe(h); setQuests(q.quests || []);
     try { localStorage.setItem(LAST + a.toLowerCase(), JSON.stringify({ h, q: q.quests || [] })); } catch {}
     return { h, q: q.quests || [] };

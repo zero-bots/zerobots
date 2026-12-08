@@ -115,5 +115,34 @@ for (const S of SURFACES) {
   }
   await b.close();
 }
+// Desktop greeting header: avatar, name block and help (?) centred on the sidebar ZEROBOTS wordmark row; cards start where the
+// Home nav item starts (gap = sidebar logo row -> Home); avatar left edge = HumanScore card left edge. All within 2px.
+{
+  console.log("\n== desktop header alignment ==");
+  const b = await chromium.launch({ executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+  for (const w of [1280, 1440, 1920, 2560]) for (const theme of ["dark", "light"]) {
+    const p = await b.newPage({ viewport: { width: w, height: 900 }, colorScheme: theme });
+    await p.addInitScript((t) => localStorage.setItem("zb.theme", t), theme);
+    await p.goto(BASE + "/app?demo=1", { waitUntil: "load", timeout: 60000 }).catch(() => {});
+    await p.waitForSelector(".scroll .scorecard", { timeout: 30000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const m = await p.evaluate(() => {
+      const R = (s) => document.querySelector(s)?.getBoundingClientRect();
+      const logo = R(".withnav .sidebrand > a"), av = R(".uhd .uav"), hiw = R(".uhd .hiw"), help = R(".uhd .helpb"), card = R(".scroll .scorecard"), tb = R(".withnav .tabs .tb"), row = R(".uhd");
+      if (!logo || !av || !hiw || !help || !card || !tb || !row) return null;
+      const c = (r) => r.y + r.height / 2, rowBottom = row.bottom - parseFloat(getComputedStyle(document.querySelector(".uhd")).paddingBottom);
+      return { avatar: c(av) - c(logo), name: c(hiw) - c(logo), help: c(help) - c(logo), left: av.x - card.x, gap: (card.y - rowBottom) - (tb.y - logo.bottom) };
+    });
+    const tag = `header ${w} ${theme}`;
+    if (!m) fail("desktop", `${tag}: header or sidebar not found`);
+    else {
+      const bad = Object.entries(m).filter(([, v]) => Math.abs(v) > 2);
+      if (bad.length) fail("desktop", `${tag}: off by ${bad.map(([k, v]) => `${k} ${v.toFixed(1)}px`).join(", ")}`);
+      else console.log(`  ✓ ${tag}: ${Object.entries(m).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(" · ")}`);
+    }
+    await p.close();
+  }
+  await b.close();
+}
 console.log(fails.length ? `\n${fails.length} problem(s)` : "\nall surfaces pass");
 process.exit(fails.length ? 1 : 0);

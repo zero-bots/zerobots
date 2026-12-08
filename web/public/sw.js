@@ -1,6 +1,6 @@
 // ZeroBots service worker: app shell offline, live data always from the network.
 // Navigations and /api/*: network first (fallback: cached page, then /offline.html). Hashed build files and fonts: cache first; images: stale-while-revalidate.
-const V = "zb-v3";
+const V = "zb-v4";
 const SHELL = ["/app", "/offline.html", "/logo.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
