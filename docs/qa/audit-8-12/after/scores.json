@@ -1,0 +1,68 @@
+{
+ "/": {
+  "desktop": 100,
+  "tablet": 88,
+  "phone": 0,
+  "app": 46
+ },
+ "/app?demo=1": {
+  "desktop": 100,
+  "tablet": 88,
+  "phone": 100,
+  "app": 100
+ },
+ "/create": {
+  "desktop": 100,
+  "tablet": 100,
+  "phone": 100,
+  "app": 100
+ },
+ "/c/0": {
+  "desktop": 94,
+  "tablet": 94,
+  "phone": 100,
+  "app": 100
+ },
+ "/u/0x7C31435E13391D793452a5F2ddeaFCf01aE885b6": {
+  "desktop": 94,
+  "tablet": 94,
+  "phone": 100,
+  "app": 100
+ },
+ "/agents": {
+  "desktop": 100,
+  "tablet": 100,
+  "phone": 100,
+  "app": 100
+ },
+ "/judges": {
+  "desktop": 100,
+  "tablet": 100,
+  "phone": 100,
+  "app": 100
+ },
+ "/contracts": {
+  "desktop": 100,
+  "tablet": 100,
+  "phone": 100,
+  "app": 100
+ },
+ "/from-galxe": {
+  "desktop": 94,
+  "tablet": 94,
+  "phone": 100,
+  "app": 100
+ },
+ "/demo": {
+  "desktop": 100,
+  "tablet": 100,
+  "phone": 100,
+  "app": 100
+ },
+ "/no-such-page": {
+  "desktop": 100,
+  "tablet": 100,
+  "phone": 94,
+  "app": 100
+ }
+}
