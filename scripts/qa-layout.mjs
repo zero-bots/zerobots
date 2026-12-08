@@ -124,6 +124,21 @@ await popups();
   } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
   await ctx.close();
 }
+// App lists on phones: every card in a list has the same width (cards never shrink to their text), on every tab.
+for (const w of [320, 390, 430]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  const fail = (m) => found.push({ tag: `app card widths at ${w}`, issues: [m] });
+  try {
+    await p.goto(BASE + "/app?demo=1", { waitUntil: "networkidle" }); await p.waitForTimeout(800);
+    for (let i = 0; i < 4; i++) {
+      await p.locator(".zm .tabs .tb").nth(i).click(); await p.waitForTimeout(700);
+      const bad = await p.evaluate(() => [...document.querySelectorAll(".zm .scroll, .zm .qgrid")].map((l) => [...l.children].filter((c) => /(^| )(card|qcard|pcard)( |$)/.test(c.className)).map((c) => Math.round(c.getBoundingClientRect().width))).filter((ws) => ws.length > 1 && Math.max(...ws) - Math.min(...ws) > 1).map((ws) => ws.join("/")));
+      if (bad.length) fail(`tab ${i + 1}: unequal card widths ${bad.join(" · ")}`);
+    }
+  } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
+  await ctx.close();
+}
 // Every route on a 390 phone: the Helper bubble never floats over content, and a Helper button is reachable (header ? / app top bar / Help link).
 for (const r of ROUTES) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });

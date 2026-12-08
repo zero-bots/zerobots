@@ -22,6 +22,15 @@ Screenshots: `docs/qa/round2/overnight/` ("after"). "Before" shots are older fil
 
 Also fixed: the owner's personal Agent ID name no longer shows to visitors of the demo wallet (it still shows to the owner after a verified sign-in); the "2" badge on the Daily Hub button now reads "2 ready"; the Helper robot is visible in light mode; the PR template names the right test commands.
 
+### Polish after review (00:15–00:30 UTC)
+
+| Fix | Before | After |
+|---|---|---|
+| On phones the floating Helper robot covered buttons on public pages (e.g. "Copy link" on a campaign page). Now on every page on phones the Helper opens from a **?** icon in the header (the app already had one), and the bubble only floats on desktop. The QA now checks this on all routes. | `overnight/campaign-page-390.png` | `overnight/campaign-page-390-v2.png` |
+| Campaign covers were an almost empty dark box. ZeroBots' own campaigns now have a designed cover with our 3D shield, robot and coin; other projects without a cover get a generated one (their colour, pixel grid, a large faint logo and the campaign name), always 3:1. | `overnight/campaign-page-1440.png` | `overnight/campaign-cover-0-1440.png`, `overnight/campaign-cover-0-390.png`, `overnight/campaign-cover-3-1440.png`, `overnight/campaign-cover-3-390-light.png` |
+| `/create`: the big gap above "Start from a template" is gone (about 50 px now), and all three template cards show two example tasks, so they are the same height. | `overnight/create-templates-1440.png` | `overnight/create-templates-1440-v2.png`, `overnight/create-templates-390-v2.png` |
+| "Checked in today ✓" was faint in light mode. It is now dark green on light green (contrast well above WCAG AA), still clearly done and not clickable. | `overnight/app-home-390-light.png` | `overnight/app-home-390-light-v2.png`, dark: `overnight/app-home-390-v3.png` |
+
 ## What did not ship, and why
 
 - **On-chain Daily Hub entries for campaigns**: the Daily Hub only lists daily functions that passed a safety review (verified source, value 0, no approvals), and the hub must not add on-chain tasks. Instead, `/create` has an opt-in box "ask to list our daily function in the Daily Hub", which goes into the request for the team to review.
@@ -34,7 +43,6 @@ Also fixed: the owner's personal Agent ID name no longer shows to visitors of th
 - Stats on `/c/[id]` come from contract state, not event history (free BNB nodes do not keep reliable logs). "Attempts blocked here" only counts blocked task attempts inside that campaign, which is 0 so far; the bot-blocking number that grows is the Human Pass one, shown under the stats.
 - The player list on `/c/[id]` checks every Human Pass holder (24 today). This is fine to a few thousand players; past that it needs an indexer.
 - Logo and cover links in a campaign must be https image links; we do not host uploads.
-- On public pages (not the app) the Helper robot floats at the bottom right and can sit over the last button on a phone for a moment while scrolling.
 
 - In the full QA run, 4 of the demo-app pages sometimes take over 45 s to load because the run opens hundreds of pages through a free BNB node. Opened alone, each loads in under 2 s.
 

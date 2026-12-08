@@ -14,7 +14,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: "ZeroBots", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0B0E11", viewportFit: "cover" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0B0E11", viewportFit: "cover" }; // the head theme script switches theme-color to #F6F7F9 for the light theme
 
 export default function RootLayout({ children }) {
   return (

@@ -71,10 +71,11 @@ const comboMessage = stepsMessage;
 
 function Tabs({ tab, go, addr, me, logout }) {
   return (
-    <nav className="tabs">
+    <nav className="tabs" style={{ "--i": Math.max(0, ["home", "quests", "explorer", "pass"].indexOf(tab)) }}>
+      <span className="tb-pill" aria-hidden="true" />
       <div className="sidebrand"><Brand /><Link href="/" className="homelink">← Home</Link></div>
       {["home", "quests", "explorer", "pass"].map((k) => (
-        <button key={k} className={`tb ${tab === k ? "on" : ""}`} onClick={() => go(k)}>
+        <button key={k} className={`tb ${tab === k ? "on" : ""}`} aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}>
           <TabIcon k={k} />
           {k[0].toUpperCase() + k.slice(1)}
         </button>
@@ -560,14 +561,14 @@ export default function AppClient({ stats }) {
         <button className="pill" onClick={() => openAction("task", { campaignId: c.id, taskId: t.id }, t.label)}>Get my points</button>}
       {found[`${c.id}-${t.id}`] && !t.done && <div className="found" style={{ width: "100%" }}>Found your {pt?.name || "partner"} transaction on BNB Chain ✓</div>}
       {pt && !t.done && !found[`${c.id}-${t.id}`] && (
-        <div style={{ width: "100%", display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="tacts">
           <a className="pill" href={pt.url} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Open {pt.name} ↗</a>
           {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for Binance AI Pro</button>}
         </div>)}
       {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
-        <div style={{ width: "100%", display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <PasteField wrapStyle={{ flex: "1 1 210px", minWidth: 0, marginTop: 4 }} style={{ height: 42, fontSize: 12 }} placeholder="Tx hash 0x…" aria-label="Transaction hash" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(v) => setProofTx((p) => ({ ...p, [`${c.id}-${t.id}`]: v }))} pick={pickTx} onValid={(v) => verifyProof(c, t, v)} />
-          <button className="pill" style={{ marginTop: 4 }} disabled={busy} onClick={() => verifyProof(c, t)}>Check my transaction</button>
+        <div className="tproof">
+          <PasteField wrapStyle={{ minWidth: 0 }} style={{ height: 42, fontSize: 12 }} placeholder="Tx hash 0x…" aria-label="Transaction hash" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(v) => setProofTx((p) => ({ ...p, [`${c.id}-${t.id}`]: v }))} pick={pickTx} onValid={(v) => verifyProof(c, t, v)} />
+          <button className="pill" disabled={busy} onClick={() => verifyProof(c, t)}>Check my transaction</button>
         </div>)}
     </div>
   ); };

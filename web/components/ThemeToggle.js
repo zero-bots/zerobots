@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 // iPhone-style switch: moon = dark (default look), sun = light. First visit follows the device setting; a tap is remembered (zb.theme).
 // The <head> script in app/layout.js sets data-theme before paint, so there is no flash.
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("zb.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("pwa")}catch(e){}`; // .pwa: opened from the Home Screen (iOS has navigator.standalone)
+export const THEME_SCRIPT = `try{var t=localStorage.getItem("zb.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;var c=t==="light"?"#F6F7F9":"#0B0E11",f=function(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c);var b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.setAttribute("content",t==="light"?"default":"black-translucent")};f();document.addEventListener("DOMContentLoaded",f);if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("pwa")}catch(e){}`; // .pwa: opened from the Home Screen (iOS has navigator.standalone)
 
 export default function ThemeToggle({ className = "", icon = false }) {
   const [t, setT] = useState(null);
@@ -12,7 +12,7 @@ export default function ThemeToggle({ className = "", icon = false }) {
     const n = t === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = n;
     try { localStorage.setItem("zb.theme", n); } catch {}
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", n === "light" ? "#F6F7F9" : "#0B0E11");
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", n === "light" ? "#F6F7F9" : "#0B0E11")); // Safari top bar / status bar follow the page theme
     setT(n);
   };
   const light = t === "light";
