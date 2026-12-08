@@ -14,6 +14,9 @@ export const metadata = {
   description: "On-chain quests on BNB Chain where only Binance Agent ID holders count. One Agent ID, one player.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://zerobots.network"),
   applicationName: "ZeroBots",
+  // og-home-v2: new file name so X fetches the new card (owner 2026-12-09); pages with their own image override it.
+  openGraph: { images: [{ url: "https://zerobots.network/og-home-v2.png", width: 1200, height: 630, alt: "ZeroBots — Zero bots. Real players." }] },
+  twitter: { card: "summary_large_image", images: ["https://zerobots.network/og-home-v2.png"] },
   appleWebApp: { capable: true, title: "ZeroBots", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };

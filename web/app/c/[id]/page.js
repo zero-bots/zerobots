@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
   if (!c) return { title: "Campaign · ZeroBots", description: "A ZeroBots campaign: quests only real Binance Agent ID holders can finish, verified on BNB Chain." };
   const title = `${c.name} · ZeroBots campaign`;
   const description = `${c.proof.players} real Agent ID players so far. Only Binance Agent ID holders can complete these tasks on BNB Chain.`;
-  return { title, description, alternates: { canonical: `${SITE}/c/${c.id}` }, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
+  return { title, description, alternates: { canonical: `${SITE}/c/${c.id}` }, openGraph: { title, description, images: [{ url: "https://zerobots.network/og-home-v2.png", width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: ["https://zerobots.network/og-home-v2.png"] } };
 }
 
 function Logo({ b, size = 72 }) {

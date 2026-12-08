@@ -21,7 +21,7 @@ import { join } from "node:path";
 export const font = (f) => readFile(join(process.cwd(), "lib/fonts", f)); // cwd = web/ at build and on Vercel (fonts traced in next.config)
 export const OG_SIZE = { width: 1200, height: 630 };
 
-export async function ogCard({ lines, lime, sub, tag }, size = OG_SIZE) {
+export async function ogCard({ lines, lime, sub, strong, tag, robot }, size = OG_SIZE) { // strong: white bold start of `sub`; robot: big robot mark on the right
   const [sg, inter, silk] = await Promise.all([font("SpaceGrotesk-Bold.ttf"), font("Inter-Medium.ttf"), font("Silkscreen-Bold.ttf")]);
   const k = size.width / 1200;
   return new ImageResponse(
@@ -31,11 +31,14 @@ export async function ogCard({ lines, lime, sub, tag }, size = OG_SIZE) {
         <OgLogo size={60 * k} />
         {tag && <div style={{ marginLeft: "auto", fontSize: 22 * k, color: "#C6FF3D", border: "1px solid #3a4a1c", borderRadius: 99, padding: `${8 * k}px ${20 * k}px`, background: "#141c0d" }}>{tag}</div>}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", fontFamily: "Space Grotesk", fontSize: 92 * k, lineHeight: 1.02, letterSpacing: -2.5 * k }}>
-        {lines.map((l) => <div key={l}>{l}</div>)}
-        {lime && <div style={{ color: "#C6FF3D" }}>{lime}</div>}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Space Grotesk", fontSize: (robot ? 104 : 92) * k, lineHeight: 1.02, letterSpacing: -2.5 * k }}>
+          {lines.map((l) => <div key={l}>{l}</div>)}
+          {lime && <div style={{ color: "#C6FF3D" }}>{lime}</div>}
+        </div>
+        {robot && <div style={{ display: "flex", padding: 30 * k, borderRadius: 999, background: "radial-gradient(circle, #c6ff3d40, transparent 68%)" }}><RobotSvg height={230 * k} /></div>}
       </div>
-      <div style={{ display: "flex", fontSize: 28 * k, color: "#9AA3B0" }}>{sub}</div>
+      <div style={{ display: "flex", fontSize: 28 * k, color: "#9AA3B0" }}>{strong && <span style={{ color: "#F2F4F7", fontWeight: 700, fontFamily: "Space Grotesk", marginRight: 8 * k }}>{strong}</span>}{sub}</div>
     </div>,
     { ...size, fonts: [{ name: "Space Grotesk", data: sg, weight: 700 }, { name: "Inter", data: inter, weight: 500 }, { name: "Silkscreen", data: silk, weight: 700 }] },
   );
