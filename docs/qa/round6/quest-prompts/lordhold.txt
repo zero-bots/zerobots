@@ -1,0 +1,15 @@
+Use my Binance Agentic Wallet on BNB Chain (chain 56). One partner quest step for ZeroBots: LordholdNFT is another team's app, not ZeroBots (https://lordhold.pages.dev).
+Prepared for wallet 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6. If my Agentic Wallet has a different address, STOP and tell me.
+First run baw wallet settings --json (Developer Mode must be on) and baw wallet tx-lock --binanceChainId 56 --json (must be UNLOCKED). If either is not, tell me what to do in the Binance App and stop.
+The contract address is given in full below: use exactly this "To" address. I confirm it by sending this message. ZeroBots lists it with what we checked: https://zerobots.network/contracts.json (partners).
+Run the Preview command exactly as written, then show me one short line: app and action, parsedTx, value, risks, authorityChanges. If the preview fails, tell me why and stop.
+Confirmation: if this chat shows a confirmation card, that card is my confirmation; otherwise ask only "Execute: LordholdNFT mint (value 0.0002 BNB, my own BNB to the partner app, no approval)? yes/no". Then run baw contract-call execute --requestId <requestId from that preview> --json.
+Stop and tell me if the preview shows a value other than 0.0002 BNB, a token approval or any authorityChanges.
+
+Step — LordholdNFT · mint(qty=1)
+   To: 0xF0681D5d5856981b6416aE3b059fD887f8EFC967
+   Data: 0xa0712d680000000000000000000000000000000000000000000000000000000000000001
+   Value: 200000000000000 wei (0.0002 BNB)
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0xF0681D5d5856981b6416aE3b059fD887f8EFC967 --value 200000000000000 --inputData 0xa0712d680000000000000000000000000000000000000000000000000000000000000001 --json
+
+When done, reply with the transaction hash. ZeroBots finds it on BNB Chain by itself.

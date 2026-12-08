@@ -1,0 +1,15 @@
+Use my Binance Agentic Wallet on BNB Chain (chain 56). One partner quest step for ZeroBots: PancakeSwap Router v2 is another team's app, not ZeroBots (https://pancakeswap.finance).
+Prepared for wallet 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6. If my Agentic Wallet has a different address, STOP and tell me.
+First run baw wallet settings --json (Developer Mode must be on) and baw wallet tx-lock --binanceChainId 56 --json (must be UNLOCKED). If either is not, tell me what to do in the Binance App and stop.
+The contract address is given in full below: use exactly this "To" address. I confirm it by sending this message. ZeroBots lists it with what we checked: https://zerobots.network/contracts.json (partners).
+Run the Preview command exactly as written, then show me one short line: app and action, parsedTx, value, risks, authorityChanges. If the preview fails, tell me why and stop.
+Confirmation: if this chat shows a confirmation card, that card is my confirmation; otherwise ask only "Execute: PancakeSwap Router v2 swapExactETHForTokens (value 0.0005 BNB, my own BNB to the partner app, no approval)? yes/no". Then run baw contract-call execute --requestId <requestId from that preview> --json.
+Stop and tell me if the preview shows a value other than 0.0005 BNB, a token approval or any authorityChanges.
+
+Step — PancakeSwap Router v2 · swapExactETHForTokens(amountOutMin=218502726755190931 (USDT wei, 2% slippage), path=[WBNB 0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c, USDT 0x55d398326f99059fF775485246999027B3197955], to=0x7C31435E13391D793452a5F2ddeaFCf01aE885b6, deadline=1796767038) · the quote is valid for 20 minutes: copy again if it expires
+   To: 0x10ED43C718714eb63d5aA57B78B54704E256024E
+   Data: 0x7ff36ab50000000000000000000000000000000000000000000000000308471282b2889300000000000000000000000000000000000000000000000000000000000000800000000000000000000000007c31435e13391d793452a5f2ddeafcf01ae885b6000000000000000000000000000000000000000000000000000000006b187d3e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000bb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c00000000000000000000000055d398326f99059ff775485246999027b3197955
+   Value: 500000000000000 wei (0.0005 BNB)
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x10ED43C718714eb63d5aA57B78B54704E256024E --value 500000000000000 --inputData 0x7ff36ab50000000000000000000000000000000000000000000000000308471282b2889300000000000000000000000000000000000000000000000000000000000000800000000000000000000000007c31435e13391d793452a5f2ddeafcf01ae885b6000000000000000000000000000000000000000000000000000000006b187d3e0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000bb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c00000000000000000000000055d398326f99059ff775485246999027b3197955 --json
+
+When done, reply with the transaction hash. ZeroBots finds it on BNB Chain by itself.

@@ -1,6 +1,7 @@
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { ADDR } from "../../lib/chain";
+import { VERIFIED } from "../../lib/partnerSteps";
 import { OFFICIAL, FN, GH, code } from "../../lib/contracts";
 import { CopyBtn } from "../agents/AgentsClient";
 import "../agents/agents.css";
@@ -37,6 +38,15 @@ export default function Contracts() {
           <div className="ca"><code>{ADDR.agentId}</code><CopyBtn text={ADDR.agentId} /></div>
           <p className="xs" style={{ marginTop: 8 }}><a className="l" href={`https://bscscan.com/address/${ADDR.agentId}`} target="_blank" rel="noreferrer">BscScan ↗</a></p>
         </div>
+
+        <h2 className="h2">Partner quest contracts (other teams)</h2>
+        <p className="mute">Not ZeroBots contracts: other teams&apos; apps used by partner quests. We checked each one&apos;s verified source. ZeroBots only reads them and never holds your funds there. Also in <a className="l" href="/contracts.json">/contracts.json</a> under <code>partners</code>.</p>
+        {Object.values(VERIFIED).map((v) => (
+          <div key={v.address} className="card" style={{ marginTop: 12 }}>
+            <b>{v.name}</b> <a className="l xs" href={v.site} target="_blank" rel="noreferrer">{v.site.replace(/^https:\/\//, "")} ↗</a>
+            <div className="ca"><code>{v.address}</code><CopyBtn text={v.address} /></div>
+            <p className="xs mute" style={{ marginTop: 6 }}>{v.fns.join(" · ")}</p>
+          </div>))}
 
         <h2 className="h2">How to check a request</h2>
         <ol className="mute chk">

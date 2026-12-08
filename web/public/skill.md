@@ -17,7 +17,7 @@ Base URL: https://zerobots.network
 - Use **Binance AI Pro** with the Agentic Wallet signed in. The regular Binance AI assistant chat cannot use the Agentic Wallet: if it answers "I can't access your Agentic Wallet", the user is in the wrong chat and should open Binance AI Pro instead.
 
 ## Official contracts (check before you sign)
-Only send ZeroBots transactions to these addresses on BNB Chain mainnet (chain 56). Verify them against https://zerobots.network/contracts.json and the verified source on BscScan (https://bscscan.com/address/ADDRESS#code). Human-readable list: https://zerobots.network/contracts.
+Only send ZeroBots transactions to these addresses on BNB Chain mainnet (chain 56). Verify them against https://zerobots.network/contracts.json and the verified source on BscScan (https://bscscan.com/address/ADDRESS#code). Human-readable list: https://zerobots.network/contracts. Partner quests call other teams' contracts: the ones ZeroBots checked are in contracts.json under `partners` (address, functions, site). The app's "Copy for my AI" message for a partner quest gives the exact call (full address, calldata, value) read fresh from BNB Chain.
 
 | Contract | Address | Functions a player calls |
 |---|---|---|

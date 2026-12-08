@@ -31,7 +31,7 @@ import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 // Required notes as a one-line toggle, full text inside (owner 2026-12-09: the 7-line disclaimer dominated the cards).
 const Notes = ({ text = ALL, className = "" }) => <details className={`znotes ${className}`}><summary>Notes &amp; risks</summary><p>{text}</p></details>;
 import Tile from "../../components/Tile";
-import { partnerByTarget } from "../../lib/partners";
+import { partnerByTarget, STEP_SLUGS } from "../../lib/partners";
 import { connect, sendTx, aiPrompt, short, getProvider, walletList, chosenWallet } from "../../lib/wallet";
 import "./mobile.css";
 
@@ -394,6 +394,16 @@ export default function AppClient({ stats }) {
     } catch (e) { say(e.message, true); } finally { setBusy(false); }
   }
 
+  // Partner quest message with the exact call, read fresh on the server. ClipboardItem takes the fetch as a promise, so iOS keeps
+  // the tap gesture; browsers without it fetch first, then copy.
+  async function copyPartner(pt) {
+    const get = () => fetch(`/api/partner-step?slug=${pt.slug}&from=${addr}`, { cache: "no-store" }).then((r) => r.json()).then((j) => { if (!j.message) throw new Error(j.error || "Try again"); return j.message; });
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      try { const p = get(); await navigator.clipboard.write([new ClipboardItem({ "text/plain": p.then((t) => new Blob([t], { type: "text/plain" })) })]); await p; return say("Copied ✓ Paste it in Binance AI Pro"); }
+      catch (e) { if (e?.message && !/Document|NotAllowed|clipboard/i.test(e.name + e.message)) return say(e.message, true); }
+    }
+    try { await copyText(await get()); } catch (e) { say(e.message, true); }
+  }
   async function copyText(t) {
     if (await copy(t)) say("Copied ✓ Paste it in Binance AI Pro, then paste the tx hash here.");
     else say("Copy blocked by this browser. Long-press the text to copy it.", true);
@@ -665,7 +675,7 @@ export default function AppClient({ stats }) {
       {pt && !t.done && !found[`${c.id}-${t.id}`] && (
         <div className="tacts">
           <a className="pill" href={pt.url} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Open {pt.name} ↗</a>
-          {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for my AI</button>}
+          {STEP_SLUGS.includes(pt.slug) ? <button className="pill" onClick={() => copyPartner(pt)}>Copy for my AI</button> : pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for my AI</button>}
         </div>)}
       {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
         // We look for the tx in the wallet's history first (found[] above); pasting is the fallback, checked as soon as it is valid.

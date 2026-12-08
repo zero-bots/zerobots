@@ -31,4 +31,7 @@ export const PARTNERS = [
   { slug: "agentrank", name: "AgentRank", what: "Agent ranking", color: "#C6FF3D", logo: null, mono: "AR", url: "https://x.com/search?q=AgentRank%20%22Agent%20ID%22", quest: null },
 ];
 
+// Partners whose quest message is built on the server with the exact call (lib/partnerSteps.js VERIFIED, /api/partner-step).
+export const STEP_SLUGS = ["lordhold", "showofhands", "yellowslot", "pancakeswap", "venus", "wicket"];
+
 export const partnerByTarget = (a) => PARTNERS.find((p) => p.target && a && p.target.toLowerCase() === a.toLowerCase());
