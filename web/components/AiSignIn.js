@@ -23,13 +23,22 @@ export function ownTok(address) {
   try { const j = JSON.parse(localStorage.getItem("zb.own") || "null"); return j && address && j.a === address.toLowerCase() ? j.t : ""; } catch { return ""; }
 }
 // Connected wallet: read its own Agent ID name through the wallet itself (selector 0xc50a1514(address) -> string), no server involved.
+// The wallet answers for the chain it is on: on another chain (Ethereum, opBNB…) its eth_call comes back empty, so BNB Chain's
+// public RPC is asked too (owner 2026-12-08: "gm, 0x7C31…" instead of "khanhuet" with the wallet on another network).
 export async function walletAgentName(eth, address) {
-  try {
-    const hex = await eth.request({ method: "eth_call", params: [{ to: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F", data: "0xc50a1514" + address.slice(2).toLowerCase().padStart(64, "0") }, "latest"] });
-    const d = String(hex).slice(2), len = parseInt(d.slice(64, 128), 16);
+  const call = { to: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F", data: "0xc50a1514" + address.slice(2).toLowerCase().padStart(64, "0") };
+  const decode = (hex) => {
+    const d = String(hex || "").slice(2), len = parseInt(d.slice(64, 128), 16);
     if (!len) return "";
     const bytes = d.slice(128, 128 + len * 2).match(/../g).map((x) => parseInt(x, 16));
     return new TextDecoder().decode(new Uint8Array(bytes)).slice(0, 40);
+  };
+  try {
+    if (eth && (await eth.request({ method: "eth_chainId" })) === "0x38") { const n = decode(await eth.request({ method: "eth_call", params: [call, "latest"] })); if (n) return n; }
+  } catch {}
+  try {
+    const r = await fetch("https://bsc-dataseed.bnbchain.org", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [call, "latest"] }) });
+    return decode((await r.json()).result);
   } catch { return ""; }
 }
 

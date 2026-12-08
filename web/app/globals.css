@@ -100,12 +100,12 @@ header nav a:hover{color:#fff}
 .plogo{width:64%;height:64%;border-radius:26%;background:#0A0C0F;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 8px #0006}
 .plogo img{width:82%;height:82%;object-fit:contain;border-radius:18%}
 .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:44px}
-.pcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 12px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
-.pcard:hover{transform:translateY(-5px);border-color:#2E3A1F;box-shadow:0 20px 40px -20px #c6ff3d40}
-.pcard .pn2{font:600 16px 'Space Grotesk',sans-serif;margin-top:10px;color:var(--ink);text-decoration:none}
-.pcard .pw{font-size:13px;color:var(--mute)}
-.pcard .pq{margin-top:8px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:#1E2A14;color:var(--lime);text-decoration:none}
-.pcard .pq.off{background:#1B2029;color:var(--dim)}
+.xcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 12px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
+.xcard:hover{transform:translateY(-5px);border-color:#2E3A1F;box-shadow:0 20px 40px -20px #c6ff3d40}
+.xcard .pn2{font:600 16px 'Space Grotesk',sans-serif;margin-top:10px;color:var(--ink);text-decoration:none}
+.xcard .pw{font-size:13px;color:var(--mute)}
+.xcard .pq{margin-top:8px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:#1E2A14;color:var(--lime);text-decoration:none}
+.xcard .pq.off{background:#1B2029;color:var(--dim)}
 @media(max-width:900px){.pgrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.pgrid{grid-template-columns:repeat(2,1fr);gap:14px}}
 
@@ -124,7 +124,7 @@ header nav a:hover{color:#fff}
 html,body{overflow-x:clip}
 @media(max-width:900px){.stage{overflow:clip}.float.glow-robot{left:auto!important;right:0}}
 header nav a{padding:12px 2px;white-space:nowrap}
-.pcard .pq{display:inline-flex;align-items:center;min-height:40px;padding:0 16px}
+.xcard .pq{display:inline-flex;align-items:center;min-height:40px;padding:0 16px}
 a.tx{display:inline-block;padding:10px 0}
 /* hero: glossy tilted phone + original 3D objects */
 .stage{perspective:1400px;--mx:0;--my:0}
@@ -521,7 +521,7 @@ header#hd .wrap>a.row{min-height:44px}
 @media (hover:none),(max-width:1024px){
   html .btn.sm{height:40px}html .lp-b,html .thb{height:40px;min-width:40px}html .social a{width:40px;height:40px}
   html .ag .cp{min-height:40px}html .fold>summary,html footer summary{min-height:40px;display:flex;align-items:center}
-  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:44px;min-width:44px;flex:none}html .zm .btn.sm{height:40px}html .bento .btn.sm{height:42px}html .pcard .pq{min-height:42px;display:inline-flex;align-items:center}html .toc a{min-height:40px;display:flex;align-items:center}
+  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:44px;min-width:44px;flex:none}html .zm .btn.sm{height:40px}html .bento .btn.sm{height:42px}html .xcard .pq{min-height:42px;display:inline-flex;align-items:center}html .toc a{min-height:40px;display:flex;align-items:center}
 }
 /* audit 8 Dec: one visible keyboard focus ring for every control; cover kicker readable on the light theme */
 :where(a,button,summary,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2px solid var(--lime);outline-offset:2px}
@@ -533,6 +533,7 @@ html[data-theme=light] .cv-txt small{color:color-mix(in srgb,var(--c) 55%,#000)}
 .dr-top .msu-copy{background:none;border:0;padding:6px 8px 6px 0;margin:0;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:14px;min-height:44px}.dr-top .msu-copy:active{opacity:.7}.dr-top .msu-t{display:flex;flex-direction:column;min-width:0}.dr-top .msu-t .mono{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.dr-top .msu-t svg{opacity:.75;flex:none}
 @media(max-width:900px){html .hero{padding-top:calc(var(--hero-top,110px) + env(safe-area-inset-top))}} /* Home Screen app on iPhone: the header grows by the status bar, so the hero starts below it */
 .hinst:empty{display:none}.hinst{margin-top:14px}
+@media(min-width:901px){.hinst{display:none}} /* owner 2026-12-08: no install button in the desktop hero; phones keep it (the home page has no install banner) */
 .qrow{flex-wrap:wrap}.qrow>.qt{flex:1 1 160px;min-width:0}@media(max-width:420px){.qrow>.btn{flex:1 1 100%;justify-content:center}}
 /* /c/[id] v2 (owner spec 8 Dec): hero with the title once, tabs, the player's task states, badge card, sticky next-task button */
 .cp2 .cp-head{align-items:flex-end}
@@ -640,3 +641,10 @@ html[data-theme=light] .more-t{color:#4A7A00}
 /* very narrow phones or big text (360px at 130% = 277px): task title above its points; header fits help + menu */
 @media(max-width:360px){.ct-h{flex-direction:column;align-items:flex-start;gap:2px}}
 @media(max-width:320px){#hd .zlogo{height:14px!important;width:auto}#hd .cta{padding:0 10px}#hd .wrap{gap:4px;width:calc(100% - 24px)}}
+/* Explorer cards (home): "xcard", not "pcard" (that name belongs to the profile card and its CSS restyled these after visiting /app).
+   Fixed layout: logo, name on one line, category on its own line, button pinned to the bottom; cards in a row share one height. */
+.xcard{min-width:0}
+.xcard .pn2,.xcard .pw{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xcard .pn2{margin-top:10px}
+.xcard .pq{margin-top:auto!important}
+.xcard .pw{margin-bottom:12px}

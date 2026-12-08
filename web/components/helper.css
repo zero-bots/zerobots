@@ -45,3 +45,8 @@ html[data-theme=light] .hl-chip{border-color:#DDE2E8}
 html[data-theme=light] .hl-chip.hit{background:#F3FBE3;border-color:#3F7A00}
 html[data-theme=light] .hl-x,html[data-theme=light] .hl-up{background:#0000000a}
 @media(prefers-reduced-motion:reduce){.hl-panel{animation:none}.hl-fab{transition:none}}
+/* owner 2026-12-08: a soft lime ring that breathes around the Helper button (2.5 s), still when the visitor asks for less motion */
+.hl-fab::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:2px solid #C6FF3D;opacity:.18;pointer-events:none;animation:hlRing 2.5s ease-in-out infinite}
+@keyframes hlRing{0%,100%{opacity:.12;transform:scale(1);box-shadow:0 0 0 0 #C6FF3D00}50%{opacity:.4;transform:scale(1.08);box-shadow:0 0 18px 2px #C6FF3D55}}
+.hl-fab.on::after{animation:none;opacity:0}
+@media(prefers-reduced-motion:reduce){.hl-fab::after{animation:none;opacity:.25}}

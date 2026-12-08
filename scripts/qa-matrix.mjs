@@ -5,7 +5,7 @@
 //   installed  : same phone with the Home Screen app emulated (display-mode: standalone, navigator.standalone)
 // For each surface and key route: a screenshot, no sideways scroll, tap targets >= 24px (WCAG 2.5.8; buttons >= 32px on
 // phones), and on phones: no word or arrow alone on a button's last line, no "…" cut or
-// clamped text without More, no tab row cut off without a fade, no main button twice on screen, nothing tappable under a sticky bar at
+// clamped text without More, no tab row cut off without a fade, Explorer card buttons in one line, no main button twice on screen, nothing tappable under a sticky bar at
 // the bottom of the page. On "installed" every in-app control keeps you in /app or the in-app shell (no website header).
 // Exit code 1 when any check fails: scripts/release.sh deploys only after this passes. See docs/QA_MATRIX.md.
 import { mkdirSync } from "node:fs";
@@ -44,6 +44,9 @@ const probe = (phone) => {
     const min = phone && e.tagName === "BUTTON" ? 32 : 24;
     if (Math.min(r.width, r.height) < min - 0.5) out.push(`small tap target ${Math.round(r.width)}x${Math.round(r.height)} "${name(e)}"`);
   }
+  // Explorer cards (home): every button sits the same distance from its card's bottom, so the row of buttons lines up
+  const xo = [...document.querySelectorAll(".xcard")].map((c) => { const q = c.querySelector(".pq"); return q ? Math.round(c.getBoundingClientRect().bottom - q.getBoundingClientRect().bottom) : null; }).filter((v) => v != null);
+  if (xo.length && Math.max(...xo) - Math.min(...xo) > 1) out.push(`Explorer card buttons not aligned (bottom offsets ${[...new Set(xo)].join(", ")}px)`);
   if (phone) {
     const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width && r.height && cs.visibility !== "hidden" && r.bottom > 0 && r.top < innerHeight && !e.closest("[aria-hidden=true],[hidden]") ? r : null; };
     // 1) a word or arrow alone on the last line of a button or link

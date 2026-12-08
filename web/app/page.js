@@ -106,7 +106,7 @@ export default async function Home() {
         <h2 className="sh sr">Explore the<br />Agent ID ecosystem</h2>
         <p className="sub sr">Quests point you to real apps on BNB Chain mainnet. Only a real transaction from your wallet counts.</p>
         <div className="pgrid">{PARTNERS.map((p) => (
-          <div key={p.slug} className="pcard sr">
+          <div key={p.slug} className="xcard sr">
             <a href={p.url} target="_blank" rel="noreferrer" style={{ display: "contents" }}><Tile p={p} /><span className="pn2">{p.name}</span></a>
             <span className="pw">{p.what}</span>
             {p.quest != null ? <Link href={`/app?quest=${p.quest}`} className="pq">Quest →</Link> : <span className="pq off">No quest yet</span>}

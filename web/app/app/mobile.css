@@ -592,3 +592,9 @@ html[data-theme=light] .zm .uhd .idpill{background:#EEF8D9;color:#3F6B00}
 @media(min-width:900px){.zm .col.withnav .uhd{box-sizing:content-box;height:44px;padding-top:23px;padding-bottom:0;margin-bottom:16px}}
 /* iPhone SE (375): fit "ZeroBots ✓" and the short address on one line */
 @media(max-width:400px){.zm .uhd .hsub{gap:4px}.zm .uhd .idpill{padding:1px 6px}.zm .uhd .hcopy{font-size:12px;padding:0}}
+/* owner 2026-12-08: bigger robot (about 70% of the tile; robot.webp has ~17% clear margin, so the image is wider than the tile)
+   on a lime gradient with a soft inner glow; the dark robot on lime stays far above 3:1 in light and dark */
+.zm .uhd .uav.ubot,.zm .sacct .uav.ubot{background:radial-gradient(120% 90% at 30% 15%,#F2FFC8 0%,#D2FF5C 45%,#9CCB1A 100%);border:1px solid #B5E636;box-shadow:inset 0 1px 0 #ffffffa0,inset 0 -6px 12px #4F7A0040,0 4px 14px -6px #C6FF3D88}
+html[data-theme=light] .zm .uhd .uav.ubot,html[data-theme=light] .zm .sacct .uav.ubot{border-color:#8CC21F;box-shadow:inset 0 1px 0 #ffffffa0,inset 0 -6px 12px #4F7A0040}
+.zm .uhd .uav.ubot img{width:46px;height:46px;max-width:none}
+.zm .sacct .uav.ubot img{width:42px;height:42px;max-width:none}
