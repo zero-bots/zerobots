@@ -97,14 +97,16 @@ export default function DailyHub({ steps = [], say, addr }) {
   const zbKey = (s) => `zb:${s.to}:${s.data}`;
   const build = (skip, r) => {
     const queue = [...steps.map((s) => ({ k: zbKey(s), s })), ...picked.map((p) => ({ k: p.id, p }))].filter((x) => !skip.includes(x.k));
-    const batch = queue.slice(0, BATCH), of = r + Math.ceil(queue.length / BATCH), part = of > 1 ? { i: r + 1, of } : null;
-    return { batch, of, part, more: queue.length > BATCH, message: hubMessage(batch.filter((x) => x.s).map((x) => x.s), batch.filter((x) => x.p).map((x) => x.p), addr, part) };
+    const from = skip.length + 1, total = skip.length + queue.length;
+    const batch = queue.slice(0, BATCH), of = r + Math.ceil(queue.length / BATCH), part = of > 1 ? { i: r + 1, of, from, total } : null;
+    return { batch, of, part, range: `${from}–${from + batch.length - 1}`, more: queue.length > BATCH, message: hubMessage(batch.filter((x) => x.s).map((x) => x.s), batch.filter((x) => x.p).map((x) => x.p), addr, part) };
   };
-  const { batch, of, part, more, message } = build(sent, round);
+  const { batch, of, part, range, more, message } = build(sent, round);
   const n = steps.length + picked.length;
   // Ready apps first, then not ready, then done today: the first rows on screen are the ones you can tick.
   const rank = (p) => (!chk || !notReady(p) ? 0 : isDone(p) ? 2 : 1);
-  const sorted = [...hub.partners].sort((a, b) => rank(a) - rank(b));
+  const doneApps = chk ? hub.partners.filter(isDone) : [];
+  const sorted = [...hub.partners].filter((p) => !doneApps.includes(p)).sort((a, b) => rank(a) - rank(b)); // done today: own group above
   const list = all ? sorted : sorted.slice(0, FOLD);
   const ready = chk ? hub.partners.filter((p) => !notReady(p)).map((p) => p.id) : ALL; // Select all / Clear all act on these rows only
   const readyOn = ready.filter((id) => sel.includes(id)).length;
@@ -164,6 +166,8 @@ export default function DailyHub({ steps = [], say, addr }) {
           </> : <span className="dim xs">Nothing to run right now</span>}
         </span>
       </div>
+      {doneApps.length > 0 && <details className="hub-dn"><summary><span>Done today ✓</span> <b data-no-i18n>{doneApps.length}</b></summary>
+        <p className="dim xs"><span data-no-i18n>{doneApps.map((p) => p.name).join(" · ")}</span> · <a className="l" href={`https://bscscan.com/address/${addr}`} target="_blank" rel="noopener noreferrer">Your transactions ↗</a></p></details>}
       <ul className="hub-l">
         {list.map((p) => (
           <li key={p.id} className={isDone(p) ? "hub-done" : undefined}>
@@ -176,17 +180,17 @@ export default function DailyHub({ steps = [], say, addr }) {
             <a className="hub-a dim xs" href={p.site || `https://bscscan.com/address/${p.contract}#code`} target="_blank" rel="noopener noreferrer">{p.site ? "Site ↗" : "Code ↗"}</a>
           </li>))}
       </ul>
-      {hub.partners.length > FOLD && <button type="button" className="l xs hub-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? "Show less" : "Show all"}</button>}
+      {sorted.length > FOLD && <button type="button" className="l xs hub-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? "Show less" : "Show all"}</button>}
 
       <p className="hub-c xs" aria-live="polite">
         {chk && <><span>Done today</span> <b data-no-i18n>{doneN}/{hub.partners.length}</b> · </>}<span>Selected</span> <b data-no-i18n>{picked.length}/{hub.partners.length}</b> · <span>Steps in message</span> <b data-no-i18n>{n}</b> · <span>Time saved</span> <b data-no-i18n>~{Math.max(1, n)} min</b>
       </p>
       {chk && n > 0 && <p className="hub-gas xs"><span>Estimated gas</span> <b data-no-i18n>~{bnb(need)} BNB</b> · <span>Your balance</span> <b data-no-i18n>{bnb(chk.balance)} BNB</b></p>}
       {low && <p className="hub-warn s" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b> <span>to your Agentic Wallet first, or untick some apps.</span></p>}
-      {n > BATCH && <p className="hub-c xs"><span>Long list: copied in parts of up to 8 apps, so the AI keeps track.</span></p>}
+      {n > BATCH && <p className="hub-c xs"><span>Long list: copied in parts of up to 5 steps, so the AI keeps track.</span></p>}
       <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro"
         : !batch.length ? <span>Copy again (only what is left)</span>
-        : round > 0 ? <><span>Done? Copy next batch</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
+        : round > 0 ? <><span>Copy steps</span> <span data-no-i18n>{range}</span> <span>only</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
         : <><span>Copy for Binance AI Pro</span><span className="hub-n" data-no-i18n>{part ? `1/${of}` : n}</span></>}</button>
       {round > 0 && batch.length > 0 && !more && part && <p className="dim xs c" style={{ marginTop: 6 }}>Last batch</p>}
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>

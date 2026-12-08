@@ -131,7 +131,7 @@ function AcctMenu({ me, addr, logout, go }) {
       </div>}
       <button type="button" className="sacct" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}>
         <Avatar me={me} />
-        <span className="sacct-t"><b>{display(me, addr)}</b><span>{me?.agentName ? short(addr) : <>{me?.hasAgentId ? "Agent ID ✓ · " : ""}{me?.points ?? 0} pts</>}</span></span>
+        <span className="sacct-t"><b>{display(me, addr)}</b><span>{me?.agentName ? <>{short(addr)}{me.hasAgentId !== false && " · Agent ID ✓"}</> : <>{me?.hasAgentId ? "Agent ID ✓ · " : ""}{me?.points ?? 0} pts</>}</span></span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 15l5-5 5 5" /></svg>
       </button>
     </div>
@@ -718,7 +718,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="hd uhd">
         <Avatar me={me} />
-        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? <><span className="idpill" title="Your Agent ID"><span data-no-i18n>{me.agentName}</span><span className="idp-l"> · Agent ID</span> ✓</span><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button></>
+        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? <><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button><span className="hok" data-no-i18n>· Agent ID ✓</span></>
           : me.hasAgentId ? <><span className="idpill">Agent ID ✓</span><Term k="agentid" icon /></> : <span style={{ color: "var(--coral)" }}>No Agent ID</span>}</div></div>
         <button className="menub helpb" aria-label="ZeroBots Helper" title="ZeroBots Helper" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
         <button className="menub" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button></div>

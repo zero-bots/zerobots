@@ -598,3 +598,8 @@ html[data-theme=light] .zm .uhd .idpill{background:#EEF8D9;color:#3F6B00}
 html[data-theme=light] .zm .uhd .uav.ubot,html[data-theme=light] .zm .sacct .uav.ubot{border-color:#8CC21F;box-shadow:inset 0 1px 0 #ffffffa0,inset 0 -6px 12px #4F7A0040}
 .zm .uhd .uav.ubot img{width:46px;height:46px;max-width:none}
 .zm .sacct .uav.ubot img{width:42px;height:42px;max-width:none}
+.zm .uhd .hok{white-space:nowrap;color:var(--lime);font-weight:600}html[data-theme=light] .zm .uhd .hok{color:#3F6B00}
+.zm .hub .hub-dn{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.zm .hub .hub-dn summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--lime);font-weight:600}
+.zm .hub .hub-dn p{margin:0 0 12px;line-height:1.5}
+html[data-theme=light] .zm .hub .hub-dn summary{color:#3F6B00}
