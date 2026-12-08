@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import hub from "../public/daily-hub.json";
-import { hubMessage } from "../lib/hub";
+import { hubMessage, BATCH } from "../lib/hub";
 import { copy, selectText } from "../lib/copy";
 import Sheet from "./Sheet";
 
@@ -88,13 +88,31 @@ export default function DailyHub({ steps = [], say, addr }) {
     need = (units * BigInt(chk.gasPrice) * BUF) / 10n;
     low = need > BigInt(chk.balance);
   }
-  const message = hubMessage(steps, picked, addr);
+  // Batches of BATCH apps. sent = apps already copied in this visit; a re-copy after the last batch starts over with
+  // only what is still not done on-chain (done apps drop out of `picked` once the status check sees them).
+  const [sent, setSent] = useState([]);
+  const [round, setRound] = useState(0);
+  const zbKey = (s) => `zb:${s.to}:${s.data}`;
+  const build = (skip, r) => {
+    const queue = [...steps.map((s) => ({ k: zbKey(s), s })), ...picked.map((p) => ({ k: p.id, p }))].filter((x) => !skip.includes(x.k));
+    const batch = queue.slice(0, BATCH), of = r + Math.ceil(queue.length / BATCH), part = of > 1 ? { i: r + 1, of } : null;
+    return { batch, of, part, more: queue.length > BATCH, message: hubMessage(batch.filter((x) => x.s).map((x) => x.s), batch.filter((x) => x.p).map((x) => x.p), addr, part) };
+  };
+  const { batch, of, part, more, message } = build(sent, round);
   const n = steps.length + picked.length;
   const list = all ? hub.partners : hub.partners.slice(0, FOLD);
   const doCopy = async () => {
     if (!n) return;
+    const again = !batch.length; // all batches copied: start over with only what is still not done
+    const b = again ? build([], 0) : { batch, part, message };
     setWatchTill(Date.now() + 5 * 60000);
-    if (await copy(message)) { setCopied(true); setTimeout(() => setCopied(false), 2500); say?.("Copied ✓ Now paste it in Binance AI Pro."); return; }
+    if (await copy(b.message)) {
+      setCopied(true); setTimeout(() => setCopied(false), 2500);
+      setSent((x) => [...(again ? [] : x), ...b.batch.map((y) => y.k)]); setRound((r) => (again ? 0 : r) + 1);
+      say?.(b.part ? `Copied batch ${b.part.i} of ${b.part.of} ✓ Paste it in Binance AI Pro.` : "Copied ✓ Now paste it in Binance AI Pro.");
+      return;
+    }
+    if (again) { setSent([]); setRound(0); } // show the restarted message to long-press
     if (fold.current) { fold.current.open = true; selectText(fold.current.querySelector(".msg")); }
     say?.("Copy blocked by this browser. Long-press the message → Copy.", true);
   };
@@ -156,7 +174,12 @@ export default function DailyHub({ steps = [], say, addr }) {
       </p>
       {chk && n > 0 && <p className="hub-gas xs"><span>Estimated gas</span> <b data-no-i18n>~{bnb(need)} BNB</b> · <span>Your balance</span> <b data-no-i18n>{bnb(chk.balance)} BNB</b></p>}
       {low && <p className="hub-warn s" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b> <span>to your Agentic Wallet first, or untick some apps.</span></p>}
-      <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro" : <><span>Copy for Binance AI Pro</span><span className="hub-n">{n}</span></>}</button>
+      {n > BATCH && <p className="hub-c xs"><span>Long list: sent in batches of</span> <b data-no-i18n>{BATCH}</b> <span>so the AI keeps track.</span></p>}
+      <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro"
+        : !batch.length ? <span>Copy again (only what is left)</span>
+        : round > 0 ? <><span>Done? Copy next batch</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
+        : <><span>Copy for Binance AI Pro</span><span className="hub-n" data-no-i18n>{part ? `1/${of}` : n}</span></>}</button>
+      {round > 0 && batch.length > 0 && !more && part && <p className="dim xs c" style={{ marginTop: 6 }}>Last batch</p>}
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
       <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
     </Sheet>}
