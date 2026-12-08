@@ -1,0 +1,2 @@
+// Inline <head> script: sends the first 3 console errors of a page view to /api/err (path + message only).
+export const ERR_SCRIPT = `(function(){var n=0,o=console.error;function s(m){if(n++>2||!navigator.sendBeacon)return;try{navigator.sendBeacon("/api/err",new Blob([JSON.stringify({p:location.pathname,m:String(m).slice(0,400)})],{type:"application/json"}))}catch(e){}}console.error=function(){s([].map.call(arguments,function(a){return a&&a.message||a}).join(" "));return o.apply(console,arguments)};addEventListener("error",function(e){s(e.message)})})()`;

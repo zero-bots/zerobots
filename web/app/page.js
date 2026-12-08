@@ -63,7 +63,7 @@ export default async function Home() {
           <HeroPhone />
           {O3D.map(([n, x, y, size, d, delay]) => (
             <span key={n} className={`o3d o3d-${n}`} style={{ left: x, top: y, width: size, "--depth": d }} aria-hidden="true">
-              <img src={`/3d/${n}.webp`} alt="" width={size} height={size} style={{ animationDelay: delay }} />
+              <img src={`/3d/${n}.webp`} alt="" width={size} height={size} fetchPriority={n === "robot" ? "high" : "auto"} style={{ animationDelay: delay }} />
             </span>))}
         </div>
       </div>

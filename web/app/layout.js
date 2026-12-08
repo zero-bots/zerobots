@@ -1,3 +1,4 @@
+import { ERR_SCRIPT } from "../lib/errReport";
 import "./globals.css";
 import "./theme-light.css";
 import { THEME_SCRIPT } from "../components/ThemeToggle";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: PWA_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INAPP_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ERR_SCRIPT }} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

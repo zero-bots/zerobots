@@ -9,13 +9,17 @@ const BASE = process.argv[2] || "http://localhost:3311";
 const OUT = (process.argv[3] || "docs/qa/audit") + "/";
 const AXE = process.env.AXE ? readFileSync(process.env.AXE, "utf8") : null;
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
-const ROUTES = ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/create", "/c/0", `/u/${DEMO}`, "/agents", "/judges", "/contracts", "/from-galxe", "/demo", "/no-such-page"];
+const ALL = ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/create", "/c/0", `/u/${DEMO}`, "/agents", "/judges", "/contracts", "/from-galxe", "/demo", "/no-such-page"];
+// ROUTES=/,/create limits the routes; QUICK=1 = 3 surfaces (desktop 1440, phone 390, installed app 390), no Vietnamese pass, exit 1 on any P0/P1 (release gate)
+const ROUTES = process.env.ROUTES ? process.env.ROUTES.split(",") : ALL;
+const QUICK = !!process.env.QUICK;
 const IPH = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const AND = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
 const D = (w, h) => ({ group: "desktop", eng: "chromium", w, h });
 const P = (w, eng = "webkit") => ({ group: "phone", eng, w, h: 844, ua: eng === "webkit" ? IPH : AND, touch: true });
 const SURF = [D(1280, 800), D(1440, 900), D(1920, 1080), D(2560, 1300), { ...D(768, 1024), group: "tablet", touch: true }, { ...D(1024, 768), group: "tablet", touch: true },
   P(360, "chromium"), P(375), P(390), P(430), { ...P(390), group: "app", standalone: true }, { ...P(430), group: "app", standalone: true }];
+if (QUICK) SURF.splice(0, SURF.length, D(1440, 900), P(390), { ...P(390), group: "app", standalone: true });
 const STANDALONE = () => {
   const mm = window.matchMedia.bind(window);
   window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q));
@@ -58,7 +62,7 @@ const add = (f) => { findings.push({ id: `F${String(++n).padStart(3, "0")}`, fix
 for (const S of SURF) for (const theme of ["dark", "light"]) {
   const engine = S.eng === "webkit" ? webkit : chromium;
   const b = await engine.launch(engine === chromium ? { executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" } : {});
-  const langs = (S.w === 390 && !S.standalone) || S.w === 1440 ? (theme === "dark" ? ["en", "vi"] : ["en"]) : ["en"];
+  const langs = QUICK ? ["en"] : (S.w === 390 && !S.standalone) || S.w === 1440 ? (theme === "dark" ? ["en", "vi"] : ["en"]) : ["en"];
   for (const lang of langs) {
     const ctx = await b.newContext({ viewport: { width: S.w, height: S.h }, colorScheme: theme, ...(S.ua ? { userAgent: S.ua, isMobile: true, hasTouch: true } : {}) });
     await ctx.addInitScript(([t, l]) => { try { localStorage.setItem("zb.theme", t); localStorage.setItem("zb.lang", l); } catch {} }, [theme, lang]);
@@ -107,3 +111,4 @@ writeFileSync(OUT + "scores.json", JSON.stringify(scores, null, 1));
 const c = findings.reduce((m, f) => ((m[f.severity] = (m[f.severity] || 0) + 1), m), {});
 console.log(`\n${loads.length} page loads · findings ${JSON.stringify(c)}`);
 console.table(scores);
+if (QUICK && findings.some((f) => f.severity === "P0" || f.severity === "P1")) { console.log("P0/P1 found: see findings.json"); process.exit(1); }

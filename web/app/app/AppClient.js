@@ -153,6 +153,8 @@ function QuestIcon({ c, size = 48 }) {
   return <span className="ico3d" style={{ width: size, height: size }}><img src={`/3d/${img}.webp`} alt="" width={size} height={size} /></span>;
 }
 
+const LAST = "zb.last."; // last loaded score and quests per wallet: shown at once on the next visit, then refreshed from the chain
+
 export default function AppClient({ stats }) {
   const [account, setAccount] = useState(null);
   const accountRef = useRef(null); accountRef.current = account;
@@ -198,6 +200,7 @@ export default function AppClient({ stats }) {
     const own = a.toLowerCase() === (accountRef.current || "").toLowerCase() || (localStorage.getItem("zb.verified") || "").toLowerCase() === a.toLowerCase() || !/[?&](demo|address)=/.test(location.search);
     if (a.toLowerCase() === DEMO.toLowerCase() && !own && h?.agentName) h.agentName = "ZeroBots";
     setMe(h); setQuests(q.quests || []);
+    try { localStorage.setItem(LAST + a.toLowerCase(), JSON.stringify({ h, q: q.quests || [] })); } catch {}
     return { h, q: q.quests || [] };
   }, []);
 
@@ -236,7 +239,7 @@ export default function AppClient({ stats }) {
     }
     if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); if (!q) setAddr(a[0]); } }).catch(() => {});
   }, []);
-  useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
+  useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); try { const c = JSON.parse(localStorage.getItem(LAST + addr.toLowerCase()) || "null"); if (c?.h) { setMe(c.h); setQuests(c.q || []); } } catch {} load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
   useEffect(() => () => clearInterval(poll.current), []);
   // Live status: back from the Binance app (tab visible / focused again) or a Daily Hub refresh -> re-read on-chain state.
   useEffect(() => {
@@ -570,7 +573,7 @@ export default function AppClient({ stats }) {
 
   const ms = 86400000 - (now % 86400000); // to the next 00:00 UTC
   const resetIn = `${String(Math.floor(ms / 3600000)).padStart(2, "0")}:${String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0")}`;
-  function logout() { setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); }
+  function logout() { localStorage.removeItem(LAST + addr.toLowerCase()); setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); }
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
   const proofTasks = allTasks.filter((t) => t.needsProof);
