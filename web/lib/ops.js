@@ -13,7 +13,8 @@ const CODE = Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [v, k]));
 const TOPIC_OF = { pending: "requests", "changes-requested": "changes", approved: "approved", rejected: "requests" };
 export const UNDO_SECS = 600;
 export const ASK_RE = /^✏️ Changes for request #(\d+) · card (\d+)/;
-export const isAdmin = (id) => !!process.env.ADMIN_USER_ID && String(id) === String(process.env.ADMIN_USER_ID).trim();
+const ADMIN = () => String(process.env.ADMIN_USER_ID || "").replace(/[^0-9]/g, ""); // tolerant of quotes, spaces, a pasted "id: …"
+export const isAdmin = (id) => !!ADMIN() && String(id) === ADMIN();
 const short = (a) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "not given");
 
 // ---- pure parts (scripts/ops.test.mjs) ----
@@ -63,7 +64,7 @@ const say = (api, m, text) => api("sendMessage", { chat_id: m.chat.id, ...(m.is_
 
 // /setup (owner only, in the Ops group): creates the 5 topics, the GitHub labels and the settings issue, then posts open requests.
 export async function setup(m, api) {
-  if (!isAdmin(m.from?.id)) return say(api, m, "Only the ZeroBots owner can run /setup.");
+  if (!isAdmin(m.from?.id)) return say(api, m, `Only the ZeroBots owner can run /setup. ${ADMIN() ? "ADMIN_USER_ID in Vercel is a different number than" : "ADMIN_USER_ID is not set in this deployment (add it, then Redeploy) for"} your user id ${m.from?.id}.`);
   if (!process.env.ZB_GITHUB_TOKEN) return say(api, m, "Almost: ZB_GITHUB_TOKEN is not set in Vercel yet. Add it, redeploy, then send /setup again.");
   const chat = (await api("getChat", { chat_id: m.chat.id })).result;
   if (!chat?.is_forum) return say(api, m, "Please turn on Topics first: group name → Edit → Topics → on. Then send /setup again.");
@@ -78,7 +79,7 @@ export async function setup(m, api) {
   for (const name of ["campaign", ...Object.values(STATUS), "carded", "onchain-done", "ops-config"]) await gh("/labels", "POST", { name, color: "C6FF3D" });
   await saveConfig(no, cfg);
   const n = await sync(api, cfg);
-  return say(api, m, `✅ Ops console ready: ${TOPICS.map((t) => t[1]).join(" · ")}.\n${n} request(s) posted to Requests. Only you (user id ${process.env.ADMIN_USER_ID}) can press the buttons.`);
+  return say(api, m, `✅ Ops console ready: ${TOPICS.map((t) => t[1]).join(" · ")}.\n${n} request(s) posted to Requests. Only you (user id ${ADMIN()}) can press the buttons.`);
 }
 
 // Posts a card for every open campaign issue without one, and closes the loop for approved requests that are now on-chain.
