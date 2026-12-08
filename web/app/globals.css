@@ -617,11 +617,11 @@ html[data-theme=light] .more-t{color:#4A7A00}
   body:has(.ct-sticky) footer.ft{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media(max-width:600px){
-  .cp2 .cp-head{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:12px;row-gap:0;margin-top:-28px}
+  .cp2 .cp-head{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:0;margin-top:-28px}
   .cp2 .cp-head .cp-logo{width:56px!important;height:56px!important;border-radius:14px;border-width:2px}
   .cp2 .cp-head .cp-logo.mono b{font-size:18px}
   .cp2 .cp-title{display:contents}
-  .cp2 .cp-proj{grid-column:2;grid-row:1;align-self:end;padding-bottom:4px;font-size:14px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+  .cp2 .cp-proj{grid-column:2;grid-row:1;align-self:center;font-size:15px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
   .cp2 .cp-title h1,.cp2 .cp-meta,.cp2 .cp-desc,.cp2 .more-t,.cp2 .cp-soc{grid-column:1/-1}
   .cp2 .cp-title h1{margin:12px 0 10px;font-size:26px}
   .cp-meta{gap:6px}
@@ -629,7 +629,7 @@ html[data-theme=light] .more-t{color:#4A7A00}
   .cp-desc{-webkit-line-clamp:3;margin-top:10px!important}
   .cp2 .more-t{justify-self:start}
   .cp2 .cp-soc{margin-top:10px}
-  .cp2 .cpb{margin-top:20px}
+  .cp2 .cpb{margin-top:0} /* main is a flex column with its own gap */
   .cb-badge.compact{gap:12px;padding:10px 12px;align-items:center}
   .cb-badge.compact img{width:48px;height:48px}
   .cb-badge.compact .cb-bt2{gap:2px}
