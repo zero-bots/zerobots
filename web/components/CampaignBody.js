@@ -20,6 +20,7 @@ export default function CampaignBody({ c, board, proof, project }) {
   const [busy, setBusy] = useState("");
   const [note, setNote] = useState("");
   const [tgOk, setTgOk] = useState(false);
+  const [chk, setChk] = useState(null); // {id, st: "checking" | "failed", why}: the task waiting for its transaction
   const poll = useRef(null);
 
   const load = (a) => fetch(`/api/quests?address=${a}&campaign=${c.id}`).then((r) => r.json()).then((j) => { const x = j.quests?.[0]; if (x) setQ(x); return x; }).catch(() => null);
@@ -45,22 +46,24 @@ export default function CampaignBody({ c, board, proof, project }) {
   const left = tasks.length - doneN, allDone = q && left === 0, claimed = !!q?.badgeClaimed;
 
   // Copy the checked message for Binance AI Pro, then watch the chain for the change.
-  async function doTask(action, extra, before) {
-    setBusy(action); setNote("");
+  async function doTask(action, extra, before, id) {
+    setBusy(action); setNote(""); setChk(null);
     try {
       const r = await fetch(`/api/tx?${new URLSearchParams({ action, campaignId: c.id, from: addr, ...extra })}`);
       const tx = await r.json();
-      if (!r.ok || tx.eligible === false) { setNote(tx.detail || tx.error || "Not possible right now."); return; }
+      if (!r.ok || tx.eligible === false) { const why = tx.detail || tx.error || "Not possible right now."; if (id != null) setChk({ id, st: "failed", why }); else setNote(why); return; }
       const ok = await copy(aiPrompt(tx));
       setNote(ok ? "Copied ✓ Paste it in Binance AI Pro and say yes. This page checks the chain by itself." : "Copy blocked by this browser: open the task in the app instead.");
       clearInterval(poll.current); let n = 0;
+      if (ok && id != null) setChk({ id, st: "checking" });
       poll.current = setInterval(async () => {
         const x = await load(addr); n++;
-        if ((x && before(x)) || n > 75) { clearInterval(poll.current); if (x && before(x)) setNote("Done ✓ Confirmed on BNB Chain."); }
+        if (x && before(x)) { clearInterval(poll.current); setChk(null); setNote("Done ✓ Confirmed on BNB Chain."); }
+        else if (n > 75) { clearInterval(poll.current); if (id != null) setChk({ id, st: "failed", why: "No transaction found in 10 minutes. Check that you approved the preview in Binance AI Pro, then try again." }); }
       }, 8000);
     } catch { setNote("Network trouble. Try again."); } finally { setBusy(""); }
   }
-  const runTask = (t) => doTask("task", { taskId: t.id }, (x) => x.tasks?.[t.id]?.done);
+  const runTask = (t) => doTask("task", { taskId: t.id }, (x) => x.tasks?.[t.id]?.done, t.id);
   const claim = () => doTask("claim", {}, (x) => x.badgeClaimed);
   const goNext = () => { const el = document.getElementById(`ct-${next?.id}`); el?.scrollIntoView({ behavior: "smooth", block: "center" }); };
 
@@ -73,14 +76,17 @@ export default function CampaignBody({ c, board, proof, project }) {
 
   const Steps = () => <ol className="ct-mini"><li><i>1</i>Copy</li><li><i>2</i>Paste in Binance AI Pro</li><li><i>3</i>Say yes</li></ol>;
   const taskRow = (t) => {
-    const st = t.done ? "done" : addr && t === next ? "next" : !addr && t === next ? "next" : "later";
+    const st = t.done ? "done" : t === next ? "next" : "later", ck = !t.done && chk?.id === t.id ? chk : null;
     return (
       <li key={t.id} id={`ct-${t.id}`} className={`ct ${st}`}>
         <span className="ct-i">{t.done ? <SIc k="check" s={16} /> : st === "later" && addr ? <SIc k="lock" s={14} /> : <b data-no-i18n>{t.id + 1}</b>}</span>
         <div className="ct-b">
           <div className="ct-h"><b data-no-i18n>{t.label}</b><span className="ct-p" data-no-i18n>{t.done ? "✓ " : "+"}{t.points} pts</span></div>
           <span className="dim xs">{t.what}</span>
-          {t.done && <span className="xs ct-ok">Done · confirmed on-chain</span>}
+          {t.done ? <span className="xs ct-ok">Done · confirmed on-chain</span>
+            : ck?.st === "checking" ? <span className="xs ct-st chk" role="status"><i aria-hidden="true" />Checking BNB Chain… (every 8 s)</span>
+            : ck?.st === "failed" ? <span className="xs ct-st bad" role="status">Not done yet: {ck.why}</span>
+            : addr && st === "next" ? <span className="xs ct-st">To do</span> : null}
           {st === "later" && addr && t.detail && t.detail !== "Done ✓" && <span className="xs mute">{t.detail}</span>}
           {st === "next" && <div className="ct-do">
             {!addr ? <><p className="xs mute">Sign in with your Agent ID wallet to start. It takes about a minute.</p><a className="btn sm" href={`/app?quest=${c.id}`}>Sign in to start</a></>

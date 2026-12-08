@@ -598,3 +598,8 @@ html[data-theme=light] .cp2 .cr-tag.amb,html[data-theme=light] .ct-i.amb{color:#
 /* Real Humans Board on phones: #, Human, HumanScore fit the screen; rank and streak are on each /u card */
 .hbt .hb-who code{white-space:nowrap}
 @media(max-width:600px){.hb .tbl table.hbt{min-width:0}.hbt th:nth-child(n+4),.hbt td:nth-child(n+4),.hbt .hb-who .xs{display:none}}
+/* campaign task states: to do / checking / failed (done uses .ct-ok) */
+.ct-st{display:inline-flex;align-items:center;gap:6px;color:var(--mute)}.ct-st.bad{color:var(--coral)}.ct-st.chk{color:var(--lime)}
+.ct-st.chk i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ctspin .8s linear infinite}
+@keyframes ctspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.ct-st.chk i{animation:none}}
+html[data-theme=light] .ct-st.chk{color:#3F6B00}html[data-theme=light] .ct-st.bad{color:#C2410C}

@@ -318,6 +318,9 @@ html[data-theme=light] .ct-mini i {
 html[data-theme=light] .cb-pn b {
     color: #4a7500
 }
+html[data-theme=light] .ct-st.chk {
+    color: #4a7500
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;
