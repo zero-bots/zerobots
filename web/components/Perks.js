@@ -2,6 +2,12 @@ import perks from "../public/perks.json";
 
 // HumanScore Perks: placeholder slots that unlock by on-chain HumanScore. No partner perk is live yet (status "soon").
 export default function Perks({ score = null, compact = false }) {
+  const tiers = [...new Set(perks.perks.map((p) => p.minScore))].sort((a, b) => a - b);
+  if (score == null) return ( // website: no partner perk is live yet, so one honest line instead of empty "Your perk here" cards (UI/UX #23)
+    <div className="perks">
+      <p className="pk-line"><b>Partner perks: coming soon.</b> <span>They unlock by HumanScore:</span> <span data-no-i18n>{tiers.map((t) => `${t}+`).join(" · ")}</span></p>
+      <a className="btn sm ghost pk-cta" href={perks.offer} target="_blank" rel="noopener noreferrer">Offer a perk to verified humans ↗</a>
+    </div>);
   return (
     <div className={`perks${compact ? " compact" : ""}`}>
       <div className="pk-grid">

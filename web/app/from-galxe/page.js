@@ -29,8 +29,8 @@ export default function FromGalxe() {
         <p className="dim xs" style={{ marginTop: 8 }}>Players: claim any Galxe rewards before 15 December.</p>
 
         <h2 className="h2">What is the same, what is different</h2>
-        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table><thead><tr><th></th><th>Galxe Quest</th><th>ZeroBots</th></tr></thead>
-          <tbody>{ROWS.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table className="stk"><thead><tr><th></th><th>Galxe Quest</th><th>ZeroBots</th></tr></thead>
+          <tbody>{ROWS.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td data-l="Galxe Quest">{b}</td><td data-l="ZeroBots">{c}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 10 }}>ZeroBots is smaller and stricter: fewer task types, but every counted task is a real transaction by a wallet that holds an Agent ID, so bot farms cannot fill your quest.</p>
 
         <h2 className="h2">Start from a template</h2>

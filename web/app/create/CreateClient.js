@@ -23,12 +23,12 @@ const TYPES = [
   { v: 4, k: "CONTRACT_CALL", ic: "code", add: "Use our app", label: "Use our app: a real tx to our contract", needsTarget: true, amount: false, card: (t) => `A real transaction to ${isAddress(t.target) ? short(t.target) : "your contract"}${t.method ? ` · ${t.method.split("(")[0]}()` : ""} · value 0` },
   { v: 2, k: "HOLD_EXTERNAL_NFT", ic: "gem", add: "Hold our NFT", label: "Hold our NFT", needsTarget: true, amount: true, card: (t) => `Hold at least ${t.amount || 1} NFT from ${isAddress(t.target) ? short(t.target) : "your collection"}` },
   { v: 3, k: "HOLD_TOKEN", ic: "coin", add: "Hold our token", label: "Hold our token (min amount, smallest unit)", needsTarget: true, amount: true, card: (t) => `Hold at least ${t.amount || 0} (smallest unit) of ${isAddress(t.target) ? short(t.target) : "your token"}` },
-  { v: 0, k: "CHECKIN_STREAK", ic: "flame", add: "Check-in streak", label: "Daily check-in streak (days)", needsTarget: false, amount: true, card: (t) => <>Check in on ZeroBots <span data-no-i18n>{t.amount || 1}</span> {Number(t.amount || 1) === 1 ? "day in a row" : "days in a row"}</> },
+  { v: 0, k: "CHECKIN_STREAK", ic: "flame", add: "Check-in streak", label: "Daily check-in streak (days)", needsTarget: false, amount: true, card: (t) => Number(t.amount || 1) === 1 ? <>Check in on ZeroBots once</> : <>Check in on ZeroBots <span data-no-i18n>{t.amount}</span> days in a row</> },
   { v: 1, k: "HOLD_PASS", ic: "shield", add: "Hold a Human Pass", label: "Hold a ZeroBots Human Pass", needsTarget: false, amount: false, card: () => "Hold a ZeroBots Human Pass (needs an Agent ID)" },
 ];
 const ty = (t) => TYPES.find((x) => x.v === Number(t.type)) || TYPES[0];
 const sk = (k) => SOCIAL_KINDS.find((x) => x.k === k) || SOCIAL_KINDS.find((x) => x.k === "link");
-const STEPS = [["Basics", "Name and links"], ["Tasks", "What players do"], ["Who & reward", "Who joins, reward, dates"], ["Review", "Check and send"]];
+const STEPS = [["Basics", "Name and links"], ["Tasks", "What players do"], ["Reward", "Who joins, reward, dates"], ["Review", "Check and send"]];
 // Who can join: level 1 is enforced on-chain for every campaign; level 2 adds a HumanScore floor shown to players and applied
 // in the CSV export (the contract does not check it); level 3 also adds a check-in streak task, which the contract verifies.
 const LEVELS = [

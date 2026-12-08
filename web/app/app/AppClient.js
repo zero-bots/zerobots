@@ -145,7 +145,7 @@ function Week({ streak, today }) {
     const back = dow - i; // days before today
     const run = today ? back : back - 1;
     const on = back >= 0 && run >= 0 && run < streak;
-    return <span key={i} className={`${on ? "on" : ""}${i === dow ? " today" : ""}`} title={i === dow ? "Today" : undefined}>{label}</span>;
+    return <span key={i} className={`${on ? "on" : ""}${i === dow ? " today" : ""}`} title={i === dow ? "Today" : undefined}>{label}{on && i === dow ? "✓" : ""}</span>;
   })}</div>;
 }
 
@@ -671,7 +671,7 @@ export default function AppClient({ stats }) {
       {pt && !t.done && !found[`${c.id}-${t.id}`] && (
         <div className="tacts">
           <a className="pill" href={pt.url} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Open {pt.name} ↗</a>
-          {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for Binance AI Pro</button>}
+          {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for my AI</button>}
         </div>)}
       {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
         <div className="tproof">
@@ -777,7 +777,7 @@ export default function AppClient({ stats }) {
       <div className="scroll">
         <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
           <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
-          <p className="dim xs" style={{ marginTop: 10 }}>1. Do the action in the partner app (or copy the message for Binance AI Pro). 2. We find it on BNB Chain, or paste the tx hash. 3. Get your points. Finish all 3 Explorer tasks for the badge.</p>
+          <ol className="dim xs xsteps"><li>Do the action in the partner app (or copy the message for Binance AI Pro).</li><li>We find it on BNB Chain, or paste the tx hash.</li><li>Get your points. Finish all 3 Explorer tasks for the badge.</li></ol>
           {ex && n === goal && !ex.badgeClaimed && <button className="btn sm" onClick={() => openAction("claim", { campaignId: ex.id }, "Get the Hackathon Explorer badge")}>Get my Explorer badge</button>}</div>
         {proofTasks.length === 0 ? (
           <div className="card in"><b>Partner apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>
@@ -788,7 +788,7 @@ export default function AppClient({ stats }) {
     </>);
   } else {
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Human Pass</span><button type="button" className="linkb l s" style={{ fontWeight: 600 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}>Share</button></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Human Pass</span><span aria-hidden="true" /></div>
       <div className="scroll">
         <div className="in"><ProfileCard p={{ address: addr, name: me.agentName, hasAgentId: me.hasAgentId, score: me.score, points: me.points, streak: me.checkIn.currentStreak, longest: me.checkIn.longestStreak, days: me.checkIn.totalDays, passId: me.passId, hasPass: me.hasPass, badgeCount: badges.length }}
           badges={badges.map((c) => <span key={c.id} title={c.name}><QuestIcon c={c} size={34} /></span>)} /></div>

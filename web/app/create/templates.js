@@ -3,7 +3,7 @@
 // 4 CONTRACT_CALL (any real tx from the player to the target; `method` is shown to players).
 const pass = { type: 1, points: "10", label: "Get your Human Pass" };
 const call = (label, method, points = "30") => ({ type: 4, method, points, label });
-const streak = (days, points = "20") => ({ type: 0, amount: String(days), points, label: `${days}-day check-in streak` });
+const streak = (days, points = "20") => ({ type: 0, amount: String(days), points, label: days === 1 ? "Daily check-in" : `${days}-day check-in streak` });
 const nft = (label = "Hold our NFT", points = "20") => ({ type: 2, amount: "1", points, label });
 const token = (label = "Hold our token", points = "20") => ({ type: 3, amount: "1", points, label });
 

@@ -148,7 +148,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
         {reward}
         <button type="button" className="cc cb-proof" onClick={() => pick("proof")}>
           <span className="ct-note">Proof of real users</span>
-          <span className="cb-pn"><b data-no-i18n>{c.players}</b> real players · <b className="bad" data-no-i18n>{c.blocked}</b> bots blocked</span>
+          <span className="cb-pn"><b data-no-i18n>{c.players}</b> {c.players === 1 ? "real player" : "real players"} · <b className="bad" data-no-i18n>{c.blocked}</b> bots blocked</span>
           <span className="l cb-more">See the proof →</span>
         </button>
         {share && <div className="cc cb-share"><b>Share this campaign</b><span className="ct-note">Every real player you bring counts on the board.</span><div className="cb-sb">{share}</div></div>}

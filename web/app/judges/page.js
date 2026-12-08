@@ -80,27 +80,24 @@ export default async function Judges() {
 
         {aw && <div style={{ marginTop: 14 }}><GoalRing n={aw.wallets} target={aw.target} label="Agent ID wallets hold a Human Pass" /></div>}
 
-        <h2 className="h2">Criteria to evidence</h2>
-        <div className="eps ev">{EVIDENCE.map(([n, w, d, links]) => (
-          <div key={n} className="ep"><p><b>{n}</b> <span className="dim">· {w}%</span></p><p className="mute">{d}</p>
-            <ul className="evl">{links.map(([t, u]) => <li key={u}><a className="l" href={u} {...(u.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t}</a></li>)}</ul></div>))}
-        </div>
+        <nav className="jbar" aria-label="On this page">{[["#try", "Try it"], ["#criteria", "Criteria"], ["#bot", "Try to be a bot"], ["#live", "Live numbers"], ["#contracts", "Contracts"], ["#new", "What's new"]].map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
 
-        <h2 className="h2" id="new">What&apos;s new since 7 Dec</h2>
-        <p className="mute" style={{ marginTop: 6 }}>Everything below is live now. Full history: <a className="l" href={`${GH}/commits/main`}>commits on GitHub</a></p>
-        {NEW.map(([day, items]) => <div key={day} style={{ marginTop: 12 }}><h3>{day}</h3>
-          <ol className="jt-line">{items.map(([t, u]) => <li key={t}><a className="l" href={u} {...(u.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t}</a></li>)}</ol></div>)}
-
-        <h2 className="h2">Try to be a bot</h2>
-        <p className="mute" style={{ marginTop: 6 }}>Paste any wallet. We simulate the Human Pass mint from it on mainnet and tell you what the contract would do.</p>
-        <BotBox />
-
-        <h2 className="h2">Try it in 3 steps</h2>
+        <h2 className="h2" id="try">Try it in 3 steps</h2>
         <div className="steps">
           <article className="step"><h3><span className="n">01</span>Open the demo</h3><p><a className="l" href="/demo">Watch the 79-second video</a>, or with no wallet open <a className="l" href="/app?demo=1">zerobots.network/app?demo=1</a> shows a real mainnet wallet, read-only.</p></article>
           <article className="step"><h3><span className="n">02</span>Play with an Agent ID wallet</h3><p>Paste your Agentic Wallet address on <a className="l" href="/app">/app</a>, press Today&apos;s combo, paste the message into Binance AI Pro and approve each step.</p></article>
           <article className="step"><h3><span className="n">03</span>Let an agent do it</h3><p>Tell any agent: “Read https://zerobots.network/skill.md and do my ZeroBots daily for 0x…”. See <a className="l" href="/agents">/agents</a>.</p></article>
         </div>
+
+        <h2 className="h2" id="criteria">Criteria to evidence</h2>
+        <div className="eps ev">{EVIDENCE.map(([n, w, d, links]) => (
+          <div key={n} className="ep"><p><b>{n}</b> <span className="dim">· {w}%</span></p><p className="mute">{d}</p>
+            <ul className="evl">{links.map(([t, u]) => <li key={u}><a className="l" href={u} {...(u.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t}</a></li>)}</ul></div>))}
+        </div>
+
+        <h2 className="h2" id="bot">Try to be a bot</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Paste any wallet. We simulate the Human Pass mint from it on mainnet and tell you what the contract would do.</p>
+        <BotBox />
 
         <h2 className="h2">Built on the Binance Agentic Wallet</h2>
         <p className="mute" style={{ marginTop: 6 }}>The AI uses only commands from the official <code>baw</code> skill. Every transaction is previewed and runs only after the player replies yes.</p>
@@ -109,11 +106,11 @@ export default async function Judges() {
         <p className="mute" style={{ marginTop: 14 }}>What a ZeroBots preview looks like. Anything else (a value, an approval, an authority change) means stop:</p>
         <div className="prompt" style={{ marginTop: 8 }}><code style={{ fontSize: 12 }}>{PREVIEW}</code></div>
 
-        <h2 className="h2">Live on BNB Chain mainnet</h2>
+        <h2 className="h2" id="live">Live on BNB Chain mainnet</h2>
         <p className="mute" style={{ marginTop: 6 }}>Read from contract counters every minute. All contracts were deployed inside the submission window (from 18/11/2026 08:00 UTC), so every number counts.</p>
         {s ? <>
           <div className="eps">
-            <div className="ep"><p className="mute">Agent ID wallets with a Human Pass</p><div className="big">{aw ? aw.wallets : s.agentIdWallets} <span className="dim">/ {TARGET_WALLETS}</span></div>
+            <div className="ep"><p className="mute">Agent ID wallets with a Human Pass</p><div className="big">{aw ? aw.wallets : s.agentIdWallets} {(aw ? aw.wallets : s.agentIdWallets) >= TARGET_WALLETS ? <span className="l" style={{ fontSize: "0.45em" }}>passed the {TARGET_WALLETS} goal ✓</span> : <span className="dim">/ {TARGET_WALLETS}</span>}</div>
               <div className="prog"><i style={{ width: `${Math.min(100, Math.round(((aw ? aw.wallets : s.agentIdWallets) / TARGET_WALLETS) * 100))}%` }} /></div></div>
             <div className="ep"><p className="mute">Bot attempts blocked</p><div className="big" style={{ color: "var(--coral)" }}>{s.blocked}</div></div>
             {Object.entries(s.txs).map(([k, v]) => <div key={k} className="ep"><p className="mute">{k} (txs)</p><div className="big">{v}</div></div>)}
@@ -151,7 +148,7 @@ export default async function Judges() {
           <tbody>{LH.map((r) => <tr key={r.page + r.form}><td><a className="l" href={r.page}>{r.page}</a></td><td>{r.form === "mobile" ? "Phone" : "Computer"}</td><td><b>{r.perf}</b></td><td><b>{r.a11y}</b></td><td>{r.bp}</td><td>{r.seo}</td><td>{r.lcp}</td></tr>)}</tbody>
         </table></div>
 
-        <h2 className="h2">Contracts (verified source on BscScan)</h2>
+        <h2 className="h2" id="contracts">Contracts (verified source on BscScan)</h2>
         <p className="mute" style={{ marginTop: 6 }}>Each function a player calls, with its selector: <a className="l" href="/contracts">zerobots.network/contracts</a></p>
         <div className="eps">{C.map(([n, a, d]) => (
           <div key={n} className="ep"><b>{n}</b><p className="mute">{d}</p>
@@ -165,6 +162,11 @@ export default async function Judges() {
 
         <h2 className="h2">Projects can run their own quest</h2>
         <p className="mute" style={{ marginTop: 6 }}><a className="l" href="/create">zerobots.network/create</a> builds the <code>createCampaign</code> and <code>addTask</code> transactions for a project&apos;s quest (for example &quot;make a real tx to our contract&quot;). The project sends them from its own wallet, by Binance AI Pro or a connected wallet. Only the owner and wallets the owner allowed with <code>setCreator</code> can create; others get a prefilled &quot;Request creator access&quot; issue on GitHub. No contract change was needed.</p>
+
+        <h2 className="h2" id="new">What&apos;s new since 7 Dec</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Everything below is live now. Full history: <a className="l" href={`${GH}/commits/main`}>commits on GitHub</a></p>
+        {NEW.map(([day, items]) => <div key={day} style={{ marginTop: 12 }}><h3>{day}</h3>
+          <ol className="jt-line">{items.map(([t, u]) => <li key={t}><a className="l" href={u} {...(u.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t}</a></li>)}</ol></div>)}
 
         <h2 className="h2">Links</h2>
         <div className="links">

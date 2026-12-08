@@ -152,7 +152,7 @@ export default function DailyHub({ steps = [], say, addr }) {
           <label>
             <input type="checkbox" checked disabled aria-label="ZeroBots steps, always included" />
             <span className="hub-ic" aria-hidden="true">ZB</span>
-            <span className="hub-t"><b>Your ZeroBots steps today</b><small className="dim"><span data-no-i18n>{steps.length}</span> <span>{steps.length === 1 ? "step" : "steps"}</span></small></span>
+            <span className="hub-t"><b>Your ZeroBots steps today</b><small className="dim">{steps.length ? <><span data-no-i18n>{steps.length}</span> <span>{steps.length === 1 ? "step" : "steps"}</span></> : <span>All done today ✓</span>}</small></span>
           </label>
         </li>
       </ul>
@@ -189,6 +189,7 @@ export default function DailyHub({ steps = [], say, addr }) {
       {low && <p className="hub-warn s" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b> <span>to your Agentic Wallet first, or untick some apps.</span></p>}
       {n > BATCH && <p className="hub-c xs"><span>Long list: copied in parts of up to 5 steps, so the AI keeps track.</span></p>}
       <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro"
+        : !n ? <span>{chk && !ready.length ? "All done today ✓" : "Tick the apps to include"}</span>
         : !batch.length ? <span>Copy again (only what is left)</span>
         : round > 0 ? <><span>Copy steps</span> <span data-no-i18n>{range}</span> <span>only</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
         : <><span>Copy for Binance AI Pro</span><span className="hub-n" data-no-i18n>{part ? `1/${of}` : n}</span></>}</button>

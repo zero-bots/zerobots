@@ -7,6 +7,7 @@ export default function GoalRing({ n, target = 30, label = "Agent ID wallets", s
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth="5" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--lime)" strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       </svg>
-      <span><b data-no-i18n>{n}/{target}</b> <span>{label}</span></span>
+      {n >= target ? <span><b data-no-i18n>{n}</b> <span>{label}</span> <span className="l">· passed the</span> <b data-no-i18n>{target}</b> <span className="l">goal ✓</span></span>
+        : <span><b data-no-i18n>{n}/{target}</b> <span>{label}</span></span>}
     </span>);
 }

@@ -743,3 +743,19 @@ html[data-theme=light] .cp2 .ct-chip.todo,html[data-theme=light] .cp2 .ct-chip.o
 /* quest effort chips (components/Effort.js): inline parts joined by a dot */
 .eff+.eff::before{content:"·";margin:0 5px;color:var(--dim)}
 .ct-err{margin:8px 0 0}
+h1,h2,h3{text-wrap:balance}
+p,li,small{text-wrap:pretty}
+@media(max-width:760px){.ft-col a{display:flex;align-items:center;min-height:44px;padding:0}} /* phones: full-width 44px footer links (UI/UX #19) */
+.eff{white-space:nowrap} /* "+120 pts", "about 4 min": never split inside one chip (UI/UX #11) */
+.pk-line{margin:0;text-align:center;color:var(--mute);line-height:1.6}.pk-line b{color:var(--ink)}
+/* phones: wide tables become stacked cards; each cell shows its column name from data-l (UI/UX #2) */
+@media(max-width:600px){
+  table.stk,table.stk tbody,table.stk tr,table.stk td{display:block;width:auto}
+  table.stk thead{display:none}
+  table.stk tr{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px}
+  table.stk td{border:0;padding:4px 0;text-align:left;white-space:normal}
+  table.stk td[data-l]::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+  .tbl:has(table.stk){overflow:visible;border:0;background:none}
+  table.hbt.stk tr{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
+  table.hbt.stk td:nth-child(n+3){grid-column:1/-1}
+}

@@ -157,10 +157,10 @@ export function VerifyWalletCard({ addr, verified, onLink, say }) {
   if (verified) return <div className="card in aisign"><b>Wallet verified ✓</b><p className="mute s" style={{ marginTop: 4 }}>This wallet signed a ZeroBots sign-in proof on this device.</p></div>;
   return (
     <div className="card in aisign" style={{ display: "block" }}>
-      <b>Verify my wallet <span className="dim xs">(advanced, optional)</span></b>
+      <b>Verify my wallet <span className="dim xs">(experimental, optional)</span></b>
       <p className="mute s" style={{ marginTop: 4 }}>Ask your AI to sign a free message (no transaction, no gas) to show &quot;Verified ✓&quot;. You can play without it.</p>
       <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => copy((x) => verifyPrompt(x, addr), n)} disabled={!n}>{copied ? "Copied ✓ Now paste it to your AI" : "Copy the verify message"}</button>
-      <LinkPaste onLink={onLink} say={say} placeholder="Paste the link with the signature" />
+      <LinkPaste onLink={onLink} say={say} placeholder="Paste the signed link" />
     </div>
   );
 }

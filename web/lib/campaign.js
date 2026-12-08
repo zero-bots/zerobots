@@ -24,6 +24,7 @@ export function parseMeta(uri = "") {
 
 const safeUrl = (u) => (typeof u === "string" && /^(https:\/\/|\/)/.test(u) ? u : null); // no javascript: or http: links from metadata
 
+const ZB_NAME = /^\s*zerobots(\s+network)?\s*$/i; // campaigns made by ZeroBots under its own name use the real logo and cover
 export async function getCampaign(id) {
   const n = Number(await read(ADDR.registry, registryAbi, "campaignCount"));
   if (!Number.isInteger(id) || id < 0 || id >= n) return null;
@@ -49,10 +50,10 @@ export async function getCampaign(id) {
     brand: {
       project: meta.project || one?.name || (id === 0 || partner.length > 1 ? "ZeroBots" : c.name),
       description: typeof meta.description === "string" ? meta.description.slice(0, 280) : one ? one.what : "",
-      logo: safeUrl(meta.logo) || (one?.logo ? `/eco/${one.logo}` : id === 0 || partner.length > 1 ? "/icon.svg" : null),
+      logo: safeUrl(meta.logo) || (one?.logo ? `/eco/${one.logo}` : id === 0 || partner.length > 1 || ZB_NAME.test(meta.project || "") ? "/icon.svg" : null),
       cover: safeUrl(meta.cover), accent: /^#[0-9a-f]{6}$/i.test(meta.accent || "") ? meta.accent : one?.color || "#C6FF3D",
       website: safeUrl(meta.website) || one?.url || null, x: safeUrl(meta.x), telegram: safeUrl(meta.telegram), discord: safeUrl(meta.discord), other: safeUrl(meta.other),
-      own: !meta.project && (id === 0 || partner.length > 1), // ZeroBots' own campaigns get the designed cover
+      own: (!meta.project && (id === 0 || partner.length > 1)) || (ZB_NAME.test(meta.project || "") && !safeUrl(meta.cover)), // ZeroBots' own campaigns get the designed cover
     },
     // creator's own settings from /create: anti-bot level, HumanScore floor (applied in the CSV, not by the contract), reward text
     rules: { level: [2, 3].includes(meta.level) ? meta.level : 1, minScore: Number.isInteger(meta.minScore) ? Math.min(Math.max(meta.minScore, 0), 100) : 0,

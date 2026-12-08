@@ -604,3 +604,8 @@ html[data-theme=light] .zm .uhd .uav.ubot,html[data-theme=light] .zm .sacct .uav
 .zm .hub .hub-dn p{margin:0 0 12px;line-height:1.5}
 html[data-theme=light] .zm .hub .hub-dn summary{color:#3F6B00}
 .zm .sideuser .sacct-t span{white-space:normal;line-height:1.35}
+/* check-in days: done days filled in both themes; today done = filled + ✓ (UI/UX 9 Dec #3) */
+.zm .days span.on{background:var(--lime);color:#0B0E11}
+.zm .days span.on.today{background:var(--lime);color:#0B0E11;border-style:solid}
+html[data-theme=light] .zm .days span.on,html[data-theme=light] .zm .days span.on.today{background:#C6FF3D;color:#0B0E11;border-color:#4a7500}
+.xsteps{margin:10px 0 0;padding-left:20px;display:grid;gap:4px;line-height:1.5}
