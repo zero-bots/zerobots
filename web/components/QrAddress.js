@@ -29,9 +29,9 @@ const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 const QrPhone = () => (
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-    <rect x="5" y="1.5" width="16" height="23" rx="3.5" stroke="#C6FF3D" strokeWidth="1.6" />
-    <g fill="#F2F4F7"><rect x="8.5" y="6" width="4" height="4" rx=".8" /><rect x="13.5" y="6" width="4" height="4" rx=".8" /><rect x="8.5" y="11" width="4" height="4" rx=".8" /><rect x="14.5" y="12" width="2" height="2" /><rect x="13.5" y="14" width="2" height="2" /><rect x="15.5" y="14" width="2" height="2" /></g>
-    <rect x="10" y="19.5" width="6" height="1.6" rx=".8" fill="#C6FF3D" />
+    <rect x="5" y="1.5" width="16" height="23" rx="3.5" stroke="currentColor" strokeWidth="1.8" />
+    <g fill="currentColor"><rect x="8.5" y="6" width="4" height="4" rx=".8" /><rect x="13.5" y="6" width="4" height="4" rx=".8" /><rect x="8.5" y="11" width="4" height="4" rx=".8" /><rect x="14.5" y="12" width="2" height="2" /><rect x="13.5" y="14" width="2" height="2" /><rect x="15.5" y="14" width="2" height="2" /></g>
+    <rect x="10" y="19.5" width="6" height="1.6" rx=".8" fill="currentColor" />
   </svg>
 );
 
@@ -51,13 +51,9 @@ export function QrSignInCard({ onAddress, say, primary = false }) {
     } catch { say("Could not read that picture. Try another screenshot.", true); } finally { setBusy(false); }
   };
   return (
-    <div className={`card in aisign qrcard${primary ? " hero" : ""}`} style={{ display: "block", animationDelay: ".05s" }}>
-      <div className="ais-hd"><span className="ais-ic" aria-hidden="true"><QrPhone /></span><div><b style={{ fontSize: primary ? 18 : 16 }}>Scan my wallet QR</b>{primary && <span className="rec">Easiest on phones</span>}</div></div>
-      <ol className="ais-steps">
-        <li><i>1</i><span>Binance app → <b>Agentic Wallet</b> → <b>Receive</b> → take a screenshot</span></li>
-        <li><i>2</i><span>Tap <b>Choose screenshot</b> and pick it: you are in</span></li>
-      </ol>
-      <p className="dim xs" style={{ margin: "0 0 2px" }}>We only read the public address in the QR. Nothing is signed or connected.</p>
+    <div className={`card in qrcard${primary ? " hero" : ""}`} style={{ display: "block", animationDelay: ".05s" }}>
+      <div className="sq-hd"><span className="sq-ic" aria-hidden="true"><QrPhone /></span>
+        <div><b>Scan my wallet QR</b>{primary && <span className="rec">Easiest on phones</span>}<small>Binance app → Agentic Wallet → Receive → screenshot</small></div></div>
       {found ? (
         <div className="qr-ok">
           <span>Is this your Agentic Wallet?</span>
@@ -68,14 +64,15 @@ export function QrSignInCard({ onAddress, say, primary = false }) {
           </div>
         </div>
       ) : (
-        <div className="qr-row">
-          <label className={`btn sm${primary ? "" : " ghost"}${busy ? " dis" : ""}`}>
-            {busy ? "Reading…" : "Choose screenshot"}
+        <div className="sq-btns">
+          <label className={`btn${busy ? " dis" : ""}`}>
+            {busy ? "Reading…" : "Upload screenshot"}
             <input type="file" accept="image/*" onChange={pick} hidden disabled={busy} />
           </label>
-          {canCam && <button type="button" className="btn ghost sm" onClick={() => setCam(true)}>Scan with camera</button>}
+          {canCam && <button type="button" className="btn ghost" onClick={() => setCam(true)}>Use camera</button>}
         </div>
       )}
+      <p className="dim xs sq-note">We only read the public address in the QR. Nothing is signed or connected.</p>
       {cam && <QrScanner decode={decode} addrFromQr={addrFromQr} onPick={pick} onFound={(a) => { setCam(false); say("Signed in (view-only)"); onAddress(a); }} onClose={() => setCam(false)} />}
     </div>
   );

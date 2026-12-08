@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import PasteField, { pickTx } from "./PasteField";
+import { QuickField, ChevronRow } from "./QuickPaste";
 import WherePaste from "./WherePaste";
 import { copy as copyClip } from "../lib/copy";
 
@@ -98,20 +98,20 @@ function useCopy(say, setN) {
 }
 
 const pickLink = (s) => (parseLoginLink(s) ? s : null);
+const BAD_LINK = "That is not a sign-in link. Paste the whole link your AI sent (zerobots.network/app?login=…)";
+const LinkPaste = ({ onLink, placeholder = "Sign-in link" }) => <QuickField pick={pickLink} onValid={(s) => onLink(parseLoginLink(s))} placeholder={placeholder} label="Sign-in link from your AI" bad={BAD_LINK} />;
 
-function LinkPaste({ onLink, say, placeholder }) {
-  const [paste, setPaste] = useState("");
-  const submit = (e) => {
-    e.preventDefault();
-    const l = parseLoginLink(paste);
-    if (!l) return say("Paste the whole link your AI sent (it starts with zerobots.network/app?login=)", true);
-    onLink(l);
-  };
+const AiIcon = () => <span style={{ fontSize: 20 }}>🤖</span>;
+// Compact row for the phone list: copy the message, then paste the link the AI sends back.
+export function AiLinkRow({ onLink, say }) {
+  const [n, setN] = useNonce();
+  const [copied, copy] = useCopy(say, setN);
   return (
-    <form onSubmit={submit} className="ais-paste">
-      <PasteField wrapStyle={{ flex: 1, minWidth: 0 }} value={paste} onChange={setPaste} pick={pickLink} onValid={(s) => onLink(parseLoginLink(s))} placeholder={placeholder} aria-label="Link from your AI" />
-      <button className="btn ghost sm" disabled={!paste.trim()}>Go</button>
-    </form>
+    <ChevronRow icon={<AiIcon />} title="Sign-in link from my AI" hint="Binance AI Pro sends you a link">
+      <button type="button" className="btn sm" style={{ marginTop: 0 }} onClick={() => copy(simplePrompt, n)} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI Pro" : "1. Copy message for Binance AI Pro"}</button>
+      <WherePaste compact />
+      <LinkPaste onLink={onLink} placeholder="2. Paste the sign-in link" />
+    </ChevronRow>
   );
 }
 
@@ -128,24 +128,8 @@ export function AiSignInCard({ onLink, say, easiest = true }) {
       </ol>
       <WherePaste compact />
       <button type="button" className="btn sm" onClick={() => copy(simplePrompt, n)} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI Pro" : "Copy for Binance AI Pro"}</button>
-      <LinkPaste onLink={onLink} say={say} placeholder="Or paste the link from Binance AI Pro here" />
+      <LinkPaste onLink={onLink} />
       <p className="dim xs" style={{ marginTop: 10 }}>View-only sign-in: no QR, no pairing, no keys. The link works for 30 minutes. Every action is still approved by you in the Binance app.</p>
-    </div>
-  );
-}
-
-// Fallback that always works: any tx sent from the Agentic Wallet names the wallet (tx.from).
-export function TxSignInCard({ onTx }) {
-  const [v, setV] = useState("");
-  const go = (e) => { e?.preventDefault(); onTx(pickTx(v) || v); };
-  return (
-    <div className="card in aisign" style={{ display: "block", animationDelay: ".07s" }}>
-      <b>Sign in with a transaction</b>
-      <p className="mute s" style={{ marginTop: 4 }}>Paste any transaction your Agentic Wallet sent: your AI&apos;s reply after a step, a tx hash or a BscScan link. We read the sender on BNB Chain.</p>
-      <form onSubmit={go} className="ais-paste">
-        <PasteField wrapStyle={{ flex: 1, minWidth: 0 }} value={v} onChange={setV} pick={pickTx} onValid={onTx} placeholder="0x… tx hash or BscScan link" aria-label="Transaction hash or BscScan link" />
-        <button className="btn ghost sm" disabled={!v.trim()}>Go</button>
-      </form>
     </div>
   );
 }
@@ -160,7 +144,7 @@ export function VerifyWalletCard({ addr, verified, onLink, say }) {
       <b>Verify my wallet <span className="dim xs">(experimental, optional)</span></b>
       <p className="mute s" style={{ marginTop: 4 }}>Ask your AI to sign a free message (no transaction, no gas) to show &quot;Verified ✓&quot;. You can play without it.</p>
       <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => copy((x) => verifyPrompt(x, addr), n)} disabled={!n}>{copied ? "Copied ✓ Now paste it to your AI" : "Copy the verify message"}</button>
-      <LinkPaste onLink={onLink} say={say} placeholder="Paste the signed link" />
+      <LinkPaste onLink={onLink} placeholder="Signed link" />
     </div>
   );
 }

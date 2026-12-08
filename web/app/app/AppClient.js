@@ -12,7 +12,7 @@ import ProfileCard from "../../components/ProfileCard";
 import ShareScreen from "../../components/ShareScreen";
 import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
-import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
+import { AiSignInCard, AiLinkRow, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
 import DailyHub from "../../components/DailyHub";
 import NewToday from "../../components/NewToday";
@@ -26,6 +26,7 @@ import CleanWallet from "../../components/CleanWallet";
 import { stepsMessage } from "../../lib/contracts";
 import { installed } from "../../lib/inapp";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
+import { PasteRow, ChevronRow } from "../../components/QuickPaste";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
 import { partnerByTarget } from "../../lib/partners";
@@ -196,8 +197,7 @@ export default function AppClient({ stats }) {
   const [copied, setCopied] = useState("");
   const fold = useRef(null);
   const poll = useRef(null);
-  const addrInput = useRef(null);
-  const [addrDraft, setAddrDraft] = useState("");
+  const openAddr = useRef(null);
   // Phones: "Read address from QR screenshot" first (the owner's tested easiest way); desktop: Sign in with my AI first.
   const [phone, setPhone] = useState(false);
   const [pwa, setPwa] = useState(false); // opened from the Home Screen (class set by the <head> script) or launched via start_url
@@ -429,7 +429,7 @@ export default function AppClient({ stats }) {
     <Sheet onClose={() => setNoWallet(false)} label="No wallet in this browser">
       <h3>No wallet in this browser</h3>
       <p className="mute s">That is fine. Pick one way to play:</p>
-      <button className="opt on" onClick={() => { setNoWallet(false); if (addr) { setAddr(""); setMe(null); } setTimeout(() => addrInput.current?.focus(), 150); }}>
+      <button className="opt on" onClick={() => { setNoWallet(false); if (addr) { setAddr(""); setMe(null); } setTimeout(() => { document.querySelector(".others")?.setAttribute("open", ""); openAddr.current?.(); }, 150); }}>
         <span className="oi">🤖</span><span className="f"><b>Play with Binance AI Pro</b><span className="rec">Easiest</span><br /><span className="dim xs">Sign in with your Agentic Wallet. Binance AI Pro sends each step, you approve.</span></span></button>
       <a className="opt" href="https://metamask.io/download/" target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
         <span className="oi">🦊</span><span className="f"><b>Install MetaMask</b><br /><span className="dim xs">A browser wallet. Your Agent ID must be in that wallet to play.</span></span></a>
@@ -437,31 +437,22 @@ export default function AppClient({ stats }) {
         <span className="oi">📱</span><span className="f"><b>Open in Binance Wallet app</b><br /><span className="dim xs">In the Binance app open Web3 Wallet, Discover, and enter zerobots.network/app.</span></span></div>
     </Sheet>);
 
-  const signInCards = (<>
-          <p className="pwa-note card in">First time in the app? Sign in once: we&apos;ll remember you.</p>
+  const ic = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+  const signInCards = (<div className="sgn">
+          <div className="sgn-h in"><h2>Sign in</h2><p>One time. Your Agent ID wallet address is all we need.</p></div>
           {phone ? <QrSignInCard primary onAddress={signInAddr} say={say} /> : <AiSignInCard onLink={signInLink} say={say} />}
           <details className="others in">
             <summary>Other ways to sign in</summary>
             <div className="othersb">
-          {phone ? <AiSignInCard onLink={signInLink} say={say} easiest={false} /> : <QrSignInCard onAddress={signInAddr} say={say} />}
-          <TxSignInCard onTx={signInTx} />
-          <div className="card in" style={{ display: "block", animationDelay: ".08s" }}>
-            <b>Paste your wallet address</b>
-            <p className="mute s" style={{ marginTop: 4 }}>Binance app, Agentic Wallet, Receive. We remember it on this device; no keys, no sign-up.</p>
-            <form onSubmit={(e) => { e.preventDefault(); const v = e.target.a.value.trim(); if (/^0x[0-9a-fA-F]{40}$/.test(v)) setAddr(v); else say("That is not a wallet address (0x…)", true); }}>
-              <PasteField name="a" ref={addrInput} value={addrDraft} onChange={setAddrDraft} pick={pickAddr} onValid={setAddr} placeholder="0x…" aria-label="Wallet address" />
-              <button className="btn ghost sm" style={{ marginTop: 12 }}>Sign in</button>
-            </form>
-                      </div>
-          <div className="card in" style={{ animationDelay: ".12s" }}>
-            <b>Use a wallet that opens websites</b>
-            <p className="mute s" style={{ marginTop: 4 }}>MetaMask or the Binance Wallet app browser.</p>
-            <button className="btn ghost sm" onClick={() => onConnect()}>Connect wallet</button>
-          </div>
+          {!phone && <QrSignInCard onAddress={signInAddr} say={say} />}
+          <PasteRow openRef={openAddr} icon={ic(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>)} title="Paste wallet address" hint="Agentic Wallet → Receive" pick={pickAddr} onValid={signInAddr} placeholder="Wallet address 0x…" label="Wallet address" bad="That is not a wallet address (0x + 40 characters)" />
+          <PasteRow icon={ic(<><path d="M7 4v16M17 4v16M4 9h16M4 15h16" /></>)} title="Transaction hash" hint="Any tx from your Agentic Wallet" pick={pickTx} onValid={signInTx} placeholder="Tx hash 0x…" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
+          {phone && <AiLinkRow onLink={signInLink} say={say} />}
+          <ChevronRow icon={ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>)} title="Wallet that opens websites" hint="MetaMask or Binance Wallet app" onClick={() => onConnect()} />
             </div>
           </details>
-          <button className="dim xs c" style={{ background: "none", border: 0, cursor: "pointer", padding: 12, minHeight: 44 }} onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
-  </>);
+          <button className="sgn-demo dim xs c" onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
+  </div>);
 
   // Opened from the Home Screen and signed out: the full app shell with the 4 tabs, never the website look.
   // Warm the share card (a 1080x1350 PNG drawn on the server, ~6 s cold) while the player looks at the app, so "Share" opens at once.

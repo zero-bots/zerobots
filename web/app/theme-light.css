@@ -732,6 +732,17 @@ html[data-theme=light] .zm .uhd .hok {
 html[data-theme=light] .zm .hub .hub-dn summary {
     color: #4a7500
 }
+html[data-theme=light] .zm .sgr-ic {
+    background: #e7e9ef;
+    color: #4a7500
+}
+html[data-theme=light] .zm .qf-p {
+    background: #e7e9ef;
+    color: #4a7500
+}
+html[data-theme=light] .zm .qf-h {
+    color: #4a7500
+}
 /* app/agents/agents.css */
 html[data-theme=light] .ag .term {
     border: 1px solid #e0e4ea;
