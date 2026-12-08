@@ -51,15 +51,16 @@ export async function getCampaign(id) {
       description: typeof meta.description === "string" ? meta.description.slice(0, 280) : one ? one.what : "",
       logo: safeUrl(meta.logo) || (one?.logo ? `/eco/${one.logo}` : id === 0 || partner.length > 1 ? "/icon.svg" : null),
       cover: safeUrl(meta.cover), accent: /^#[0-9a-f]{6}$/i.test(meta.accent || "") ? meta.accent : one?.color || "#C6FF3D",
-      website: safeUrl(meta.website) || one?.url || null, x: safeUrl(meta.x),
+      website: safeUrl(meta.website) || one?.url || null, x: safeUrl(meta.x), telegram: safeUrl(meta.telegram), discord: safeUrl(meta.discord), other: safeUrl(meta.other),
       own: !meta.project && (id === 0 || partner.length > 1), // ZeroBots' own campaigns get the designed cover
     },
     // creator's own settings from /create: anti-bot level, HumanScore floor (applied in the CSV, not by the contract), reward text
     rules: { level: [2, 3].includes(meta.level) ? meta.level : 1, minScore: Number.isInteger(meta.minScore) ? Math.min(Math.max(meta.minScore, 0), 100) : 0,
       reward: typeof meta.reward === "string" ? meta.reward.slice(0, 140) : "", unlisted: !!meta.unlisted,
+      rewardKind: ["leaderboard", "draw", "csv"].includes(meta.rewardKind) ? meta.rewardKind : "badge",
       cap: Number.isInteger(meta.cap) && meta.cap > 0 ? meta.cap : 0 }, // "first N" seasons: shown as N/cap, the contract has no cap
     // Off-chain bonus links from the creator: shown apart from the tasks, never verified, never points.
-    bonus: (Array.isArray(meta.bonus) ? meta.bonus : []).slice(0, 4).map((b) => ({ label: String(b?.label || "Open link").slice(0, 40), url: safeUrl(b?.url) })).filter((b) => b.url?.startsWith("https://")),
+    bonus: (Array.isArray(meta.bonus) ? meta.bonus : []).slice(0, 8).map((b) => ({ kind: /^(x|tg|discord|repost|like|youtube|link|quiz)$/.test(b?.kind) ? b.kind : "link", label: String(b?.label || "Open link").slice(0, 40), url: safeUrl(b?.url) })).filter((b) => b.url?.startsWith("https://")),
     tasks: tasks.map((t, i) => ({ id: i, type: TASK_TYPES[t.taskType], target: t.target, amount: t.amount.toString(), points: t.points, label: t.label, completions: grid[i].filter(Boolean).length })),
     proof: { players: done.length, blocked: Number(blocked), badges: Number(badges), passes: people.length, passBlocked: Number(passBlocked) },
     done,

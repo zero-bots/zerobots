@@ -671,6 +671,9 @@ html[data-theme=light] .zm .spop {
 html[data-theme=light] .zm .sideuser .spop-a:hover {
     background: #0000000c
 }
+html[data-theme=light] .zm .uhd .uav.ubot .idbadge {
+    background: var(--bg,#f5f7f8)
+}
 /* app/agents/agents.css */
 html[data-theme=light] .ag .term {
     border: 1px solid #e0e4ea;
@@ -851,6 +854,42 @@ html[data-theme=light] .cr-rev svg {
 }
 html[data-theme=light] .ag .jt-line {
     border-left: 2px solid #d9dee6
+}
+html[data-theme=light] .cr-saved svg {
+    color: #4a7500
+}
+html[data-theme=light] .cr-prog .done b svg {
+    color: #4a7500
+}
+html[data-theme=light] .cr-req {
+    color: #4a7500
+}
+html[data-theme=light] .cr-tag.ok {
+    color: #4a7500
+}
+html[data-theme=light] .cr-tki {
+    color: #4a7500
+}
+html[data-theme=light] .cr-chipsadd em {
+    color: #4a7500
+}
+html[data-theme=light] .cr-rc input {
+    accent-color: #4a7500
+}
+html[data-theme=light] .cr-rc em {
+    color: #4a7500
+}
+html[data-theme=light] .cr-tog input::after {
+    background: #000000
+}
+html[data-theme=light] .cr-tog input:checked::after {
+    background: #f5f7f8
+}
+html[data-theme=light] .adm-s.approved {
+    color: #4a7500
+}
+html[data-theme=light] .adm-ok {
+    color: #4a7500
 }
 /* components/installApp.css */
 html[data-theme=light] .ia-bg {
