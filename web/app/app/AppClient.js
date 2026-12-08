@@ -651,7 +651,7 @@ export default function AppClient({ stats }) {
     </>);
   } else if (tab === "quests") {
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Quests</span><span /></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as partner apps join.</span></div>}
         <div className="qgrid">{quests.map((c, i) => questCard(c, i))}</div>
@@ -662,7 +662,7 @@ export default function AppClient({ stats }) {
     const n = ex ? ex.tasks.filter((t) => t.done).length : 0;
     const goal = ex ? ex.tasks.length : 3;
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Explorer</span><span /></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Explorer</span><span /></div>
       <div className="scroll">
         <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
           <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
@@ -677,7 +677,7 @@ export default function AppClient({ stats }) {
     </>);
   } else {
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><Robot size={18} /><span>Home</span></Link><span>Human Pass</span><button type="button" className="linkb l s" style={{ fontWeight: 600 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}>Share</button></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Human Pass</span><button type="button" className="linkb l s" style={{ fontWeight: 600 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}>Share</button></div>
       <div className="scroll">
         <div className="in"><ProfileCard p={{ address: addr, name: me.agentName, hasAgentId: me.hasAgentId, score: me.score, points: me.points, streak: me.checkIn.currentStreak, longest: me.checkIn.longestStreak, days: me.checkIn.totalDays, passId: me.passId, hasPass: me.hasPass, badgeCount: badges.length }}
           badges={badges.map((c) => <span key={c.id} title={c.name}><QuestIcon c={c} size={34} /></span>)} /></div>

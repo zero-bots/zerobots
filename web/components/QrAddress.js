@@ -76,7 +76,7 @@ export function QrSignInCard({ onAddress, say, primary = false }) {
           {canCam && <button type="button" className="btn ghost sm" onClick={() => setCam(true)}>Scan with camera</button>}
         </div>
       )}
-      {cam && <QrScanner decode={decode} addrFromQr={addrFromQr} onPick={pick} onFound={(a) => { setCam(false); say(`Signed in as ${short(a)} (view-only)`); onAddress(a); }} onClose={() => setCam(false)} />}
+      {cam && <QrScanner decode={decode} addrFromQr={addrFromQr} onPick={pick} onFound={(a) => { setCam(false); say("Signed in (view-only)"); onAddress(a); }} onClose={() => setCam(false)} />}
     </div>
   );
 }

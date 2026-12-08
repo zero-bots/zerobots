@@ -78,7 +78,9 @@ export default function QrScanner({ decode, addrFromQr, onFound, onPick, onClose
           <span className="qs-big" aria-hidden="true">📷</span>
           {err === "denied" ? (<>
             <b>Allow the camera to scan</b>
-            <p>iPhone: tap <b>aA</b> in the address bar → <b>Website Settings</b> → <b>Camera</b> → Allow. Android: tap the lock icon → <b>Permissions</b> → <b>Camera</b>. Then try again.</p>
+            <p>iPhone: aA in the address bar → Website Settings → Camera → Allow.</p>
+            <p>Android: lock icon in the address bar → Permissions → Camera → Allow.</p>
+            <p>Then try again.</p>
           </>) : (<>
             <b>The camera is not available here</b>
             <p>No problem: take a screenshot of your Receive QR and choose it.</p>

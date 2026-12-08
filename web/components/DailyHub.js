@@ -109,7 +109,7 @@ export default function DailyHub({ steps = [], say, addr }) {
     if (await copy(b.message)) {
       setCopied(true); setTimeout(() => setCopied(false), 2500);
       setSent((x) => [...(again ? [] : x), ...b.batch.map((y) => y.k)]); setRound((r) => (again ? 0 : r) + 1);
-      say?.(b.part ? `Copied batch ${b.part.i} of ${b.part.of} ✓ Paste it in Binance AI Pro.` : "Copied ✓ Now paste it in Binance AI Pro.");
+      say?.("Copied ✓ Now paste it in Binance AI Pro.");
       return;
     }
     if (again) { setSent([]); setRound(0); } // show the restarted message to long-press
@@ -174,7 +174,7 @@ export default function DailyHub({ steps = [], say, addr }) {
       </p>
       {chk && n > 0 && <p className="hub-gas xs"><span>Estimated gas</span> <b data-no-i18n>~{bnb(need)} BNB</b> · <span>Your balance</span> <b data-no-i18n>{bnb(chk.balance)} BNB</b></p>}
       {low && <p className="hub-warn s" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b> <span>to your Agentic Wallet first, or untick some apps.</span></p>}
-      {n > BATCH && <p className="hub-c xs"><span>Long list: sent in batches of</span> <b data-no-i18n>{BATCH}</b> <span>so the AI keeps track.</span></p>}
+      {n > BATCH && <p className="hub-c xs"><span>Long list: copied in parts of up to 8 apps, so the AI keeps track.</span></p>}
       <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro"
         : !batch.length ? <span>Copy again (only what is left)</span>
         : round > 0 ? <><span>Done? Copy next batch</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
