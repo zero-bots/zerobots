@@ -6,6 +6,7 @@ import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import ProfileCard from "../../../components/ProfileCard";
 import CopyLink from "../../../components/CopyLink";
+import SaveImage from "../../../components/SaveImage";
 import { SITE, configured } from "../../../lib/chain";
 import { getProfile } from "../../../lib/profile";
 import { ALL } from "../../../lib/legal";
@@ -38,8 +39,8 @@ export default async function Player({ params }) {
         </div> : <img src={`/api/card?address=${a}`} alt={`ZeroBots card of ${short(a)}`} width="1200" height="675" style={{ width: "min(100%, 900px)", height: "auto", borderRadius: 24 }} />}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
           <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}>Share on X</a>
-          <a className="btn ghost" href={`/api/card?address=${a}`} download="zerobots-card.png">Download image</a>
-          <a className="btn ghost" href={`/api/card?address=${a}&f=story`} download="zerobots-story.png">Download story</a>
+          <SaveImage src={`/api/card?address=${a}`}>Download image</SaveImage>
+          <SaveImage src={`/api/card?address=${a}&f=story`} name="zerobots-story.png">Download story</SaveImage>
           <CopyLink url={url} />
         </div>
         <Link href="/app" className="dim" style={{ fontSize: 14, textDecoration: "underline" }}>Get your own card</Link>
