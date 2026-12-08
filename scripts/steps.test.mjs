@@ -40,8 +40,12 @@ const { toFunctionSelector } = await import("viem");
 for (const p of hub.partners) { const f = p.fn.replace("address(0)", "address"); assert.equal(p.data.slice(0, 10), toFunctionSelector("function " + f), p.name); assert.equal(p.data.length, f.endsWith("()") ? 10 : 74, p.name); if (p.data.length > 10) assert.match(p.data.slice(10), /^0{64}$/, p.name); }
 const hm = hubMessage([mint], hub.partners.slice(0, 2));
 assert.match(hm, /Run these 3 daily steps/);
-assert.match(hm, /never bundle them/);
-assert.match(hm, /First run baw contract-call preview for every step/);
+assert.match(hm, /one per step, never bundled/);
+assert.match(hm, /run that step's Preview command exactly as written/);
+assert.match(hm, /that card is my confirmation: do not also ask in text/); // still one confirmation per execute
+assert.match(hm, /Preview: baw contract-call preview --binanceChainId 56 --from <my Agentic Wallet address> --to 0x[0-9a-fA-F]{40} --value 0 --inputData 0x/);
+assert.doesNotMatch(hm, /0x[0-9a-fA-F]{3,6}…/); // no shortened addresses: the AI must see one full address per step
+assert.equal((hm.match(/   Preview: /g) || []).length, 3);
 assert.ok(hm.includes("Execute step N of 3: <app action> (value 0, no approval)? yes/no"));
 assert.match(hm, /retry N/); assert.match(hm, /skip N/); assert.match(hm, /continue from step N/);
 assert.match(hm, /not ZeroBots/);

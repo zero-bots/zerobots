@@ -1,0 +1,60 @@
+diff --git a/docs/qa/round6/dailyhub-prompt/before.txt b/docs/qa/round6/dailyhub-prompt/prompt.txt
+index 16b4e22..30f98fc 100644
+--- a/docs/qa/round6/dailyhub-prompt/before.txt
++++ b/docs/qa/round6/dailyhub-prompt/prompt.txt
+@@ -1,33 +1,39 @@
+ Use my Binance Agentic Wallet on BNB Chain (chain 56). Daily Hub batch 1 of 4 (steps 1–5 of 17). Run these 5 daily steps in this order, one at a time.
+ These steps were prepared for wallet 0x1111111111111111111111111111111111111111. If my Agentic Wallet has a different address, STOP and tell me to sign in to https://zerobots.network/app with that wallet first.
+ Before step 1: run baw wallet settings --json (Developer Mode must be on) and baw wallet tx-lock --binanceChainId 56 --json (must be UNLOCKED). If either is not, tell me what to do in the Binance App and stop.
+-Stop and tell me if any preview shows a value above 0, a token approval or any authorityChanges.
+-First run baw contract-call preview for every step, then show me one short table: step, app and action, parsedTx, value, risks, authorityChanges. Skip any step whose preview fails (already done today, paused, or the app's pool is empty) and do not ask about it.
+-Then go through the remaining steps in order. For each one ask only "Execute step N of 17: <app action> (value 0, no approval)? yes/no" with no other explanation, and run contract-call execute only after I reply yes. One confirmation per step: never bundle them. Stop at the first failed execute and tell me why.
+-After each execute, if no confirmation card or result comes back, tell me: "No card? Type 'retry N' to re-preview and re-send step N, or 'skip N' to move on." For retry N: run baw wallet tx-lock --binanceChainId 56 --json first and tell me about any pending item, then run contract-call preview again (an old preview can expire) and ask again before execute.
++Every contract address is given in full below, next to its call: use exactly the "To" address of each step. I confirm these addresses by sending this message.
++For each step, in order: 1) run that step's Preview command exactly as written; 2) if the preview fails (already done today, paused, or the app's pool is empty), say "Step N skipped: <reason>" in one line and go on to the next step without asking; 3) otherwise show one short line: step, app and action, parsedTx, value, risks, authorityChanges; 4) get my confirmation for that one step, then run baw contract-call execute --requestId <requestId from that preview> --json.
++Confirmation: one per step, never bundled. If this chat shows a confirmation card for the step, that card is my confirmation: do not also ask in text. If there is no card, ask only "Execute step N of 17: <app action> (value 0, no approval)? yes/no" and execute only after I reply yes.
++Stop and tell me if any preview shows a value above 0, a token approval or any authorityChanges. Stop at the first failed execute and tell me why.
++After each execute, if no card or result comes back, tell me: "No card? Type 'retry N' to re-preview and re-send step N, or 'skip N' to move on." For retry N: run baw wallet tx-lock --binanceChainId 56 --json first and tell me about any pending item, then run the step's Preview command again (an old preview can expire) and confirm again before execute.
+ If I type 'continue from step N', go back to step N and carry on from there with a fresh preview. If interrupted, reply 'continue Daily Hub' and resume from the first step not yet confirmed on-chain.
+ If any step fails because my wallet does not have enough BNB for gas, STOP there: tell me how much BNB to add to my Agentic Wallet and do not simulate the remaining steps.
+-ZeroBots contracts: https://zerobots.network/contracts. Partner steps are other teams' apps with verified source on BscScan; what we checked for each: https://zerobots.network/daily-hub.json
+ 
+-Step 1 — ZeroBots CheckIn 0xa924…0753 · checkIn() · records today's check-in for your streak, no tokens move
+-   Verified source: https://bscscan.com/address/0xa924da528090167a66aB5d896e867CF1Df940753#code
++Step 1 — ZeroBots CheckIn · checkIn() · records today's check-in for your streak, no tokens move
+    To: 0xa924da528090167a66aB5d896e867CF1Df940753
+    Data: 0x183ff085
+-Step 2 — LINGA (another team's app, not ZeroBots) 0x12c6…850a · claim() · Claim the daily LINGA drop · value 0, no token approval
+-   Verified source: https://bscscan.com/address/0x12c69A06f2215cfddC80d879C8475A25F75a850a#code
++   Preview: baw contract-call preview --binanceChainId 56 --from 0x1111111111111111111111111111111111111111 --to 0xa924da528090167a66aB5d896e867CF1Df940753 --value 0 --inputData 0x183ff085 --json
++   Verified source: https://bscscan.com/address/0xa924da528090167a66aB5d896e867CF1Df940753#code
++Step 2 — LINGA (another team's app, not ZeroBots) · claim() · Claim the daily LINGA drop · value 0, no token approval
+    To: 0x12c69A06f2215cfddC80d879C8475A25F75a850a
+    Data: 0x4e71d92d
+-Step 3 — AuraAgentHub (another team's app, not ZeroBots) 0x48F9…B23a · checkIn() · Daily check-in · value 0, no token approval
+-   Verified source: https://bscscan.com/address/0x48F9373F0b62920CB34B63B18A84bd776A71B23a#code
++   Preview: baw contract-call preview --binanceChainId 56 --from 0x1111111111111111111111111111111111111111 --to 0x12c69A06f2215cfddC80d879C8475A25F75a850a --value 0 --inputData 0x4e71d92d --json
++   Verified source: https://bscscan.com/address/0x12c69A06f2215cfddC80d879C8475A25F75a850a#code
++Step 3 — AuraAgentHub (another team's app, not ZeroBots) · checkIn() · Daily check-in · value 0, no token approval
+    To: 0x48F9373F0b62920CB34B63B18A84bd776A71B23a
+    Data: 0x183ff085
+-Step 4 — AgentTrail (another team's app, not ZeroBots) 0x6fd5…A28D · stamp() · Daily stamp (soulbound NFT) · value 0, no token approval
+-   Verified source: https://bscscan.com/address/0x6fd54150178C653E267f48f4059d0d95014BA28D#code
++   Preview: baw contract-call preview --binanceChainId 56 --from 0x1111111111111111111111111111111111111111 --to 0x48F9373F0b62920CB34B63B18A84bd776A71B23a --value 0 --inputData 0x183ff085 --json
++   Verified source: https://bscscan.com/address/0x48F9373F0b62920CB34B63B18A84bd776A71B23a#code
++Step 4 — AgentTrail (another team's app, not ZeroBots) · stamp() · Daily stamp (soulbound NFT) · value 0, no token approval
+    To: 0x6fd54150178C653E267f48f4059d0d95014BA28D
+    Data: 0xc85e07b9
+-Step 5 — Daily Fest (another team's app, not ZeroBots) 0x01F1…C77a · mintDish() · Daily dish (soulbound NFT) · value 0, no token approval
+-   Verified source: https://bscscan.com/address/0x01F1AE5E05A1807A0B26123c8a24B087360aC77a#code
++   Preview: baw contract-call preview --binanceChainId 56 --from 0x1111111111111111111111111111111111111111 --to 0x6fd54150178C653E267f48f4059d0d95014BA28D --value 0 --inputData 0xc85e07b9 --json
++   Verified source: https://bscscan.com/address/0x6fd54150178C653E267f48f4059d0d95014BA28D#code
++Step 5 — Daily Fest (another team's app, not ZeroBots) · mintDish() · Daily dish (soulbound NFT) · value 0, no token approval
+    To: 0x01F1AE5E05A1807A0B26123c8a24B087360aC77a
+    Data: 0xff3adb7b
++   Preview: baw contract-call preview --binanceChainId 56 --from 0x1111111111111111111111111111111111111111 --to 0x01F1AE5E05A1807A0B26123c8a24B087360aC77a --value 0 --inputData 0xff3adb7b --json
++   Verified source: https://bscscan.com/address/0x01F1AE5E05A1807A0B26123c8a24B087360aC77a#code
+ 
++ZeroBots contracts: https://zerobots.network/contracts. Partner steps are other teams' apps with verified source on BscScan; what we checked for each: https://zerobots.network/daily-hub.json
+ When done, reply with the transaction hashes. Then ask "Next batch? yes/no"; on yes, tell me to tap "Copy steps 6–10" in ZeroBots (batch 2 of 4) and paste it here. Guide: https://zerobots.network/skill.md
+\ No newline at end of file
