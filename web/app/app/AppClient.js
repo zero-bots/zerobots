@@ -100,8 +100,37 @@ function Tabs({ tab, go, addr, me, logout }) {
           {k[0].toUpperCase() + k.slice(1)}
         </button>
       ))}
-      {addr && <div className="sideuser"><div className="suname"><Avatar me={me} /><div><b>{display(me, addr)}</b><span>{me?.agentName ? `${short(addr)} · ` : ""}{me?.points ?? 0} pts</span></div></div><div className="sidetheme"><span>Light mode</span><ThemeToggle /></div><InstallButton className="sideinst" /><button className="logout" onClick={logout}><LogoutIcon /> Log out</button></div>}
+      {addr && <AcctMenu me={me} addr={addr} logout={logout} go={go} />}
     </nav>
+  );
+}
+
+// Desktop sidebar: one compact account row that opens a small menu (theme, language, install, card, log out).
+function AcctMenu({ me, addr, logout, go }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div className="sideuser" ref={box}>
+      {open && <div className="spop" role="menu" aria-label="Account menu">
+        <div className="spop-r"><span>Light mode</span><ThemeToggle /></div>
+        <div className="spop-r"><span>Language</span><LangPicker up /></div>
+        <InstallButton className="spop-a" />
+        <button type="button" className="spop-a" role="menuitem" onClick={() => { setOpen(false); go("pass"); }}><MIcon k="user" s={16} />My ZeroBots card</button>
+        <button type="button" className="spop-a" role="menuitem" onClick={() => { setOpen(false); logout(); }}><LogoutIcon />Log out</button>
+      </div>}
+      <button type="button" className="sacct" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}>
+        <Avatar me={me} />
+        <span className="sacct-t"><b>{display(me, addr)}</b><span>{short(addr)} · {me?.points ?? 0} pts</span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 15l5-5 5 5" /></svg>
+      </button>
+    </div>
   );
 }
 
@@ -570,24 +599,25 @@ export default function AppClient({ stats }) {
   const Menu = (
     <Drawer open={menu} onClose={close} label="Menu"
       top={<div className="msu"><Avatar me={me} /><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
-      foot={<><p className="dr-h">Settings</p><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
+>
       <p className="dr-h">Account</p>
-      <Row ic="copy" onClick={() => copy(addr).then((y) => { close(); say(y ? "Address copied ✓" : "Copy blocked"); })}>Copy address</Row>
-      <Row ic="user" href={`/u/${addr}`}>My public profile</Row>
+      <Row ic="copy" onClick={() => copy(addr).then((y) => { close(); say(y ? "Address copied ✓" : "Copy blocked"); })}>Copy wallet address</Row>
+      <Row ic="user" onClick={() => { close(); setQuest(null); setTab("pass"); window.scrollTo(0, 0); }}>My ZeroBots card</Row>
       <InstallButton className="dr-a dr-inst" />
       <p className="dr-h">Explore</p>
       <Row ic="flag" onClick={() => { close(); setQuest(null); setTab("quests"); window.scrollTo(0, 0); }}>Quests</Row>
       <Row ic="compass" onClick={() => { close(); setQuest(null); setTab("explorer"); window.scrollTo(0, 0); }}>Explorer</Row>
-      <Row ic="plus" href="/create">Create a campaign</Row>
-      <Row ic="bot" href="/agents">For agents</Row>
-      <Row ic="award" href="/judges">For judges</Row>
-      <Row ic="code" href="/contracts">Contracts</Row>
-      <Row ic="book" href="/#how">Guide</Row>
+      <Row ic="plus" href="/create?in=app">Create a campaign</Row>
+      <Row ic="bot" href="/agents?in=app">For agents</Row>
+      <Row ic="award" href="/judges?in=app">For judges</Row>
+      <Row ic="code" href="/contracts?in=app">Contracts</Row>
+      <Row ic="book" href="/?in=app#how">Guide</Row>
       <p className="dr-h">Support</p>
       <Row ic="help" onClick={() => { close(); setTimeout(() => dispatchEvent(new Event("zb:helper")), 250); }}>Help &amp; support</Row>
       <Row ic="chat" href="https://t.me/zerobots_chat" ext>Telegram community</Row>
       <Row ic="globe" href="/" ext={false}>Open website</Row>
       <button type="button" className="dr-a dr-out" onClick={() => { close(); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button>
+      <div className="dr-set"><p className="dr-h">Settings</p><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></div>
     </Drawer>);
 
   const taskRow = (t, c) => { const pt = t.needsProof ? partnerByTarget(t.target) : null; return (
@@ -649,8 +679,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="hd uhd">
         <Avatar me={me} />
-        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? `${short(addr)} · ` : ""}{localStorage.getItem("zb.verified") === addr ? "Verified ✓" : me.hasAgentId ? "Agent ID ✓" : <span style={{ color: "var(--coral)" }}>No Agent ID on this wallet</span>}</div></div>
-        <button className="avatar logout" onClick={logout}><LogoutIcon /> Log out</button>
+        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{short(addr)} · {localStorage.getItem("zb.verified") === addr ? "Verified ✓" : me.hasAgentId ? "Agent ID ✓" : <span style={{ color: "var(--coral)" }}>No Agent ID on this wallet</span>}</div></div>
         <button className="menub helpb" aria-label="ZeroBots Helper" title="ZeroBots Helper" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
         <button className="menub" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button></div>
       <div className="scroll">
@@ -668,7 +697,6 @@ export default function AppClient({ stats }) {
         {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
-        {me.hasAgentId && <CleanWallet addr={addr} say={say} />}
         {me.hasAgentId && (combo && combo.length === 0 ? (
           <div className="card in combo alldone">
             <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
@@ -686,6 +714,7 @@ export default function AppClient({ stats }) {
             <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Start today\u2019s combo"}</button>
           </div>))}
+        {me.hasAgentId && <CleanWallet addr={addr} say={say} />}
       </div>
     </>);
   } else if (tab === "quests") {

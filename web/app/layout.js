@@ -5,6 +5,8 @@ import { LANG_SCRIPT } from "../lib/i18n";
 import { PWA_SCRIPT } from "../lib/pwa";
 import { LangInit } from "../components/Lang";
 import Helper from "../components/Helper";
+import InAppBar from "../components/InAppBar";
+import { INAPP_SCRIPT } from "../lib/inapp";
 
 export const metadata = {
   title: "ZeroBots — Zero bots. Real players.",
@@ -22,12 +24,13 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: PWA_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INAPP_SCRIPT }} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Silkscreen:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" />
       </head>
-      <body>{children}<Helper /><LangInit /></body>
+      <body><InAppBar />{children}<Helper /><LangInit /></body>
     </html>
   );
 }

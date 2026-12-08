@@ -19,7 +19,7 @@ export default function Footer() {
     <footer className="ft"><div className="wrap">
       <div className="ft-top">
         <div className="ft-brand">
-          <a href="/" aria-label="ZeroBots home"><Logo className="flogo" /></a>
+          <a href="/" className="flogo-a" aria-label="ZeroBots home"><Logo className="flogo" /></a>
           <p className="mute">Quests only real people can finish. One Binance Agent ID, one player.</p>
           <Social className="fsoc" size={18} />
           <div className="ft-ctl"><LangPicker className="flp" up /><ThemeToggle icon /></div>

@@ -248,6 +248,12 @@ html[data-theme=light] .uav.ubot {
     background: linear-gradient(145deg,#e3e7ec,#eef1f4);
     border: 1px solid #dbdfe6
 }
+html[data-theme=light] .iab {
+    background: color-mix(in srgb,var(--bg,#f5f7f8) 88%,transparent)
+}
+html[data-theme=light] .iab-b:active {
+    background: #00000012
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;
@@ -441,16 +447,6 @@ html[data-theme=light] .zm .skel {
     background: linear-gradient(90deg,#f2f4f6 0%,#eceef2 50%,#f2f4f6 100%);
     border: 1px solid #e7e9ef
 }
-@media (min-width:900px) {
-    html[data-theme=light] .zm .sideuser button {
-        border: 1px solid #e0e4ea
-    }
-}
-@media (min-width:900px) {
-    html[data-theme=light] .zm .sideuser button:hover {
-        border-color: #ced3dc
-    }
-}
 html[data-theme=light] .zm .donecard {
     border: 1px solid #e7ece2
 }
@@ -516,9 +512,6 @@ html[data-theme=light] .zm .qrcard .qr-ok {
 html[data-theme=light] .zm .sideuser .sideinst:hover {
     color: #f5f7f8
 }
-html[data-theme=light] .zm .sideuser button.logout:hover {
-    background: #eceef2
-}
 html[data-theme=light] .zm .others {
     border: 1px solid #e7e9ef;
     background: #f5f6f8
@@ -562,6 +555,15 @@ html[data-theme=light] .zm .hub-av i {
 }
 html[data-theme=light] .zm .btn.ck-done:disabled {
     color: #6fa300
+}
+html[data-theme=light] .zm .sacct:hover,html[data-theme=light] .zm .sacct[aria-expanded=true] {
+    background: #0000000c
+}
+html[data-theme=light] .zm .spop {
+    box-shadow: 0 18px 50px #0000001e
+}
+html[data-theme=light] .zm .sideuser .spop-a:hover {
+    background: #0000000c
 }
 /* app/agents/agents.css */
 html[data-theme=light] .ag .term {

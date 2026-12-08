@@ -787,5 +787,12 @@ const D = {"\"Use our app\" tasks count only a real transaction from the player'
 "Image saved ✓":["图片已保存 ✓", "Imagen guardada ✓", "इमेज सेव हो गई ✓", "تم حفظ الصورة ✓", "Image enregistrée ✓", "Đã lưu ảnh ✓"],
 "Press and hold the image, then tap Save to Photos.":["长按图片，然后点“存储到照片”。", "Mantén pulsada la imagen y toca Guardar en Fotos.", "इमेज को दबाकर रखें, फिर Save to Photos दबाएँ।", "اضغط مطولًا على الصورة ثم اختر حفظ في الصور.", "Appuie longuement sur l’image, puis touche Enregistrer dans Photos.", "Nhấn giữ ảnh, rồi chọn Lưu vào Ảnh."],
 "Done":["完成", "Listo", "हो गया", "تم", "Terminé", "Xong"],
+"Copy wallet address":["复制钱包地址", "Copiar dirección de la billetera", "वॉलेट पता कॉपी करें", "نسخ عنوان المحفظة", "Copier l’adresse du portefeuille", "Sao chép địa chỉ ví"],
+"My ZeroBots card":["我的 ZeroBots 卡", "Mi tarjeta ZeroBots", "मेरा ZeroBots कार्ड", "بطاقتي في ZeroBots", "Ma carte ZeroBots", "Thẻ ZeroBots của tôi"],
+"ZeroBots card":["ZeroBots 卡", "Tarjeta ZeroBots", "ZeroBots कार्ड", "بطاقة ZeroBots", "Carte ZeroBots", "Thẻ ZeroBots"],
+"From Galxe":["从 Galxe 迁移", "Desde Galxe", "Galxe से", "من Galxe", "Depuis Galxe", "Từ Galxe"],
+"Campaign":["活动", "Campaña", "कैंपेन", "الحملة", "Campagne", "Chiến dịch"],
+"Theme":["主题", "Tema", "थीम", "المظهر", "Thème", "Giao diện"],
+"Account menu":["账户菜单", "Menú de la cuenta", "खाता मेनू", "قائمة الحساب", "Menu du compte", "Menu tài khoản"],
 };
 export default D;

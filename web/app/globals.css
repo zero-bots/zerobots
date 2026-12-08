@@ -480,3 +480,19 @@ html[data-theme=light] .cp-cover.gen{background:radial-gradient(70% 120% at 88% 
 html[data-theme=light] .uav.ubot{background:#EEF1F4;border-color:#DDE2E8}
 .uav.ubot img{width:30px;height:30px;object-fit:contain}
 .uav.ubot .idbadge{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px}
+
+/* In-app shell (components/InAppBar.js): website pages opened inside the app */
+html[data-inapp] header#hd,html[data-inapp] footer.ft{display:none}
+.iab{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:4px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:color-mix(in srgb,var(--bg,#0B0E11) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.iab b{font:600 17px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iab-b{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink);flex:none}
+.iab-b:active{background:#ffffff14}
+[dir=rtl] .iab-b svg{transform:scaleX(-1)}
+html[data-inapp] body{padding-bottom:env(safe-area-inset-bottom)}
+.dr-set{margin-top:14px;border-top:1px solid var(--line);padding:4px 10px calc(10px + env(safe-area-inset-bottom))}
+.u-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.u-acts .btn{height:44px;padding:0 18px;font-size:14px}
+@media(max-width:600px){.u-acts{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:440px}.u-acts .btn{justify-content:center;padding:0 10px}}
+header#hd .wrap>a.row{min-height:44px}
+.cb-galxe{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.flogo-a{display:inline-flex;align-items:center;min-height:44px}

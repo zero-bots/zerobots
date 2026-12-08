@@ -220,7 +220,7 @@ export default function CreateClient() {
       </ul>
 
       <section className="cb-tpl" aria-label="Templates">
-        <div className="cb-th"><b>Start from a template</b><a className="dim xs" href="/from-galxe">Moving from Galxe? →</a></div>
+        <div className="cb-th"><b>Start from a template</b><a className="dim xs cb-galxe" href="/from-galxe">Moving from Galxe? →</a></div>
         <div className="cb-chips" role="group" aria-label="By goal"><span className="dim xs">Goal</span>{GOALS.map((t) => <button type="button" key={t.id} className={pick === t.id ? "on" : ""} aria-pressed={pick === t.id} onClick={() => setPick(t.id)}>{t.title}</button>)}</div>
         <div className="cb-chips" role="group" aria-label="By project type"><span className="dim xs">Project</span>{KINDS.map((t) => <button type="button" key={t.id} className={pick === t.id ? "on" : ""} aria-pressed={pick === t.id} onClick={() => setPick(t.id)}>{t.title}</button>)}</div>
         {cur && <div className="cb-tsel">
