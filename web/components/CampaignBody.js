@@ -11,7 +11,7 @@ const SOC = { x: "M4 4l16 16M20 4L4 20", tg: "M21 4L3 11l6 2 2 6 3-4 5 4 2-15zM9
   youtube: "M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9l5 3-5 3z", link: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
   quiz: "M7 3h7l5 5v13H7zM14 3v5h5", check: "M5 12l5 5 9-10", lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3" };
 export const SIc = ({ k, s = 16 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={SOC[k] || SOC.link} /></svg>;
-const TABS = [["play", "Play"], ["board", "Leaderboard"], ["proof", "Proof of real users"], ["project", "For the project"]];
+const TABS = [["play", "Play", "Play"], ["board", "Leaderboard", "Board"], ["proof", "Proof of real users", "Proof"], ["project", "For the project", "Project"]]; // [key, label, short label for phones]
 
 export default function CampaignBody({ c, board, proof, project }) {
   const [tab, setTab] = useState("play");
@@ -89,7 +89,7 @@ export default function CampaignBody({ c, board, proof, project }) {
             : addr && st === "next" ? <span className="xs ct-st">To do</span> : null}
           {st === "later" && addr && t.detail && t.detail !== "Done ✓" && <span className="xs mute">{t.detail}</span>}
           {st === "next" && <div className="ct-do">
-            {!addr ? <><p className="xs mute">Sign in with your Agent ID wallet to start. It takes about a minute.</p><a className="btn sm" href={`/app?quest=${c.id}`}>Sign in to start</a></>
+            {!addr ? <><p className="xs mute">Sign in with your Agent ID wallet to start. It takes about a minute.</p><a className="btn sm ct-signin" href={`/app?quest=${c.id}`}>Sign in to start</a></>
               : t.needsProof ? <><p className="xs mute">Make the transaction in {project.name}, then finish it in the app: it finds your transaction by itself.</p>
                 <div className="ct-btns">{project.website && <a className="btn sm" href={project.website} target="_blank" rel="noopener noreferrer">Open {project.name} ↗</a>}<a className="btn ghost sm" href={`/app?quest=${c.id}`}>Finish in the app</a></div></>
               : t.eligible === false && t.reason !== "AlreadyCompleted" ? <><p className="xs mute">{t.detail}</p>{t.reason === "NotHuman" ? <a className="btn sm" href="/app">Get my Human Pass</a>
@@ -103,11 +103,11 @@ export default function CampaignBody({ c, board, proof, project }) {
 
   const Badge = ({ compact }) => (
     <div className={`ep cb-badge${compact ? " compact" : ""}`}>
-      <img src="/3d/medal.webp" alt="" width={compact ? 56 : 112} height={compact ? 56 : 112} />
+      <img src="/3d/medal.webp" alt="" width={compact ? 48 : 112} height={compact ? 48 : 112} />
       <div className="cb-bt2">
         <b>{claimed ? "Badge collected ✓" : "Campaign badge"}</b>
         <span className="dim xs">Soulbound, on BNB Chain{c.cap ? <> · <span data-no-i18n>{Math.min(c.badges, c.cap)}/{c.cap}</span> claimed</> : null}</span>
-        {!claimed && (!addr ? <a className="btn sm" href={`/app?quest=${c.id}`}>Sign in to play</a>
+        {!claimed && (!addr ? (compact ? null : <a className="btn sm" href={`/app?quest=${c.id}`}>Sign in to play</a>)
           : <button type="button" className="btn sm" disabled={!allDone || !!busy} onClick={claim}>{allDone ? "Claim badge" : `Claim badge · ${left} task${left === 1 ? "" : "s"} left`}</button>)}
       </div>
     </div>);
@@ -116,8 +116,8 @@ export default function CampaignBody({ c, board, proof, project }) {
     <div className="cpb">
       <div className="cpb-m">
         <div className="cpb-mobile"><Badge compact /></div>
-        <div className="cp-tabs" role="tablist" aria-label="Campaign">{TABS.map(([k, l]) => (
-          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={`pn-${k}`} onClick={() => pick(k)}>{l}</button>))}</div>
+        <div className="cp-tabs" role="tablist" aria-label="Campaign">{TABS.map(([k, l, sh]) => (
+          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={`pn-${k}`} aria-label={l} onClick={() => pick(k)}><span className="tl">{l}</span><span className="ts" aria-hidden="true">{sh}</span></button>))}</div>
 
         <section role="tabpanel" id="pn-play" aria-labelledby="tab-play" hidden={tab !== "play"}>
           <div className="ct-top"><h2>Your tasks</h2>{addr ? <span className="xs mute"><span data-no-i18n>{doneN} of {tasks.length}</span> done · <span data-no-i18n>{ptsDone}/{ptsAll}</span> pts</span> : <span className="xs mute">Sign in to see your progress</span>}</div>
@@ -147,7 +147,7 @@ export default function CampaignBody({ c, board, proof, project }) {
           <span className="l xs">See the proof →</span>
         </button>
       </aside>
-      {tab === "play" && next && !claimed && <div className="ct-sticky">
+      {next && !claimed && (tab === "play" || !addr) && <div className="ct-sticky">
         {addr ? <button type="button" className="btn" onClick={goNext}>Do next task: <span data-no-i18n>{next.label}</span></button> : <a className="btn" href={`/app?quest=${c.id}`}>Sign in to start</a>}
       </div>}
     </div>

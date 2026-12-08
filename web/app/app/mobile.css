@@ -590,3 +590,5 @@ html[data-theme=light] .zm .uhd .idpill{background:#EEF8D9;color:#3F6B00}
 /* Desktop: the 44px row is centred on the sidebar wordmark row (tabs border 1 + padding 18 + sidebrand padding 4 = 23px down),
    with a 24px gap to the cards (8px of it is .scroll padding). scripts/qa-matrix.mjs fails if the centre drifts by more than 2px. */
 @media(min-width:900px){.zm .col.withnav .uhd{box-sizing:content-box;height:44px;padding-top:23px;padding-bottom:0;margin-bottom:16px}}
+/* iPhone SE (375): fit "ZeroBots ✓" and the short address on one line */
+@media(max-width:400px){.zm .uhd .hsub{gap:4px}.zm .uhd .idpill{padding:1px 6px}.zm .uhd .hcopy{font-size:12px;padding:0}}

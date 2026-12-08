@@ -603,3 +603,40 @@ html[data-theme=light] .cp2 .cr-tag.amb,html[data-theme=light] .ct-i.amb{color:#
 .ct-st.chk i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ctspin .8s linear infinite}
 @keyframes ctspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.ct-st.chk i{animation:none}}
 html[data-theme=light] .ct-st.chk{color:#3F6B00}html[data-theme=light] .ct-st.bad{color:#C2410C}
+/* Campaign page on phones (owner 2026-12-08): logo + project on one row, title full width, chip meta, 3-line description with More,
+   short tab labels, one sign-in button (the sticky bar), nothing hidden under the sticky bar */
+.cp-tabs .ts{display:none}
+.cp-desc.open{-webkit-line-clamp:unset;display:block}
+.more-t{all:unset;cursor:pointer;margin-top:4px;font:600 13px Inter,sans-serif;color:var(--lime);min-height:40px;min-width:44px;padding:0 10px;margin-left:-10px;box-sizing:border-box;display:inline-flex;align-items:center}
+html[data-theme=light] .more-t{color:#4A7A00}
+.more-t:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:4px}
+.cp-foot a:last-child{white-space:nowrap}
+@media(max-width:900px){
+  .ct-signin{display:none}
+  .cp2{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body:has(.ct-sticky) footer.ft{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){
+  .cp2 .cp-head{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:12px;row-gap:0;margin-top:-28px}
+  .cp2 .cp-head .cp-logo{width:56px!important;height:56px!important;border-radius:14px;border-width:2px}
+  .cp2 .cp-head .cp-logo.mono b{font-size:18px}
+  .cp2 .cp-title{display:contents}
+  .cp2 .cp-proj{grid-column:2;grid-row:1;align-self:end;padding-bottom:4px;font-size:14px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+  .cp2 .cp-title h1,.cp2 .cp-meta,.cp2 .cp-desc,.cp2 .more-t,.cp2 .cp-soc{grid-column:1/-1}
+  .cp2 .cp-title h1{margin:12px 0 10px;font-size:26px}
+  .cp-meta{gap:6px}
+  .cp-meta>span:not(.cp-st){display:inline-block;line-height:22px;padding:0 10px;border-radius:999px;font:500 12px Inter,sans-serif;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+  .cp-desc{-webkit-line-clamp:3;margin-top:10px!important}
+  .cp2 .more-t{justify-self:start}
+  .cp2 .cp-soc{margin-top:10px}
+  .cp2 .cpb{margin-top:20px}
+  .cb-badge.compact{gap:12px;padding:10px 12px;align-items:center}
+  .cb-badge.compact img{width:48px;height:48px}
+  .cb-badge.compact .cb-bt2{gap:2px}
+  .cp-tabs{gap:0}
+  .cp-tabs button{flex:1 1 0;padding:0 6px;min-width:0}
+  .cp-tabs .tl{display:none}.cp-tabs .ts{display:inline}
+}
+/* very narrow phones or big text (360px at 130% = 277px): task title above its points; header fits help + menu */
+@media(max-width:360px){.ct-h{flex-direction:column;align-items:flex-start;gap:2px}}
+@media(max-width:320px){#hd .zlogo{height:14px!important;width:auto}#hd .cta{padding:0 10px}#hd .wrap{gap:4px;width:calc(100% - 24px)}}
