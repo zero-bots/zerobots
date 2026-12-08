@@ -10,7 +10,6 @@ import Social from "../components/Social";
 import Perks from "../components/Perks";
 import { getStats } from "../lib/stats";
 import { agentWallets } from "../lib/agentWallets";
-import GoalRing from "../components/GoalRing";
 import { listCampaigns } from "../lib/campaign";
 import { configured } from "../lib/chain";
 import { PARTNERS } from "../lib/partners";
@@ -53,11 +52,10 @@ export default async function Home() {
             <Link href="/app?connect=1" className="btn w">Connect wallet</Link>
             <Link href="/app#ai" className="btn ghost">Use with my AI</Link>
           </div>
-          <p className="dim ld" style={{ fontSize: 13, marginTop: 16, "--d": ".5s" }}>
-            Free to play. Gas only. Agent ID required.
-            {s ? ` · ${s.passes} Human Passes · ${s.checkIns} check-ins on mainnet` : ""}
-          </p>
-          {aw && <div className="ld" style={{ "--d": ".55s", marginTop: 14 }}><GoalRing n={aw.wallets} target={aw.target} size={44} /></div>}
+          <p className="dim ld" style={{ fontSize: 13, marginTop: 16, "--d": ".5s" }}>Free to play · Gas only · Agent ID required</p>
+          {(aw || s) && <a className="ld hstat" href="/judges#live" style={{ "--d": ".55s" }}><i aria-hidden="true" />
+            <span className="hs-g"><b data-no-i18n>{aw ? aw.wallets : s.passes}</b> <span>real humans</span></span>
+            {s && <span className="hs-g"><span aria-hidden="true">·</span> <b data-no-i18n>{s.checkIns}</b> <span>check-ins on mainnet</span></span>}</a>}
           <div className="ld hsocial" style={{ "--d": ".6s" }}><span className="dim">Follow</span><Social size={18} /></div>
           <div className="ld hinst" style={{ "--d": ".65s" }}><InstallButton className="btn sm ghost" label="Install the app" /></div>
         </div>

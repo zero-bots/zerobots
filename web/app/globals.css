@@ -759,3 +759,10 @@ p,li,small{text-wrap:pretty}
   table.hbt.stk tr{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
   table.hbt.stk td:nth-child(n+3){grid-column:1/-1}
 }
+/* home hero: one compact live stat row (owner 9 Dec, phones) */
+.hstat{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:12px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mute);text-decoration:none;font-size:14px}
+.hstat:hover{border-color:var(--lime)}
+.hstat i{width:8px;height:8px;border-radius:99px;background:var(--lime);box-shadow:0 0 0 4px #c6ff3d33;flex:none}
+.hstat b{color:var(--ink)}
+.hs-g{white-space:nowrap}
+@media(max-width:760px){body:has(.hero) #hd .cta{display:none}.hinst{display:none}}
