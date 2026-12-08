@@ -50,7 +50,7 @@ function Table({ rows }) {
   const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
   const [head, , ...body] = rows;
   return (
-    <div className="tbl"><table>
+    <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table>
       <thead><tr>{cells(head).map((c, i) => <th key={i}><Inline text={c} /></th>)}</tr></thead>
       <tbody>{body.map((r, i) => <tr key={i}>{cells(r).map((c, j) => <td key={j}><Inline text={c} /></td>)}</tr>)}</tbody>
     </table></div>

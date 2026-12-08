@@ -25,11 +25,11 @@ export default function FromGalxe() {
         <p className="mute lead">Galxe is closing its Quest product to focus on its own chain. If you ran quests there for a BNB Chain project, you can rebuild the on-chain part on ZeroBots for free.</p>
 
         <h2 className="h2">Dates</h2>
-        <div className="tbl"><table><tbody>{DATES.map(([d, t]) => <tr key={d}><td><b>{d}</b></td><td>{t}</td></tr>)}</tbody></table></div>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table><tbody>{DATES.map(([d, t]) => <tr key={d}><td><b>{d}</b></td><td>{t}</td></tr>)}</tbody></table></div>
         <p className="dim xs" style={{ marginTop: 8 }}>Players: claim any Galxe rewards before 15 December.</p>
 
         <h2 className="h2">What is the same, what is different</h2>
-        <div className="tbl"><table><thead><tr><th></th><th>Galxe Quest</th><th>ZeroBots</th></tr></thead>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table><thead><tr><th></th><th>Galxe Quest</th><th>ZeroBots</th></tr></thead>
           <tbody>{ROWS.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 10 }}>ZeroBots is smaller and stricter: fewer task types, but every counted task is a real transaction by a wallet that holds an Agent ID, so bot farms cannot fill your quest.</p>
 

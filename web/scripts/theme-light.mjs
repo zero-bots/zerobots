@@ -5,7 +5,8 @@ import postcss from "postcss";
 
 const FILES = ["app/globals.css", "app/app/mobile.css", "app/agents/agents.css", "components/installApp.css"];
 const OUT = "app/theme-light.css";
-const LIME_DARK = "6fa300"; // lime that reads on a light page
+const LIME_DARK = "4a7500"; // lime text that reads on a light page (4.5:1)
+const LIME_FILL = "6fa300"; // lime fill for buttons and bars (black text on it)
 
 const hex2 = (n) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, "0");
 function parse(h) {
@@ -37,7 +38,7 @@ export function mapColor(hex, prop) {
   if (shadow && l < 0.12) return out(0, 0, 0, Math.round((alpha ?? 255) * 0.25)); // shadows stay dark, softer
   if (h > 65 && h < 95 && s > 0.6 && l > 0.45) { // brand lime
     if (alpha != null) return null; // glows stay
-    return isBg ? null : "#" + LIME_DARK;
+    return isBg ? null : /^--/.test(prop) ? "#" + LIME_FILL : "#" + LIME_DARK; // --lime fills buttons (black text on it); text gets the darker one
   }
   if (s > 0.35 && l > 0.3 && l < 0.85) return null; // other accents (coral, blue...) stay
   const L = l < 0.35 ? 1 - 0.6 * l : (1 - l) * 0.75;
@@ -58,6 +59,7 @@ for (const f of FILES) {
     const onLime = rule.nodes.some((d) => d.type === "decl" && /^background/.test(d.prop) && /var\(--lime\)|#c6ff3d(?![0-9a-f])/i.test(d.value));
     rule.each((d) => {
       if (onLime && d.prop === "color") return; // dark text on a lime button stays dark
+      if (d.type === "decl" && d.prop === "color" && /var\(--lime\)/.test(d.value)) return decls.push(postcss.decl({ prop: d.prop, value: d.value.replace(/var\(--lime\)/g, "#" + LIME_DARK), important: d.important }));
       if (d.type !== "decl" || !/#[0-9a-fA-F]{3,8}\b/.test(d.value)) return;
       let changed = false;
       const v = d.value.replace(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b/g, (m) => { const n = mapColor(m, d.prop); if (n) { changed = true; return n; } return m; });
@@ -80,5 +82,5 @@ html[data-theme=light] .btn.w:hover{background:#1B2029}
 writeFileSync(OUT, css);
 // self-check
 const eq = (a, b) => { if (a !== b) throw new Error(`theme-light self-check: ${a} != ${b}`); };
-eq(mapColor("#C6FF3D", "color"), "#6fa300"); eq(mapColor("#C6FF3D", "background"), null); eq(mapColor("#ffffff08", "background"), "#00000007");
+eq(mapColor("#C6FF3D", "color"), "#4a7500"); eq(mapColor("#C6FF3D", "background"), null); eq(mapColor("#C6FF3D", "--lime"), "#6fa300"); eq(mapColor("#ffffff08", "background"), "#00000007");
 console.log("theme-light.css:", css.length, "bytes");

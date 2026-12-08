@@ -296,3 +296,4 @@ html[data-theme=light] .cr2 .cr-tc,html[data-theme=light] .cr2 .ep,html[data-the
 @media(max-width:900px){.cr2 .cr-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.cr2 .cr-hero h1{font-size:32px}.cr2 .cr-tgrid{grid-template-columns:1fr;gap:8px}.cr2 .ep{padding:16px}.cr2 .cb-steps{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px}}
 @media(max-width:600px){.cr2 .cr-seg button{height:36px}}
+html[data-theme=light] .ag .m.POST{color:#b3261e}

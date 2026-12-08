@@ -79,7 +79,7 @@ export default async function Judges() {
 
         <h2 className="h2">Built on the Binance Agentic Wallet</h2>
         <p className="mute" style={{ marginTop: 6 }}>The AI uses only commands from the official <code>baw</code> skill. Every transaction is previewed and runs only after the player replies yes.</p>
-        <div className="tbl"><table><thead><tr><th>Step</th><th>baw command</th><th>Why</th></tr></thead>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table><thead><tr><th>Step</th><th>baw command</th><th>Why</th></tr></thead>
           <tbody>{BAW.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td><code>{b}</code></td><td>{c}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 14 }}>What a ZeroBots preview looks like. Anything else (a value, an approval, an authority change) means stop:</p>
         <div className="prompt" style={{ marginTop: 8 }}><code style={{ fontSize: 12 }}>{PREVIEW}</code></div>
@@ -114,7 +114,7 @@ export default async function Judges() {
         </div>
 
         <h2 className="h2">Who is trusted with what</h2>
-        <div className="tbl"><table><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
           <tbody>{P.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 10 }}>Every owner-only function: <a className="l" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>PERMISSIONS.md</a>. The contracts are not audited and hold no funds.</p>
 

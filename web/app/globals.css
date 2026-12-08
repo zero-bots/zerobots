@@ -1,4 +1,4 @@
-:root{--track:#1B2029;--bg:#0A0C0F;--card:#0E1116;--line:#1E242D;--ink:#F2F4F7;--mute:#9AA3B0;--dim:#6F7885;--lime:#C6FF3D;--coral:#FF6B5A}
+:root{--track:#1B2029;--bg:#0A0C0F;--card:#0E1116;--line:#1E242D;--ink:#F2F4F7;--mute:#9AA3B0;--dim:#7C8592;--lime:#C6FF3D;--coral:#FF6B5A}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:radial-gradient(900px 600px at 85% 10%,#c6ff3d1f,transparent 60%),radial-gradient(700px 500px at 10% 60%,#c6ff3d10,transparent 60%),linear-gradient(#ffffff08 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/56px 56px,#0A0C0F;background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,sans-serif;overflow-x:hidden}
@@ -517,3 +517,9 @@ header#hd .wrap>a.row{min-height:44px}
 
 .cp-draw{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}.cp-draw label{display:grid;gap:4px;font-size:13px}.cp-draw .inp{width:140px;min-height:40px}
 .cp-rules .cp-bar{display:block;margin:6px 0}
+/* touch sizes: on touch screens and tablets every control is at least 40px tall (audit 8 Dec) */
+@media (hover:none),(max-width:1024px){
+  html .btn.sm{height:40px}html .lp-b,html .thb{height:40px;min-width:40px}html .social a{width:40px;height:40px}
+  html .ag .cp{min-height:40px}html .fold>summary,html footer summary{min-height:40px;display:flex;align-items:center}
+  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:40px;min-width:40px}html .toc a{min-height:40px;display:flex;align-items:center}
+}

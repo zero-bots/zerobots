@@ -7,7 +7,7 @@ html[data-theme=light] {
     --line: #e4e8ed;
     --ink: #060809;
     --mute: #3b424c;
-    --dim: #5b626d;
+    --dim: #525962;
     --lime: #6fa300
 }
 html[data-theme=light] body {
@@ -26,6 +26,9 @@ html[data-theme=light] header.solid {
 html[data-theme=light] header nav {
     color: #1f2329
 }
+html[data-theme=light] .hero h1 .l {
+    color: #4a7500
+}
 html[data-theme=light] .phone {
     background: #f8f9fa;
     border: 1px solid #dbdfe6;
@@ -42,6 +45,9 @@ html[data-theme=light] .chip {
 }
 html[data-theme=light] .glow-robot {
     filter: drop-shadow(0 0 24px #c6ff3d88) drop-shadow(0 20px 40px #00000040)
+}
+html[data-theme=light] .tx b {
+    color: #4a7500
 }
 html[data-theme=light] .days span {
     background: #e7e9ef
@@ -63,6 +69,9 @@ html[data-theme=light] .code {
     background: #ffffff;
     color: #1b2026
 }
+html[data-theme=light] .code b {
+    color: #4a7500
+}
 html[data-theme=light] footer {
     border-top: 1px solid #00000010
 }
@@ -72,6 +81,9 @@ html[data-theme=light] header nav a:hover {
 html[data-theme=light] .pill {
     background: #e7e9ef;
     color: #1f2329
+}
+html[data-theme=light] .pill.ok {
+    color: #4a7500
 }
 html[data-theme=light] .task {
     background: #ffffff
@@ -101,7 +113,8 @@ html[data-theme=light] .pcard:hover {
     border-color: #e5eadf
 }
 html[data-theme=light] .pcard .pq {
-    background: #ecf0e9
+    background: #ecf0e9;
+    color: #4a7500
 }
 html[data-theme=light] .pcard .pq.off {
     background: #e7e9ef
@@ -127,6 +140,7 @@ html[data-theme=light] .hp {
     mask-image: linear-gradient(180deg,#ffffff 52%,transparent 86%)
 }
 html[data-theme=light] .social a:hover {
+    color: #4a7500;
     background: #00000007;
     border-color: #00000012
 }
@@ -148,6 +162,9 @@ html[data-theme=light] .dr-scrim {
 html[data-theme=light] .dr {
     box-shadow: -24px 0 60px #00000022
 }
+html[data-theme=light] .dr-a.cur .dr-i {
+    color: #4a7500
+}
 @media (min-width:901px) {
     html[data-theme=light] .stage .hp-frame {
         box-shadow: inset 0 0 0 1px #00000032,inset 0 0 0 2.5px #00000026,inset 0 1px 1px #0000004d
@@ -155,6 +172,9 @@ html[data-theme=light] .dr {
 }
 html[data-theme=light] .lp-l {
     box-shadow: 0 20px 50px #00000022
+}
+html[data-theme=light] .lp-l button span {
+    color: #4a7500
 }
 html[data-theme=light] .lp-b {
     background: #00000007
@@ -168,6 +188,12 @@ html[data-theme=light] .thb:hover,html[data-theme=light] .lp-b:hover {
 html[data-theme=light] .social a {
     background: #00000005
 }
+html[data-theme=light] .social a:hover {
+    color: #4a7500
+}
+html[data-theme=light] .ft-col a:hover {
+    color: #4a7500
+}
 html[data-theme=light] .pk {
     border: 1px dashed #dbdfe6;
     background: #f2f4f6b3
@@ -176,14 +202,14 @@ html[data-theme=light] .pk-min {
     color: var(--mute,#3c434c)
 }
 html[data-theme=light] .pk-min b {
-    color: var(--lime,#6fa300)
+    color: var(--lime,#4a7500)
 }
 html[data-theme=light] .pk-st {
     background: #e7e9ef;
     color: #3c434c
 }
 html[data-theme=light] .pk-st.pk-yes {
-    color: #6fa300
+    color: #4a7500
 }
 html[data-theme=light] .pk-w {
     color: var(--mute,#3c434c)
@@ -207,11 +233,20 @@ html[data-theme=light] .cp-logo.mono b {
 html[data-theme=light] .cp-st {
     background: #e7e9ef
 }
+html[data-theme=light] .cp-st.live {
+    color: #4a7500
+}
 html[data-theme=light] .cp-stats div {
     background: #eff1f4
 }
+html[data-theme=light] .cp-stats b {
+    color: #4a7500
+}
 html[data-theme=light] .cp-task>i {
     background: #e7e9ef
+}
+html[data-theme=light] .cp-pts {
+    color: #4a7500
 }
 html[data-theme=light] .cp-cover.gen {
     background: radial-gradient(70% 120% at 88% 10%,color-mix(in srgb,var(--c) 55%,transparent),transparent 62%),radial-gradient(60% 90% at 8% 100%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),linear-gradient(135deg,#edf0f3,#f5f7f9 70%)
@@ -242,7 +277,7 @@ html[data-theme=light] .cv-art img {
     }
 }
 html[data-theme=light] .bb-r.pass,html[data-theme=light] .bb-r.member {
-    border-color: #6fa300
+    border-color: #4a7500
 }
 html[data-theme=light] .uav.ubot {
     background: linear-gradient(145deg,#e3e7ec,#eef1f4);
@@ -260,9 +295,12 @@ html[data-theme=light] .zm {
     --line: #e4e8ed;
     --ink: #060809;
     --mute: #3b424c;
-    --dim: #5b626d;
+    --dim: #525962;
     --lime: #6fa300;
     background: radial-gradient(900px 600px at 85% 10%,#c6ff3d1f,transparent 60%),radial-gradient(700px 500px at 10% 60%,#c6ff3d10,transparent 60%),linear-gradient(#00000005 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,#00000005 1px,transparent 1px) 0 0/56px 56px,#f6f7f9
+}
+html[data-theme=light] .zm .l {
+    color: #4a7500
 }
 html[data-theme=light] .zm .avatar {
     background: #e7e9ef;
@@ -273,10 +311,14 @@ html[data-theme=light] .zm .hero {
     border-color: #e7ece2
 }
 html[data-theme=light] .zm .up {
+    color: #4a7500;
     background: #ecf0e9
 }
 html[data-theme=light] .zm .days span {
     background: #e7e9ef
+}
+html[data-theme=light] .zm .days .today {
+    color: #4a7500
 }
 html[data-theme=light] .zm .btn.ghost {
     border: 1px solid #dbdfe6
@@ -289,7 +331,8 @@ html[data-theme=light] .zm .pill {
     border: 1px solid #dbdfe6
 }
 html[data-theme=light] .zm .ok {
-    background: #ecf0e9
+    background: #ecf0e9;
+    color: #4a7500
 }
 html[data-theme=light] .zm .bar {
     background: #e7e9ef
@@ -299,16 +342,21 @@ html[data-theme=light] .zm .tabs {
     border: 1px solid #e0e4ea;
     box-shadow: 0 20px 50px #00000040
 }
+html[data-theme=light] .zm .tb.on {
+    color: #4a7500
+}
 html[data-theme=light] .zm .ch {
     background: #eff1f4;
     border: 1px solid #e0e4ea
 }
 html[data-theme=light] .zm .ch.l {
     background: #ecf0e9;
-    border-color: #e5eadf
+    border-color: #e5eadf;
+    color: #4a7500
 }
 html[data-theme=light] .zm .step i {
-    background: #e7e9ef
+    background: #e7e9ef;
+    color: #4a7500
 }
 html[data-theme=light] .zm .scrim {
     background: #ffffffaa
@@ -355,16 +403,28 @@ html[data-theme=light] .zm .spin {
 html[data-theme=light] .zm .dock {
     background: linear-gradient(transparent,#ffffff 30%)
 }
+html[data-theme=light] .zm .mono {
+    color: #4a7500
+}
 html[data-theme=light] .zm .exh {
     background: linear-gradient(135deg,#f3f6f1,#f2f4f6 60%);
     border-color: #e7ece2
+}
+html[data-theme=light] .zm .cnt {
+    color: #4a7500
 }
 html[data-theme=light] .zm .passc {
     background: linear-gradient(150deg,#eff2ec,#f8f9f7 55%,#f2f4f6);
     border: 1px solid #dee4d7
 }
+html[data-theme=light] .zm .pl {
+    color: #4a7500
+}
 html[data-theme=light] .zm .ps {
     border-top: 1px solid #00000012
+}
+html[data-theme=light] .zm .sl b {
+    color: #4a7500
 }
 html[data-theme=light] .zm .inp {
     background: #ffffff
@@ -377,7 +437,8 @@ html[data-theme=light] .zm .toast {
     border: 1px solid #dbdfe6
 }
 html[data-theme=light] .zm .toast::before {
-    background: #ecf0e9
+    background: #ecf0e9;
+    color: #4a7500
 }
 html[data-theme=light] .zm .toast.err {
     background: #f3eded;
@@ -386,8 +447,12 @@ html[data-theme=light] .zm .toast.err {
 html[data-theme=light] .zm .toast.err::before {
     background: #ece3e2
 }
+html[data-theme=light] .zm .found {
+    color: #4a7500
+}
 html[data-theme=light] .zm .onb-l li i {
-    background: #ecf0e9
+    background: #ecf0e9;
+    color: #4a7500
 }
 @media (min-width:900px) {
     html[data-theme=light] .zm .col.withnav .tb.on {
@@ -406,6 +471,9 @@ html[data-theme=light] .zm .faq {
 html[data-theme=light] .zm .faq details {
     border-bottom: 1px solid #e7e9ef
 }
+html[data-theme=light] .zm .faq summary::after {
+    color: #4a7500
+}
 html[data-theme=light] .zm .qcard {
     background: linear-gradient(180deg,#f0f2f5,#f5f6f8);
     border: 1px solid #e7e9ef
@@ -417,6 +485,7 @@ html[data-theme=light] .zm .st {
     border: 1px solid #dbdfe6
 }
 html[data-theme=light] .zm .st.new {
+    color: #4a7500;
     border-color: #e2e7da;
     background: #f3f5f0
 }
@@ -430,6 +499,9 @@ html[data-theme=light] .zm .ico3d img {
 html[data-theme=light] .zm .combo {
     background: radial-gradient(420px 220px at 100% 0%,#c6ff3d26,transparent 70%),linear-gradient(135deg,#f3f5f0,#f2f4f6 70%);
     border-color: #e2e7da
+}
+html[data-theme=light] .zm .combo .kick {
+    color: #4a7500
 }
 html[data-theme=light] .zm .combo3d {
     filter: drop-shadow(0 12px 18px #0000002f)
@@ -453,8 +525,15 @@ html[data-theme=light] .zm .donecard {
 html[data-theme=light] .zm .cardprev {
     background: #f6f7f9 linear-gradient(90deg,#eff1f4,#e7e9ef,#eff1f4) 0 0/200% 100%
 }
+html[data-theme=light] .zm .linkb {
+    color: #4a7500
+}
+html[data-theme=light] .zm .fl .kick,html[data-theme=light] .zm .alldone .kick {
+    color: #4a7500
+}
 html[data-theme=light] .zm .fsteps i {
-    background: #e7e9ef
+    background: #e7e9ef;
+    color: #4a7500
 }
 html[data-theme=light] .zm .devchip {
     background: #f0efe9;
@@ -487,10 +566,10 @@ html[data-theme=light] .zm .dclose {
 }
 html[data-theme=light] .zm .dclose:hover {
     color: #000000;
-    border-color: #6fa300
+    border-color: #4a7500
 }
 html[data-theme=light] .zm .dclose:focus-visible {
-    outline: 2px solid #6fa300
+    outline: 2px solid #4a7500
 }
 html[data-theme=light] .zm .notyet {
     color: #3c434c;
@@ -506,8 +585,17 @@ html[data-theme=light] .zm .aisign .ais-ic {
 html[data-theme=light] .zm .pf .pfb {
     background: #e7e9ef
 }
+html[data-theme=light] .zm .pf .pfh {
+    color: #4a7500
+}
+html[data-theme=light] .zm .aisign .ais-tip {
+    color: #4a7500
+}
 html[data-theme=light] .zm .qrcard .qr-ok {
     background: #f5f7f8
+}
+html[data-theme=light] .zm .aisign .ais-steps b {
+    color: #4a7500
 }
 html[data-theme=light] .zm .sideuser .sideinst:hover {
     color: #f5f7f8
@@ -516,9 +604,13 @@ html[data-theme=light] .zm .others {
     border: 1px solid #e7e9ef;
     background: #f5f6f8
 }
+html[data-theme=light] .zm .others>summary::after {
+    color: #4a7500
+}
 html[data-theme=light] .zm .uav {
     background: linear-gradient(145deg,#e3e7ec,#eef1f4);
-    border: 1px solid #dbdfe6
+    border: 1px solid #dbdfe6;
+    color: #4a7500
 }
 html[data-theme=light] .zm .menub:hover {
     background: #e7e9ef
@@ -533,28 +625,31 @@ html[data-theme=light] .zm .devchip b {
     color: #000000
 }
 html[data-theme=light] .zm .hub .hub-l input {
-    accent-color: #6fa300
+    accent-color: #4a7500
 }
 html[data-theme=light] .zm .hub .hub-ic {
     background: #e7e9ef;
-    color: #6fa300
+    color: #4a7500
 }
 html[data-theme=light] .zm .nt .nt-t {
     color: #3b424c
 }
 html[data-theme=light] .zm .nt .nt-v.ok {
-    color: #6fa300
+    color: #4a7500
+}
+html[data-theme=light] .zm .hub .kick,html[data-theme=light] .zm .nt .kick {
+    color: #4a7500
 }
 html[data-theme=light] .zm .hub .hub-rf:hover {
     background: #0000000c
 }
 html[data-theme=light] .zm .hub-av i {
     background: #e7e9ef;
-    color: #6fa300;
+    color: #4a7500;
     border: 2px solid #f2f4f6
 }
 html[data-theme=light] .zm .btn.ck-done:disabled {
-    color: #6fa300
+    color: #4a7500
 }
 html[data-theme=light] .zm .sacct:hover,html[data-theme=light] .zm .sacct[aria-expanded=true] {
     background: #0000000c
@@ -589,7 +684,11 @@ html[data-theme=light] .ag .step {
     background: #f5f6f8
 }
 html[data-theme=light] .ag .step .n {
+    color: #4a7500;
     background: #f3f5f0
+}
+html[data-theme=light] .ag .li .bul {
+    color: #4a7500
 }
 html[data-theme=light] .ag code {
     color: #0c0e12;
@@ -608,7 +707,8 @@ html[data-theme=light] .ag .ep {
     background: #f5f6f8
 }
 html[data-theme=light] .ag .m {
-    background: #f3f5f0
+    background: #f3f5f0;
+    color: #4a7500
 }
 html[data-theme=light] .ag .m.POST {
     background: #f0ebe9
@@ -617,6 +717,9 @@ html[data-theme=light] .ag .json {
     background: #ffffff;
     border: 1px solid #e0e4ea;
     color: #1b2026
+}
+html[data-theme=light] .ag .l {
+    color: #4a7500
 }
 html[data-theme=light] .ag .prog {
     background: #e7e9ef
@@ -643,10 +746,13 @@ html[data-theme=light] .ag .fn {
     border-top: 1px solid #e7e9ef
 }
 html[data-theme=light] .ag .fn code {
-    color: #6fa300
+    color: #4a7500
 }
 html[data-theme=light] .ag .fn .sel {
     color: #474d57
+}
+html[data-theme=light] .cr-msg {
+    color: #4a7500
 }
 html[data-theme=light] .ag .blk {
     border: 1px solid #e7e9ef;
@@ -659,6 +765,7 @@ html[data-theme=light] .ag .blk.top .subs {
     border-top: 1px solid #e7e9ef
 }
 html[data-theme=light] .ag .blk .n {
+    color: #4a7500;
     background: #f3f5f0;
     border: 1px solid #e6ece2
 }
@@ -676,13 +783,20 @@ html[data-theme=light] .ag .codeb pre {
     color: #0c0e12
 }
 html[data-theme=light] .ag .file {
-    border: 1px solid #e7e9ef
+    border: 1px solid #e7e9ef;
+    color: #4a7500
 }
 html[data-theme=light] .cb-tcard {
     background: #f5f6f8
 }
+html[data-theme=light] .cb-go {
+    color: #4a7500
+}
 html[data-theme=light] .cb-steps i {
     background: #e7e9ef
+}
+html[data-theme=light] .cb-ok {
+    color: #4a7500
 }
 html[data-theme=light] .cb-prev {
     background: #f5f6f8
@@ -690,17 +804,39 @@ html[data-theme=light] .cb-prev {
 html[data-theme=light] .cb-tasks i {
     background: #e7e9ef
 }
+html[data-theme=light] .cb-tasks em {
+    color: #4a7500
+}
+html[data-theme=light] .cr .linkb {
+    color: #4a7500
+}
 html[data-theme=light] .cb-chk input {
-    accent-color: #6fa300
+    accent-color: #4a7500
+}
+html[data-theme=light] .cb-free b {
+    color: #4a7500
+}
+html[data-theme=light] .cr-prom svg {
+    color: #4a7500
+}
+html[data-theme=light] .cr-tc em {
+    color: #4a7500
+}
+html[data-theme=light] .cr-ti {
+    color: #4a7500
 }
 html[data-theme=light] .cr-tc.scratch .cr-ti {
     background: #0000000c
 }
 html[data-theme=light] .cr-how i {
-    background: #0000000c
+    background: #0000000c;
+    color: #4a7500
 }
 html[data-theme=light] .cr-lvo input {
-    accent-color: #6fa300
+    accent-color: #4a7500
+}
+html[data-theme=light] .cr-rev svg {
+    color: #4a7500
 }
 /* components/installApp.css */
 html[data-theme=light] .ia-bg {
@@ -721,7 +857,7 @@ html[data-theme=light] .ia-x:hover {
     color: #060809
 }
 html[data-theme=light] .ia-x:focus-visible,html[data-theme=light] .ia-copy:focus-visible {
-    outline: 2px solid #6fa300
+    outline: 2px solid #4a7500
 }
 html[data-theme=light] .ia-sub {
     color: #474d57
@@ -731,13 +867,13 @@ html[data-theme=light] .ia-step {
     background: #f5f7f8
 }
 html[data-theme=light] .ia-step:first-of-type {
-    border-color: #6fa300
+    border-color: #4a7500
 }
 html[data-theme=light] .ia-n {
-    color: #6fa300
+    color: #4a7500
 }
 html[data-theme=light] .ia-sh b {
-    color: #6fa300
+    color: #4a7500
 }
 html[data-theme=light] .ia-note {
     color: #474d57
