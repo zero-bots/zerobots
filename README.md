@@ -220,6 +220,7 @@ Tech: Solidity 0.8.39 · Hardhat · OpenZeppelin · Next.js · viem · Vercel.
 - No QR login, no wallet sessions stored on servers, no unlimited token approvals.
 - Soulbound NFTs: Human Pass and badges cannot be transferred or sold.
 - Leaderboards show short addresses only. We never look up other people's wallets by `.ai` name.
+- In /app the greeting shows the Agent ID name of the address you opened, however you opened it (names are public on-chain). Public pages (/humans, /u, campaign boards) never show names.
 - Found a vulnerability? Please report it privately — see [SECURITY.md](SECURITY.md).
 
 ## 🗺️ Roadmap

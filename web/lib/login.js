@@ -36,7 +36,7 @@ export function nonceStatus(nonce, now = Date.now() / 1000, key = secret()) {
 export const checkNonce = (nonce, now, key) => nonceStatus(nonce, now, key).expiry ?? null;
 
 // Owner token (30 days): "<expiry hex>.<hmac>" bound to one address. Given only after a verified signature, so the server
-// shows an Agent ID name to its holder and to nobody else (hackathon rule: a user only ever sees their OWN name).
+// shows an Agent ID name to its holder and to nobody else (the server API stays owner-only; /app reads names itself in the browser).
 export function ownToken(address, now = Date.now() / 1000, key = secret()) {
   if (!key) return null;
   const exp = Math.floor(now) + 30 * 86400;

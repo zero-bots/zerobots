@@ -32,7 +32,7 @@ export default async function Humans() {
                 <td>{r.streak} <span className="dim xs">(best {r.longest})</span></td>
               </tr>))}</tbody>
           </table></div>
-          <p className="mute xs" style={{ marginTop: 10 }}>Only short wallet addresses are shown. Your own Agent ID name appears only to you, in the app. How the score is counted: <a className="l" href="/judges">HumanScore rules</a>.</p>
+          <p className="mute xs" style={{ marginTop: 10 }}>Only short wallet addresses are shown. Agent ID names appear only in the app, never on public pages. How the score is counted: <a className="l" href="/judges">HumanScore rules</a>.</p>
         </> : <p className="mute" style={{ marginTop: 16 }}>The board could not be read from BNB Chain right now. Try again in a minute.</p>}
       </main>
       <Footer />

@@ -22,7 +22,7 @@ export const saveOwn = (address, tok) => { try { localStorage.setItem("zb.own", 
 export function ownTok(address) {
   try { const j = JSON.parse(localStorage.getItem("zb.own") || "null"); return j && address && j.a === address.toLowerCase() ? j.t : ""; } catch { return ""; }
 }
-// Connected wallet: read its own Agent ID name through the wallet itself (selector 0xc50a1514(address) -> string), no server involved.
+// Agent ID name of an address (selector 0xc50a1514(address) -> string), read in the browser through the wallet or BNB Chain's public RPC.
 // The wallet answers for the chain it is on: on another chain (Ethereum, opBNB…) its eth_call comes back empty, so BNB Chain's
 // public RPC is asked too (owner 2026-12-08: "gm, 0x7C31…" instead of "khanhuet" with the wallet on another network).
 export async function walletAgentName(eth, address) {

@@ -78,7 +78,7 @@ export default function DailyHub({ steps = [], say, addr }) {
   useEffect(() => { save(load(addr).on); }, [addr]); // eslint-disable-line react-hooks/exhaustive-deps -- also records `known`
   const sel = on || [];
   const toggle = (id) => save(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
-  const notReady = (p) => { const r = chk?.apps?.[p.id]?.reason; return r && /0x[0-9a-f]{12}/i.test(r) ? "Can't run right now, try later" : r; };
+  const notReady = (p) => { const r = chk?.apps?.[p.id]?.reason; return r && /0x[0-9a-f]{12}/i.test(r) ? "The partner contract refused this call today" : r; };
   const isDone = (p) => DONE.test(notReady(p) || "");
   const doneN = hub.partners.filter(isDone).length;
   const picked = hub.partners.filter((p) => sel.includes(p.id) && !notReady(p));
@@ -100,7 +100,12 @@ export default function DailyHub({ steps = [], say, addr }) {
   };
   const { batch, of, part, more, message } = build(sent, round);
   const n = steps.length + picked.length;
-  const list = all ? hub.partners : hub.partners.slice(0, FOLD);
+  // Ready apps first, then not ready, then done today: the first rows on screen are the ones you can tick.
+  const rank = (p) => (!chk || !notReady(p) ? 0 : isDone(p) ? 2 : 1);
+  const sorted = [...hub.partners].sort((a, b) => rank(a) - rank(b));
+  const list = all ? sorted : sorted.slice(0, FOLD);
+  const ready = chk ? hub.partners.filter((p) => !notReady(p)).map((p) => p.id) : ALL; // Select all / Clear all act on these rows only
+  const readyOn = ready.filter((id) => sel.includes(id)).length;
   const doCopy = async () => {
     if (!n) return;
     const again = !batch.length; // all batches copied: start over with only what is still not done
@@ -151,8 +156,10 @@ export default function DailyHub({ steps = [], say, addr }) {
       <div className="hub-g">
         <span className="hub-gh">Partner apps</span>
         <span className="hub-ga">
-          <button type="button" className="l xs" onClick={() => save(ALL)} disabled={sel.length === ALL.length}>Select all</button>
-          <button type="button" className="l xs" onClick={() => save([])} disabled={!sel.length}>Clear all</button>
+          {ready.length ? <>
+            <button type="button" className="l xs hub-sa" onClick={() => save([...new Set([...sel, ...ready])])} disabled={readyOn === ready.length}>Select all</button>
+            <button type="button" className="l xs hub-ca" onClick={() => save(sel.filter((id) => !ready.includes(id)))} disabled={!readyOn}>Clear all</button>
+          </> : <span className="dim xs">Nothing to run right now</span>}
         </span>
       </div>
       <ul className="hub-l">

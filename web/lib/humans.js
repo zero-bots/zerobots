@@ -1,5 +1,5 @@
 // Real Humans Board: every Human Pass holder ranked by on-chain HumanScore (ties: longer streak, then older pass).
-// Shows short addresses only, never Agent ID names (hackathon rule: a user only ever sees their OWN name).
+// Shows short addresses only, never Agent ID names (project rule: public pages never show other players' names; /app shows the name of the address in view).
 import { parseAbi } from "viem";
 import { client, ADDR, configured, DEMO_WALLET } from "./chain";
 import { rankHumans } from "./rank";

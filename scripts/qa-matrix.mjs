@@ -128,6 +128,25 @@ for (const S of SURFACES) {
     }
     if (!bad.length) console.log(`  ✓ ${r}`);
   }
+  // Daily Hub sheet (owner 2026-12-08, iPhone): "Clear all" unticks every ready partner and "Select all" ticks them again;
+  // with no ready partner both are replaced by "Nothing to run right now".
+  if (S.id === "phone" && theme === THEMES[0]) {
+    await page.goto(BASE + "/app?demo=1", { waitUntil: "load" }); await page.waitForTimeout(1500);
+    await page.locator("button", { hasText: "Open Daily Hub" }).first().click(); await page.waitForTimeout(800);
+    await page.waitForSelector(".hub-sheet .hub-st", { timeout: 30000 }).catch(() => {});
+    await page.locator(".hub-sheet .hub-more").click().catch(() => {}); await page.waitForTimeout(300);
+    const boxes = () => page.evaluate(() => { const b = [...document.querySelectorAll(".hub-sheet .hub-l li:not(.hub-zb) input[type=checkbox]")].filter((x) => !x.disabled); return { ready: b.length, on: b.filter((x) => x.checked).length }; });
+    if (await page.locator(".hub-sheet .hub-sa").count()) {
+      await page.locator(".hub-sheet .hub-ca").tap({ force: true }).catch(() => {}); await page.waitForTimeout(300);
+      const a = await boxes();
+      await page.locator(".hub-sheet .hub-sa").tap().catch(() => {}); await page.waitForTimeout(300);
+      const z = await boxes();
+      await page.screenshot({ path: `${OUT}phone-daily-hub.png` });
+      if (a.on !== 0 || z.on !== z.ready || !z.ready) fail(S.id, `Daily Hub: Clear all left ${a.on} ticked, Select all ticked ${z.on}/${z.ready}`);
+      else console.log(`  ✓ Daily Hub Clear all / Select all (${z.ready} ready)`);
+    } else if (!(await page.locator(".hub-sheet", { hasText: "Nothing to run right now" }).count())) fail(S.id, "Daily Hub: no Select all and no reason shown");
+    else console.log("  ✓ Daily Hub: nothing ready, reason shown");
+  }
   // Install button: offered on phones in the browser (home page), never inside the installed app.
   if (S.id !== "desktop" && theme === THEMES[0]) {
     await page.goto(BASE + (S.standalone ? "/app?demo=1" : "/"), { waitUntil: "load" }); await page.waitForTimeout(1500);

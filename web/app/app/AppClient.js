@@ -41,7 +41,7 @@ const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D", "#9CE36B", "#5FD3E6"];
 const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
 const COST = "Gas only, under $0.01. No tokens leave your wallet.";
-const display = (me, addr) => me?.agentName || short(addr); // the holder's own Agent ID name, else the short address
+const display = (me, addr) => me?.agentName || short(addr); // the Agent ID name of the address in view, else the short address
 // Default avatar: the ZeroBots robot; a small shield marks a verified Agent ID.
 const Avatar = ({ me }) => <span className="uav ubot" aria-hidden="true"><img src="/3d/robot.webp" alt="" width="34" height="34" />{me?.hasAgentId && <IdBadge />}</span>;
 const IdBadge = () => (
@@ -161,7 +161,7 @@ export default function AppClient({ stats }) {
   const accountRef = useRef(null); accountRef.current = account;
   const [addr, setAddr] = useState("");
   const [me, setMe] = useState(null);
-  // The wallet often reports its account after the page already loaded this address: then read the holder's own name.
+  // A name read that failed during load (RPC hiccup) is tried again when the wallet reports its account.
   useEffect(() => {
     if (!me || me.agentName || !me.hasAgentId || !account || !addr || account.toLowerCase() !== addr.toLowerCase()) return;
     let live = true;
@@ -207,11 +207,11 @@ export default function AppClient({ stats }) {
   const load = useCallback(async (a) => {
     const tok = ownTok(a);
     const [h, q] = await Promise.all([api(`/api/human/${a}${tok ? `?own=${tok}` : ""}`), api(`/api/quests?address=${a}`)]);
-    // The public demo wallet shows "ZeroBots" in demo views (?demo=1, videos, screenshots); signed in on a device, its holder sees the real name.
-    // signed in on this device (not a ?demo=1 / ?address= view) counts as own: the name is the player's own, read from the Agent ID contract
-    // Agent ID names: the server gives one only to its proven holder (owner token); a connected wallet reads its own through the wallet.
-    if (h && !h.agentName && a.toLowerCase() === (accountRef.current || "").toLowerCase()) h.agentName = await walletAgentName(getProvider(), a);
-    if (h && !h.agentName && a.toLowerCase() === DEMO.toLowerCase() && new URLSearchParams(location.search).get("demo")) h.agentName = "ZeroBots"; // only ?demo views; its holder sees the real name or the short address
+    // Owner 2026-12-08: /app greets with the on-chain Agent ID name of the address in view, however it was opened (wallet, QR,
+    // typed address, tx hash). Names are public on-chain; public pages (/humans, /u, boards) still show short addresses only.
+    // The public demo wallet shows "ZeroBots" in ?demo views (videos, screenshots), never the owner's personal name.
+    if (h && !h.agentName && a.toLowerCase() === DEMO.toLowerCase() && new URLSearchParams(location.search).get("demo")) h.agentName = "ZeroBots";
+    if (h && !h.agentName && h.hasAgentId) h.agentName = await walletAgentName(getProvider(), a);
     setMe(h); setQuests(q.quests || []);
     try { localStorage.setItem(LAST + a.toLowerCase(), JSON.stringify({ h, q: q.quests || [] })); } catch {}
     return { h, q: q.quests || [] };
