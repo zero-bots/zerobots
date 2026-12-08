@@ -41,6 +41,8 @@ for (const p of hub.partners) { const f = p.fn.replace("address(0)", "address");
 const hm = hubMessage([mint], hub.partners.slice(0, 2));
 assert.match(hm, /Run these 3 daily steps/);
 assert.match(hm, /never bundle them/);
+assert.match(hm, /First run baw contract-call preview for every step/);
+assert.ok(hm.includes("Execute step N of M: <app action> (value 0, no approval)? yes/no"));
 assert.match(hm, /not ZeroBots/);
 assert.equal((hm.match(/   Data: 0x/g) || []).length, 3);
 assert.equal(hubMessage([], []), "");
