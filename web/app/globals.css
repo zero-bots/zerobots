@@ -773,3 +773,6 @@ p,li,small{text-wrap:pretty}
 @media(max-width:380px){#hd .wrap{gap:6px}}
 /* iOS zooms the page when a field under 16px gets focus (owner 2026-12-09: the PWA stayed zoomed after paste + clear) */
 @media(pointer:coarse){input,textarea,select{font-size:16px!important}}
+/* iPhone SE: no cut names, no one-word last lines (QA rerun1) */
+.cr-tt>span{text-wrap:balance}
+@media(max-width:380px){.xcard .pn2{white-space:normal;text-overflow:clip}.pc-id{gap:10px}.pc-id>.pc-av{width:44px;height:44px}.pc-id>.pc-ring{width:60px;height:60px}.pc-who .pc-name{font-size:19px}}
