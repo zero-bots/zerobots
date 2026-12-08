@@ -13,3 +13,5 @@ jobs:
         with: { node-version: 22 }
       - run: cmp web/public/skill.md skills/zerobots/SKILL.md  # skills CLI copy must match the live skill
       - run: sleep 120 && node scripts/smoke.mjs https://zerobots.network
+      - if: always()  # tells the Ops group: daily stats, and an alert when a step above failed
+        run: curl -fsS "https://zerobots.network/api/ops?tick=1&run=${{ github.run_id }}" || true

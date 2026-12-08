@@ -1,0 +1,13 @@
+name: ops
+# New or edited campaign request: ask the site to post its card in the Telegram Ops group (no secrets needed: the endpoint is
+# idempotent and reads public issues; the bot's own tokens live in Vercel).
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+jobs:
+  card:
+    if: contains(github.event.issue.labels.*.name, 'campaign')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: sleep 5 && curl -fsS "https://zerobots.network/api/ops?tick=1" || true

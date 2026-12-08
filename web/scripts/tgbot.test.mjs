@@ -44,3 +44,13 @@ assert.match(c[0][1].text, /bot commands/, "unknown private text gets /help");
 c = await handle({ message: { message_id: 18, chat: g, from: { id: 5 }, text: "/nonsense" } });
 assert.deepEqual(c, [], "unknown command in a group stays silent");
 console.log("tgbot commands ok");
+{ // /id answers in groups too (with the forum topic), with or without @zero_bots_bot
+  const g2 = { id: -1009, type: "supergroup" };
+  let r = await handle({ message: { message_id: 20, chat: g2, from: { id: 77 }, is_topic_message: true, message_thread_id: 5, text: "/id@zero_bots_bot" } });
+  assert.match(r[0][1].text, /Chat id: -1009\nTopic id: 5\nYour user id: 77/); assert.equal(r[0][1].message_thread_id, 5);
+  r = await handle({ message: { message_id: 21, chat: g2, from: { id: 77 }, text: "/id" } });
+  assert.match(r[0][1].text, /^Chat id: -1009\nYour user id: 77$/);
+  r = await handle({ message: { message_id: 22, chat: { id: 77, type: "private" }, from: { id: 77 }, text: "/id" } });
+  assert.match(r[0][1].text, /user id: 77/);
+  console.log("tgbot /id ok");
+}

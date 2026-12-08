@@ -1,7 +1,7 @@
 // Telegram bot logic (pure: takes an update, returns the Bot API calls to make). The route in app/api/tg sends them.
 // Group: delete join/leave notices; new members are restricted for 24 h (no previews, media or stickers), and while a member is
 // still restricted any message with a link is deleted. Chat: /start /join /app /pass /score /quests /checkin /links /safety /help
-// (+ /howto /remind /tip /faq /id) and free answers from the Helper FAQ (no paid AI). Only real on-chain data, never an Agent ID name.
+// (+ /howto /remind /tip /faq; /id answers in groups and chats) and free answers from the Helper FAQ (no paid AI). Only real on-chain data, never an Agent ID name.
 import { FAQ, match } from "./helper.js";
 
 const SITE = "https://zerobots.network";
@@ -134,7 +134,8 @@ export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Da
   const cmd = text.match(/^\/(\w+)(@\w+)?(?:\s+(\S+))?/);
   if (cmd && cmd[2] && cmd[2].slice(1).toLowerCase() !== me.toLowerCase()) return [];
   const btn = (t, u) => ({ text: t, url: u });
-  const send = (t, rows) => [["sendMessage", { chat_id: chat, text: t, reply_to_message_id: m.message_id, link_preview_options: { is_disabled: true }, ...(rows ? { reply_markup: { inline_keyboard: rows } } : {}) }]];
+  const topic = m.is_topic_message ? m.message_thread_id : undefined; // replies stay in the forum topic they came from
+  const send = (t, rows) => [["sendMessage", { chat_id: chat, ...(topic ? { message_thread_id: topic } : {}), text: t, reply_to_message_id: m.message_id, link_preview_options: { is_disabled: true }, ...(rows ? { reply_markup: { inline_keyboard: rows } } : {}) }]];
   // The app opens as a Telegram Mini App in private chats (web_app button); groups only allow a normal link button.
   const openBtn = group ? btn("🚀 Open ZeroBots", `${SITE}/app`) : { text: "🚀 Open ZeroBots", web_app: { url: `${SITE}/app` } };
   if (cmd) {
@@ -149,7 +150,7 @@ export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Da
     if (c === "help") return send(HELP);
     if (c === "tip") return send(`Tip of the day: ${tipOf(now)}`);
     if (c === "faq") return send(FAQ.map((f) => `• ${f.q}`).join("\n"));
-    if (c === "id" && !group) return send(`Your Telegram chat id: ${chat}`);
+    if (c === "id") return send(group ? `Chat id: ${chat}${topic ? `\nTopic id: ${topic}` : ""}\nYour user id: ${m.from?.id ?? "?"}` : `Your Telegram user id: ${chat}\n(This chat's id is the same number.)`);
     if (c === "quests") { const q = await quests(); return send(q ? questsText(q) : "Quests are not answering right now. Try again in a minute."); }
     if (c === "pass" || c === "score") {
       if (!/^0x[0-9a-fA-F]{40}$/.test(arg)) return send(ADDR_HELP(c));

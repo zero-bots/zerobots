@@ -7,6 +7,7 @@ import { readStart, okToken, IN_GROUP } from "../../../lib/tgcheck";
 import { client, ADDR, registryAbi } from "../../../lib/chain";
 import { parseMeta } from "../../../lib/campaign";
 import { TG_GROUP } from "../../../lib/socials";
+import * as ops from "../../../lib/ops";
 
 const TOKEN = () => process.env.TELEGRAM_BOT_TOKEN || "";
 const secret = () => createHash("sha256").update("zerobots-tg:" + TOKEN()).digest("hex").slice(0, 48);
@@ -16,7 +17,7 @@ export async function GET(req) {
   if (!TOKEN()) return new Response("bot off", { status: 404 });
   if (new URL(req.url).searchParams.get("setup") !== "1") return Response.json({ ok: true });
   const url = new URL("/api/tg", req.url).href.replace(/^http:/, "https:");
-  const r = await api("setWebhook", { url, secret_token: secret(), allowed_updates: ["message"], drop_pending_updates: true });
+  const r = await api("setWebhook", { url, secret_token: secret(), allowed_updates: ["message", "callback_query", "my_chat_member", "chat_member"], drop_pending_updates: true });
   // Menu button opens the app as a Mini App; command list for the "/" menu; BotFather texts.
   const app = new URL("/app", req.url).href.replace(/^http:/, "https:");
   const [menu, cmds, desc, short, info, me] = await Promise.all([
@@ -35,6 +36,27 @@ export async function POST(req) {
   if (!TOKEN()) return new Response("bot off", { status: 404 });
   if (req.headers.get("x-telegram-bot-api-secret-token") !== secret()) return new Response("forbidden", { status: 403 });
   const update = await req.json().catch(() => ({}));
+  // Ops console (team group): buttons, the owner's "changes" reason, /setup and /sync. Errors go back to the chat, never crash the webhook.
+  const m = update.message, cmd = /^\/(setup|sync)(@\w+)?$/i.exec((m?.text || "").trim());
+  const oops = (chat_id, e) => api("sendMessage", { chat_id, text: `Ops: ${String(e?.message || e).slice(0, 200)}` });
+  try {
+    if (update.callback_query) { await ops.callback(update.callback_query, api); return Response.json({ ok: true }); }
+    if (m && cmd && m.chat.type !== "private") {
+      if (cmd[1].toLowerCase() === "setup") await ops.setup(m, api);
+      else if (ops.isAdmin(m.from?.id)) { const { cfg } = await ops.opsConfig(); await api("sendMessage", { chat_id: m.chat.id, text: cfg.chat ? `Synced: ${await ops.sync(api, cfg)} new card(s).` : "Send /setup first." }); }
+      return Response.json({ ok: true });
+    }
+    if (m?.reply_to_message && (await ops.reply(m, api))) return Response.json({ ok: true });
+  } catch (e) {
+    const chat = update.callback_query?.message?.chat?.id || m?.chat?.id;
+    if (update.callback_query) await api("answerCallbackQuery", { callback_query_id: update.callback_query.id, text: "Something failed, see the chat", show_alert: false });
+    if (chat) await oops(chat, e);
+    return Response.json({ ok: true });
+  }
+  // Added to a group: say how to get its id (and, for the owner, how to make the Ops topics).
+  const mc = update.my_chat_member;
+  if (mc && mc.chat.type !== "private" && ["member", "administrator"].includes(mc.new_chat_member?.status) && !["member", "administrator"].includes(mc.old_chat_member?.status))
+    await api("sendMessage", { chat_id: mc.chat.id, text: "👋 Hi! Send /id to see this chat's id. Owner: turn on Topics, make me an admin (Manage topics, Delete messages), then send /setup." });
   const site = new URL(req.url).origin.replace(/^http:/, "https:");
   const get = (p) => fetch(site + p).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const isRestricted = async (chat_id, user_id) => (await api("getChatMember", { chat_id, user_id })).result?.status === "restricted";

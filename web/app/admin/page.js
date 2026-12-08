@@ -9,7 +9,7 @@ import "../agents/agents.css";
 export const revalidate = 120;
 export const metadata = { title: "ZeroBots — Campaign requests", robots: { index: false, follow: false } };
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-const TAG = { pending: "Pending", approved: "Approved", rejected: "Rejected", closed: "Closed" };
+const TAG = { pending: "Pending", approved: "Approved", changes: "Needs changes", rejected: "Rejected", closed: "Closed" };
 
 export default async function Admin() {
   const { list, error } = await campaignRequests();
@@ -19,7 +19,8 @@ export default async function Admin() {
       <Header solid />
       <main className="wrap ag adm">
         <h1>Campaign requests</h1>
-        <p className="mute">From GitHub issues labelled <code>campaign</code> on zero-bots/zerobots, refreshed every 2 minutes. This page changes nothing: approving is the owner&apos;s <code>setCreator</code>, run on the PC with a typed y.</p>
+        <p className="mute">From GitHub issues labelled <code>campaign</code> on zero-bots/zerobots, refreshed every 2 minutes. This page is read-only and public (the requests are public GitHub issues).</p>
+        <p className="xs adm-note">Actions happen in the ZeroBots Ops group on Telegram: each request is a card in the <b>Requests</b> topic with Approve, Ask for changes and Reject buttons (owner only). The on-chain step stays on the owner&apos;s PC: <code>ZeroBots approve queue.cmd</code> shows the list and waits for a typed y.</p>
         {error && <p className="cr-ferr">{error}. Try again in a few minutes.</p>}
         <p className="xs mute"><b>{pending.length}</b> pending · {list.length} total · <a className="l" href="https://github.com/zero-bots/zerobots/issues?q=label%3Acampaign" target="_blank" rel="noreferrer">Open on GitHub</a></p>
         {!list.length && !error && <div className="ep"><b>No requests yet</b><p className="mute">When a project taps Request access on /create, it shows here and the bot pings the admin chat.</p></div>}
@@ -34,7 +35,7 @@ export default async function Admin() {
             {x.wallet && x.status === "pending" && !x.onChain && <div className="prompt adm-cmd"><code>{approveCmd(x.wallet)}</code><CopyBtn text={approveCmd(x.wallet)} /></div>}
           </article>))}
         </div>
-        <p className="dim xs">To mark a request, add the label <code>approved</code> or <code>rejected</code> to its GitHub issue.</p>
+        <p className="dim xs">Status comes from the issue labels set by the Ops bot: <code>pending</code>, <code>approved</code>, <code>changes-requested</code>, <code>rejected</code>, then <code>onchain-done</code>.</p>
       </main>
       <Footer />
     </>

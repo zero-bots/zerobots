@@ -10,18 +10,20 @@ export function parseIssue(i) {
   const w = field(body, "Creator wallet").match(/0x[0-9a-fA-F]{40}/)?.[0];
   return {
     n: i.number, url: i.html_url, at: i.created_at, open: i.state === "open",
-    status: labels.includes("approved") ? "approved" : labels.includes("rejected") ? "rejected" : i.state === "closed" ? "closed" : "pending",
+    status: labels.includes("rejected") ? "rejected" : labels.includes("approved") ? "approved" : labels.includes("changes-requested") ? "changes" : i.state === "closed" ? "closed" : "pending",
+    labels, onchainDone: labels.includes("onchain-done"),
     project: field(body, "Project") || i.title.replace(/^Campaign request:\s*/i, ""), campaign: field(body, "Campaign"),
     links: (field(body, "Links") || field(body, "Website / X")).split(" · ").filter((x) => /^https:\/\//.test(x)).slice(0, 6),
     wallet: w && isAddress(w) ? getAddress(w) : null,
     tasks: (body.match(/^\d+\. .+$/gm) || []).length,
+    taskLines: (body.match(/^\d+\. .+$/gm) || []).map((t) => t.replace(/`[^`]*`/g, "…").slice(0, 90)),
   };
 }
 // The command Kevin runs on the PC (cmd.exe), in the repo folder: shows the call and waits for a typed y.
 export const approveCmd = (wallet) =>
   String.raw`cd /d "%USERPROFILE%\Desktop\ZeroBots\zerobots" && set "CREATOR=${wallet}" && set "ALLOW=1" && node --env-file=.env node_modules\hardhat\internal\cli\bootstrap.js run scripts\approve-creator.js --network bsc`;
 
-const creatorAbi = parseAbi(["function isCreator(address) view returns (bool)"]);
+export const creatorAbi = parseAbi(["function isCreator(address) view returns (bool)"]);
 export async function campaignRequests() {
   const r = await fetch(`https://api.github.com/repos/${REPO}/issues?labels=campaign&state=all&per_page=50`, { headers: { accept: "application/vnd.github+json", "user-agent": "zerobots-admin" }, next: { revalidate: 120 } });
   if (!r.ok) return { error: `GitHub answered ${r.status}`, list: [] };
