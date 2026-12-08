@@ -529,3 +529,4 @@ html[data-theme=light] :where(a,button,summary,input,select,textarea,[role=butto
 html[data-theme=light] .cv-txt small{color:color-mix(in srgb,var(--c) 55%,#000)}
 .cp-boost{color:var(--lime);font-weight:600;font-size:11px;margin-left:2px}
 .u-xh{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--lime);border:1px solid #2e3b1a;border-radius:99px;padding:6px 12px;margin:0}
+.steps-v{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:min(100%,1000px)}.steps-v figure{margin:0;display:flex;flex-direction:column;gap:10px;text-align:left}.steps-v video{width:100%;height:auto;aspect-ratio:390/844;border-radius:22px;border:1px solid #232A34;background:#000}.steps-v figcaption{display:flex;flex-direction:column;gap:2px;font-size:14px}
