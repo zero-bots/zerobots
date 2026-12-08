@@ -124,6 +124,18 @@ await popups();
   } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
   await ctx.close();
 }
+// Every route on a 390 phone: the Helper bubble never floats over content, and a Helper button is reachable (header ? / app top bar / Help link).
+for (const r of ROUTES) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  const fail = (m) => found.push({ tag: `helper on ${r} at 390`, issues: [m] });
+  try {
+    await p.goto(BASE + r, { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+    if (await p.locator(".hl-fab").isVisible()) fail("Helper bubble floats over content on a phone");
+    if (!(await p.evaluate(() => [...document.querySelectorAll(".hhelp, .helpb, .onbhelp")].some((e) => e.getBoundingClientRect().width > 0)))) fail("no Helper button in the header or top bar");
+  } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
+  await ctx.close();
+}
 await b.close();
 const md = ["# Layout QA", "", `Base: ${BASE} · ${ROUTES.length} routes x ${WIDTHS.length} widths x 2 themes + installed app + Arabic and Vietnamese at 5 widths + WebKit (Safari engine) at 393`, "",
   found.length ? found.map((f) => `- **${f.tag}**\n${f.issues.map((i) => `  - ${i}`).join("\n")}`).join("\n") : "No issues found."].join("\n");

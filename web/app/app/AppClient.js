@@ -623,7 +623,7 @@ export default function AppClient({ stats }) {
         {me.hasPass && (
           <div className="card in half"><div className="row"><b>Daily check-in</b><span className="l xs" style={{ fontWeight: 700 }}>{me.checkIn.currentStreak ? `${me.checkIn.currentStreak}-day streak` : "Start your streak"}</span></div>
             <Week streak={me.checkIn.currentStreak} today={me.checkIn.checkedInToday} />
-            <button className="btn" disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
+            <button className={`btn${me.checkIn.checkedInToday ? " ck-done" : ""}`} disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
             <p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
         {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
         {open.length > 0 && <div className="sec">Keep going</div>}

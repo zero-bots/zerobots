@@ -3,6 +3,7 @@ import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import MobileMenu from "./MobileMenu";
 import LangPicker from "./Lang";
+import HelpButton from "./HelpButton";
 
 export default function Header({ solid = false }) {
   return (
@@ -21,6 +22,7 @@ export default function Header({ solid = false }) {
         <LangPicker className="hlp" />
         <ThemeToggle className="htgl" icon />
         <Link href="/app?connect=1" className="btn sm w cta"><span className="cta-l">Connect wallet</span><span className="cta-s">Connect</span></Link>
+        <HelpButton />
         <MobileMenu />
       </div>
     </header>

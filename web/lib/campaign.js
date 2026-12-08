@@ -48,10 +48,11 @@ export async function getCampaign(id) {
     status: now < start ? "soon" : end && now > end ? "ended" : "live",
     brand: {
       project: meta.project || one?.name || (id === 0 || partner.length > 1 ? "ZeroBots" : c.name),
-      description: typeof meta.description === "string" ? meta.description.slice(0, 280) : one ? `${one.name} · ${one.what}` : "",
+      description: typeof meta.description === "string" ? meta.description.slice(0, 280) : one ? one.what : "",
       logo: safeUrl(meta.logo) || (one?.logo ? `/eco/${one.logo}` : id === 0 || partner.length > 1 ? "/icon.svg" : null),
       cover: safeUrl(meta.cover), accent: /^#[0-9a-f]{6}$/i.test(meta.accent || "") ? meta.accent : one?.color || "#C6FF3D",
       website: safeUrl(meta.website) || one?.url || null, x: safeUrl(meta.x),
+      own: !meta.project && (id === 0 || partner.length > 1), // ZeroBots' own campaigns get the designed cover
     },
     tasks: tasks.map((t, i) => ({ id: i, type: TASK_TYPES[t.taskType], target: t.target, amount: t.amount.toString(), points: t.points, label: t.label, completions: grid[i].filter(Boolean).length })),
     proof: { players: done.length, blocked: Number(blocked), badges: Number(badges), passes: people.length, passBlocked: Number(passBlocked) },

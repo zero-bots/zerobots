@@ -5,6 +5,7 @@ import { connect, sendTx } from "../../lib/wallet";
 import { ADDR } from "../../lib/chain";
 import WherePaste from "../../components/WherePaste";
 import { copy as copyClip } from "../../lib/copy";
+import CampaignCover from "../../components/CampaignCover";
 
 // Campaign builder for other projects (6 steps + live preview): produces setCreator (for the ZeroBots owner),
 // createCampaign and addTask calls for QuestRegistry. Branding goes into metadataURI as a data: JSON URI that /c/[id] reads.
@@ -24,8 +25,8 @@ const TYPES = [
 ];
 const ty = (t) => TYPES.find((x) => x.v === Number(t.type));
 const TEMPLATES = [
-  { id: "contract", title: "Use my contract", sub: "Verified contract · value 0", tasks: [{ type: 4, target: "", method: "", amount: "0", points: "30", label: "Use our app once" }] },
-  { id: "hold", title: "Hold my NFT/token", sub: "Balance checked on-chain", tasks: [{ type: 2, target: "", method: "", amount: "1", points: "20", label: "Hold our NFT" }] },
+  { id: "contract", title: "Use my contract", sub: "Verified contract · value 0", tasks: [{ type: 1, target: "", method: "", amount: "0", points: "10", label: "Get your Human Pass" }, { type: 4, target: "", method: "", amount: "0", points: "30", label: "Use our app once" }] },
+  { id: "hold", title: "Hold my NFT/token", sub: "Balance checked on-chain", tasks: [{ type: 2, target: "", method: "", amount: "1", points: "20", label: "Hold our NFT" }, { type: 3, target: "", method: "", amount: "1", points: "20", label: "Hold our token" }] },
   { id: "streak", title: "Check-in streak", sub: "No contract needed", tasks: [{ type: 1, target: "", method: "", amount: "0", points: "10", label: "Get your Human Pass" }, { type: 0, target: "", method: "", amount: "3", points: "20", label: "3-day check-in streak" }] },
 ];
 const STEPS = ["Project info", "Branding", "Tasks", "Rewards", "Schedule", "Review"];
@@ -58,7 +59,7 @@ function useImg(url, kind) {
 function Preview({ p, tasks }) {
   return (
     <div className="cb-prev" aria-label="Campaign preview">
-      <div className="cp-cover" style={p.cover && https(p.cover) ? { backgroundImage: `url("${p.cover.replace(/["\\]/g, "")}")` } : { "--c": p.accent }} />
+      <CampaignCover name={p.name || "Your campaign"} project={p.project || "Your project"} cover={p.cover && https(p.cover) ? p.cover : null} logo={p.logo && https(p.logo) ? p.logo : null} accent={p.accent} />
       <div className="cb-ph">
         {p.logo && https(p.logo) ? <span className="cp-logo" style={{ width: 64, height: 64 }}><img src={p.logo} alt="" width="64" height="64" /></span>
           : <span className="cp-logo mono" style={{ width: 64, height: 64, "--c": p.accent }}><b data-no-i18n>{mono(p.project || p.name)}</b></span>}

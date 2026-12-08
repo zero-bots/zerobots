@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import CopyLink from "../../../components/CopyLink";
+import CampaignCover from "../../../components/CampaignCover";
 import { SITE, configured, chain } from "../../../lib/chain";
 import { getCampaign } from "../../../lib/campaign";
 
@@ -47,7 +48,7 @@ export default async function CampaignPage({ params }) {
     <>
       <Header solid />
       <main className="wrap cp">
-        <div className="cp-cover" style={b.cover ? { backgroundImage: `url(${JSON.stringify(b.cover).slice(1, -1)})` } : { "--c": b.accent }} role="img" aria-label={`${b.project} cover`} />
+        <CampaignCover name={c.name} project={b.project} cover={b.cover} logo={b.logo} accent={b.accent} own={b.own} />
         <div className="cp-head">
           <Logo b={b} />
           <div className="cp-title">

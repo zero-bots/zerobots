@@ -3,7 +3,7 @@
 .hl-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px -8px #000c,0 0 0 6px #C6FF3D22}
 .hl-fab:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .hl-fab.on{transform:scale(.94)}
-@media(max-width:899px){html:has(.zm .tabs) .hl-fab,html:has(.zm.onb) .hl-fab{display:none}} /* in the app on phones the Helper sits in the top bar (?) and the menu, never over content */
+@media(max-width:900px){html:has(.zm .tabs) .hl-fab,html:has(.zm.onb) .hl-fab,html:has(#hd .hhelp) .hl-fab{display:none}} /* on phones the Helper opens from the header / app top bar, never floating over content */ /* in the app on phones the Helper sits in the top bar (?) and the menu, never over content */
 html:has(.dr-root.on) .hl-fab,html:has(.zm .sheet) .hl-fab{display:none}
 .hl-scrim{position:fixed;inset:0;z-index:70;background:#0008;backdrop-filter:blur(2px)}
 .hl-panel{position:fixed;z-index:71;right:max(16px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 32px));max-height:min(640px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#0E1116;border:1px solid #232A34;border-radius:22px;box-shadow:0 30px 80px -20px #000;color:var(--ink);overflow:hidden;animation:hlUp .22s ease-out}
