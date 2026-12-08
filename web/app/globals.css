@@ -521,7 +521,7 @@ header#hd .wrap>a.row{min-height:44px}
 @media (hover:none),(max-width:1024px){
   html .btn.sm{height:40px}html .lp-b,html .thb{height:40px;min-width:40px}html .social a{width:40px;height:40px}
   html .ag .cp{min-height:40px}html .fold>summary,html footer summary{min-height:40px;display:flex;align-items:center}
-  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:44px;min-width:44px}html .zm .btn.sm{height:40px}html .bento .btn.sm{height:42px}html .pcard .pq{min-height:40px;display:inline-flex;align-items:center}html .toc a{min-height:40px;display:flex;align-items:center}
+  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:44px;min-width:44px}html .zm .btn.sm{height:40px}html .bento .btn.sm{height:42px}html .pcard .pq{min-height:42px;display:inline-flex;align-items:center}html .toc a{min-height:40px;display:flex;align-items:center}
 }
 /* audit 8 Dec: one visible keyboard focus ring for every control; cover kicker readable on the light theme */
 :where(a,button,summary,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2px solid var(--lime);outline-offset:2px}
