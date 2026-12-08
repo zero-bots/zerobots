@@ -506,15 +506,6 @@ html[data-theme=light] .zm .pf .pfb {
 html[data-theme=light] .zm .qrcard .qr-ok {
     background: #f5f7f8
 }
-html[data-theme=light] .qr-cam {
-    background: #ffffff
-}
-html[data-theme=light] .qr-cam p {
-    color: #060809
-}
-html[data-theme=light] .qr-cam .qr-frame {
-    border: 3px solid #6fa300
-}
 html[data-theme=light] .zm .sideuser .sideinst:hover {
     color: #f5f7f8
 }
