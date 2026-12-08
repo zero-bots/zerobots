@@ -756,6 +756,8 @@ p,li,small{text-wrap:pretty}
   table.stk td{border:0;padding:4px 0;text-align:left;white-space:normal}
   table.stk td[data-l]::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
   .tbl:has(table.stk){overflow:visible;border:0;background:none}
+  .ag .tbl table.stk{min-width:0}
+  .ag .tbl table.stk td{border:0;padding:4px 0} /* agents.css sets 640px on .ag tables (/from-galxe) */
   table.hbt.stk tr{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
   table.hbt.stk td:nth-child(n+3){grid-column:1/-1}
 }
