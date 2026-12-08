@@ -603,3 +603,4 @@ html[data-theme=light] .zm .uhd .uav.ubot,html[data-theme=light] .zm .sacct .uav
 .zm .hub .hub-dn summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--lime);font-weight:600}
 .zm .hub .hub-dn p{margin:0 0 12px;line-height:1.5}
 html[data-theme=light] .zm .hub .hub-dn summary{color:#3F6B00}
+.zm .sideuser .sacct-t span{white-space:normal;line-height:1.35}
