@@ -324,6 +324,27 @@ html[data-theme=light] .ct-st.chk {
 html[data-theme=light] .more-t {
     color: #4a7500
 }
+html[data-theme=light] .ct-note.ok {
+    color: #4a7500
+}
+html[data-theme=light] .ct-pts {
+    color: #4a7500
+}
+html[data-theme=light] .cp2 .ct-p {
+    color: #4a7500
+}
+html[data-theme=light] .ct-chip {
+    background: #0000000e
+}
+html[data-theme=light] .ct-chip.todo {
+    color: #4a7500
+}
+html[data-theme=light] .ct-chip.ok {
+    color: #4a7500
+}
+html[data-theme=light] .ct-chip.chk {
+    color: #4a7500
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;

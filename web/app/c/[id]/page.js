@@ -66,14 +66,14 @@ export default async function CampaignPage({ params }) {
   const rules = `Who can join: ${r.level >= 2 ? `Agent ID + HumanScore ${r.minScore}+` : "Binance Agent ID holders"}${r.level === 3 ? " + check-in streak" : ""} · anti-bot level ${r.level}/3${r.reward ? ` · Reward from ${b.project}: ${r.reward} (sent by them, ZeroBots holds no prizes)` : ""}`;
 
   const board = (
-    <div className="cp-lb">
+    <div className="cc cp-lb">
       <p className="dim xs">Points in this campaign, live from BNB Chain</p>
       {top.length ? <ol>{top.map((x, i) => <li key={x.address}><i data-no-i18n>{x.rank}</i><a className="mono" href={`/u/${x.address}`} data-no-i18n>{short(x.address)}</a><b data-no-i18n>{x.points}{boost[i] > 1 && <small className="cp-boost" title="Human boost from HumanScore (display only)"> ×{boost[i]}</small>}</b></li>)}</ol>
         : <p className="dim s">No players yet. Share the link to get the first ones.</p>}
       {boost.some((x) => x > 1) && <p className="dim xs">×1.25 to ×2: Human boost from HumanScore tier. Display only: the contract and the CSV count plain points.</p>}
     </div>);
   const proof = (
-    <div className="cp-proof">
+    <div className="cc cp-proof">
       <p className="dim xs">Live from BNB Chain mainnet · updates every 5 min</p>
       <div className="cp-stats">
         <div><b data-no-i18n>{c.proof.players}</b><span>Unique Agent ID players</span></div>
@@ -84,7 +84,7 @@ export default async function CampaignPage({ params }) {
       <p className="dim xs">Every player holds a Human Pass, which needs a Binance Agent ID: one Agent ID, one player. Across ZeroBots, <b data-no-i18n>{c.proof.passBlocked}</b> wallets without an Agent ID were turned away.</p>
     </div>);
   const tools = (
-    <div className="cp-tools2">
+    <div className="cc cp-tools2">
       <div className="cp-dl">
         <a className="btn sm" href={`/api/campaign/${c.id}/csv`} download>Download CSV of players</a>
         <a className="btn ghost sm" href={`/api/campaign/${c.id}/csv?format=airdrop`} download>Airdrop CSV</a>
@@ -131,9 +131,10 @@ export default async function CampaignPage({ params }) {
         <CampaignBody
           c={{ id: c.id, tasks: c.tasks.map((t) => ({ id: t.id, label: t.label, points: t.points, type: t.type, needsProof: t.type === "CONTRACT_CALL", what: WHAT[t.type]?.(t) || t.type })),
             bonus: c.bonus, cap: r.cap, badges: c.proof.badges, players: c.proof.players, blocked: c.proof.blocked, rules }}
-          project={{ name: b.project, website: b.website, tools }} board={board} proof={proof} />
+          project={{ name: b.project, website: b.website, tools }} board={board} proof={proof}
+          share={<><CopyLink url={url} className="btn ghost" /><a className="btn ghost" href={`https://x.com/intent/post?text=${encodeURIComponent(`${c.name}: a quest only real humans can finish.`)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">Post on X ↗</a></>} />
 
-        <p className="dim xs cp-foot">
+        <p className="cc cp-foot">
           Created by <a href={`${SCAN}/address/${c.creator}`} target="_blank" rel="noopener noreferrer" data-no-i18n>{short(c.creator)}</a> · {c.start > 0 && <><span data-no-i18n>{dt(c.start)}{c.end ? ` → ${dt(c.end)}` : ""}</span> · </>}<Link href="/create">Run your own campaign →</Link>
         </p>
       </main>

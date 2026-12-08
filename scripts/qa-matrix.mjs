@@ -47,6 +47,9 @@ const probe = (phone) => {
   // Explorer cards (home): every button sits the same distance from its card's bottom, so the row of buttons lines up
   const xo = [...document.querySelectorAll(".xcard")].map((c) => { const q = c.querySelector(".pq"); return q ? Math.round(c.getBoundingClientRect().bottom - q.getBoundingClientRect().bottom) : null; }).filter((v) => v != null);
   if (xo.length && Math.max(...xo) - Math.min(...xo) > 1) out.push(`Explorer card buttons not aligned (bottom offsets ${[...new Set(xo)].join(", ")}px)`);
+  // Campaign page: the right column (reward, proof, share) starts at the same top as the tasks column when they sit side by side
+  const cm = document.querySelector(".cpb-m")?.getBoundingClientRect(), ca = document.querySelector(".cpb-a")?.getBoundingClientRect();
+  if (cm && ca && ca.width && ca.left >= cm.right - 1 && Math.abs(ca.top - cm.top) > 2) out.push(`campaign columns start at different tops (${Math.round(cm.top)} vs ${Math.round(ca.top)})`);
   if (phone) {
     const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width && r.height && cs.visibility !== "hidden" && r.bottom > 0 && r.top < innerHeight && !e.closest("[aria-hidden=true],[hidden]") ? r : null; };
     // 1) a word or arrow alone on the last line of a button or link
