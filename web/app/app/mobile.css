@@ -574,5 +574,5 @@ html[data-theme=light] .zm .uhd .uav.ubot .idbadge{background:#fff}
 .zm .uhd .hi b{font-weight:600;font-size:inherit}
 .zm .uhd .hsub{font-size:13px;line-height:1.3;color:var(--mute)}
 /* Desktop: the 44px row is centred on the sidebar wordmark row (tabs border 1 + padding 18 + sidebrand padding 4 = 23px down),
-   and the cards start where the Home nav item starts. scripts/qa-matrix.mjs fails if either drifts by more than 2px. */
-@media(min-width:900px){.zm .col.withnav .uhd{box-sizing:content-box;height:44px;padding-top:23px;padding-bottom:0;margin-bottom:73px}}
+   with a 24px gap to the cards (8px of it is .scroll padding). scripts/qa-matrix.mjs fails if the centre drifts by more than 2px. */
+@media(min-width:900px){.zm .col.withnav .uhd{box-sizing:content-box;height:44px;padding-top:23px;padding-bottom:0;margin-bottom:16px}}

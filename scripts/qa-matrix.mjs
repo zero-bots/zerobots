@@ -115,8 +115,8 @@ for (const S of SURFACES) {
   }
   await b.close();
 }
-// Desktop greeting header: avatar, name block and help (?) centred on the sidebar ZEROBOTS wordmark row; cards start where the
-// Home nav item starts (gap = sidebar logo row -> Home); avatar left edge = HumanScore card left edge. All within 2px.
+// Desktop greeting header: avatar, name block and help (?) centred on the sidebar ZEROBOTS wordmark row; 24px from the row to the
+// cards; avatar left edge = HumanScore card left edge. All within 2px.
 {
   console.log("\n== desktop header alignment ==");
   const b = await chromium.launch({ executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
@@ -128,10 +128,11 @@ for (const S of SURFACES) {
     await p.waitForTimeout(500);
     const m = await p.evaluate(() => {
       const R = (s) => document.querySelector(s)?.getBoundingClientRect();
-      const logo = R(".withnav .sidebrand > a"), av = R(".uhd .uav"), hiw = R(".uhd .hiw"), help = R(".uhd .helpb"), card = R(".scroll .scorecard"), tb = R(".withnav .tabs .tb"), row = R(".uhd");
-      if (!logo || !av || !hiw || !help || !card || !tb || !row) return null;
-      const c = (r) => r.y + r.height / 2, rowBottom = row.bottom - parseFloat(getComputedStyle(document.querySelector(".uhd")).paddingBottom);
-      return { avatar: c(av) - c(logo), name: c(hiw) - c(logo), help: c(help) - c(logo), left: av.x - card.x, gap: (card.y - rowBottom) - (tb.y - logo.bottom) };
+      const logo = R(".withnav .sidebrand > a"), av = R(".uhd .uav"), hiw = R(".uhd .hiw"), help = R(".uhd .helpb"), card = R(".scroll .scorecard"), row = R(".uhd");
+      if (!logo || !av || !hiw || !help || !card || !row) return null;
+      const cs = getComputedStyle(document.querySelector(".uhd")), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+      const c = (r) => r.y + r.height / 2, k = (row.height - pt - pb) / 44; // k: page zoom (1.1 from 1800px)
+      return { avatar: c(av) - c(logo), name: c(hiw) - c(logo), help: c(help) - c(logo), left: av.x - card.x, gap: card.y - (row.bottom - pb) - 24 * k };
     });
     const tag = `header ${w} ${theme}`;
     if (!m) fail("desktop", `${tag}: header or sidebar not found`);
