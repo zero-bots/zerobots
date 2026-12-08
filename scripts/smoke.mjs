@@ -47,9 +47,9 @@ await check("attest fake hash", "/api/attest", (r, j) => (r.status >= 400 && !!j
 await check("attest batch fake", "/api/attest", (r, j) => (r.ok && !!j.results?.[0]?.error) || JSON.stringify(j).slice(0, 120), post({ address: DEMO, txHashes: [FAKE] }));
 await check("attest bad json", "/api/attest", (r) => r.status === 400 || `status ${r.status}`, { method: "POST", body: "x" });
 let nonce;
-await check("login nonce", "/api/login/nonce", (r, j) => (r.ok && /^[a-z2-9]{8}$/.test(j.nonce) && j.typedData?.primaryType === "SignIn" && (nonce = j.nonce, true)) || JSON.stringify(j).slice(0, 120));
-await check("login view-only", "/api/login/verify", (r, j) => (r.ok && j.ok && j.verified === false) || JSON.stringify(j).slice(0, 120), post({ address: DEMO, nonce }));
-await check("login forged nonce", "/api/login/verify", (r) => r.status === 410 || `status ${r.status}`, post({ address: DEMO, nonce: "aaaaaaaa" }));
+await check("login nonce", "/api/login/nonce", (r, j) => (r.ok && /^[a-z2-9]{15}$/.test(j.nonce) && j.typedData?.primaryType === "SignIn" && (nonce = j.nonce, true)) || JSON.stringify(j).slice(0, 120));
+await check("login view-only", "/api/login/verify", (r, j) => (r.ok && j.ok && j.verified === false && !j.byAddress) || JSON.stringify(j).slice(0, 120), post({ address: DEMO, nonce }));
+await check("login forged nonce -> by address", "/api/login/verify", (r, j) => (r.ok && j.byAddress === true && j.verified === false) || JSON.stringify(j).slice(0, 120), post({ address: DEMO, nonce: "aaaaaaaa" }));
 await check("login bad checksum", "/api/login/verify", (r) => r.status === 400 || `status ${r.status}`, post({ address: DEMO.replace("C31", "c31"), nonce: "aaaaaaaa" }));
 await check("login by tx", "/api/login/tx", (r, j) => (r.ok && j.address === DEMO && j.hasAgentId === true) || JSON.stringify(j).slice(0, 120), post({ txHash: "https://bscscan.com/tx/0x29d3c8f16aeab34cf9536803e0afb10b603b6aacb4f36d0919c428473ed5c088" }));
 await check("login by tx bad", "/api/login/tx", (r) => r.status === 400 || `status ${r.status}`, post({ txHash: "nope" }));
