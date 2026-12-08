@@ -50,3 +50,7 @@ html[data-theme=light] .hl-x,html[data-theme=light] .hl-up{background:#0000000a}
 @keyframes hlRing{0%,100%{opacity:.12;transform:scale(1);box-shadow:0 0 0 0 #C6FF3D00}50%{opacity:.4;transform:scale(1.08);box-shadow:0 0 18px 2px #C6FF3D55}}
 .hl-fab.on::after{animation:none;opacity:0}
 @media(prefers-reduced-motion:reduce){.hl-fab::after{animation:none;opacity:.25}}
+.hl-foot{display:flex;justify-content:center;flex-wrap:wrap;gap:0 18px;padding:0 12px 6px}.hl-foot .hl-tg{padding:11px 4px;min-height:40px;box-sizing:border-box}
+.aierr{all:unset;cursor:pointer;color:var(--lime);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;min-height:40px;display:inline-flex;align-items:center}
+.aierr:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+html[data-theme=light] .aierr{color:#3F7A00}

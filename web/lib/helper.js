@@ -10,17 +10,25 @@ export const FAQ = [
     steps: ["That is on purpose: the AI shows you the preview and asks before it sends anything.", "Check the preview (value 0, no approvals), then reply: yes", "Do this once per step."],
     links: [] },
   { id: "gas", q: "Not enough BNB for gas",
-    kw: ["insufficient", "gas", "not enough", "balance", "bnb", "funds", "thiếu", "phí"],
+    kw: ["insufficient", "insufficient funds", "gas required exceeds", "out of gas", "gas", "not enough", "balance", "bnb", "funds", "thiếu", "phí"],
     steps: ["Every step costs a tiny bit of BNB for gas (about 0.00002 BNB).", "Send a little BNB (0.001 BNB is plenty) on BNB Chain to your Agentic Wallet address.", "Then copy the message again. The Daily Hub shows how much you need."],
     links: [["/app?hub=1", "Open Daily Hub"]] },
   { id: "devmode", q: "Developer Mode is off",
-    kw: ["developer mode", "devmode", "dev mode", "contract-call", "not enabled", "chế độ nhà phát triển"],
+    kw: ["developer mode", "devmode", "dev mode", "contract-call", "not enabled", "developer_mode", "permission denied", "not allowed", "chế độ nhà phát triển"],
     steps: ["Contract calls from the Agentic Wallet need Developer Mode.", "Binance app → Agentic Wallet → Settings → Developer Mode → turn it on.", "Go back to AI Pro and say: try again."],
     links: [] },
   { id: "revert", q: "Execution reverted / requirement not met",
     kw: ["revert", "reverted", "requirement", "not met", "execution", "failed", "error", "streak", "lỗi"],
     steps: ["The contract said no. The AI should show the reason.", "Common reasons: already done today, a task you have not finished yet (like a streak), or no Human Pass yet.", "Open the app: it shows which steps are ready right now."],
     links: [["/app", "Open the app"], ["/agents#errors", "All error reasons"]] },
+  { id: "nothuman", q: "No Agent ID or no Human Pass (NotHuman)",
+    kw: ["nothuman", "not human", "notverified", "not verified", "no agent id", "agent id", "human pass", "no pass", "mintblocked", "blocked"],
+    steps: ["ZeroBots only counts wallets that hold a Binance Agent ID and a ZeroBots Human Pass.", "Use your Agentic Wallet (the one with the Agent ID), not another wallet. Ask Binance AI Pro: run baw wallet agent-id --json.", "Then mint your free Human Pass in the app (one tap, gas only) and try the task again."],
+    links: [["/app", "Get my Human Pass"]] },
+  { id: "streak", q: "Streak not long enough (RequirementNotMet)",
+    kw: ["requirementnotmet", "requirement not met", "streak", "longest streak", "check-in streak", "days in a row"],
+    steps: ["This task needs a check-in streak of several days in a row. Your streak is shorter today.", "Check in once a day (00:00 UTC is a new day). The streak task opens by itself when it is long enough.", "Nothing is lost: the other tasks still count."],
+    links: [["/app", "Check in today"]] },
   { id: "copy", q: "Copy button not working",
     kw: ["copy", "clipboard", "sao chép", "复制"],
     steps: ["Some browsers block copying.", "Tap Show message, long-press the text and choose Copy.", "Or open the site in Safari or Chrome instead of an in-app browser."],
@@ -42,14 +50,14 @@ export const FAQ = [
     steps: ["Some partner apps need a one-time step first. DeepShard needs its free miner NFT.", "Open the app's site from the Daily Hub (Site ↗) and do that step once.", "Partner apps are run by other teams, not ZeroBots."],
     links: [["/daily-hub.json", "Partner checks"]] },
   { id: "claimed", q: "Already claimed today",
-    kw: ["already", "claimed", "today", "cooldown", "checked in", "hari ini", "đã"],
+    kw: ["already", "already done today", "alreadycheckedin", "alreadyclaimed", "alreadycompleted", "claimed", "today", "cooldown", "checked in", "hari ini", "đã"],
     steps: ["You already did this one today. Nothing is wrong.", "Daily check-ins reset at 00:00 UTC (some apps after 24 hours).", "The Daily Hub marks these Done today ✓ and leaves them out."],
     links: [] },
 ];
 
-// Best 1-3 matches for free text: count keyword hits, longer keywords weigh more.
+// Best 1-3 matches for free text: count keyword hits, longer keywords weigh more, contract error names (one long word) most.
 export function match(text) {
   const t = ` ${String(text || "").toLowerCase()} `;
-  return FAQ.map((f) => ({ f, s: f.kw.reduce((n, k) => n + (t.includes(k) ? k.length : 0), 0) }))
+  return FAQ.map((f) => ({ f, s: f.kw.reduce((n, k) => n + (t.includes(k) ? k.length * (/^[a-z]{12,}$/.test(k) ? 3 : 1) : 0), 0) }))
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => x.f);
 }

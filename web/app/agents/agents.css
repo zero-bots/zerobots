@@ -406,3 +406,4 @@ html[data-theme=light] .adm-s{color:#9a5b00}html[data-theme=light] .adm-s.approv
 @media(max-width:600px){.cr3 .cr-two{grid-template-columns:1fr}}
 .adm-note{padding:10px 14px;border:1px solid var(--line);border-radius:12px;max-width:760px}
 @media(max-width:400px){.ag .callout{padding:10px 12px}.ag .callout svg{display:none}.ag .term .tbody{padding-left:14px;padding-right:14px}}
+.st-runs{display:flex;gap:4px;margin:14px 0 8px;flex-wrap:wrap}.st-run{width:12px;height:32px;border-radius:4px;background:#3ccf6e}.st-run.bad{background:var(--coral,#FF6B57)}

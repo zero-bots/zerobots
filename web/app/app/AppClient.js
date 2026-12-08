@@ -1,5 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Effort from "../../components/Effort";
+import Term from "../../components/Term";
+import { AiErrorLink } from "../../components/Helper";
 import Link from "next/link";
 import Robot from "../../components/Robot";
 import Logo from "../../components/Logo";
@@ -565,6 +568,7 @@ export default function AppClient({ stats }) {
               <div className="execchip"><span>If the AI stops after the preview, reply: <b>Yes, execute it</b></span><button type="button" onClick={() => copyAI("Yes, execute it", "exec")}>{copied === "exec" ? "Copied ✓" : "Copy"}</button></div>
               <button className="btn dcopy" onClick={() => copyAI()}>{copied === "msg" ? "Copied ✓" : "Copy for Binance AI Pro"}</button>
               <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{flow.message || aiPrompt(flow.tx)}</div></details>
+              <AiErrorLink />
               {!devSeen && <div className="devchip"><span><b>First time?</b> Binance app, Agentic Wallet, Settings: turn on Developer Mode. Keep about 0.001 BNB for gas.</span>
                 <button aria-label="Dismiss" onClick={() => { localStorage.setItem("zb.dev", "1"); setDevSeen(true); }}>×</button></div>}
             </div>
@@ -685,7 +689,7 @@ export default function AppClient({ stats }) {
     return (<button key={c.id} className="qcard in" style={{ animationDelay: `${0.04 * i}s` }} onClick={() => { setQuest(c.id); window.scrollTo(0, 0); }}>
       <span className="qtop"><QuestIcon c={c} /><span className={`st ${st[1]}`}>{st[0]}</span></span>
       <b>{c.name}</b>
-      <span className="dim xs">{total} task{total === 1 ? "" : "s"} · +{pts} points{c.badgeClaimed ? " · badge ✓" : ""}</span>
+      <span className="dim xs"><Effort tasks={c.tasks} className="eff" /><span className="eff">+<span data-no-i18n>{pts}</span> pts</span>{c.badgeClaimed && <span className="eff">badge ✓</span>}</span>
       <span className="bar" style={{ display: "block" }}><i style={{ width: `${(100 * n) / Math.max(1, total)}%` }} /></span>
     </button>);
   }
@@ -698,7 +702,7 @@ export default function AppClient({ stats }) {
       <div className="nav"><button className="back" onClick={() => setQuest(null)}>←</button><span>Quest</span><span /></div>
       <div className="scroll">
         <div className="qh in"><QuestIcon c={camp} size={64} /><div><div className="dim xs">ZeroBots quest</div><h2>{camp.name}</h2></div></div>
-        <div className="chips in"><span className="ch l">+{pts} points</span><span className="ch">Badge: {camp.name}</span><span className="ch">{n}/{camp.tasks.length} done</span><a className="ch" href={`/c/${camp.id}`}>Proof of real users ↗</a></div>
+        <div className="chips in"><span className="ch l">+{pts} points</span><span className="ch">Badge: {camp.name}</span><span className="ch">{n}/{camp.tasks.length} done</span><Effort tasks={camp.tasks} className="ch" /><a className="ch" href={`/c/${camp.id}`}>Proof of real users ↗</a></div>
         <div className="card in"><b>How it works</b>
           <div className="step"><i>1</i><div><b className="s">Do the task</b><div className="dim xs">From the wallet that holds your Agent ID.</div></div></div>
           <div className="step"><i>2</i><div><b className="s">We check BNB Chain</b><div className="dim xs">Only real transactions count. Nothing to upload.</div></div></div>
@@ -715,15 +719,15 @@ export default function AppClient({ stats }) {
       <div className="hd uhd">
         <Avatar me={me} />
         <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? <><span className="idpill" title="Your Agent ID"><span data-no-i18n>{me.agentName}</span><span className="idp-l"> · Agent ID</span> ✓</span><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button></>
-          : me.hasAgentId ? <span className="idpill">Agent ID ✓</span> : <span style={{ color: "var(--coral)" }}>No Agent ID</span>}</div></div>
+          : me.hasAgentId ? <><span className="idpill">Agent ID ✓</span><Term k="agentid" icon /></> : <span style={{ color: "var(--coral)" }}>No Agent ID</span>}</div></div>
         <button className="menub helpb" aria-label="ZeroBots Helper" title="ZeroBots Helper" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
         <button className="menub" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button></div>
       <div className="scroll">
         <InstallBanner />
-        <div className="card hero in half scorecard"><Ring value={me.score} /><div><div className="dim xs">HumanScore · out of 100</div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><div className="row" style={{ gap: 6, justifyContent: "flex-start", flexWrap: "wrap" }}><span className="up">{me.points} points</span>{me.checkIn.longestStreak > 0 && <span className="up">best streak {me.checkIn.longestStreak}</span>}</div></div></div>
+        <div className="card hero in half scorecard"><Ring value={me.score} /><div><div className="dim xs">HumanScore · out of 100<Term k="score" icon /></div><div className="big">{me.isHuman ? "Verified human" : me.hasAgentId ? "Almost there" : "Not verified"}</div><div className="row" style={{ gap: 6, justifyContent: "flex-start", flexWrap: "wrap" }}><span className="up">{me.points} points</span>{me.checkIn.longestStreak > 0 && <span className="up">best streak {me.checkIn.longestStreak}</span>}</div></div></div>
         {!me.hasAgentId && <div className="note in">This wallet has no Binance Agent ID, so it can’t play. Your Agent ID is in your Binance Agentic Wallet: tap Log out and sign in with that wallet.</div>}
         {me.hasAgentId && !me.hasPass && (
-          <div className="card in"><b>Get your Human Pass</b><p className="mute s" style={{ marginTop: 4 }}>Free, soulbound, one per Agent ID. It unlocks check-ins and quests.</p>
+          <div className="card in"><b>Get your Human Pass</b><Term k="pass" icon /><p className="mute s" style={{ marginTop: 4 }}>Free, soulbound, one per Agent ID. It unlocks check-ins and quests.</p>
             <button className="btn sm" onClick={() => openAction("mint", {}, "Get your free Human Pass")}>Get my free Human Pass</button><p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
         {me.hasPass && (
           <div className="card in half"><div className="row"><b>Daily check-in</b><span className="l xs" style={{ fontWeight: 700 }}>{me.checkIn.currentStreak ? `${me.checkIn.currentStreak}-day streak` : "Start your streak"}</span></div>

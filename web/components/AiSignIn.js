@@ -24,7 +24,7 @@ export function ownTok(address) {
 }
 // Agent ID name of an address (selector 0xc50a1514(address) -> string), read in the browser through the wallet or BNB Chain's public RPC.
 // The wallet answers for the chain it is on: on another chain (Ethereum, opBNB…) its eth_call comes back empty, so BNB Chain's
-// public RPC is asked too (owner 2026-12-08: "gm, 0x7C31…" instead of "khanhuet" with the wallet on another network).
+// public RPC is asked too (owner 2026-12-08: "gm, 0x7C31…" instead of the owner's Agent ID name with the wallet on another network).
 export async function walletAgentName(eth, address) {
   const call = { to: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F", data: "0xc50a1514" + address.slice(2).toLowerCase().padStart(64, "0") };
   const decode = (hex) => {

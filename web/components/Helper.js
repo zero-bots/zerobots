@@ -20,10 +20,11 @@ export default function Helper() {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState(null);
   const [busy, setBusy] = useState("");
+  const [err, setErr] = useState(false); // opened from "My AI showed an error": ask for the error text first
   const inp = useRef(null);
   useOverlay(open, () => setOpen(false));
-  useEffect(() => { const o = () => setOpen(true); addEventListener("zb:helper", o); return () => removeEventListener("zb:helper", o); }, []); // opened from the app top bar / menu
-  useEffect(() => { if (!open) { setPick(null); setHits(null); setQ(""); setBusy(""); } }, [open]);
+  useEffect(() => { const o = (e) => { setOpen(true); if (e?.detail?.error) { setErr(true); setTimeout(() => document.querySelector(".hl-in")?.focus(), 80); } }; addEventListener("zb:helper", o); return () => removeEventListener("zb:helper", o); }, []); // opened from the app top bar / menu
+  useEffect(() => { if (!open) { setPick(null); setHits(null); setQ(""); setBusy(""); setErr(false); } }, [open]);
 
   const ask = (text) => { const m = match(text); setHits(m); setPick(m.length === 1 ? m[0] : null); };
   const shot = async (file) => {
@@ -61,7 +62,7 @@ export default function Helper() {
             <button type="button" className="hl-back" onClick={() => { setPick(null); }}>← Back</button>
             <Fix f={pick} />
           </>) : (<>
-            <p className="hl-bubble">What went wrong? Tap one, type it, or add a screenshot.</p>
+            <p className="hl-bubble">{err ? "Paste what your AI said (or add a screenshot of it). I’ll show the fix." : "What went wrong? Tap one, type it, or add a screenshot."}</p>
             {hits && (hits.length
               ? <div className="hl-hits"><span className="dim xs">Best matches</span>{hits.map((f) => <button type="button" key={f.id} className="hl-chip hit" onClick={() => setPick(f)}>{f.q}</button>)}</div>
               : <p className="hl-none">No match yet. Ask the team in Telegram, they reply fast.</p>)}
@@ -74,11 +75,14 @@ export default function Helper() {
             <input ref={inp} type="file" accept="image/*" onChange={(e) => shot(e.target.files?.[0])} />
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="11" r="2" /><path d="m21 16-5-5-8 8" /></svg>
           </label>
-          <input className="hl-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Describe the problem…" aria-label="Describe the problem" maxLength={300} />
+          <input className="hl-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder={err ? "Paste the error text…" : "Describe the problem…"} aria-label="Describe the problem" maxLength={300} />
           <button className="hl-go" aria-label="Find a fix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
         </form>
-        <a className="hl-tg" href={TG} target="_blank" rel="noopener noreferrer">Still stuck? Ask in Telegram ↗</a>
+        <div className="hl-foot"><a className="hl-tg" href="/app?tour=1">Show the 3-step tour</a><a className="hl-tg" href={TG} target="_blank" rel="noopener noreferrer">Still stuck? Ask in Telegram ↗</a></div>
       </div>
     </>)}
   </>);
 }
+
+// "My AI showed an error": opens the Helper ready for the pasted error text.
+export const AiErrorLink = ({ className = "l aierr" }) => <button type="button" className={className} onClick={() => dispatchEvent(new CustomEvent("zb:helper", { detail: { error: true } }))}>My AI showed an error</button>;

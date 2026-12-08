@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import { aiPrompt } from "../lib/wallet";
 import { copy } from "../lib/copy";
+import { AiErrorLink } from "./Helper";
+import Term from "./Term";
 
 const SOC = { x: "M4 4l16 16M20 4L4 20", tg: "M21 4L3 11l6 2 2 6 3-4 5 4 2-15zM9 13l8-6", discord: "M7 7c3-1 7-1 10 0l2 9c-2 2-4 2-5 2l-1-2M10 16l-1 2c-1 0-3 0-5-2l2-9M9 12h.01M15 12h.01",
   repost: "M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4", like: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
@@ -106,7 +108,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
   const reward = (
     <div className="cc cb-reward">
       <div className="cb-rt"><img src="/3d/medal.webp" alt="" width="64" height="64" />
-        <div><b>{claimed ? "Badge collected ✓" : "Campaign badge"}</b><span className="ct-note">Soulbound · BNB Chain</span></div></div>
+        <div><b>{claimed ? "Badge collected ✓" : "Campaign badge"}</b><span className="ct-note">Soulbound · BNB Chain<Term k="soulbound" icon /></span></div></div>
       {cap > 0 && <><span className="cp-bar cb-cap" aria-hidden="true"><span style={{ width: `${(got / cap) * 100}%` }} /></span>
         <span className="ct-note"><span data-no-i18n>{got}/{cap}</span> claimed</span></>}
       {!claimed && <>
@@ -127,6 +129,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
           </div>
           <ol className="ct-list">{tasks.map(taskRow)}</ol>
           {note && <p className="cr-msg" role="status">{note}</p>}
+          {addr && (note || chk) && <p className="ct-err"><AiErrorLink /></p>}
           {c.bonus.length > 0 && <div className="cc ct-bon">
             <div className="ct-top"><h3>Bonus tasks</h3><span className="cr-tag amb">Optional · 0 points</span></div>
             <ul>{c.bonus.map((b) => (

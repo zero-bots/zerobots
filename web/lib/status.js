@@ -18,3 +18,12 @@ export async function status() {
   ];
   return { ok: checks.every((c) => c.ok), checks, contracts, at: new Date().toISOString() };
 }
+
+// Uptime history: the last runs of .github/workflows/uptime.yml (every page and API, every 10 min), read from the public
+// GitHub API and cached 5 min. Build time of this deploy comes from next.config.mjs (BUILD_AT).
+export async function uptime() {
+  const r = await fetch("https://api.github.com/repos/zero-bots/zerobots/actions/workflows/uptime.yml/runs?per_page=18&status=completed",
+    { headers: { accept: "application/vnd.github+json" }, next: { revalidate: 300 } }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+  const runs = (r?.workflow_runs || []).map((w) => ({ ok: w.conclusion === "success", at: w.run_started_at || w.created_at, url: w.html_url }));
+  return { runs, lastDeploy: process.env.BUILD_AT || null };
+}

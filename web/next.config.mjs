@@ -8,6 +8,7 @@ const security = [
 ];
 export default {
   poweredByHeader: false,
+  env: { BUILD_AT: new Date().toISOString() }, // "Last deploy" on /status
   outputFileTracingIncludes: { "/api/card": ["./lib/fonts/**"], "/github-preview": ["./lib/fonts/**"] }, // fonts are read at request time
   async headers() {
     const cors = { key: "access-control-allow-origin", value: "*" };

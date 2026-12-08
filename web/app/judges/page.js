@@ -39,6 +39,26 @@ const BAW = [
   ["Verify (optional)", "baw sign-message preview → execute (EIP-712)", "Free signature, no transaction, shows Verified ✓"],
 ];
 
+// "What's new since 7 Dec" (first submission): newest first, every link opens something live.
+const NEW = [
+  ["9 Dec", [
+    ["Daily Hub says why a partner app can't run today (\"Already done today\", \"Needs its miner NFT first\") and lists the ready ones first", "/app?demo=1&hub=1"],
+    ["The app greets players by their on-chain Agent ID name", "/app?demo=1"],
+    ["First-visit 3-step tour, a \"My AI showed an error\" helper and tap-to-explain words in 7 languages", "/app?demo=1"],
+    ["Time and effort on every quest (\"about 2 min · 2 tasks · gas only\")", "/c/7"],
+    ["Uptime check of every page every 10 minutes, shown on the status page", "/status"],
+  ]],
+  ["8 Dec", [
+    ["Campaign pages with Proof of real users, a leaderboard and a CSV export", "/c/7"],
+    ["Projects build their own quest in 4 steps", "/create"],
+    ["Season 0: First 100 humans (badge only) and the ZBTEST token that only verified humans can claim", "/contracts"],
+    ["Daily Hub: partner apps' daily check-ins with a gas pre-check", "/app?demo=1&hub=1"],
+    ["Real Humans Board, live status page and Lighthouse scores", "/humans"],
+    ["Telegram bot that checks a player joined a group, and opens the app as a Mini App", "https://t.me/zero_bots_bot"],
+    ["OnlyHuman kit: one modifier for any contract to accept only verified humans", `${GH}/blob/main/contracts/kit/OnlyHuman.sol`],
+    ["Installable app on iPhone and Android (Add to Home Screen)", "/app"],
+  ]],
+];
 const TX = "https://bscscan.com/tx/0x29d3c8f16aeab34cf9536803e0afb10b603b6aacb4f36d0919c428473ed5c088";
 // Judging criteria -> where to check it. Every link points at code or chain data that exists today.
 const EVIDENCE = [
@@ -65,6 +85,11 @@ export default async function Judges() {
           <div key={n} className="ep"><p><b>{n}</b> <span className="dim">· {w}%</span></p><p className="mute">{d}</p>
             <ul className="evl">{links.map(([t, u]) => <li key={u}><a className="l" href={u} {...(u.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t}</a></li>)}</ul></div>))}
         </div>
+
+        <h2 className="h2" id="new">What&apos;s new since 7 Dec</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Everything below is live now. Full history: <a className="l" href={`${GH}/commits/main`}>commits on GitHub</a></p>
+        {NEW.map(([day, items]) => <div key={day} style={{ marginTop: 12 }}><h3>{day}</h3>
+          <ol className="jt-line">{items.map(([t, u]) => <li key={t}><a className="l" href={u} {...(u.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t}</a></li>)}</ol></div>)}
 
         <h2 className="h2">Try to be a bot</h2>
         <p className="mute" style={{ marginTop: 6 }}>Paste any wallet. We simulate the Human Pass mint from it on mainnet and tell you what the contract would do.</p>

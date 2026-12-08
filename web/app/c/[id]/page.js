@@ -8,6 +8,7 @@ import CopyLink from "../../../components/CopyLink";
 import CampaignCover from "../../../components/CampaignCover";
 import MoreText from "../../../components/MoreText";
 import CampaignBody, { SIc } from "../../../components/CampaignBody";
+import Effort from "../../../components/Effort";
 import { SITE, configured, chain, TASK_TYPES, client, ADDR, scoreAbi } from "../../../lib/chain";
 import { boostOf } from "../../../lib/rank";
 import { rankRows, funnel } from "../../../lib/campaignRank";
@@ -122,7 +123,7 @@ export default async function CampaignPage({ params }) {
             <span className="dim xs cp-proj" data-no-i18n>{b.project}</span>
             <h1 data-no-i18n>{c.name}</h1>
             <p className="cp-meta"><span className={`cp-st ${c.status}`}>{c.status === "live" ? "Live" : c.status === "soon" ? "Starts soon" : "Ended"}</span>
-              <span>{when}</span><span>about <span data-no-i18n>{Math.max(1, c.tasks.length * 2)}</span> minutes</span><span><span data-no-i18n>{c.proof.players}</span> real players</span></p>
+              <span>{when}</span><Effort tasks={c.tasks} /><span><span data-no-i18n>{c.proof.players}</span> real players</span></p>
             {b.description && <MoreText className="mute cp-desc">{b.description}</MoreText>}
           </div>
           {socials.length > 0 && <div className="cp-soc">{socials.map(([u, l, k]) => <a key={l} href={u} target="_blank" rel="noopener noreferrer nofollow" aria-label={l} title={l}>{k ? <SIc k={k} s={16} /> : GLOBE}</a>)}</div>}

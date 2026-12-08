@@ -4,6 +4,8 @@ import hub from "../public/daily-hub.json";
 import { hubMessage, BATCH } from "../lib/hub";
 import { copy, selectText } from "../lib/copy";
 import Sheet from "./Sheet";
+import { AiErrorLink } from "./Helper";
+import Term from "./Term";
 
 const KEY = (addr) => `zb.hub.v2.${(addr || "anon").toLowerCase()}`;
 const FOLD = 6, NEW_DAYS = 7;
@@ -126,7 +128,7 @@ export default function DailyHub({ steps = [], say, addr }) {
     <div className="card in hub hub-mini">
       <div className="hub-mt">
         <span className="hub-ic" aria-hidden="true">ZB</span>
-        <div className="hub-mx"><b>Daily Hub</b>
+        <div className="hub-mx"><b>Daily Hub<Term k="hub" icon /></b>
           <small className="dim">{chk ? <><b data-no-i18n>{doneN}/{hub.partners.length}</b> <span>done today</span>{n > 0 && <> · <b data-no-i18n>~{bnb(need)} BNB</b> <span data-no-i18n>gas</span></>}</> : <span>Every daily check-in, one message</span>}</small>
         </div>
         {next.length > 0 && <span className="hub-av" aria-hidden="true">{next.map((p) => <i key={p.id} data-no-i18n>{ICO[p.id] || p.name.slice(0, 2).toUpperCase()}</i>)}</span>}
@@ -188,6 +190,7 @@ export default function DailyHub({ steps = [], say, addr }) {
         : <><span>Copy for Binance AI Pro</span><span className="hub-n" data-no-i18n>{part ? `1/${of}` : n}</span></>}</button>
       {round > 0 && batch.length > 0 && !more && part && <p className="dim xs c" style={{ marginTop: 6 }}>Last batch</p>}
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
+      <AiErrorLink />
       <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
     </Sheet>}
   </>);

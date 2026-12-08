@@ -739,3 +739,7 @@ html[data-theme=light] .ct-chip.todo,html[data-theme=light] .ct-chip.ok,html[dat
 }
 .cp2 .cp-tools2>.btn{align-self:flex-start}
 html[data-theme=light] .cp2 .ct-chip.todo,html[data-theme=light] .cp2 .ct-chip.ok,html[data-theme=light] .cp2 .ct-chip.chk{background:#EAF6CF;color:#2F5200}
+
+/* quest effort chips (components/Effort.js): inline parts joined by a dot */
+.eff+.eff::before{content:"·";margin:0 5px;color:var(--dim)}
+.ct-err{margin:8px 0 0}
