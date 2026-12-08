@@ -31,6 +31,19 @@ Also fixed: the owner's personal Agent ID name no longer shows to visitors of th
 | `/create`: the big gap above "Start from a template" is gone (about 50 px now), and all three template cards show two example tasks, so they are the same height. | `overnight/create-templates-1440.png` | `overnight/create-templates-1440-v2.png`, `overnight/create-templates-390-v2.png` |
 | "Checked in today ✓" was faint in light mode. It is now dark green on light green (contrast well above WCAG AA), still clearly done and not clickable. | `overnight/app-home-390-light.png` | `overnight/app-home-390-light-v2.png`, dark: `overnight/app-home-390-v3.png` |
 
+### Morning fixes from Kevin's review (00:30–02:00 UTC)
+
+| Fix | Before | After |
+|---|---|---|
+| **iPhone menu links did nothing** (P0). Closing the menu stepped back in history right after the link navigated, which cancelled it. Links in any popup now close it first, then go. New automatic test: 26 real taps on an iPhone 15 (Safari engine) for every menu item, the theme and language switches, the 4 app tabs, Daily Hub, Helper and the app menu. All pass on the live site. | — | `qa-layout.mjs` (tap tests) |
+| **AI sign-in link said "expired"** (P0). The code is now a signed 30-minute code that needs no server memory, so it works in Safari, the installed app and another browser; Copy makes a fresh code at the tap. An old or broken code with a valid address still signs in view-only ("Signed in by address"); the reason is logged on the server. Tested: link made, opened 3 minutes later in a new browser and in Safari's engine. | — | — |
+| Light mode: the hero phone was cut at the corners and the bottom looked fake. Now the whole phone shows and fades softly into the page. Dark mode unchanged. | `round2/hero-light-ios/before-390-light-phone.png`, `before-430-light-phone.png` | `round2/hero-light-ios/after-390-light-phone.png`, `after-430-light-phone.png` |
+| App lists did not fill the screen width; tab bar redone like the new Messenger (floating, frosted, a sliding highlight, closer to the bottom). Light status bar matches the page. | `round2/app-lists-tabbar/before-*-390-*.png` | `round2/app-lists-tabbar/after-*-390-*.png` |
+| **QR scanner** could not be closed. Now a full-screen camera with a framed window, scan line, flashlight where the phone has one, "Choose screenshot instead" and Cancel; closes by ✕, Cancel, swipe down, Esc and Back, and always turns the camera off. Camera blocked: a short "how to allow" panel. Found: buzz, lime ✓, signed in. | `round2/qr-scanner/before-card-390-*.png` | `round2/qr-scanner/after-idle-390-*.png`, `after-found-390-*.png`, `after-denied-390-*.png`, `after-none-390-*.png` |
+| **Daily Hub in batches of 8**: more than 8 apps are copied as "batch 1 of 2", then "Done? Copy next batch". Every message says "reply 'continue Daily Hub'" to resume from the first step not yet confirmed on-chain. After the last batch, "Copy again" includes only what is still not done. | — | `round2/hub-batches/batch-before-copy-390-*.png`, `batch-next-390-*.png` |
+
+Not checked on a real iPhone: the status-bar colour and the camera flashlight (no device here). New scanner and Daily Hub text is English in every language for now.
+
 ## What did not ship, and why
 
 - **On-chain Daily Hub entries for campaigns**: the Daily Hub only lists daily functions that passed a safety review (verified source, value 0, no approvals), and the hub must not add on-chain tasks. Instead, `/create` has an opt-in box "ask to list our daily function in the Daily Hub", which goes into the request for the team to review.
