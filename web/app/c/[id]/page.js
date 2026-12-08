@@ -5,7 +5,8 @@ import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import CopyLink from "../../../components/CopyLink";
 import CampaignCover from "../../../components/CampaignCover";
-import { SITE, configured, chain, TASK_TYPES } from "../../../lib/chain";
+import { SITE, configured, chain, TASK_TYPES, client, ADDR, scoreAbi } from "../../../lib/chain";
+import { boostOf } from "../../../lib/rank";
 import { rankRows, funnel } from "../../../lib/campaignRank";
 import { getCampaign } from "../../../lib/campaign";
 
@@ -45,7 +46,9 @@ export default async function CampaignPage({ params }) {
   const b = c.brand, url = `${SITE}/c/${c.id}`;
   const max = Math.max(1, ...c.tasks.map((t) => t.completions));
   const dt = (s) => new Date(s * 1000).toISOString().slice(0, 10);
-  const top = rankRows(c).slice(0, 10), fun = funnel(c), fmax = Math.max(1, fun[0].n), r = c.rules;
+  const top = rankRows(c).slice(0, 10);
+  const boost = await Promise.all(top.map((x) => client.readContract({ address: ADDR.score, abi: scoreAbi, functionName: "scoreOf", args: [x.address] }).then((n) => boostOf(Number(n))).catch(() => 1)));
+  const fun = funnel(c), fmax = Math.max(1, fun[0].n), r = c.rules;
   // "Duplicate": opens /create with this campaign's branding and tasks filled in (same #d= format as a preview link)
   const dup = `/create#d=${encodeURIComponent(JSON.stringify({
     p: { project: b.project, name: `${c.name} (copy)`.slice(0, 48), description: b.description, website: b.website || "", x: b.x || "", logo: b.logo?.startsWith("https://") ? b.logo : "", cover: b.cover || "", accent: b.accent, level: r.level, minScore: String(r.minScore || 40), reward: r.reward },
@@ -82,12 +85,13 @@ export default async function CampaignPage({ params }) {
           <div className="cp-dl">
             <a className="btn sm" href={`/api/campaign/${c.id}/csv`} download>Download CSV of players</a>
             <a className="btn ghost sm" href={`/api/campaign/${c.id}/csv?format=airdrop`} download>Airdrop CSV</a>
+            <a className="btn ghost sm" href={`/api/campaign/${c.id}/certificate`} target="_blank" rel="noreferrer">Bot-free certificate (image)</a>
             <CopyLink url={url} className="btn ghost sm" />
           </div>
         </section>
 
         <section className="cp-rules" aria-label="Who can join">
-          <div><span className="dim xs">Who can join</span><b>{r.level >= 2 ? <>Agent ID + HumanScore <span data-no-i18n>{r.minScore}</span>+</> : "Binance Agent ID holders"}{r.level === 3 ? " + check-in streak" : ""}</b>
+          <div><span className="dim xs">Who can join · anti-bot level <span data-no-i18n>{r.level}</span>/3</span><b>{r.level >= 2 ? <>Agent ID + HumanScore <span data-no-i18n>{r.minScore}</span>+</> : "Binance Agent ID holders"}{r.level === 3 ? " + check-in streak" : ""}</b>
             {r.level >= 2 && <span className="dim xs">The HumanScore floor is applied in the CSV export, not by the contract.</span>}</div>
           {r.cap > 0 && <div><span className="dim xs">Badges claimed</span><b><span data-no-i18n>{Math.min(c.proof.badges, r.cap)}/{r.cap}</span></b>{c.proof.badges >= r.cap && <span className="xs">Season full</span>}
             <span className="cp-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (c.proof.badges / r.cap) * 100)}%` }} /></span>
@@ -102,8 +106,9 @@ export default async function CampaignPage({ params }) {
               {fun.map((x) => <div key={x.k} className="cp-fr"><span>{x.k}</span><span className="cp-bar" aria-hidden="true"><span style={{ width: `${(x.n / fmax) * 100}%` }} /></span><b data-no-i18n>{x.n}</b></div>)}
             </div>
             <div className="cp-lb"><span className="dim xs">Leaderboard · points in this campaign</span>
-              {top.length ? <ol>{top.map((x) => <li key={x.address}><i data-no-i18n>{x.rank}</i><a className="mono" href={`/u/${x.address}`} data-no-i18n>{short(x.address)}</a><b data-no-i18n>{x.points}</b></li>)}</ol>
+              {top.length ? <ol>{top.map((x, i) => <li key={x.address}><i data-no-i18n>{x.rank}</i><a className="mono" href={`/u/${x.address}`} data-no-i18n>{short(x.address)}</a><b data-no-i18n>{x.points}{boost[i] > 1 && <small className="cp-boost" title="Human boost from HumanScore (display only)"> ×{boost[i]}</small>}</b></li>)}</ol>
                 : <p className="dim s">No players yet. Share the link to get the first ones.</p>}
+              {boost.some((b) => b > 1) && <p className="dim xs">×1.25 to ×2: Human boost from HumanScore tier. Display only: the contract and the CSV count plain points.</p>}
             </div>
           </div>
         </section>

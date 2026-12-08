@@ -24,3 +24,17 @@ export async function humansBoard() {
     return { rows: rankHumans(rows), total: n, at: new Date().toISOString() };
   } catch { return null; }
 }
+
+// Latest Human Pass mints for the /judges timeline, from HumanPass.mintedAt (no log scan: public RPCs cap getLogs ranges).
+const mintAbi = parseAbi(["function totalMinted() view returns (uint256)", "function ownerOf(uint256) view returns (address)", "function mintedAt(uint256) view returns (uint64)"]);
+export async function latestPasses(k = 8) {
+  if (!configured()) return null;
+  try {
+    const n = Number(await client.readContract({ address: ADDR.pass, abi: mintAbi, functionName: "totalMinted" }));
+    const ids = Array.from({ length: Math.min(k, n) }, (_, i) => n - i);
+    return await Promise.all(ids.map(async (id) => ({
+      id, address: await client.readContract({ address: ADDR.pass, abi: mintAbi, functionName: "ownerOf", args: [BigInt(id)] }).catch(() => null),
+      at: Number(await client.readContract({ address: ADDR.pass, abi: mintAbi, functionName: "mintedAt", args: [BigInt(id)] })),
+    })));
+  } catch { return null; }
+}

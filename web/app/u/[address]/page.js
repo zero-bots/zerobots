@@ -37,6 +37,7 @@ export default async function Player({ params }) {
           <ProfileCard p={{ ...p, hasAgentId: p.isHuman, badgeCount: p.badges.length }}
             badges={p.badges.map((b) => <span key={b.id} title={b.name} style={{ display: "grid", placeItems: "center", width: 34, height: 34, borderRadius: 10, background: b.color, color: "#000", font: "700 12px 'Space Grotesk'" }}>{b.mono}</span>)} />
         </div> : <img src={`/api/card?address=${a}`} alt={`ZeroBots card of ${short(a)}`} width="1200" height="675" style={{ width: "min(100%, 900px)", height: "auto", borderRadius: 24 }} />}
+        {p?.xHuman && <p className="u-xh"><span aria-hidden="true">✓</span> Human-backed agent on xHuman</p>}
         <div className="u-acts">
           <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}>Share on X</a>
           <SaveImage src={`/api/card?address=${a}`}>Download image</SaveImage>

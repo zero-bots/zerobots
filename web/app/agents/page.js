@@ -15,6 +15,13 @@ const CARD = `<script src="https://zerobots.network/embed.js" data-campaign="1">
 const GATE = `<div id="vip" hidden>Only for real humans</div>
 <script src="https://zerobots.network/embed.js"
   data-gate="vip" data-min-score="30"></script>`;
+const KIT = `import { isHuman } from "https://zerobots.network/kit/zerobots.mjs";
+if (await isHuman(address, { minScore: 30 })) showReward();`;
+const SOLKIT = `import {OnlyHuman} from "./OnlyHuman.sol"; // contracts/kit in the ZeroBots repo
+contract Faucet is OnlyHuman(0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B) {
+  function drip() external onlyHuman { /* … */ }
+  function vip() external minScore(50) { /* … */ }
+}`;
 const SOL = `require(IHumanScore(0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B).isHuman(msg.sender), "humans only");`;
 const ENDPOINTS = [
   ["GET", "/api/human/{address}", "Pass, HumanScore, streak and points", `/api/human/${DEMO}`],
@@ -25,6 +32,8 @@ const ENDPOINTS = [
   ["POST", "/api/attest", "Verify one txHash, or many with { address, txHashes }", null],
   ["GET", "/api/login/nonce", "Signed 30-minute code + EIP-712 typed data for Sign in with my AI", "/api/login/nonce"],
   ["POST", "/api/login/tx", "Sign in with a transaction: { txHash } -> the sender address and whether it holds an Agent ID", null],
+  ["POST", "/api/draft", "Campaign draft from an AI: returns a prefilled /create preview link; nothing is created", null],
+  ["GET", "/api/status", "Health: RPC, contracts, counters (503 when something fails)", "/api/status"],
   ["POST", "/api/login/verify", "Check { address, nonce, sig? }: view-only sign-in, Verified ✓ when the signature matches", null],
 ];
 
@@ -156,6 +165,8 @@ export default function Agents() {
             <div className="part"><h3>&quot;Verified by ZeroBots&quot; gate</h3><p className="mute">Hides the block until the visitor&apos;s wallet shows it is a ZeroBots human (Agent ID + Human Pass, optional minimum HumanScore). Read-only: the wallet is only asked for its address, nothing is signed. Listen for the <code>zerobots:verified</code> event to react in your own code. It is a page gate for UX only: enforce real limits on-chain with the Solidity gate below or on your server with <code>/api/human</code>.</p><Code text={GATE} prompt="<" /></div>
             <div className="part"><h3>Quest card</h3><p className="mute">Send your users to a ZeroBots quest:</p><Code text={CARD} prompt="<" /></div>
             <div className="part"><h3>Solidity gate</h3><Code text={SOL} prompt="#" /></div>
+            <div className="part"><h3>onlyHuman kit (Solidity)</h3><p className="mute">Copy <a className="l" href="https://github.com/zero-bots/zerobots/blob/main/contracts/kit/OnlyHuman.sol">OnlyHuman.sol</a> (MIT) into your project: an <code>onlyHuman</code> modifier and <code>minScore(n)</code>, with tests. ZeroBots deploys nothing for you.</p><Code text={SOLKIT} prompt="#" /></div>
+            <div className="part"><h3>JS kit</h3><p className="mute">One file, no dependencies, read-only. Good for showing or hiding things; check on-chain for anything that matters.</p><Code text={KIT} prompt="#" /></div>
           </Block>
 
           <Block id="files" intro="Machine-readable files, the official contracts and links.">

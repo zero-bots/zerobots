@@ -78,6 +78,10 @@ export function json(data, status = 200) {
 }
 
 export const DEMO_WALLET = "0x7c31435e13391d793452a5f2ddeafcf01ae885b6"; // the public demo wallet (/app?demo=1, videos, screenshots)
+// xHuman (human-backed agents) on BNB Chain: read-only badge, ZeroBots deploys nothing for it. null = could not read.
+export const XHUMAN = "0x041EE45770F954419cd1040598ebb64A0a777fb0";
+export const xHumanOf = (user) => client.readContract({ address: XHUMAN, abi: parseAbi(["function isVerifiedHuman(address) view returns (bool)"]), functionName: "isVerifiedHuman", args: [user] }).catch(() => null);
+
 // The Agent ID name of a wallet, "" when it has none. The SPACE ID Agent ID contract has no published ABI;
 // selector 0xc50a1514 takes an address and returns the holder's name string (checked on mainnet 2026-12-07).
 export async function agentNameOf(user) {

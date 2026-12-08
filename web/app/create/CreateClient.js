@@ -363,9 +363,11 @@ export default function CreateClient() {
               <button type="button" className="btn" disabled={!txs.length} onClick={copy}>Copy for Binance AI Pro</button>
               {!me ? <button type="button" className="btn ghost sm" onClick={check}>Connect wallet</button>
                 : allowed ? <button type="button" className="btn ghost sm" disabled={!txs.length || busy} onClick={send}>{busy ? "Sending…" : `Send from ${short(me)}`}</button>
+                  : info?.hasAgentId === false ? <a className="btn ghost sm" href="/#how">How to get an Agent ID</a>
                   : <a className="btn ghost sm" href={issue} target="_blank" rel="noreferrer">Request creator access</a>}
             </div>
-            {me && allowed === false && <p className="xs" style={{ color: "var(--coral)" }}>{short(me)} is not a creator yet. Send the request: the ZeroBots team reviews it and approves your wallet on-chain (setCreator), then you send.</p>}
+            {me && allowed === false && info?.hasAgentId === false && <p className="xs" style={{ color: "var(--coral)" }}>Only wallets that hold a Binance Agent ID can ask to run a campaign, so every creator is a real, accountable person. {short(me)} has none yet.</p>}
+            {me && allowed === false && info?.hasAgentId !== false && <p className="xs" style={{ color: "var(--coral)" }}>{short(me)} is not a creator yet. Send the request: the ZeroBots team reviews it and approves your wallet on-chain (setCreator), then you send.</p>}
             {!me && <a className="dim xs" href={issue} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Request a campaign on GitHub (prefilled)</a>}
             {msg && <p className="cr-msg" role="status">{msg}</p>}
             <button type="button" className="linkb xs" onClick={copyLink}>Copy a preview link of this draft</button>

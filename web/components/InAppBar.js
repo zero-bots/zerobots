@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { inApp } from "../lib/inapp";
 
-const TITLE = { "/create": "Create a campaign", "/agents": "For agents", "/judges": "For judges", "/humans": "Real Humans Board", "/status": "Status", "/contracts": "Contracts", "/from-galxe": "From Galxe", "/demo": "Demo", "/": "Guide" };
+const TITLE = { "/create": "Create a campaign", "/agents": "For agents", "/judges": "For judges", "/humans": "Real Humans Board", "/status": "Status", "/security": "Security", "/contracts": "Contracts", "/from-galxe": "From Galxe", "/demo": "Demo", "/": "Guide" };
 
 // App top bar for website pages opened inside the app (see lib/inapp.js). Hidden by CSS unless html[data-inapp].
 export default function InAppBar() {

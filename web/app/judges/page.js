@@ -7,7 +7,10 @@ import "../agents/agents.css";
 import { agentWallets } from "../../lib/agentWallets";
 import GoalRing from "../../components/GoalRing";
 import BotBox from "./BotBox";
+import { TRUST as P } from "../../lib/contracts";
 import LH from "../../lib/lighthouse.json";
+import { latestPasses } from "../../lib/humans";
+import { short } from "../../lib/rank";
 
 export const revalidate = 60;
 export const metadata = { title: "ZeroBots — For judges" };
@@ -21,12 +24,6 @@ const C = [
   ["HumanScore", ADDR.score, "Public isHuman / scoreOf for any dApp. Formula is an on-chain constant (RULES, RULES_HASH)."],
   ["AgentIdVerifier", "0xBB11fEe62066A90B33B8FAd547cdF5C547712647", "The gate: Agent ID balanceOf(wallet) > 0."],
   ["Agent ID (Binance, external)", ADDR.agentId, "Read-only. Non-transferable ERC-721 on BNB Chain."],
-];
-const P = [
-  ["Owner 0xaA27…9E6C", "Swap the Agent ID gate (setVerifier), create/hide quests, allow creators, rotate the attestation signer, set metadata URIs", "Move, burn or mint passes and badges for others; change earned points; touch funds"],
-  ["Attestation signer 0xeCeF…15a5", "Sign proofs that a wallet sent a real tx to a partner contract (CONTRACT_CALL only, 1 hour, one tx once)", "Anything else. Key leak worst case: fake partner-task points/badges, no funds at risk; owner rotates it with setAttestationSigner"],
-  ["ZeroBots server", "Check txs on-chain, return signed proofs and unsigned transactions", "Sign or send from users' wallets; it never asks for keys"],
-  ["Users", "Mint one pass, check in, do quests, claim badges", "Transfer passes or badges; play without an Agent ID"],
 ];
 const VERIFY = `node --input-type=module -e "import{createPublicClient,http,parseAbi,keccak256,toBytes}from'viem';import{bsc}from'viem/chains';const c=createPublicClient({chain:bsc,transport:http()});const a=parseAbi(['function RULES() view returns (string)','function RULES_HASH() view returns (bytes32)']);const r=await c.readContract({address:'${ADDR.score}',abi:a,functionName:'RULES'});console.log(r);console.log(keccak256(toBytes(r))===await c.readContract({address:'${ADDR.score}',abi:a,functionName:'RULES_HASH'})?'match':'MISMATCH')"`;
 
@@ -51,7 +48,8 @@ const EVIDENCE = [
 ];
 
 export default async function Judges() {
-  const [s, aw] = await Promise.all([judgeStats(), agentWallets()]);
+  const [s, aw, recent] = await Promise.all([judgeStats(), agentWallets(), latestPasses()]);
+  const ago = (t) => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   return (
     <>
       <Header solid />
@@ -96,6 +94,12 @@ export default async function Judges() {
             <div className="ep"><p className="mute">Live quests</p><div className="big">{s.campaigns}</div></div>
           </div>
         </> : <p className="dim" style={{ marginTop: 12 }}>Chain is not answering right now. Refresh in a minute.</p>}
+
+        {recent?.length ? <>
+          <h3 style={{ marginTop: 22 }}>Latest Human Passes</h3>
+          <ol className="jt-line">{recent.map((x) => <li key={x.id}><b>Pass #{x.id}</b> <span className="mute">minted by</span> {x.address ? <a className="l" href={`/u/${x.address}`}><code>{short(x.address)}</code></a> : "?"} <span className="dim xs">· {ago(x.at)}</span></li>)}</ol>
+          <p className="dim xs">Read from HumanPass.mintedAt on every refresh. All humans: <a className="l" href="/humans">Real Humans Board</a></p>
+        </> : null}
 
         <h2 className="h2">Verify the score yourself</h2>
         <p className="mute" style={{ marginTop: 6 }}>The HumanScore formula is a string constant inside the contract. Its keccak256 must equal the on-chain RULES_HASH.</p>

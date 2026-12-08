@@ -8,6 +8,9 @@ export function rankOf({ score = 0, hasPass = false, longest = 0, badges = 0 }) 
   if (score >= 30 && hasPass) return { title: longest >= 7 ? "Streak Keeper" : "Verified Human", tier: "silver" };
   return { title: "Rookie", tier: "bronze" };
 }
+// Human boost shown next to campaign points: display only, the contract and the CSV count plain points.
+export const BOOST = { bronze: 1, silver: 1.25, gold: 1.5, holo: 2 };
+export const boostOf = (score = 0) => BOOST[rankOf({ score, hasPass: true }).tier];
 export const levelOf = (points = 0) => 1 + Math.floor(points / 50); // shortcut: flat 50 points per level, tune when quests pay more
 export const TIER = {
   bronze: { a: "#C98A4B", b: "#6B4524", label: "Bronze" },

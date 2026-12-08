@@ -341,6 +341,111 @@
           }
         }
       }
+    },
+    "/api/draft": {
+      "post": {
+        "summary": "Turn a campaign draft into a prefilled /create preview link (nothing is created or stored)",
+        "operationId": "draftCampaign",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "tasks"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 48
+                  },
+                  "project": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "website": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "minScore": {
+                    "type": "integer"
+                  },
+                  "reward": {
+                    "type": "string"
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1,
+                            2,
+                            3,
+                            4
+                          ]
+                        },
+                        "target": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "string"
+                        },
+                        "points": {
+                          "type": "integer"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{ previewUrl, draft, note }"
+          },
+          "400": {
+            "description": "{ error } listing what to fix"
+          }
+        }
+      }
+    },
+    "/api/status": {
+      "get": {
+        "summary": "Health of the RPC, the official contracts and the public reads",
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "description": "{ ok: true, checks, contracts, at }"
+          },
+          "503": {
+            "description": "a check failed"
+          }
+        }
+      }
     }
   }
 }

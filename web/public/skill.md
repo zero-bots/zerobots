@@ -96,6 +96,11 @@ For partner quests (`needsProof`), after the user did the partner action:
 3. Revoke only the ones the user picks: `baw approvals revoke --binanceChainId 56 --tokenContract <token> --spender <spender> --type <type> --json`, one per approval, after the user replies yes to "Revoke step N? (yes/no)".
 4. `GET /api/clean?address={address}` then shows "Wallet cleaned ✓" in the app (it finds the revoke on BNB Chain, last 24 hours, common tokens). ZeroBots never asks for an approval itself.
 
+## 9. Draft a campaign for a project ("Make a ZeroBots quest for my project")
+1. Ask the creator for: campaign name, project, one-line description, website, how many days, and the tasks (type 0 check-in streak, 1 hold a Human Pass, 2 hold an NFT, 3 hold a token, 4 use a contract; target address for 2-4).
+2. `POST /api/draft` with `{ name, project, description, website, days, level, minScore, reward, tasks: [{ type, target, amount, points, label }] }`. It returns `previewUrl` (a /create link with everything filled in). Nothing is created or stored.
+3. Give the creator the link. They check every field and send the transactions from their own wallet. Never send `createCampaign` or `addTask` for them without their own yes on the preview.
+
 ## Daily routine ("Do my ZeroBots daily for 0x…")
 1. `GET /api/combo?address={address}` returns `steps` (every pending ZeroBots transaction for today, in order: mint pass if missing, check-in, claimable tasks including partner tasks it found on-chain by itself, badges) and a ready `message`.
 2. For each step in order (one approval per transaction, ask before each one, also when Secure Auto Sign is on): `baw contract-call preview --binanceChainId 56 --from {address} --to {step.to} --value 0 --inputData {step.data}`, show the preview, `execute` after the user approves, then continue with the next step.

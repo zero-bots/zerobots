@@ -11,3 +11,6 @@ assert.deepEqual(a, b);
 assert.notDeepEqual(avatarOf("0x1111111111111111111111111111111111111111"), avatarOf("0x2222222222222222222222222222222222222222"));
 assert.ok(a.every((p) => p.x >= 0 && p.x < 9 && p.y >= 0 && p.y < 9));
 console.log("rank ok");
+import { boostOf } from "../lib/rank.js";
+assert.equal(boostOf(10), 1); assert.equal(boostOf(35), 1.25); assert.equal(boostOf(60), 1.5); assert.equal(boostOf(90), 2);
+console.log("boost ok");

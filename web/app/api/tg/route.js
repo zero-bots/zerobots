@@ -12,7 +12,11 @@ export async function GET(req) {
   if (new URL(req.url).searchParams.get("setup") !== "1") return Response.json({ ok: true });
   const url = new URL("/api/tg", req.url).href.replace(/^http:/, "https:");
   const r = await api("setWebhook", { url, secret_token: secret(), allowed_updates: ["message"], drop_pending_updates: true });
-  return Response.json({ ok: !!r.ok, description: r.description || null });
+  // Menu button opens the app as a Mini App; command list for the "/" menu.
+  const app = new URL("/app", req.url).href.replace(/^http:/, "https:");
+  const menu = await api("setChatMenuButton", { menu_button: { type: "web_app", text: "Open app", web_app: { url: app } } });
+  const cmds = await api("setMyCommands", { commands: [["howto", "First steps"], ["remind", "Today's check-in"], ["tip", "Tip of the day"], ["app", "Open the app"], ["faq", "Common questions"], ["help", "What I can do"]].map(([command, description]) => ({ command, description })) });
+  return Response.json({ ok: !!r.ok, description: r.description || null, menu: !!menu.ok, commands: !!cmds.ok });
 }
 
 export async function POST(req) {

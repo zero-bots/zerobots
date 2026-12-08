@@ -289,6 +289,13 @@ html[data-theme=light] .iab {
 html[data-theme=light] .iab-b:active {
     background: #00000012
 }
+html[data-theme=light] .cp-boost {
+    color: #4a7500
+}
+html[data-theme=light] .u-xh {
+    color: #4a7500;
+    border: 1px solid #e7ebe0
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;
@@ -837,6 +844,9 @@ html[data-theme=light] .cr-lvo input {
 }
 html[data-theme=light] .cr-rev svg {
     color: #4a7500
+}
+html[data-theme=light] .ag .jt-line {
+    border-left: 2px solid #d9dee6
 }
 /* components/installApp.css */
 html[data-theme=light] .ia-bg {

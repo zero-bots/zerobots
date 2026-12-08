@@ -527,3 +527,5 @@ header#hd .wrap>a.row{min-height:44px}
 :where(a,button,summary,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 html[data-theme=light] :where(a,button,summary,input,select,textarea,[role=button],[tabindex]):focus-visible{outline-color:#4a7500}
 html[data-theme=light] .cv-txt small{color:color-mix(in srgb,var(--c) 55%,#000)}
+.cp-boost{color:var(--lime);font-weight:600;font-size:11px;margin-left:2px}
+.u-xh{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--lime);border:1px solid #2e3b1a;border-radius:99px;padding:6px 12px;margin:0}
