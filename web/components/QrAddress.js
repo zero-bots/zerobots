@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import QrScanner from "./QrScanner";
 
 // "Read address from QR screenshot": reads the PUBLIC address in the player's own Receive QR (plain 0x… or EIP-681 ethereum:0x…@56).
 // Not a QR login or wallet pairing: nothing is signed or connected; the app only learns which address to show (view-only).
@@ -25,33 +26,6 @@ export async function addressFromImage(file) {
 }
 
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-
-function Camera({ onFound, onClose }) {
-  const v = useRef(null);
-  const cb = useRef(onFound); cb.current = onFound;
-  const [err, setErr] = useState("");
-  useEffect(() => {
-    let stream, t, done = false;
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then((s) => {
-      stream = s; v.current.srcObject = s; v.current.play().catch(() => {});
-      const tick = async () => {
-        if (done) return;
-        const el = v.current;
-        if (el?.videoWidth) { const a = addrFromQr(await decode(el, el.videoWidth, el.videoHeight).catch(() => null)); if (a) { done = true; return cb.current(a); } }
-        t = setTimeout(tick, 300);
-      };
-      tick();
-    }).catch(() => setErr("Camera not available. Choose a screenshot instead."));
-    return () => { done = true; clearTimeout(t); stream?.getTracks().forEach((x) => x.stop()); };
-  }, []);
-  return (
-    <div className="qr-cam" role="dialog" aria-label="Scan your Receive QR">
-      {err ? <p>{err}</p> : <video ref={v} playsInline muted />}
-      <span className="qr-frame" aria-hidden="true" />
-      <button type="button" className="btn ghost sm" onClick={onClose}>Cancel</button>
-    </div>
-  );
-}
 
 const QrPhone = () => (
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
@@ -102,7 +76,7 @@ export function QrSignInCard({ onAddress, say, primary = false }) {
           {canCam && <button type="button" className="btn ghost sm" onClick={() => setCam(true)}>Scan with camera</button>}
         </div>
       )}
-      {cam && <Camera onFound={(a) => { setCam(false); setFound(a); }} onClose={() => setCam(false)} />}
+      {cam && <QrScanner decode={decode} addrFromQr={addrFromQr} onPick={pick} onFound={(a) => { setCam(false); say(`Signed in as ${short(a)} (view-only)`); onAddress(a); }} onClose={() => setCam(false)} />}
     </div>
   );
 }

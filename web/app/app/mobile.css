@@ -299,11 +299,6 @@ html.pwa .pwa-note{display:block}
 .zm .qrcard .qr-ok{margin-top:12px;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;border:1px solid var(--lime);background:#0B0E11}
 .zm .qrcard .qr-ok>span{font-size:13px;color:var(--dim)}
 .zm .qrcard .qr-ok .mono{font:600 18px 'JetBrains Mono',ui-monospace,monospace}
-.qr-cam{position:fixed;inset:0;z-index:95;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
-.qr-cam video{width:min(100%,480px);border-radius:18px}
-.qr-cam p{color:#F2F4F7;text-align:center}
-.qr-cam .qr-frame{position:absolute;width:220px;height:220px;border:3px solid #C6FF3D;border-radius:22px;top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none}
-.qr-cam .btn{width:auto}
 .zm .aisign .ais-steps b{color:var(--lime);font-weight:600}
 /* Icon + text buttons: icon centred on the label (no baseline offset) */
 .zm .sideuser .sideinst{display:flex;align-items:center;justify-content:center;gap:8px;height:20px;padding:10px 12px;font-weight:600;color:#0B0E11;background:var(--lime);border:1px solid var(--lime)}

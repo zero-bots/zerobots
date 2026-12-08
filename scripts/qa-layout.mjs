@@ -81,15 +81,24 @@ if (!ONLY) {
   if (wkb) { for (const path of ROUTES) for (const t of ["dark", "light"]) await run(path, 393, t, false, "", wkb); await wkb.close(); }
 }
 // Every popup must close on a phone: visible ✕ inside the screen, then backdrop, then the Back button.
+// Fake back camera for the QR scanner: a dark moving canvas stream; window.__cams keeps its tracks to check they are stopped.
+const FAKE_CAMERA = `(() => { if (!navigator.mediaDevices) return; navigator.mediaDevices.getUserMedia = async () => {
+  const c = document.createElement("canvas"); c.width = 640; c.height = 480; const g = c.getContext("2d"); let i = 0;
+  setInterval(() => { g.fillStyle = "#1a1f26"; g.fillRect(0, 0, 640, 480); g.fillStyle = "#2a313b"; g.fillRect((i += 7) % 640, 200, 120, 80); }, 50);
+  const s = c.captureStream(20); (window.__cams = window.__cams || []).push(...s.getTracks()); return s; }; })()`;
 async function popups() {
   const cases = [
     ["site menu", "/", ".mmb", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
     ["app menu", "/app?demo=1", ".menub:not(.helpb)", ".dr-root.on", ".dr-root.on .dr-x", ".dr-root.on .dr-scrim"],
     ["connect wallet", "/app?connect=1", null, ".zm .sheet", ".zm .sheet .sh-x", ".zm .scrim"],
     ["daily hub", "/app?demo=1&hub=1", null, ".zm .sheet.hub-sheet", ".zm .sheet.hub-sheet .sh-x", ".zm .scrim"],
+    ["qr scanner", "/app", ".qrcard button:has-text('Scan with camera')", ".qs", ".qs .qs-top .qs-ic[aria-label=Close]", null],
   ];
-  for (const [name, path, opener, open, x, scrim] of cases) for (const how of ["x", "backdrop", "back"]) {
+  for (const [name, path, opener, open, x, scrim] of cases) for (const how of ["x", "backdrop", "back", "cancel", "swipe"]) {
+    if (how === "backdrop" && !scrim) continue;
+    if ((how === "cancel" || how === "swipe") && name !== "qr scanner") continue;
     const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    await ctx.addInitScript(FAKE_CAMERA);
     const p = await ctx.newPage();
     const fail = (m) => found.push({ tag: `popup ${name} (${how})`, issues: [m] });
     try {
@@ -100,9 +109,15 @@ async function popups() {
       if (!r || r.y < 0 || r.y + r.height > 812 || r.x + r.width > 375 || r.width < 40) fail(`close button not fully on screen: ${JSON.stringify(r)}`);
       if (how === "x") await p.click(x);
       else if (how === "backdrop") await p.mouse.click(12, 40); // above any bottom sheet, left of any drawer
+      else if (how === "cancel") await p.locator(open + " button", { hasText: "Cancel" }).click();
+      else if (how === "swipe") await p.evaluate((sel) => { // finger swipe down (touch pointer events)
+        const el = document.querySelector(sel), ev = (t, y) => el.dispatchEvent(new PointerEvent(t, { pointerType: "touch", clientX: 187, clientY: y, bubbles: true }));
+        ev("pointerdown", 300); [340, 400, 470, 540].forEach((y) => ev("pointermove", y)); ev("pointerup", 540);
+      }, open);
       else await p.goBack();
       await p.waitForTimeout(600);
       if (await p.locator(open).count()) fail(`still open after closing by ${how}`);
+      if (name === "qr scanner" && (await p.evaluate(() => (window.__cams || []).some((t) => t.readyState !== "ended")))) fail(`camera still on after closing by ${how}`);
       if (how === "back" && !p.url().startsWith(BASE + path.split("#")[0].split("?")[0])) fail(`Back left the page: ${p.url()}`);
     } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
     await ctx.close();
