@@ -1,0 +1,40 @@
+01_zerobots_ai.png  🤖  ZEROBOTS AI
+02_hi.png  👋  HI
+03_gm.png  ☀️  GM
+04_gn.png  🌙  GN
+05_ok.png  👍  OK
+06_love.png  😍  -
+07_lol.png  😂  LOL
+08_sad.png  😢  SAD
+09_mad.png  😡  MAD
+10_wow.png  😮  WOW
+11_hmm.png  🤔  HMM
+12_cool.png  😎  COOL
+13_gg.png  🎉  GG
+14_lfg.png  🚀  LFG
+15_wagmi.png  🙌  WAGMI
+16_human.png  ✅  HUMAN
+17_no_bots.png  🚫  NO BOTS
+18_agent_id.png  🪪  AGENT ID
+19_done.png  🏆  DONE
+20_new_badge.png  🏅  NEW BADGE
+21_check_in.png  📅  CHECK IN
+22_thx.png  🙏  THX
+23_sorry.png  😅  SORRY
+24_nope.png  🙅  NOPE
+25_loading.png  ⏳  LOADING
+26_error.png  💥  ERROR
+27_afk.png  💤  AFK
+28_brb.png  ☕  BRB
+29_plus_xp.png  🪙  +XP
+30_wen.png  🌕  WEN
+31_pump.png  📈  PUMP
+32_rekt.png  📉  REKT
+33_hodl.png  💎  HODL
+34_sus.png  🔍  SUS
+35_safe.png  🔒  SAFE
+36_ship_it.png  🛠  SHIP IT
+37_fire.png  🔥  FIRE
+38_omg.png  🤯  OMG
+39_bye.png  ✌️  BYE
+40_wink.png  😉  -
