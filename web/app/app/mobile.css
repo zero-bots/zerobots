@@ -561,3 +561,14 @@ html[data-theme=light] .zm .sacct:hover,html[data-theme=light] .zm .sacct[aria-e
 .zm .sideuser .spop-a{height:44px;line-height:normal}
 html[data-theme=light] .zm .st.prog{color:#7a5b00;border-color:#e3d29a;background:#fbf5e3}
 @media (hover:none),(max-width:1024px){html .zm .pf .pfb{height:40px}}
+
+/* Greeting header (owner spec 8 Dec): 48px avatar with the robot at 75%, 16px Agent ID badge with a 2px ring inside it,
+   name 20px/600 and "address · Agent ID ✓" 13px muted, centred on the avatar; on desktop aligned with the sidebar logo row. */
+.zm .uhd .uav.ubot{width:48px;height:48px;border-radius:14px}
+.zm .uhd .uav.ubot img{width:36px;height:36px}
+.zm .uhd .uav.ubot .idbadge{right:0;bottom:0;width:20px;height:20px;padding:2px;border-radius:50%;background:var(--bg,#0B0E11);box-sizing:border-box}
+.zm .uhd .hi{font-size:20px;line-height:1.2;font-weight:400}
+.zm .uhd .hi b{font-weight:600;font-size:inherit}
+.zm .uhd .hsub{font-size:13px;line-height:1.3;color:var(--mute)}
+@media(max-width:480px){.zm .uhd .hi{font-size:18px}}
+@media(min-width:900px){.zm .col.withnav .uhd{padding-top:20px;padding-bottom:16px}}
