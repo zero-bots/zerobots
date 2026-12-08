@@ -89,6 +89,9 @@ export default async function CampaignPage({ params }) {
         <section className="cp-rules" aria-label="Who can join">
           <div><span className="dim xs">Who can join</span><b>{r.level >= 2 ? <>Agent ID + HumanScore <span data-no-i18n>{r.minScore}</span>+</> : "Binance Agent ID holders"}{r.level === 3 ? " + check-in streak" : ""}</b>
             {r.level >= 2 && <span className="dim xs">The HumanScore floor is applied in the CSV export, not by the contract.</span>}</div>
+          {r.cap > 0 && <div><span className="dim xs">Badges claimed</span><b><span data-no-i18n>{Math.min(c.proof.badges, r.cap)}/{r.cap}</span></b>{c.proof.badges >= r.cap && <span className="xs">Season full</span>}
+            <span className="cp-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (c.proof.badges / r.cap) * 100)}%` }} /></span>
+            <span className="dim xs">Only the first finishers count for this season. Badge only, no prize.</span></div>}
           {r.reward && <div><span className="dim xs">Reward from <span data-no-i18n>{b.project}</span>, sent by them</span><b data-no-i18n>{r.reward}</b><span className="dim xs">ZeroBots holds no prizes.</span></div>}
         </section>
 
@@ -128,6 +131,14 @@ export default async function CampaignPage({ params }) {
           <details className="fold"><summary>Embed this campaign on your site</summary>
             <p className="dim xs">Paste this where the card should appear. It shows live players and a Start button.</p>
             <pre className="cp-pre" data-no-i18n>{embed}</pre><CopyLink url={embed} className="btn ghost sm" />
+          </details>
+          <details className="fold"><summary>Pick winners (re-checkable draw)</summary>
+            <p className="dim xs">Choose a BSC block number that is not mined yet and announce it. When it is mined, its hash picks the winners from the wallets that finished every task. Anyone can re-run it. ZeroBots holds no prizes: you send any reward yourself.</p>
+            <form className="cp-draw" action={`/api/campaign/${c.id}/draw`} method="get" target="_blank">
+              <label>Block<input className="inp" name="block" type="number" min="1" required inputMode="numeric" /></label>
+              <label>Winners<input className="inp" name="k" type="number" min="1" max="1000" defaultValue="3" required inputMode="numeric" /></label>
+              <button type="submit" className="btn ghost sm">Show result</button>
+            </form>
           </details>
           <Link className="btn ghost sm" href={dup}>Duplicate as a new campaign</Link>
         </section>

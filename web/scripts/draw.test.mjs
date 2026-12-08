@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { draw } from "../lib/draw.js";
+const H = "0x" + "ab".repeat(32), E = ["0xB", "0xa", "0xc", "0xA"];
+const w = draw(E, H, 2);
+assert.equal(w.length, 2);
+assert.equal(new Set(w).size, 2, "no duplicate winners");
+assert.deepEqual(draw([...E].reverse(), H, 2), w, "order of entrants does not matter");
+assert.deepEqual(draw(E, H, 9).sort(), ["0xa", "0xb", "0xc"], "k larger than entrants returns everyone once");
+assert.notDeepEqual(draw(["0x1","0x2","0x3","0x4","0x5","0x6"], H, 3), draw(["0x1","0x2","0x3","0x4","0x5","0x6"], "0x" + "cd".repeat(32), 3));
+console.log("draw ok");

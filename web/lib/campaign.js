@@ -56,7 +56,8 @@ export async function getCampaign(id) {
     },
     // creator's own settings from /create: anti-bot level, HumanScore floor (applied in the CSV, not by the contract), reward text
     rules: { level: [2, 3].includes(meta.level) ? meta.level : 1, minScore: Number.isInteger(meta.minScore) ? Math.min(Math.max(meta.minScore, 0), 100) : 0,
-      reward: typeof meta.reward === "string" ? meta.reward.slice(0, 140) : "", unlisted: !!meta.unlisted },
+      reward: typeof meta.reward === "string" ? meta.reward.slice(0, 140) : "", unlisted: !!meta.unlisted,
+      cap: Number.isInteger(meta.cap) && meta.cap > 0 ? meta.cap : 0 }, // "first N" seasons: shown as N/cap, the contract has no cap
     // Off-chain bonus links from the creator: shown apart from the tasks, never verified, never points.
     bonus: (Array.isArray(meta.bonus) ? meta.bonus : []).slice(0, 4).map((b) => ({ label: String(b?.label || "Open link").slice(0, 40), url: safeUrl(b?.url) })).filter((b) => b.url?.startsWith("https://")),
     tasks: tasks.map((t, i) => ({ id: i, type: TASK_TYPES[t.taskType], target: t.target, amount: t.amount.toString(), points: t.points, label: t.label, completions: grid[i].filter(Boolean).length })),

@@ -514,3 +514,6 @@ header#hd .wrap>a.row{min-height:44px}
 .cp-pre{white-space:pre-wrap;word-break:break-all;font:12px/1.5 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
 @media(max-width:720px){.cp-an2{grid-template-columns:1fr}.cp-fr{grid-template-columns:110px 1fr 32px}}
 .cp section,main.cp>section{padding-top:0;padding-bottom:0}
+
+.cp-draw{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}.cp-draw label{display:grid;gap:4px;font-size:13px}.cp-draw .inp{width:140px;min-height:40px}
+.cp-rules .cp-bar{display:block;margin:6px 0}
