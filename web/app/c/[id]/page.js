@@ -97,7 +97,7 @@ export default async function CampaignPage({ params }) {
         {fun.map((x) => <div key={x.k} className="cp-fr"><span>{x.k}</span><span className="cp-bar" aria-hidden="true"><span style={{ width: `${(x.n / fmax) * 100}%` }} /></span><b data-no-i18n>{x.n}</b></div>)}
       </div>
       <details className="fold"><summary>Pick winners (re-checkable draw)</summary>
-        <p className="dim xs">Choose a BSC block number that is not mined yet and announce it. When it is mined, its hash picks the winners from the wallets that finished every task. Anyone can re-run it. ZeroBots holds no prizes: you send any reward yourself.</p>
+        <p className="dim xs">Before the campaign ends, choose a BSC block number that will be mined after the end and announce it. When it is mined, its hash picks the winners from the wallets that finished every task. Blocks mined before the end are refused. Anyone can re-run it. ZeroBots holds no prizes: you send any reward yourself.</p>
         <form className="cp-draw" action={`/api/campaign/${c.id}/draw`} method="get" target="_blank">
           <label>Block<input className="inp" name="block" type="number" min="1" required inputMode="numeric" /></label>
           <label>Winners<input className="inp" name="k" type="number" min="1" max="1000" defaultValue="3" required inputMode="numeric" /></label>

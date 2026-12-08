@@ -17,7 +17,7 @@ export default async function Security() {
       <Header solid />
       <main className="wrap ag">
         <h1>Security self-check</h1>
-        <p className="mute lead">ZeroBots holds no funds, asks for no token approvals and issues no tokens. Every transaction it asks for has value 0. The contracts are not audited.</p>
+        <p className="mute lead">ZeroBots holds no funds, asks for no token approvals and issues no tokens. Every call to a ZeroBots contract has value 0. Two partner quests (a PancakeSwap swap and a Venus supply) use 0.0005 BNB of your own, which goes to that partner app, never to ZeroBots. The contracts are not audited.</p>
 
         <h2 className="h2">Live check on BNB Chain</h2>
         <p className="lead"><Dot ok={ok} /> <b>{ok ? "Every setting matches the published permissions" : "A setting does not match: do not sign anything for ZeroBots until this is explained on @zero_bots"}</b></p>
@@ -35,7 +35,7 @@ export default async function Security() {
         <h2 className="h2">Check yourself before you sign</h2>
         <ol className="mute chk">
           <li>The <b>To</b> address is on <a className="l" href="/contracts">/contracts</a>.</li>
-          <li><b>Value</b> is 0 and nothing asks for an approval. ZeroBots never asks for one: any approval request is not from ZeroBots.</li>
+          <li><b>Value</b> is 0 for every ZeroBots contract and nothing asks for an approval. ZeroBots never asks for one: any approval request is not from ZeroBots. Only the PancakeSwap and Venus partner quests send 0.0005 BNB, to that partner.</li>
           <li>Nobody from ZeroBots asks for your seed phrase, private key or a QR code to scan. Ever.</li>
           <li>If you approved something by mistake, review and remove it on <a className="l" href="https://revoke.cash" target="_blank" rel="noreferrer">revoke.cash</a> or in your wallet&apos;s approvals list.</li>
         </ol>

@@ -15,9 +15,14 @@ export async function GET(req, { params }) {
   if (!Number.isInteger(block) || block <= 0 || !Number.isInteger(k) || k < 1 || k > 1000) return json({ error: "use ?block=<future BSC block number>&k=<1-1000 winners>" }, 400);
   const c = /^\d+$/.test(id) ? await getCampaign(Number(id)) : null;
   if (!c) return json({ error: "campaign not found" }, 404);
+  // Fair draw: the entrant list is fixed only once the campaign has ended (the contract refuses tasks after endTime), and the
+  // seed block must be mined after that, so nobody can try old blocks to pick a winner.
+  if (!c.end) return json({ error: "this campaign has no end time, so a fair draw is not possible: the draw needs a campaign that ends" }, 409);
+  if (Date.now() / 1000 <= c.end) return json({ campaign: c.id, status: "not ended", endsAt: c.end, note: "The draw opens after the campaign ends. Announce a block that will be mined after the end." }, 409);
   const head = await client.getBlockNumber();
   if (BigInt(block) > head) return json({ campaign: c.id, block, k, status: "waiting", latestBlock: Number(head), note: "The draw runs once this block is mined. Announce the block number before then." }, 202);
   const b = await client.getBlock({ blockNumber: BigInt(block) });
+  if (Number(b.timestamp) <= c.end) return json({ error: `block ${block} was mined before the campaign ended: pick a block mined after ${new Date(c.end * 1000).toISOString()}` }, 400);
   const finished = c.done.filter((r) => r.tasks.length === c.tasks.length);
   const scores = await Promise.all(finished.map((r) => client.readContract({ address: ADDR.score, abi: scoreAbi, functionName: "scoreOf", args: [r.address] }).then(Number).catch(() => 0)));
   const entrants = rankRows({ ...c, done: finished }, scores).filter((r) => r.eligible).map((r) => r.address);

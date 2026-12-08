@@ -17,6 +17,10 @@ export async function GET(req) {
   if (!TOKEN()) return new Response("bot off", { status: 404 });
   if (new URL(req.url).searchParams.get("setup") !== "1") return Response.json({ ok: true });
   const url = new URL("/api/tg", req.url).href.replace(/^http:/, "https:");
+  // Anyone can open this link: once the webhook already points here, only a caller with ?key=<TG_SETUP_KEY> may re-run setup.
+  const cur = await api("getWebhookInfo", {});
+  const keyOk = !!process.env.TG_SETUP_KEY && new URL(req.url).searchParams.get("key") === process.env.TG_SETUP_KEY;
+  if (cur.result?.url === url && !keyOk) return Response.json({ ok: true, webhook: true, note: "already set up" });
   const r = await api("setWebhook", { url, secret_token: secret(), allowed_updates: ["message", "callback_query", "my_chat_member", "chat_member"], drop_pending_updates: true });
   // Menu button opens the app as a Mini App; command list for the "/" menu; BotFather texts.
   const app = new URL("/app", req.url).href.replace(/^http:/, "https:");
