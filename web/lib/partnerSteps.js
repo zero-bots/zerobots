@@ -10,10 +10,13 @@ export const VERIFIED = {
   yellowslot: { name: "YellowSlot", site: "https://yellowslot.pages.dev", address: "0xCCdB8732cCb32dd41436DE97A80ef835b7bC409B", source: "Sourcify exact match (YellowSlot)", fns: ["enterRaffle(uint256 id)"] },
   wicket: { name: "Wicket", site: "https://getwicket.vercel.app", address: "0xf455725efd0DfcD4FbBf97CD756850e2168E4A10", source: "Sourcify match (Wicket)", fns: ["enter(bytes32 room, bytes32 pass)"] },
   pancakeswap: { name: "PancakeSwap Router v2", site: "https://pancakeswap.finance", address: "0x10ED43C718714eb63d5aA57B78B54704E256024E", source: "PancakeSwap's official Router v2 (docs.pancakeswap.finance), verified on BscScan", fns: ["swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable"] },
+  souk: { name: "SoukChests", site: "https://soukagent.xyz", address: "0xD12144Df3b39697E78D822D10dFba6e8a6459bEe", source: "BscScan: Source Code Verified (Exact Match), SoukChests", fns: ["mint()"] },
+  parley: { name: "Parley", site: "https://parley-lake.vercel.app", address: "0x6304beF76e02739D367E13Dc92Bfd119dF193bb2", source: "BscScan: Source Code Verified (Parley)", fns: ["enter(uint72 genome)"] },
   venus: { name: "Venus vBNB", site: "https://venus.io", address: "0xA07c5b74C9B40447a954e1466938b865b6BBea36", source: "Venus's official vBNB market (docs-v4.venus.io), verified on BscScan", fns: ["mint() payable"] },
 };
 
 const WBNB = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c", USDT = "0x55d398326f99059fF775485246999027B3197955";
+const TFT = 12297829382473034410n;
 const SMALL = 500000000000000n; // 0.0005 BNB, the user's own, goes to the partner app
 const ABI = {
   lordhold: parseAbi(["function mint(uint256 qty) payable", "function quoteMint(address wallet, uint256 qty) view returns (uint256)", "function mintOpen() view returns (bool)"]),
@@ -21,6 +24,7 @@ const ABI = {
   ys: parseAbi(["function raffleCount() view returns (uint256)", "function nextRaffleId() view returns (uint256)", "function getRaffle(uint256) view returns ((address creator, address prizeToken, uint256 prizeAmount, uint64 endTime, uint64 targetBlock, uint32 winnerCount, uint32 drawnWinnerCount, uint8 state, bytes32 termsHash, bytes32 seed))", "function enterRaffle(uint256 id)"]),
   router: parseAbi(["function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[])", "function swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable returns (uint256[])"]),
   wicket: parseAbi(["function enter(bytes32 room, bytes32 pass)"]),
+  parley: parseAbi(["function enter(uint72 genome)"]),
 };
 const rd = (address, abi, functionName, args = []) => client.readContract({ address, abi, functionName, args });
 
@@ -62,6 +66,9 @@ export async function partnerStep(slug, from) {
     const min = (amts[1] * 98n) / 100n, deadline = BigInt(now + 20 * 60);
     return out(`swapExactETHForTokens(amountOutMin=${min} (USDT wei, 2% slippage), path=[WBNB ${WBNB}, USDT ${USDT}], to=${from}, deadline=${deadline})`, encodeFunctionData({ abi: ABI.router, functionName: "swapExactETHForTokens", args: [min, [WBNB, USDT], from, deadline] }), SMALL, "the quote is valid for 20 minutes: copy again if it expires");
   }
+  if (slug === "souk") return out("mint() (one free chest per Agent ID)", "0x1249c58b");
+  // genome = Parley's own house "tit-for-tat" strategy card (from parley-lake.vercel.app); the player can ask for another one
+  if (slug === "parley") return out(`enter(genome=${TFT}) (files the "tit-for-tat" strategy card for my Agent ID)`, encodeFunctionData({ abi: ABI.parley, functionName: "enter", args: [TFT] }));
   if (slug === "venus") return out("mint() (supply BNB to Venus; you can withdraw it later)", "0x1249c58b", SMALL);
   if (slug === "wicket") return out("enter(room, pass) with the room and pass the Wicket bot gave me in Telegram", null, 0n, "I will give you the room and pass (bytes32 each) from the Wicket bot; encode enter(bytes32 room, bytes32 pass) with exactly those values");
   return { slug, error: "not in the checked list" };

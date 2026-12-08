@@ -32,6 +32,6 @@ export const PARTNERS = [
 ];
 
 // Partners whose quest message is built on the server with the exact call (lib/partnerSteps.js VERIFIED, /api/partner-step).
-export const STEP_SLUGS = ["lordhold", "showofhands", "yellowslot", "pancakeswap", "venus", "wicket"];
+export const STEP_SLUGS = ["lordhold", "souk", "showofhands", "parley", "yellowslot", "pancakeswap", "venus", "wicket"];
 
 export const partnerByTarget = (a) => PARTNERS.find((p) => p.target && a && p.target.toLowerCase() === a.toLowerCase());

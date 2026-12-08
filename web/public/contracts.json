@@ -106,6 +106,26 @@
       "bscscan": "https://bscscan.com/address/0x10ED43C718714eb63d5aA57B78B54704E256024E#code",
       "note": "Another team's app, not ZeroBots. Used by a ZeroBots partner quest."
     },
+    "SoukChests": {
+      "address": "0xD12144Df3b39697E78D822D10dFba6e8a6459bEe",
+      "site": "https://soukagent.xyz",
+      "functions": [
+        "mint()"
+      ],
+      "checked": "BscScan: Source Code Verified (Exact Match), SoukChests",
+      "bscscan": "https://bscscan.com/address/0xD12144Df3b39697E78D822D10dFba6e8a6459bEe#code",
+      "note": "Another team's app, not ZeroBots. Used by a ZeroBots partner quest."
+    },
+    "Parley": {
+      "address": "0x6304beF76e02739D367E13Dc92Bfd119dF193bb2",
+      "site": "https://parley-lake.vercel.app",
+      "functions": [
+        "enter(uint72 genome)"
+      ],
+      "checked": "BscScan: Source Code Verified (Parley)",
+      "bscscan": "https://bscscan.com/address/0x6304beF76e02739D367E13Dc92Bfd119dF193bb2#code",
+      "note": "Another team's app, not ZeroBots. Used by a ZeroBots partner quest."
+    },
     "Venus vBNB": {
       "address": "0xA07c5b74C9B40447a954e1466938b865b6BBea36",
       "site": "https://venus.io",
