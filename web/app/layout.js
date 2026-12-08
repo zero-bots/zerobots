@@ -18,6 +18,8 @@ export const metadata = {
 };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0B0E11", viewportFit: "cover" }; // the head theme script switches theme-color to #F6F7F9 for the light theme
 
+const FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Silkscreen:wght@700&family=JetBrains+Mono:wght@400;500&display=swap";
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -28,7 +30,11 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Silkscreen:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* fonts load without blocking the first paint (audit 8 Dec: -0.9 s); text shows in the system font for a moment */}
+        <link rel="preload" as="style" href={FONTS} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(FONTS)};document.head.appendChild(l)})()` }} />
+        <noscript><link rel="stylesheet" href={FONTS} /></noscript>
       </head>
       <body><InAppBar />{children}<Helper /><LangInit /></body>
     </html>

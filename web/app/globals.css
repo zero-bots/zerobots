@@ -238,7 +238,7 @@ html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
   .hero h1 ~ div.ld:first-of-type{gap:8px!important;margin-top:20px!important;flex-wrap:nowrap!important}
   .hero .btn{height:44px;padding:0 14px;font-size:14px;flex:1;justify-content:center}
   .hero h1 ~ p.dim{font-size:13px!important;margin-top:12px!important}
-  .hsocial{margin-top:10px}.hsocial .social a{width:34px;height:34px}.hsocial svg{width:17px;height:17px}
+  .hsocial{margin-top:10px}.hsocial .social a{width:40px;height:40px}.hsocial svg{width:17px;height:17px}
   .stage{height:430px;margin-top:4px}
 }
 /* header: clear space after the logo (owner 2026-12-07) */
@@ -333,7 +333,7 @@ html[data-theme=light] .thb:hover,html[data-theme=light] .lp-b:hover{border-colo
 html[data-theme=light] .social a{background:#fff}
 html[data-theme=light] .social a:hover{color:#3F7A00;border-color:#3F7A0066;background:#F3FBE3;box-shadow:0 0 0 4px #9BD10022}
 .hsocial .social{margin-left:4px}
-@media(max-width:480px){.hsocial .social a{width:38px;height:38px}.hsocial svg{width:17px;height:17px}}
+@media(max-width:480px){.hsocial .social a{width:40px;height:40px}.hsocial svg{width:17px;height:17px}}
 /* footer v2: brand block + 4 link columns, accordions on phones */
 footer.ft{padding:56px 0 28px;font-size:14px}
 footer.ft .wrap{display:block}
@@ -521,5 +521,5 @@ header#hd .wrap>a.row{min-height:44px}
 @media (hover:none),(max-width:1024px){
   html .btn.sm{height:40px}html .lp-b,html .thb{height:40px;min-width:40px}html .social a{width:40px;height:40px}
   html .ag .cp{min-height:40px}html .fold>summary,html footer summary{min-height:40px;display:flex;align-items:center}
-  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:40px;min-width:40px}html .toc a{min-height:40px;display:flex;align-items:center}
+  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:44px;min-width:44px}html .zm .btn.sm{height:40px}html .pcard .pq{min-height:40px;display:inline-flex;align-items:center}html .toc a{min-height:40px;display:flex;align-items:center}
 }
