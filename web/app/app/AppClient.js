@@ -100,7 +100,7 @@ function Tabs({ tab, go, addr, me, logout }) {
           {k[0].toUpperCase() + k.slice(1)}
         </button>
       ))}
-      {addr && <div className="sideuser"><div className="suname">{me?.hasAgentId ? <IdBadge /> : <span className="sdot" />}<div><b>{display(me, addr)}</b><span>{me?.agentName ? `${short(addr)} · ` : ""}{me?.points ?? 0} pts</span></div></div><div className="sidetheme"><span>Light mode</span><ThemeToggle /></div><InstallButton className="sideinst" /><button className="logout" onClick={logout}><LogoutIcon /> Log out</button></div>}
+      {addr && <div className="sideuser"><div className="suname"><Avatar me={me} /><div><b>{display(me, addr)}</b><span>{me?.agentName ? `${short(addr)} · ` : ""}{me?.points ?? 0} pts</span></div></div><div className="sidetheme"><span>Light mode</span><ThemeToggle /></div><InstallButton className="sideinst" /><button className="logout" onClick={logout}><LogoutIcon /> Log out</button></div>}
     </nav>
   );
 }
@@ -570,8 +570,7 @@ export default function AppClient({ stats }) {
   const Menu = (
     <Drawer open={menu} onClose={close} label="Menu"
       top={<div className="msu"><Avatar me={me} /><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
-      foot={<><p className="dr-h">Settings</p><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} />
-        <button type="button" className="dr-a dr-out" onClick={() => { close(); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button></>}>
+      foot={<><p className="dr-h">Settings</p><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
       <p className="dr-h">Account</p>
       <Row ic="copy" onClick={() => copy(addr).then((y) => { close(); say(y ? "Address copied ✓" : "Copy blocked"); })}>Copy address</Row>
       <Row ic="user" href={`/u/${addr}`}>My public profile</Row>
@@ -588,6 +587,7 @@ export default function AppClient({ stats }) {
       <Row ic="help" onClick={() => { close(); setTimeout(() => dispatchEvent(new Event("zb:helper")), 250); }}>Help &amp; support</Row>
       <Row ic="chat" href="https://t.me/zerobots_chat" ext>Telegram community</Row>
       <Row ic="globe" href="/" ext={false}>Open website</Row>
+      <button type="button" className="dr-a dr-out" onClick={() => { close(); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button>
     </Drawer>);
 
   const taskRow = (t, c) => { const pt = t.needsProof ? partnerByTarget(t.target) : null; return (

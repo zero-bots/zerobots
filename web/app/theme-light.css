@@ -244,6 +244,10 @@ html[data-theme=light] .cv-art img {
 html[data-theme=light] .bb-r.pass,html[data-theme=light] .bb-r.member {
     border-color: #6fa300
 }
+html[data-theme=light] .uav.ubot {
+    background: linear-gradient(145deg,#e3e7ec,#eef1f4);
+    border: 1px solid #dbdfe6
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;

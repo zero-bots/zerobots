@@ -536,3 +536,10 @@ html:has(.zm),html:has(.zm) body{overflow-x:hidden;overscroll-behavior-x:none}
 .zm .hub-sheet .btn{height:44px;min-height:44px;font-size:15px;padding:0 16px;white-space:normal;line-height:1.2}
 .zm .hub-sheet .btn.ghost,.zm .hub-sheet .btn.sm{height:36px;min-height:36px;font-size:14px}
 .zm .hub .hub-st{font-size:11px;margin-top:1px}
+/* home lighter (owner 2026-12-08): smaller score, day chips and buttons, 12px gaps */
+@media(max-width:899px){
+  .zm .big{font-size:22px}
+  .zm .scorecard svg{width:72px;height:72px}
+  .zm .days span{height:36px}
+  .zm .card .btn{height:44px;min-height:44px;font-size:15px}
+}
