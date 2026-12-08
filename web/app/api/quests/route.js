@@ -3,6 +3,7 @@
 import { getAddress, isAddress } from "viem";
 import { client, ADDR, registryAbi, checkInAbi, scoreAbi, erc721Abi, TASK_TYPES, configured, json } from "../../../lib/chain";
 import { judge } from "../../../lib/eligible";
+import { parseMeta } from "../../../lib/campaign";
 
 const read = (address, abi, functionName, args) => client.readContract({ address, abi, functionName, args });
 
@@ -35,7 +36,7 @@ export async function GET(req) {
       return { ...row, done, ...judge(row, { ...me, done, balance, active, now }) };
     }));
     return {
-      id, name: c.name, metadataURI: c.metadataURI, startTime: Number(c.startTime), endTime: Number(c.endTime), active, tasks: t,
+      id, name: c.name, metadataURI: c.metadataURI, unlisted: !!parseMeta(c.metadataURI).unlisted, startTime: Number(c.startTime), endTime: Number(c.endTime), active, tasks: t,
       badgeClaimed: user ? await read(ADDR.registry, registryAbi, "badgeClaimed", [BigInt(id), user]) : undefined,
     };
   }));

@@ -448,7 +448,7 @@ export default function AppClient({ stats }) {
     const goTab = (k) => { setTab(k); window.scrollTo(0, 0); };
     const nav = (title) => <div className="nav"><span /><span>{title}</span><span /></div>;
     const signInFirst = (what) => <div className="card in"><b>Sign in to {what}</b><p className="mute s" style={{ marginTop: 4 }}>One time on this device. No keys, nothing to install.</p><button className="btn sm" onClick={() => goTab("home")}>Sign in</button></div>;
-    const qlist = quests.map((c, i) => <div key={c.id} onClickCapture={(e) => { e.stopPropagation(); goTab("home"); say("Sign in once to start a quest."); }}>{questCard(c, i)}</div>);
+    const qlist = quests.filter((c) => !c.unlisted).map((c, i) => <div key={c.id} onClickCapture={(e) => { e.stopPropagation(); goTab("home"); say("Sign in once to start a quest."); }}>{questCard(c, i)}</div>);
     const body = tab === "quests" ? <>{nav("Quests")}<div className="scroll">{signInFirst("start a quest")}<div className="qgrid">{qlist}</div></div></>
       : tab === "explorer" ? <>{nav("Explorer")}<div className="scroll">{signInFirst("earn from partner apps")}<NewToday /></div></>
       : tab === "pass" ? <>{nav("Human Pass")}<div className="scroll"><div className="empty"><img src="/3d/card.webp" alt="" width="96" height="96" /><b>Your Human Pass lives here</b><span className="dim s">Score, streak and badges, read on-chain.</span></div>{signInFirst("see your Human Pass")}</div></>
@@ -675,7 +675,7 @@ export default function AppClient({ stats }) {
       </div>
     </>);
   } else if (tab === "home") {
-    const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
+    const open = quests.filter((c) => (!c.unlisted || c.id === quest) && c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
       <div className="hd uhd">
         <Avatar me={me} />
@@ -722,7 +722,7 @@ export default function AppClient({ stats }) {
       <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as partner apps join.</span></div>}
-        <div className="qgrid">{quests.map((c, i) => questCard(c, i))}</div>
+        <div className="qgrid">{quests.filter((c) => !c.unlisted || c.id === quest).map((c, i) => questCard(c, i))}</div>
       </div>
     </>);
   } else if (tab === "explorer") {

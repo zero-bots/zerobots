@@ -22,12 +22,42 @@ const TYPES = [
   { v: 4, k: "CONTRACT_CALL", label: "Use our app: a real tx to our contract", needsTarget: true, amount: false, card: (t) => `A real transaction to ${isAddress(t.target) ? short(t.target) : "your contract"}${t.method ? ` · ${t.method.split("(")[0]}()` : ""} · value 0` },
   { v: 2, k: "HOLD_EXTERNAL_NFT", label: "Hold our NFT", needsTarget: true, amount: true, card: (t) => `Hold at least ${t.amount || 1} NFT from ${isAddress(t.target) ? short(t.target) : "your collection"}` },
   { v: 3, k: "HOLD_TOKEN", label: "Hold our token (min amount, smallest unit)", needsTarget: true, amount: true, card: (t) => `Hold at least ${t.amount || 0} (smallest unit) of ${isAddress(t.target) ? short(t.target) : "your token"}` },
-  { v: 0, k: "CHECKIN_STREAK", label: "Daily check-in streak (days)", needsTarget: false, amount: true, card: (t) => `Check in on ZeroBots ${t.amount || 1} days in a row` },
+  { v: 0, k: "CHECKIN_STREAK", label: "Daily check-in streak (days)", needsTarget: false, amount: true, card: (t) => <>Check in on ZeroBots <span data-no-i18n>{t.amount || 1}</span> {Number(t.amount || 1) === 1 ? "day in a row" : "days in a row"}</> },
   { v: 1, k: "HOLD_PASS", label: "Hold a ZeroBots Human Pass", needsTarget: false, amount: false, card: () => "Hold a ZeroBots Human Pass (needs an Agent ID)" },
 ];
 const ty = (t) => TYPES.find((x) => x.v === Number(t.type));
 const BONUS = [{ k: "x", label: "Follow on X" }, { k: "tg", label: "Join Telegram" }, { k: "link", label: "Visit a link" }, { k: "quiz", label: "Quiz or form" }];
-const STEPS = ["Project", "Branding", "Tasks", "Bonus", "Schedule", "Review"];
+const STEPS = ["Basics", "Tasks", "Rewards & dates", "Review"];
+// Who can join: level 1 is enforced on-chain for every campaign; level 2 adds a HumanScore floor shown to players and applied
+// in the CSV export (the contract does not check it); level 3 also adds a check-in streak task, which the contract verifies.
+const LEVELS = [
+  { v: 1, t: "Agent ID only", d: "Every player holds a Binance Agent ID. Always on, checked on-chain." },
+  { v: 2, t: "+ minimum HumanScore", d: "Shown to players and applied in your CSV export. Not checked by the contract." },
+  { v: 3, t: "+ check-in streak", d: "Adds a daily check-in streak task, verified on-chain." },
+];
+const DRAFT = "zb.create.draft";
+const pack = (x) => encodeURIComponent(JSON.stringify(x));
+const unpack = (h) => { try { const j = JSON.parse(decodeURIComponent(h)); return j && typeof j === "object" ? j : null; } catch { return null; } };
+const IC = {
+  rocket: "M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 11a12 12 0 0 1 11-8 12 12 0 0 1-8 11l-3 1-1-1-1-1 2-2zM15 9h.01",
+  swap: "M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",
+  gem: "M6 3h12l3 6-9 12L3 9l3-6zM3 9h18",
+  coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9.5c0-1 1.3-1.5 3-1.5s3 .7 3 2-1.3 1.6-3 2-3 .8-3 2 1.3 2 3 2 3-.5 3-1.5M12 6v2M12 16v2",
+  drop: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",
+  flame: "M12 3c1 3 4 4.5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z",
+  route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
+  code: "M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14",
+  play: "M7 4v16l13-8L7 4z",
+  bot: "M12 3v3M6 8h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 13h.01M15 13h.01",
+  plus: "M12 5v14M5 12h14",
+  doc: "M7 3h7l5 5v13H7zM14 3v5h5",
+  shield: "M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z",
+  gift: "M4 10h16v10H4zM2 7h20v3H2zM12 7v13M12 7s-1-4-4-4-2 4 4 4zm0 0s1-4 4-4 2 4-4 4z",
+  fuel: "M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3",
+  check: "M5 12l5 5 9-10",
+};
+const TIC = { onboarding: "rocket", swap: "swap", mint: "gem", stake: "coin", lp: "drop", hold: "coin", streak: "flame", journey: "route", contract: "code", dex: "swap", nft: "gem", game: "play", meme: "flame", launchpad: "rocket", agent: "bot" };
+const Ic = ({ k, s = 20 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={IC[k]} /></svg>;
 const ZERO = "0x0000000000000000000000000000000000000000";
 const blank = () => ({ type: 4, target: "", method: "", amount: "0", points: "20", label: "" });
 const https = (u) => !u || /^https:\/\/\S+$/.test(u);
@@ -105,16 +135,19 @@ function Preview({ p, tasks, bonus }) {
       </ol>
       {bonus.some((b) => b.url) && <div className="cb-bon"><span className="dim xs">Bonus · not verified on-chain · 0 points</span>
         {bonus.filter((b) => b.url).map((b, i) => <span key={i} className="cb-bl">{b.label || BONUS.find((x) => x.k === b.kind)?.label} ↗</span>)}</div>}
-      <p className="dim xs">Only Binance Agent ID holders can finish · finishers claim a soulbound badge</p>
+      {p.reward?.trim() && <div className="cb-rw"><span className="dim xs">Reward from {p.project || "the project"}, sent by them</span><b data-no-i18n>{p.reward}</b></div>}
+      <p className="dim xs">{p.level >= 2 ? <>Agent ID holders with HumanScore <span data-no-i18n>{p.minScore || 0}</span>+ can finish</> : "Only Binance Agent ID holders can finish"} · finishers claim a soulbound badge</p>
     </div>);
 }
 
 export default function CreateClient() {
   const [step, setStep] = useState(-1); // -1 = pick a template first
-  const [p, setP] = useState({ project: "", name: "", description: "", website: "", x: "", logo: "", cover: "", accent: "#C6FF3D", start: "", days: "30", hub: false });
+  const [p, setP] = useState({ project: "", name: "", description: "", website: "", x: "", logo: "", cover: "", accent: "#C6FF3D", start: "", days: "30", hub: false, level: 1, minScore: "40", reward: "", unlisted: false });
   const [tasks, setTasks] = useState([blank()]);
   const [bonus, setBonus] = useState([]);
-  const [pick, setPick] = useState(TEMPLATES[0].id);
+  const [by, setBy] = useState("goal");
+  const [chosen, setChosen] = useState("");
+  const [draft, setDraft] = useState(null);
   const [info, setInfo] = useState(null);
   const [me, setMe] = useState("");
   const [allowed, setAllowed] = useState(null);
@@ -127,33 +160,49 @@ export default function CreateClient() {
   const set = (i, k, v) => setTasks((t) => t.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const move = (i, d) => setTasks((t) => { const n = [...t]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n; });
   const setB = (i, k, v) => setBonus((b) => b.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
-  const use = (t) => { setTasks(t.tasks.map((x) => ({ target: "", method: "", amount: "0", ...x }))); if (t.name && !p.name) setP((o) => ({ ...o, name: t.name })); setStep(0); setTimeout(() => document.getElementById("cb-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
-  useEffect(() => { // ?template=<id> (from /from-galxe and the docs)
+  const open = () => setTimeout(() => document.getElementById("cb-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  const use = (t) => { setChosen(t.id); setTasks(t.tasks.map((x) => ({ target: "", method: "", amount: "0", ...x }))); if (t.name && !p.name) setP((o) => ({ ...o, name: t.name })); setStep(0); open(); };
+  const load = (d) => { if (d.p) setP((o) => ({ ...o, ...d.p })); if (Array.isArray(d.tasks) && d.tasks.length) setTasks(d.tasks.slice(0, 10).map((x) => ({ ...blank(), ...x }))); if (Array.isArray(d.bonus)) setBonus(d.bonus.slice(0, 4)); setStep(Number.isInteger(d.step) ? Math.min(Math.max(d.step, 0), 3) : 0); open(); };
+  useEffect(() => { // #d=<json> (preview link, "Duplicate" on a campaign page), ?template=<id> (from /from-galxe), else offer the saved draft
+    const h = location.hash.match(/^#d=(.+)$/)?.[1], d = h && unpack(h);
+    if (d) { load({ ...d, step: 0 }); history.replaceState(null, "", location.pathname + location.search); return; }
     const id = new URLSearchParams(location.search).get("template");
-    const t = TEMPLATES.find((x) => x.id === id); if (t) { setPick(t.id); use(t); }
+    const t = TEMPLATES.find((x) => x.id === id); if (t) { use(t); return; }
+    try { const j = JSON.parse(localStorage.getItem(DRAFT) || "null"); if (j?.p && (j.p.name || j.p.project)) setDraft(j); } catch {}
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { // autosave on this device while building
+    if (step < 0) return;
+    const id = setTimeout(() => { try { localStorage.setItem(DRAFT, JSON.stringify({ p, tasks, bonus, step, at: Date.now() })); } catch {} }, 400);
+    return () => clearTimeout(id);
+  }, [p, tasks, bonus, step]);
+  // level 3 needs a check-in streak task (the only part of it the contract checks)
+  useEffect(() => { if (p.level === 3 && !tasks.some((t) => Number(t.type) === 0)) setTasks((t) => [...t, { ...blank(), type: 0, amount: "3", points: "20", label: "3-day check-in streak" }].slice(0, 10)); }, [p.level]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shareLink = () => `${location.origin}/create#d=${pack({ p: { ...p, start: "" }, tasks, bonus })}`;
+  const copyLink = () => copyClip(shareLink()).then((y) => setMsg(y ? "Preview link copied ✓ Anyone with it sees this draft" : "Copy blocked"));
 
   const errs = useMemo(() => {
-    const e = [[], [], [], [], [], []];
+    const e = [[], [], [], []];
     if (!p.project.trim()) e[0].push("Write your project name.");
     if (!p.name.trim()) e[0].push("Give the campaign a name.");
     if (!https(p.website.trim()) || !https(p.x.trim())) e[0].push("Links must start with https://");
-    if (!https(p.logo.trim()) || !https(p.cover.trim())) e[1].push("Image links must start with https://");
-    if (!tasks.length) e[2].push("Add at least one task.");
+    if (!https(p.logo.trim()) || !https(p.cover.trim())) e[0].push("Image links must start with https://");
+    if (!tasks.length) e[1].push("Add at least one task.");
     tasks.forEach((t, i) => {
-      if (!t.label.trim()) e[2].push(`Task ${i + 1}: write what the player does.`);
-      if (ty(t).needsTarget && !isAddress(t.target)) e[2].push(`Task ${i + 1}: paste your contract address (0x…).`);
-      if (ty(t).amount && !/^\d+$/.test(t.amount)) e[2].push(`Task ${i + 1}: amount must be a whole number.`);
-      if (!/^\d+$/.test(t.points) || Number(t.points) < 1 || Number(t.points) > 100) e[2].push(`Task ${i + 1}: points from 1 to 100.`);
+      if (!t.label.trim()) e[1].push(`Task ${i + 1}: write what the player does.`);
+      if (ty(t).needsTarget && !isAddress(t.target)) e[1].push(`Task ${i + 1}: paste your contract address (0x…).`);
+      if (ty(t).amount && !/^\d+$/.test(t.amount)) e[1].push(`Task ${i + 1}: amount must be a whole number.`);
+      if (!/^\d+$/.test(t.points) || Number(t.points) < 1 || Number(t.points) > 100) e[1].push(`Task ${i + 1}: points from 1 to 100.`);
     });
-    bonus.forEach((b, i) => { if (b.url && !https(b.url.trim())) e[3].push(`Bonus ${i + 1}: the link must start with https://`); });
-    if (p.start && Number.isNaN(Date.parse(p.start))) e[4].push("Pick a valid start date.");
+    bonus.forEach((b, i) => { if (b.url && !https(b.url.trim())) e[2].push(`Bonus ${i + 1}: the link must start with https://`); });
+    if (p.start && Number.isNaN(Date.parse(p.start))) e[2].push("Pick a valid start date.");
+    if (p.level >= 2 && (!/^\d+$/.test(p.minScore) || Number(p.minScore) > 100)) e[2].push("Minimum HumanScore: a whole number from 0 to 100.");
     return e;
   }, [p, tasks, bonus]);
   const allErrs = errs.flat();
 
   const meta = useMemo(() => {
     const m = { v: 1, project: p.project.trim(), description: p.description.trim().slice(0, 280), logo: p.logo.trim(), cover: p.cover.trim(), accent: p.accent, website: p.website.trim(), x: p.x.trim(), methods: tasks.map((t) => t.method?.trim() || ""),
+      level: p.level > 1 ? p.level : "", minScore: p.level >= 2 ? Number(p.minScore) : "", reward: p.reward.trim().slice(0, 140), unlisted: p.unlisted || "",
       bonus: bonus.filter((b) => b.url.trim()).map((b) => ({ kind: b.kind, label: (b.label.trim() || BONUS.find((x) => x.k === b.kind)?.label || "").slice(0, 40), url: b.url.trim() })) };
     Object.keys(m).forEach((k) => (m[k] === "" || (Array.isArray(m[k]) && !m[k].some(Boolean))) && delete m[k]);
     return m;
@@ -205,29 +254,38 @@ export default function CreateClient() {
       "", "I understand ZeroBots points are not tokens and the contracts are not audited.",
     ].join("\n").slice(0, 7000),
   })}`;
-  const cur = TEMPLATES.find((t) => t.id === pick);
+  const list = by === "goal" ? GOALS.filter((t) => t.id !== "contract") : KINDS; // "Use my contract" = Start from scratch
+  const card = (t) => (
+    <button type="button" key={t.id} className={`cr-tc${chosen === t.id ? " on" : ""}`} aria-pressed={chosen === t.id} onClick={() => use(t)}>
+      <span className="cr-ti"><Ic k={TIC[t.id] || "doc"} s={18} /></span>
+      <span className="cr-tt"><b>{t.title}</b><span>{t.sub}</span></span>
+    </button>);
 
   return (
-    <main className="wrap ag cr">
-      <div className="cb-ban"><b>Building for the hackathon? Need real Agent ID users?</b><span className="mute">Open a free campaign pointing at your contract. Every player is a real Binance Agent ID, and your campaign page shows the proof.</span></div>
-      <h1>Create a campaign</h1>
-      <p className="mute lead">Run a quest on ZeroBots that only Binance Agent ID holders can finish: one Agent ID, one player, no bot farms. You send the transactions from your own wallet. ZeroBots never holds your keys.</p>
-      <ul className="cb-free" aria-label="Pricing">
-        <li><b>Free</b><span>Creating a campaign costs nothing</span></li>
-        <li><b>No fees</b><span>ZeroBots takes no cut and has no token</span></li>
-        <li><b>Gas only</b><span>Players pay their own small BNB gas</span></li>
-        <li><b>Reviewed</b><span>New creator wallets are approved by the ZeroBots team</span></li>
-      </ul>
+    <main className="wrap ag cr cr2">
+      <div className="cr-hero">
+        <h1>Create a campaign</h1>
+        <p className="mute">Quests only real Binance Agent ID holders can finish. Ready in about 2 minutes.</p>
+        <ul className="cr-chips" aria-label="Pricing"><li>Free</li><li>No fees, no token</li><li>Players pay their own gas</li></ul>
+      </div>
 
-      <section className="cb-tpl" aria-label="Templates">
-        <div className="cb-th"><b>Start from a template</b><a className="dim xs cb-galxe" href="/from-galxe">Moving from Galxe? →</a></div>
-        <div className="cb-chips" role="group" aria-label="By goal"><span className="dim xs">Goal</span>{GOALS.map((t) => <button type="button" key={t.id} className={pick === t.id ? "on" : ""} aria-pressed={pick === t.id} onClick={() => setPick(t.id)}>{t.title}</button>)}</div>
-        <div className="cb-chips" role="group" aria-label="By project type"><span className="dim xs">Project</span>{KINDS.map((t) => <button type="button" key={t.id} className={pick === t.id ? "on" : ""} aria-pressed={pick === t.id} onClick={() => setPick(t.id)}>{t.title}</button>)}</div>
-        {cur && <div className="cb-tsel">
-          <div className="cb-tsh"><span className="cb-tt">{cur.title}</span><span className="dim xs">{cur.sub}</span></div>
-          <div className="cb-tmini">{cur.tasks.map((x, i) => <span key={i} className="cb-mini"><b>{x.label}</b><span className="dim xs">{ty(x).card(x)} · +{x.points}</span></span>)}</div>
-          <div className="cb-tact"><button type="button" className="btn sm" onClick={() => use(cur)}>Use this template</button>{step < 0 && <button type="button" className="linkb xs" onClick={() => setStep(0)}>Or start from scratch</button>}</div>
-        </div>}
+      <section className="cr-start" aria-labelledby="cr-sp">
+        <div className="cr-sh">
+          <h2 id="cr-sp">1. Pick a goal</h2>
+          <div className="cr-seg" role="group" aria-label="Templates by">
+            <button type="button" aria-pressed={by === "goal"} onClick={() => setBy("goal")}>By goal</button>
+            <button type="button" aria-pressed={by === "kind"} onClick={() => setBy("kind")}>By project type</button>
+          </div>
+        </div>
+        {draft && step < 0 && <div className="cr-draft"><Ic k="doc" s={18} /><span><b>Continue your draft</b><span className="dim xs" data-no-i18n>{draft.p.name || draft.p.project}</span></span>
+          <button type="button" className="btn ghost sm" onClick={() => { load(draft); setDraft(null); }}>Continue</button>
+          <button type="button" className="linkb xs" onClick={() => { localStorage.removeItem(DRAFT); setDraft(null); }}>Discard</button></div>}
+        <div className="cr-tgrid">
+          {list.map(card)}
+          <button type="button" className={`cr-tc scratch${chosen === "scratch" ? " on" : ""}`} aria-pressed={chosen === "scratch"} onClick={() => { setChosen("scratch"); setStep(0); open(); }}>
+            <span className="cr-ti"><Ic k="plus" s={18} /></span><span className="cr-tt"><b>Start from scratch</b><span>Add every task yourself</span></span>
+          </button>
+        </div>
       </section>
 
       {step >= 0 && <div className="cr-grid" id="cb-form">
@@ -241,17 +299,15 @@ export default function CreateClient() {
             <label>Campaign name<input className="inp" {...f("name")} maxLength={48} placeholder="PancakeSwap: first swap" /></label>
             <label>Short description<textarea className="inp cb-ta" {...f("description")} maxLength={280} placeholder="What players do and why it matters." /></label>
             <div className="cr-two"><label>Website<input className="inp" {...f("website")} placeholder="https://…" /></label><label>X profile<input className="inp" {...f("x")} placeholder="https://x.com/…" /></label></div>
-          </>}
-          {step === 1 && <>
+            <details className="cr-more"><summary>Logo, cover and colour (optional)</summary>
             <label>Logo link (square, at least 256x256)<input className="inp" {...f("logo")} placeholder="https://…/logo.png" /></label>
             {logoChk && <p className={`xs ${logoChk === "ok" ? "cb-ok" : "cb-warn"}`}>{logoChk === "ok" ? "Logo looks good ✓" : logoChk}</p>}
             <label>Cover link (1500x500, 3:1)<input className="inp" {...f("cover")} placeholder="https://…/cover.png" /></label>
             {coverChk && <p className={`xs ${coverChk === "ok" ? "cb-ok" : "cb-warn"}`}>{coverChk === "ok" ? "Cover looks good ✓" : coverChk}</p>}
             <label>Accent colour<input type="color" className="inp cb-col" {...f("accent")} /></label>
-            <p className="dim xs">No logo? We show a monogram tile. No cover? We show a gradient in your accent colour.</p>
+            </details>
           </>}
-          {step === 2 && <>
-            <p className="dim xs" style={{ margin: "10px 0 0" }}>Every task is checked on BNB Chain. Players earn its points when it is verified; finishing all tasks unlocks the soulbound badge. Points are not tokens and have no cash value.</p>
+          {step === 1 && <>
             {tasks.map((t, i) => (
               <div key={i} className="cr-task">
                 <div className="row"><b className="xs">Task {i + 1}</b>
@@ -271,7 +327,17 @@ export default function CreateClient() {
               </div>))}
             {tasks.length < 10 && <button type="button" className="btn ghost sm" onClick={() => setTasks((t) => [...t, blank()])}>+ Add a task</button>}
           </>}
-          {step === 3 && <>
+          {step === 2 && <>
+            <fieldset className="cr-lv"><legend>Who can join</legend>
+              {LEVELS.map((l) => <label key={l.v} className={`cr-lvo${p.level === l.v ? " on" : ""}`}><input type="radio" name="lv" checked={p.level === l.v} onChange={() => setP((o) => ({ ...o, level: l.v }))} /><span><b>Level <span data-no-i18n>{l.v}</span>: {l.t}</b><span className="dim xs">{l.d}</span></span></label>)}
+            </fieldset>
+            {p.level >= 2 && <label>Minimum HumanScore (0 to 100)<input className="inp" inputMode="numeric" {...f("minScore")} /></label>}
+            <label>Reward from your project (optional)<input className="inp" {...f("reward")} maxLength={140} placeholder="Top 100 by points get our allowlist" /></label>
+            <div className="cr-two">
+              <label>Start<input type="datetime-local" className="inp" {...f("start")} /></label>
+              <label>Runs for<select className="inp" {...f("days")}><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="0">No end date</option></select></label>
+            </div>
+            <details className="cr-more"><summary>More options</summary>
             <p className="cb-note xs"><b>Optional bonus links</b> such as following your X. They are shown on your campaign page as <b>Bonus · not verified on-chain · 0 points</b>, and never count toward points, the badge or HumanScore.</p>
             {bonus.map((b, i) => (
               <div key={i} className="cr-task">
@@ -283,20 +349,18 @@ export default function CreateClient() {
                 <label>Link<input className="inp" value={b.url} onChange={(e) => setB(i, "url", e.target.value.trim())} placeholder="https://…" /></label>
               </div>))}
             {bonus.length < 4 && <button type="button" className="btn ghost sm" onClick={() => setBonus((x) => [...x, { kind: x.length ? "link" : "x", label: "", url: "" }])}>+ Add a bonus link</button>}
-            <p className="dim xs">You can skip this step.</p>
-          </>}
-          {step === 4 && <>
-            <label>Start (empty = right away)<input type="datetime-local" className="inp" {...f("start")} /></label>
-            <label>Runs for<select className="inp" {...f("days")}><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="0">No end date</option></select></label>
+            <label className="cb-chk"><input type="checkbox" checked={p.unlisted} onChange={(e) => setP((o) => ({ ...o, unlisted: e.target.checked }))} /><span>Unlisted: only people with the link see it (hidden from ZeroBots lists)</span></label>
             <label className="cb-chk"><input type="checkbox" checked={p.hub} onChange={(e) => setP((o) => ({ ...o, hub: e.target.checked }))} /><span>Also ask to list our daily function in the Daily Hub (optional; ZeroBots reviews it first: verified source, value 0, no approvals)</span></label>
+            </details>
           </>}
-          {step === 5 && <>
+          {step === 3 && <>
+            <p className="cr-rev xs"><Ic k="shield" s={16} />New creator wallets are reviewed by the ZeroBots team. You send any reward yourself: ZeroBots holds no prizes.</p>
             {allErrs.length ? <ul className="cr-errs">{allErrs.map((e) => <li key={e}>{e}</li>)}</ul> : (
               <ol className="cr-steps">{txs.map((t, i) => <li key={i}><span>{t.what}</span><code>{t.data.slice(0, 10)}…</code></li>)}</ol>)}
             <p className="dim xs">To: QuestRegistry <code>{short(ADDR.registry)}</code> · Value 0 · Gas only. {id != null && `Your campaign page: zerobots.network/c/${id}`}</p>
             <WherePaste compact />
             <div className="cr-btns">
-              <button type="button" className="btn sm" disabled={!txs.length} onClick={copy}>Copy for Binance AI Pro</button>
+              <button type="button" className="btn" disabled={!txs.length} onClick={copy}>Copy for Binance AI Pro</button>
               {!me ? <button type="button" className="btn ghost sm" onClick={check}>Connect wallet</button>
                 : allowed ? <button type="button" className="btn ghost sm" disabled={!txs.length || busy} onClick={send}>{busy ? "Sending…" : `Send from ${short(me)}`}</button>
                   : <a className="btn ghost sm" href={issue} target="_blank" rel="noreferrer">Request creator access</a>}
@@ -304,6 +368,8 @@ export default function CreateClient() {
             {me && allowed === false && <p className="xs" style={{ color: "var(--coral)" }}>{short(me)} is not a creator yet. Send the request: the ZeroBots team reviews it and approves your wallet on-chain (setCreator), then you send.</p>}
             {!me && <a className="dim xs" href={issue} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Request a campaign on GitHub (prefilled)</a>}
             {msg && <p className="cr-msg" role="status">{msg}</p>}
+            <button type="button" className="linkb xs" onClick={copyLink}>Copy a preview link of this draft</button>
+            <a className="linkb xs" href="/from-galxe">Moving from Galxe? →</a>
             {prompt && <details className="fold"><summary>Show the message</summary><pre className="cr-pre">{prompt}</pre></details>}
             <details className="fold"><summary>For developers</summary>
               <p className="dim xs">metadataURI JSON (read by zerobots.network/c/{id ?? "N"}):</p><pre className="cr-pre">{JSON.stringify(meta, null, 2)}</pre>
@@ -314,9 +380,9 @@ export default function CreateClient() {
 
           <div className="cb-nav">
             <button type="button" className="btn ghost sm" disabled={step === 0} onClick={() => setStep(step - 1)}>← Back</button>
-            {step < 5 && <button type="button" className="btn sm" onClick={() => setStep(step + 1)}>Next: {STEPS[step + 1]} →</button>}
+            {step < 3 && <button type="button" className="btn" onClick={() => setStep(step + 1)}>Next: {STEPS[step + 1]} →</button>}
           </div>
-          {errs[step]?.length > 0 && step < 5 && <ul className="cr-errs">{errs[step].map((e) => <li key={e}>{e}</li>)}</ul>}
+          {errs[step]?.length > 0 && step < 3 && <ul className="cr-errs">{errs[step].map((e) => <li key={e}>{e}</li>)}</ul>}
         </section>
 
         <section className="cr-out"><span className="dim xs">Live preview</span><Preview p={p} tasks={tasks} bonus={bonus} /></section>

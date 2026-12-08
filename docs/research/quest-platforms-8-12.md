@@ -20,6 +20,24 @@ Prices come from vendor and review blogs and are not confirmed with each vendor.
 - Plain pricing strip: Free, no fees, gas only, reviewed.
 - /from-galxe: dates, a factual comparison and template buttons.
 
+## What projects like on each platform (second pass, 8 Dec)
+| Feature projects ask for | Seen on | ZeroBots now |
+|---|---|---|
+| Template library | Galxe, TaskOn, QuestN | Starting-point grid: 9 goals, 6 project types, plus "Start from scratch" |
+| Save draft, come back later | Galxe, Zealy | Autosaved on the device; "Continue your draft" card |
+| Duplicate a campaign | Galxe, TaskOn | "Duplicate as a new campaign" on every /c/[id] page |
+| Share a preview before launch | Zealy, Layer3 | "Copy a preview link of this draft" (/create#d=…, nothing stored on a server) |
+| Eligibility / anti-bot rules | Galxe (Passport), TaskOn, Binance Airdrop Campaign | 3 levels: L1 Agent ID (on-chain, always); L2 + minimum HumanScore (shown to players, applied in CSV, not by the contract); L3 + check-in streak task (on-chain) |
+| Analytics dashboard | Galxe, Zealy, TaskOn | /c/[id]: on-chain funnel (Pass holders → started → finished → badge), task completions, blocked attempts |
+| Leaderboard | Zealy, Layer3 | Top 10 by campaign points on /c/[id] (short addresses, no names) |
+| Participant / airdrop export | Galxe, TaskOn, QuestN | CSV with points, rank, HumanScore, meets_min_score; "Airdrop CSV" = address,points,rank |
+| Ranking-based reward text | Zealy sprints, Binance Airdrop Campaign | "Reward from your project" line, shown as written by the project; ZeroBots holds no prizes |
+| Private / link-only campaign | Zealy, TaskOn | "Unlisted" option hides it from ZeroBots lists; the link still works |
+| Embeddable widget | Galxe, Zealy | Copy-paste embed snippet on /c/[id] (embed.js) |
+| Notifications | Zealy, TaskOn | Not built (no accounts, no email) |
+
+Not built: "hold another campaign's badge" as a task. Our badges are ERC-1155 and HOLD_EXTERNAL_NFT reads ERC-721 balanceOf(address), so the contract can't verify them. A new task type needs a new contract.
+
 ## Honest limits (not built, on purpose)
 - **Optional on-chain tasks:** the badge needs every task (QuestRegistry `completedCount >= n`). Optional items are bonus links only. Changing this needs a new contract; we do not redeploy.
 - **Exact function check:** CONTRACT_CALL counts any real tx to the target; the method name is shown to players, not enforced.

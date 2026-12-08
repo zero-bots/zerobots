@@ -54,6 +54,9 @@ export async function getCampaign(id) {
       website: safeUrl(meta.website) || one?.url || null, x: safeUrl(meta.x),
       own: !meta.project && (id === 0 || partner.length > 1), // ZeroBots' own campaigns get the designed cover
     },
+    // creator's own settings from /create: anti-bot level, HumanScore floor (applied in the CSV, not by the contract), reward text
+    rules: { level: [2, 3].includes(meta.level) ? meta.level : 1, minScore: Number.isInteger(meta.minScore) ? Math.min(Math.max(meta.minScore, 0), 100) : 0,
+      reward: typeof meta.reward === "string" ? meta.reward.slice(0, 140) : "", unlisted: !!meta.unlisted },
     // Off-chain bonus links from the creator: shown apart from the tasks, never verified, never points.
     bonus: (Array.isArray(meta.bonus) ? meta.bonus : []).slice(0, 4).map((b) => ({ label: String(b?.label || "Open link").slice(0, 40), url: safeUrl(b?.url) })).filter((b) => b.url?.startsWith("https://")),
     tasks: tasks.map((t, i) => ({ id: i, type: TASK_TYPES[t.taskType], target: t.target, amount: t.amount.toString(), points: t.points, label: t.label, completions: grid[i].filter(Boolean).length })),
@@ -66,6 +69,6 @@ export async function getCampaign(id) {
 export async function listCampaigns() {
   const n = Number(await read(ADDR.registry, registryAbi, "campaignCount"));
   const now = Math.floor(Date.now() / 1000);
-  const all = await Promise.all(Array.from({ length: n }, (_, id) => read(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]).then((c) => ({ id, name: c.name, hidden: c.hidden, live: now >= Number(c.startTime) && (!Number(c.endTime) || now <= Number(c.endTime)) }))));
+  const all = await Promise.all(Array.from({ length: n }, (_, id) => read(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]).then((c) => ({ id, name: c.name, hidden: c.hidden || !!parseMeta(c.metadataURI).unlisted, live: now >= Number(c.startTime) && (!Number(c.endTime) || now <= Number(c.endTime)) }))));
   return all.filter((c) => !c.hidden);
 }

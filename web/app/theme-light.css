@@ -693,6 +693,15 @@ html[data-theme=light] .cb-tasks i {
 html[data-theme=light] .cb-chk input {
     accent-color: #6fa300
 }
+html[data-theme=light] .cr-tc.scratch .cr-ti {
+    background: #0000000c
+}
+html[data-theme=light] .cr-how i {
+    background: #0000000c
+}
+html[data-theme=light] .cr-lvo input {
+    accent-color: #6fa300
+}
 /* components/installApp.css */
 html[data-theme=light] .ia-bg {
     background: #ffffffbb
