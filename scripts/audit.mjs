@@ -9,7 +9,7 @@ const BASE = process.argv[2] || "http://localhost:3311";
 const OUT = (process.argv[3] || "docs/qa/audit") + "/";
 const AXE = process.env.AXE ? readFileSync(process.env.AXE, "utf8") : null;
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
-const ALL = ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/create", "/c/0", `/u/${DEMO}`, "/agents", "/judges", "/contracts", "/from-galxe", "/demo", "/no-such-page"];
+const ALL = ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/create", "/c/0", `/u/${DEMO}`, "/agents", "/judges", "/contracts", "/humans", "/status", "/from-galxe", "/demo", "/no-such-page"];
 // ROUTES=/,/create limits the routes; QUICK=1 = 3 surfaces (desktop 1440, phone 390, installed app 390), no Vietnamese pass, exit 1 on any P0/P1 (release gate)
 const ROUTES = process.env.ROUTES ? process.env.ROUTES.split(",") : ALL;
 const QUICK = !!process.env.QUICK;

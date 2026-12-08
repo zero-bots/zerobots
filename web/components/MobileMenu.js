@@ -15,7 +15,7 @@ const I = {
   contracts: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6", create: "M12 5v14M5 12h14",
 };
 export const GROUPS = [
-  ["Play", [["/app", "Quests", "quests"], ["/#explorer", "Explorer", "explorer"], ["/#how", "Guide", "guide"]]],
+  ["Play", [["/app", "Quests", "quests"], ["/#explorer", "Explorer", "explorer"], ["/humans", "Humans Board", "judges"], ["/#how", "Guide", "guide"]]],
   ["Learn", [["/demo", "Demo", "demo"], ["/judges", "For judges", "judges"], ["/agents", "For agents", "agents"], ["/contracts", "Contracts", "contracts"], ["/create", "Create campaign", "create"]]],
 ];
 export const LINKS = GROUPS.flatMap(([, l]) => l.map(([h, t]) => [h, t]));

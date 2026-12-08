@@ -7,6 +7,7 @@ import "../agents/agents.css";
 import { agentWallets } from "../../lib/agentWallets";
 import GoalRing from "../../components/GoalRing";
 import BotBox from "./BotBox";
+import LH from "../../lib/lighthouse.json";
 
 export const revalidate = 60;
 export const metadata = { title: "ZeroBots — For judges" };
@@ -105,6 +106,13 @@ export default async function Judges() {
           <div className="prompt" style={{ marginTop: 14 }}><code style={{ fontSize: 12 }}>{VERIFY}</code><CopyBtn text={VERIFY} big /></div>
           <p className="dim xs">Run it in any folder with <code>npm i viem</code>. Or open HumanScore on BscScan, Read Contract, RULES and RULES_HASH.</p>
         </div>}
+
+        <h2 className="h2">Speed and accessibility (Lighthouse)</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Real Lighthouse runs on the live site, 8 Dec 2026 (<code>scripts/lighthouse.mjs</code>). Live health of the RPC, contracts and API: <a className="l" href="/status">/status</a> · All humans: <a className="l" href="/humans">Real Humans Board</a></p>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Lighthouse scores"><table>
+          <thead><tr><th>Page</th><th>Device</th><th>Performance</th><th>Accessibility</th><th>Best practices</th><th>SEO</th><th>Largest paint</th></tr></thead>
+          <tbody>{LH.map((r) => <tr key={r.page + r.form}><td><a className="l" href={r.page}>{r.page}</a></td><td>{r.form === "mobile" ? "Phone" : "Computer"}</td><td><b>{r.perf}</b></td><td><b>{r.a11y}</b></td><td>{r.bp}</td><td>{r.seo}</td><td>{r.lcp}</td></tr>)}</tbody>
+        </table></div>
 
         <h2 className="h2">Contracts (verified source on BscScan)</h2>
         <p className="mute" style={{ marginTop: 6 }}>Each function a player calls, with its selector: <a className="l" href="/contracts">zerobots.network/contracts</a></p>

@@ -297,3 +297,6 @@ html[data-theme=light] .cr2 .cr-tc,html[data-theme=light] .cr2 .ep,html[data-the
 @media(max-width:600px){.cr2 .cr-hero h1{font-size:32px}.cr2 .cr-tgrid{grid-template-columns:1fr;gap:8px}.cr2 .ep{padding:16px}.cr2 .cb-steps{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px}}
 @media(max-width:600px){.cr2 .cr-seg button{height:36px}}
 html[data-theme=light] .ag .m.POST{color:#b3261e}
+.hb .tbl table{min-width:520px}.hb .tbl td{vertical-align:middle}
+.hb-who{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:inherit;text-decoration:none}.hb-who:hover code{text-decoration:underline}
+.st-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px}.st-dot.ok{background:#3ccf6e}.st-dot.bad{background:var(--coral,#FF6B57)}

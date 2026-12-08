@@ -12,6 +12,9 @@ const PROMPT = "Read https://zerobots.network/skill.md and do my ZeroBots daily 
 const INSTALL = "npx skills add zero-bots/zerobots";
 const BADGE = `<script src="https://zerobots.network/embed.js" data-address="0xYourWallet"></script>`;
 const CARD = `<script src="https://zerobots.network/embed.js" data-campaign="1"></script>`;
+const GATE = `<div id="vip" hidden>Only for real humans</div>
+<script src="https://zerobots.network/embed.js"
+  data-gate="vip" data-min-score="30"></script>`;
 const SOL = `require(IHumanScore(0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B).isHuman(msg.sender), "humans only");`;
 const ENDPOINTS = [
   ["GET", "/api/human/{address}", "Pass, HumanScore, streak and points", `/api/human/${DEMO}`],
@@ -150,6 +153,7 @@ export default function Agents() {
 
           <Block id="embed" intro="Show who is a real player on your site, or gate your contract to Agent ID humans.">
             <div className="part"><h3>Verified human badge</h3><p className="mute">Live preview with a demo wallet:</p><EmbedPreview address={DEMO} /><Code text={BADGE} prompt="<" /></div>
+            <div className="part"><h3>&quot;Verified by ZeroBots&quot; gate</h3><p className="mute">Hides the block until the visitor&apos;s wallet shows it is a ZeroBots human (Agent ID + Human Pass, optional minimum HumanScore). Read-only: the wallet is only asked for its address, nothing is signed. Listen for the <code>zerobots:verified</code> event to react in your own code. It is a page gate for UX only: enforce real limits on-chain with the Solidity gate below or on your server with <code>/api/human</code>.</p><Code text={GATE} prompt="<" /></div>
             <div className="part"><h3>Quest card</h3><p className="mute">Send your users to a ZeroBots quest:</p><Code text={CARD} prompt="<" /></div>
             <div className="part"><h3>Solidity gate</h3><Code text={SOL} prompt="#" /></div>
           </Block>

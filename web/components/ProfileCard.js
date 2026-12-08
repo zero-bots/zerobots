@@ -1,8 +1,6 @@
 // Collectible profile card (Pass tab and /u/0x…): every number comes from BNB Chain; the frame gets rarer as HumanScore grows.
-import { rankOf, levelOf, avatarOf, TIER } from "../lib/rank";
+import { rankOf, levelOf, avatarOf, TIER, short } from "../lib/rank";
 import "./profileCard.css";
-
-const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export function Avatar({ address, size = 64 }) {
   return (

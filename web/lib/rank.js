@@ -34,3 +34,12 @@ export function avatarOf(address) {
   if (n(15) % 2) { put(0, 5); put(8, 5); }
   return px;
 }
+
+// Real Humans Board order: HumanScore, then longest streak, then older pass; equal scores share a rank.
+export const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+export function rankHumans(rows) {
+  const out = [...rows].sort((a, b) => b.score - a.score || b.longest - a.longest || a.id - b.id);
+  out.forEach((r, i) => { r.rank = i && out[i - 1].score === r.score ? out[i - 1].rank : i + 1; });
+  return out;
+}

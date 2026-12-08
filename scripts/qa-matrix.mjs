@@ -10,7 +10,7 @@ const { chromium, webkit } = await import(process.env.PW || "playwright-core");
 const BASE = process.argv[2] || "http://localhost:3311";
 const OUT = (process.argv[3] || "docs/qa/matrix") + "/";
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
-const ROUTES = ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#pass", "/create", "/judges", "/agents", "/contracts", `/u/${DEMO}`];
+const ROUTES = ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#pass", "/create", "/judges", "/agents", "/contracts", "/humans", "/status", `/u/${DEMO}`];
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const SURFACES = [
   { id: "desktop", engine: chromium, opts: { viewport: { width: 1440, height: 900 } } },
