@@ -32,7 +32,7 @@ await check("human bot", `/api/human/${BOT}`, (r, j) => r.ok && j.isHuman === fa
 await check("human bad", "/api/human/nope", (r) => r.status === 400 || `status ${r.status}`);
 await check("quests", `/api/quests?address=${DEMO}`, (r, j) => r.ok && Array.isArray(j.quests ?? j.campaigns ?? j) || JSON.stringify(j).slice(0, 120));
 await check("quests eligibility", `/api/quests?address=${DEMO}`, (r, j) => { const t = j.quests?.[0]?.tasks?.[2]; return r.ok && t && typeof t.eligible === "boolean" && (t.done || t.eligible || /^streak \d+\/3/.test(t.detail)) || JSON.stringify(t).slice(0, 160); });
-await check("campaign csv", "/api/campaign/0/csv", (r, j) => r.ok && String(j).startsWith("address,tasks_completed") || String(j).slice(0, 120));
+await check("campaign csv", "/api/campaign/0/csv", (r, j) => r.ok && String(j).startsWith("address,points,rank,tasks_completed") || String(j).slice(0, 120));
 await check("tx checkin", "/api/tx?action=checkin", (r, j) => r.ok && j.value === "0" && /^0x/.test(j.data) || JSON.stringify(j).slice(0, 120));
 await check("tx mint", "/api/tx?action=mint", (r, j) => r.ok && j.value === "0" || JSON.stringify(j).slice(0, 120));
 // with `from` the tx is simulated first: a call that would revert is refused with 409 + reason, never calldata
