@@ -766,3 +766,6 @@ p,li,small{text-wrap:pretty}
 .hstat b{color:var(--ink)}
 .hs-g{white-space:nowrap}
 @media(max-width:760px){body:has(.hero) #hd .cta{display:none}.hinst{display:none}}
+/* Phone header: logo left, the rest flush right whatever is hidden (owner 2026-12-08: ? and menu drifted left once Connect was hidden on Home) */
+@media(max-width:900px){#hd .wrap>a.row{margin-right:auto}}
+@media(max-width:380px){#hd .wrap{gap:6px}}
