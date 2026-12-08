@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copy as copyClip } from "../lib/copy";
 import { useOverlay } from "../lib/overlay";
 import { SOCIAL } from "./Social";
@@ -29,9 +29,24 @@ export default function ShareScreen({ s, onClose, onPlay, onPass }) {
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(s.text)}`;
   const flash = (t) => { setNote(t); setTimeout(() => setNote(""), 2200); };
   const copy = () => copyClip(url).then((y) => flash(y ? "Link copied ✓" : "Copy blocked: long-press the link"));
+  // Save image: the PNG is fetched when the screen opens, so the tap can call navigator.share right away (iOS: "Save Image" in the
+  // share sheet, the page never changes). No file share: a blob download (desktop, Android) or an in-page viewer to long-press (iOS).
+  const blobs = useRef({});
+  const getBlob = (u) => (blobs.current[u] ||= fetch(u).then((r) => r.blob()));
+  useEffect(() => { getBlob(story).catch(() => {}); }, [story]);
+  const [view, setView] = useState(null);
+  const save = async (u = story, name = "zerobots-card.png") => {
+    try {
+      const f = new File([await getBlob(u)], name, { type: "image/png" });
+      if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+      if (/iP(hone|ad|od)/.test(navigator.userAgent)) { setView(URL.createObjectURL(f)); return; }
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(f), download: name });
+      document.body.append(a); a.click(); a.remove(); flash("Image saved ✓");
+    } catch (e) { if (e?.name !== "AbortError") setView(u); }
+  };
   const native = async () => {
     try {
-      const f = new File([await (await fetch(story)).blob()], "zerobots-card.png", { type: "image/png" });
+      const f = new File([await getBlob(story)], "zerobots-card.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f], text: `${s.text} ${url}` });
       if (navigator.share) return await navigator.share({ text: s.text, url });
       copy();
@@ -48,7 +63,7 @@ export default function ShareScreen({ s, onClose, onPlay, onPass }) {
         <div className="ss-row">
           <button type="button" onClick={copy}><span><Ico k="link" /></span>Copy link</button>
           <a href={xUrl} target="_blank" rel="noreferrer"><span><Brand k="x" /></span>Share on X</a>
-          <a href={story} download="zerobots-card.png"><span><Ico k="save" /></span>Save image</a>
+          <button type="button" onClick={() => save()}><span><Ico k="save" /></span>Save image</button>
           <button type="button" onClick={() => setMore(true)}><span><Ico k="more" /></span>More</button>
         </div>
         <div className="ss-cta">
@@ -63,8 +78,8 @@ export default function ShareScreen({ s, onClose, onPlay, onPass }) {
           <img className="ss-wide" src={wide} alt="Wide version of your card" width="1200" height="675" />
           <div className="ss-row sm">
             <button type="button" onClick={native}><span><Ico k="share" /></span>Share…</button>
-            <a href={story} download="zerobots-card.png"><span><Ico k="save" /></span>Save</a>
-            <a href={wide} download="zerobots-card-wide.png"><span><Ico k="wide" /></span>Wide</a>
+            <button type="button" onClick={() => save()}><span><Ico k="save" /></span>Save</button>
+            <button type="button" onClick={() => save(wide, "zerobots-card-wide.png")}><span><Ico k="wide" /></span>Wide</button>
             <button type="button" onClick={copy}><span><Ico k="link" /></span>Copy link</button>
             <a href={xUrl} target="_blank" rel="noreferrer"><span><Brand k="x" /></span>X</a>
             <a href={tgUrl} target="_blank" rel="noreferrer"><span><Brand k="tg" /></span>Telegram</a>
@@ -72,6 +87,11 @@ export default function ShareScreen({ s, onClose, onPlay, onPass }) {
           <p className="dim xs">Instagram, WhatsApp and other apps: tap Share… on your phone.</p>
         </div>
       </>}
+      {view && <div className="ss-view" role="dialog" aria-label="Save your card" onClick={() => setView(null)}>
+        <img src={view} alt="Your ZeroBots card" />
+        <p>Press and hold the image, then tap Save to Photos.</p>
+        <button type="button" className="btn sm ghost">Done</button>
+      </div>}
       {note && <div className="ss-note" role="status">{note}</div>}
     </div>
   );

@@ -161,10 +161,20 @@ async function taps() {
     await p.locator("button", { hasText: "Open the live demo" }).tap(); await p.waitForTimeout(1500);
     if (!(await p.locator(".zm .tabs").count())) return "the demo did not open";
   });
-  await test("/app top-bar menu → ZeroBots home", "/app?demo=1", async (p) => {
+  await test("/app top-bar menu → Open website", "/app?demo=1", async (p) => {
     await p.tap(".menub:not(.helpb)"); await p.waitForSelector(".dr-root.on"); await p.waitForTimeout(400);
-    await p.locator(".dr-root.on a", { hasText: "ZeroBots home" }).tap(); await p.waitForTimeout(2000);
+    await p.locator(".dr-root.on a", { hasText: "Open website" }).tap(); await p.waitForTimeout(2000);
     if (new URL(p.url()).pathname !== "/") return `still on ${p.url()}`;
+  });
+  await test("/app top-bar menu → Create a campaign", "/app?demo=1", async (p) => {
+    await p.tap(".menub:not(.helpb)"); await p.waitForSelector(".dr-root.on"); await p.waitForTimeout(400);
+    await p.locator(".dr-root.on a", { hasText: "Create a campaign" }).tap(); await p.waitForTimeout(2000);
+    if (new URL(p.url()).pathname !== "/create") return `still on ${p.url()}`;
+  });
+  await test("/app top-bar menu → Quests tab", "/app?demo=1", async (p) => {
+    await p.tap(".menub:not(.helpb)"); await p.waitForSelector(".dr-root.on"); await p.waitForTimeout(400);
+    await p.locator(".dr-root.on button", { hasText: "Quests" }).tap(); await p.waitForTimeout(900);
+    if ((await p.locator(".zm .tabs .tb").nth(1).getAttribute("aria-current")) !== "page") return "Quests tab did not open";
   });
   await test("/app bottom tabs", "/app?demo=1", async (p) => {
     for (let i = 3; i >= 0; i--) {
@@ -211,6 +221,23 @@ for (const w of [320, 390, 430]) {
       const bad = await p.evaluate(() => [...document.querySelectorAll(".zm .scroll, .zm .qgrid")].map((l) => [...l.children].filter((c) => /(^| )(card|qcard|pcard)( |$)/.test(c.className)).map((c) => Math.round(c.getBoundingClientRect().width))).filter((ws) => ws.length > 1 && Math.max(...ws) - Math.min(...ws) > 1).map((ws) => ws.join("/")));
       if (bad.length) fail(`tab ${i + 1}: unequal card widths ${bad.join(" · ")}`);
     }
+  } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
+  await ctx.close();
+}
+// The app never scrolls sideways: page width equals the screen on every tab and in the Daily Hub sheet (375/390/430).
+for (const w of [375, 390, 430]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  const fail = (m) => found.push({ tag: `app sideways scroll at ${w}`, issues: [m] });
+  const wide = () => p.evaluate(() => { const d = document.documentElement, s = document.querySelector(".zm .sheet"); return [d.scrollWidth - d.clientWidth, s ? s.scrollWidth - s.clientWidth : 0]; });
+  try {
+    await p.goto(BASE + "/app?demo=1", { waitUntil: "load", timeout: 60000 }); await p.waitForSelector(".zm .tabs", { timeout: 30000 }); await p.waitForTimeout(800);
+    for (let i = 0; i < 4; i++) {
+      await p.locator(".zm .tabs .tb").nth(i).click(); await p.waitForTimeout(600);
+      const [d] = await wide(); if (d > 0) fail(`tab ${i + 1}: page is ${d}px wider than the screen`);
+    }
+    await p.goto(BASE + "/app?demo=1&hub=1", { waitUntil: "load", timeout: 60000 }); await p.waitForTimeout(2500);
+    const [d, s] = await wide(); if (d > 0 || s > 0) fail(`Daily Hub sheet: page +${d}px, sheet +${s}px wider than the screen`);
   } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
   await ctx.close();
 }

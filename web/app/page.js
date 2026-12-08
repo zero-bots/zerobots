@@ -8,6 +8,8 @@ import HeroPhone from "../components/HeroPhone";
 import Social from "../components/Social";
 import Perks from "../components/Perks";
 import { getStats } from "../lib/stats";
+import { agentWallets } from "../lib/agentWallets";
+import GoalRing from "../components/GoalRing";
 import { listCampaigns } from "../lib/campaign";
 import { configured } from "../lib/chain";
 import { PARTNERS } from "../lib/partners";
@@ -35,7 +37,7 @@ function Ring({ size, value, stroke, font }) {
 }
 
 export default async function Home() {
-  const [s, camps] = await Promise.all([getStats(), configured() ? listCampaigns().catch(() => []) : []]);
+  const [s, camps, aw] = await Promise.all([getStats(), configured() ? listCampaigns().catch(() => []) : [], agentWallets()]);
   return (
     <>
       <Header />
@@ -54,6 +56,7 @@ export default async function Home() {
             Free to play. Gas only. Agent ID required.
             {s ? ` · ${s.passes} Human Passes · ${s.checkIns} check-ins on mainnet` : ""}
           </p>
+          {aw && <div className="ld" style={{ "--d": ".55s", marginTop: 14 }}><GoalRing n={aw.wallets} target={aw.target} size={44} /></div>}
           <div className="ld hsocial" style={{ "--d": ".6s" }}><span className="dim">Follow</span><Social size={18} /></div>
         </div>
         <div className="stage ld" style={{ "--d": ".2s" }}>

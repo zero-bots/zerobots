@@ -41,6 +41,8 @@ const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D"
 const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
 const COST = "Gas only, under $0.01. No tokens leave your wallet.";
 const display = (me, addr) => me?.agentName || short(addr); // the holder's own Agent ID name, else the short address
+// Default avatar: the ZeroBots robot; a small shield marks a verified Agent ID.
+const Avatar = ({ me }) => <span className="uav ubot" aria-hidden="true"><img src="/3d/robot.webp" alt="" width="34" height="34" />{me?.hasAgentId && <IdBadge />}</span>;
 const IdBadge = () => (
   <svg className="idbadge" width="18" height="18" viewBox="0 0 24 24" aria-label="Agent ID verified" role="img">
     <path d="M12 2l7.5 3v6c0 4.6-3.1 8.8-7.5 10-4.4-1.2-7.5-5.4-7.5-10V5L12 2z" fill="#C6FF3D" /><path d="M8.2 12.2l2.6 2.6 5-5.2" fill="none" stroke="#0B0E11" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -65,6 +67,24 @@ function Ring({ value, size = 110, stroke = 10, font = 30 }) {
 const Brand = ({ size = 23 }) => (
   <Link href="/" className="row" style={{ gap: 12, alignItems: "center", textDecoration: "none", justifyContent: "flex-start" }} aria-label="ZeroBots home">
     <Logo height={size} /></Link>);
+
+// Menu icons: one stroke set so every row looks the same.
+const MI = {
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  flag: <path d="M5 21V4h11l-2 4 2 4H5" />,
+  compass: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  plus: <><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8M8 12h8" /></>,
+  bot: <><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 4v4M9 14h.01M15 14h.01" /></>,
+  award: <><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></>,
+  code: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />,
+  book: <path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5" />,
+  help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4M12 17h.01" /></>,
+  chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
+  ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+};
+const MIcon = ({ k, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{MI[k]}</svg>;
 
 // One message that asks Binance AI Pro to run several ZeroBots transactions in order (same format as /api/combo).
 const comboMessage = stepsMessage;
@@ -144,8 +164,9 @@ export default function AppClient({ stats }) {
 
   const load = useCallback(async (a) => {
     const [h, q] = await Promise.all([api(`/api/human/${a}`), api(`/api/quests?address=${a}`)]);
-    // The public demo wallet shows "ZeroBots" to visitors; its holder sees the real name once signed in with proof (verified link or connected wallet).
-    const own = a.toLowerCase() === (accountRef.current || "").toLowerCase() || (localStorage.getItem("zb.verified") || "").toLowerCase() === a.toLowerCase();
+    // The public demo wallet shows "ZeroBots" in demo views (?demo=1, videos, screenshots); signed in on a device, its holder sees the real name.
+    // signed in on this device (not a ?demo=1 / ?address= view) counts as own: the name is the player's own, read from the Agent ID contract
+    const own = a.toLowerCase() === (accountRef.current || "").toLowerCase() || (localStorage.getItem("zb.verified") || "").toLowerCase() === a.toLowerCase() || !/[?&](demo|address)=/.test(location.search);
     if (a.toLowerCase() === DEMO.toLowerCase() && !own && h?.agentName) h.agentName = "ZeroBots";
     setMe(h); setQuests(q.quests || []);
     return { h, q: q.quests || [] };
@@ -541,14 +562,32 @@ export default function AppClient({ stats }) {
       <button className="btn" style={{ marginTop: 14 }} disabled={busy} onClick={continueSheet}>{busy ? "Waiting for wallet…" : "Continue"}</button>
     </Sheet>);
 
+  const close = () => setMenu(false);
+  const Row = ({ href, ic, ext, children, onClick }) => {
+    const inner = <><span className="dr-i"><MIcon k={ic} /></span>{children}<span className="dr-chev" aria-hidden="true">{ext ? <MIcon k="ext" s={15} /> : "›"}</span></>;
+    return href ? <a className="dr-a" href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} onClick={close}>{inner}</a> : <button type="button" className="dr-a" onClick={onClick}>{inner}</button>;
+  };
   const Menu = (
-    <Drawer open={menu} onClose={() => setMenu(false)} label="Menu"
-      top={<div className="msu"><span className="uav">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
-      foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
-      <Link className="dr-a" href="/" onClick={() => setMenu(false)}><span className="dr-i"><Robot size={18} /></span>ZeroBots home<span className="dr-chev" aria-hidden="true">›</span></Link>
-      <button type="button" className="dr-a" onClick={() => { setMenu(false); setTimeout(() => dispatchEvent(new Event("zb:helper")), 250); }}><span className="dr-i"><Robot size={18} /></span>Help · ZeroBots Helper<span className="dr-chev" aria-hidden="true">›</span></button>
+    <Drawer open={menu} onClose={close} label="Menu"
+      top={<div className="msu"><Avatar me={me} /><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
+      foot={<><p className="dr-h">Settings</p><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} />
+        <button type="button" className="dr-a dr-out" onClick={() => { close(); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button></>}>
+      <p className="dr-h">Account</p>
+      <Row ic="copy" onClick={() => copy(addr).then((y) => { close(); say(y ? "Address copied ✓" : "Copy blocked"); })}>Copy address</Row>
+      <Row ic="user" href={`/u/${addr}`}>My public profile</Row>
       <InstallButton className="dr-a dr-inst" />
-      <button type="button" className="dr-a dr-out" onClick={() => { setMenu(false); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button>
+      <p className="dr-h">Explore</p>
+      <Row ic="flag" onClick={() => { close(); setQuest(null); setTab("quests"); window.scrollTo(0, 0); }}>Quests</Row>
+      <Row ic="compass" onClick={() => { close(); setQuest(null); setTab("explorer"); window.scrollTo(0, 0); }}>Explorer</Row>
+      <Row ic="plus" href="/create">Create a campaign</Row>
+      <Row ic="bot" href="/agents">For agents</Row>
+      <Row ic="award" href="/judges">For judges</Row>
+      <Row ic="code" href="/contracts">Contracts</Row>
+      <Row ic="book" href="/#how">Guide</Row>
+      <p className="dr-h">Support</p>
+      <Row ic="help" onClick={() => { close(); setTimeout(() => dispatchEvent(new Event("zb:helper")), 250); }}>Help &amp; support</Row>
+      <Row ic="chat" href="https://t.me/zerobots_chat" ext>Telegram community</Row>
+      <Row ic="globe" href="/" ext={false}>Open website</Row>
     </Drawer>);
 
   const taskRow = (t, c) => { const pt = t.needsProof ? partnerByTarget(t.target) : null; return (
@@ -609,7 +648,7 @@ export default function AppClient({ stats }) {
     const open = quests.filter((c) => c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
       <div className="hd uhd">
-        <span className="uav" aria-hidden="true">{me.hasAgentId ? <IdBadge /> : <Robot size={20} />}</span>
+        <Avatar me={me} />
         <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? `${short(addr)} · ` : ""}{localStorage.getItem("zb.verified") === addr ? "Verified ✓" : me.hasAgentId ? "Agent ID ✓" : <span style={{ color: "var(--coral)" }}>No Agent ID on this wallet</span>}</div></div>
         <button className="avatar logout" onClick={logout}><LogoutIcon /> Log out</button>
         <button className="menub helpb" aria-label="ZeroBots Helper" title="ZeroBots Helper" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>

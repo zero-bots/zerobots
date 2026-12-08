@@ -4,6 +4,9 @@ import { ADDR } from "../../lib/chain";
 import { judgeStats, TARGET_WALLETS } from "../../lib/judgeStats";
 import { CopyBtn } from "../agents/AgentsClient";
 import "../agents/agents.css";
+import { agentWallets } from "../../lib/agentWallets";
+import GoalRing from "../../components/GoalRing";
+import BotBox from "./BotBox";
 
 export const revalidate = 60;
 export const metadata = { title: "ZeroBots — For judges" };
@@ -37,15 +40,35 @@ const BAW = [
   ["Verify (optional)", "baw sign-message preview → execute (EIP-712)", "Free signature, no transaction, shows Verified ✓"],
 ];
 
+const TX = "https://bscscan.com/tx/0x29d3c8f16aeab34cf9536803e0afb10b603b6aacb4f36d0919c428473ed5c088";
+// Judging criteria -> where to check it. Every link points at code or chain data that exists today.
+const EVIDENCE = [
+  ["Agent ID depth", 30, "The Agent ID is checked on-chain at mint and again on every check-in and claim.", [["AgentIdVerifier.sol", `${GH}/blob/main/contracts/AgentIdVerifier.sol`], ["HumanPass.sol (mint gate)", `${GH}/blob/main/contracts/HumanPass.sol`], ["A real mainnet mint", TX]]],
+  ["Practicality", 25, "Any player with an Agentic Wallet can play today; any app can read HumanScore.", [["Live demo wallet", "/app?demo=1"], ["skill.md for agents", "/skill.md"], ["HumanScore.sol", `${GH}/blob/main/contracts/HumanScore.sol`]]],
+  ["Completion", 25, "Six contracts on mainnet with verified source, tests and a daily smoke test.", [["Contracts and selectors", "/contracts"], ["Contract tests", `${GH}/blob/main/test/ZeroBots.test.js`], ["Smoke test runs", `${GH}/actions`]]],
+  ["Innovation", 20, "Quests count only real transactions, attested by the server and checked on-chain.", [["QuestRegistry.sol", `${GH}/blob/main/contracts/QuestRegistry.sol`], ["Attestation code", `${GH}/blob/main/web/lib/attest.js`], ["Agents page", "/agents"]]],
+];
+
 export default async function Judges() {
-  const s = await judgeStats();
-  const pct = s ? Math.min(100, Math.round((s.agentIdWallets / TARGET_WALLETS) * 100)) : 0;
+  const [s, aw] = await Promise.all([judgeStats(), agentWallets()]);
   return (
     <>
       <Header solid />
       <main className="wrap ag">
         <h1>For judges</h1>
         <p className="mute lead">ZeroBots is an anti-bot quest layer on BNB Chain: Binance Agent ID is the only way in, so one Agent ID is one player. Every action re-checks the Agent ID on-chain, quests count only real transactions, and HumanScore lets any app reuse the result.</p>
+
+        {aw && <div style={{ marginTop: 14 }}><GoalRing n={aw.wallets} target={aw.target} label="Agent ID wallets hold a Human Pass" /></div>}
+
+        <h2 className="h2">Criteria to evidence</h2>
+        <div className="eps ev">{EVIDENCE.map(([n, w, d, links]) => (
+          <div key={n} className="ep"><p><b>{n}</b> <span className="dim">· {w}%</span></p><p className="mute">{d}</p>
+            <ul className="evl">{links.map(([t, u]) => <li key={u}><a className="l" href={u} {...(u.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{t}</a></li>)}</ul></div>))}
+        </div>
+
+        <h2 className="h2">Try to be a bot</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Paste any wallet. We simulate the Human Pass mint from it on mainnet and tell you what the contract would do.</p>
+        <BotBox />
 
         <h2 className="h2">Try it in 3 steps</h2>
         <div className="steps">
@@ -65,8 +88,8 @@ export default async function Judges() {
         <p className="mute" style={{ marginTop: 6 }}>Read from contract counters every minute. All contracts were deployed inside the submission window (from 18/11/2026 08:00 UTC), so every number counts.</p>
         {s ? <>
           <div className="eps">
-            <div className="ep"><p className="mute">Agent ID wallets that played</p><div className="big">{s.agentIdWallets} <span className="dim">/ {TARGET_WALLETS}</span></div>
-              <div className="prog"><i style={{ width: `${pct}%` }} /></div></div>
+            <div className="ep"><p className="mute">Agent ID wallets with a Human Pass</p><div className="big">{aw ? aw.wallets : s.agentIdWallets} <span className="dim">/ {TARGET_WALLETS}</span></div>
+              <div className="prog"><i style={{ width: `${Math.min(100, Math.round(((aw ? aw.wallets : s.agentIdWallets) / TARGET_WALLETS) * 100))}%` }} /></div></div>
             <div className="ep"><p className="mute">Bot attempts blocked</p><div className="big" style={{ color: "var(--coral)" }}>{s.blocked}</div></div>
             {Object.entries(s.txs).map(([k, v]) => <div key={k} className="ep"><p className="mute">{k} (txs)</p><div className="big">{v}</div></div>)}
             <div className="ep"><p className="mute">Live quests</p><div className="big">{s.campaigns}</div></div>
@@ -100,7 +123,7 @@ export default async function Judges() {
 
         <h2 className="h2">Links</h2>
         <div className="links">
-          <a className="btn sm" href="/demo">Watch the 83 s demo</a>
+          <a className="btn sm" href="/demo">Watch the 79 s demo</a>
           <a className="btn sm ghost" href="/app?demo=1">Live demo</a>
           <a className="btn sm ghost" href={GH}>Source code (MIT)</a>
           <a className="btn sm ghost" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>Permissions</a>

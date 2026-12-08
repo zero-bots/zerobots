@@ -484,3 +484,55 @@ html[data-theme=light] .zm .hub-av i{background:#EEF3E2;color:#3F6B00;border-col
 .zm .tacts .pill,.zm .tproof .pill{justify-content:center;text-align:center;min-height:44px;height:auto;padding:8px 12px;line-height:1.25;white-space:normal}
 .zm .tacts>:only-child{grid-column:1/-1}
 @media(max-width:899px){.zm .tabs{background:rgba(14,17,22,.86)}html[data-theme=light] body .zm .tabs{background:rgba(255,255,255,.84)}}
+
+/* ---------- Round 4: one compact scale for /app (owner 8 Dec: buttons and cards were too big) ----------
+   Phone: primary button 44, secondary 38, body 14-15, card padding 14, gaps 12. Desktop: buttons sized to their text,
+   never stretched across a wide card. Tap targets stay at least 38-40px. */
+.zm .card{border-radius:18px;padding:14px}
+.zm .btn{height:44px;font-size:15px;box-shadow:0 6px 18px #c6ff3d26}
+.zm .btn.ghost{box-shadow:none}
+.zm .btn.sm{height:38px;font-size:14px;margin-top:8px}
+.zm .pill{padding:6px 12px;font-size:12.5px;min-height:32px}
+.zm .big{font-size:24px;line-height:1.15}
+.zm .scorecard svg{width:84px;height:84px}
+.zm .scorecard{display:flex;align-items:center;gap:14px}
+.zm .days{gap:5px;margin:10px 0 12px}.zm .days span{height:34px;border-radius:10px}
+.zm .qcard{padding:12px;border-radius:16px;gap:6px}
+.zm .qcard b{font-size:15px}
+.zm .hub-mini .hub-mt{margin-bottom:10px}
+.zm .combo .ct{font-size:19px}.zm .combo3d{width:68px;height:68px}.zm .combo .kick,.zm .combo .ct,.zm .combo p{padding-right:70px}
+.zm .combo .btn{max-width:300px;margin-top:12px}
+.zm .cw .cw-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zm .cw .cw-b .btn{width:100%;padding:0 10px;font-size:13.5px}
+@media(max-width:360px){.zm .cw .cw-b{grid-template-columns:1fr}}
+.zm .li{padding:10px 12px}
+@media(min-width:900px){
+  .zm .card{padding:16px 18px}
+  /* desktop: actions sit at the card's right or under the text at their natural width, not as 1000px bars */
+  .zm .hub-mini{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
+  .zm .hub-mini .hub-mt{margin:0}.zm .hub-mini .hub-warn{grid-column:1/-1;margin:8px 0 0}
+  .zm .hub-mini .btn{width:auto;min-width:220px;padding:0 22px;margin:0;grid-column:2;grid-row:1}
+  .zm .cw .cw-b{display:flex;justify-content:flex-start}.zm .cw .cw-b .btn{width:auto;padding:0 18px}
+  .zm .combo .btn{width:auto;padding:0 24px}
+}
+/* tab bar sits lower on iPhones (owner 2026-12-08): close to the home indicator, a little slimmer */
+@media(max-width:899px){
+  .zm .tabs{bottom:max(calc(env(safe-area-inset-bottom) - 12px),8px);height:58px;border-radius:26px}
+  .zm .tabs .tb-pill{top:5px;bottom:5px;border-radius:20px}
+  .zm .tabs .tb{font-size:11px;gap:2px}
+  .zm .tabs .tb svg{width:21px;height:21px}
+  .zm .scroll{padding-bottom:calc(58px + 24px + env(safe-area-inset-bottom))}
+}
+/* robot avatar (owner 2026-12-08) */
+.zm .uav.ubot{position:relative;overflow:visible}
+.zm .uav.ubot img{width:30px;height:30px;object-fit:contain}
+.zm .uav.ubot .idbadge{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px}
+/* never scroll sideways in the app, sheets or popups; long hex/addresses wrap instead of pushing the layout */
+html:has(.zm),html:has(.zm) body{overflow-x:hidden;overscroll-behavior-x:none}
+.zm,.zm .sheet,.zm .hub,.zm .hub-l,.zm .hub-l li,.zm .hub-l label{max-width:100%;min-width:0;box-sizing:border-box}
+.zm .sheet{overflow-x:hidden;overscroll-behavior-x:none}
+.zm .hub-l label>span,.zm .hub .hub-st{min-width:0;overflow-wrap:anywhere}
+.zm .mono,.zm code,.zm .tx{overflow-wrap:anywhere}
+/* one button scale in the Daily Hub: primary 44px, secondary 36px; status lines small */
+.zm .hub-sheet .btn{height:44px;min-height:44px;font-size:15px;padding:0 16px;white-space:normal;line-height:1.2}
+.zm .hub-sheet .btn.ghost,.zm .hub-sheet .btn.sm{height:36px;min-height:36px;font-size:14px}
+.zm .hub .hub-st{font-size:11px;margin-top:1px}

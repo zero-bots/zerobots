@@ -90,6 +90,10 @@ export default async function CampaignPage({ params }) {
               <div className="cp-tn"><b data-no-i18n>{t.completions}</b><span className="dim xs">done</span><span className="cp-pts"><span data-no-i18n>+{t.points}</span> pts</span></div>
             </li>))}
           </ol>
+          {c.bonus.length > 0 && <div className="cp-bonus">
+            <span className="dim xs">Bonus from {c.brand.project} · not verified on-chain · 0 points toward HumanScore</span>
+            <div>{c.bonus.map((b) => <a key={b.url} className="pill" href={b.url} target="_blank" rel="noopener noreferrer nofollow" data-no-i18n>{b.label} ↗</a>)}</div>
+          </div>}
         </section>
 
         <p className="dim xs cp-foot">

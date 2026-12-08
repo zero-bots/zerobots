@@ -78,7 +78,7 @@ export default function DailyHub({ steps = [], say, addr }) {
   useEffect(() => { save(load(addr).on); }, [addr]); // eslint-disable-line react-hooks/exhaustive-deps -- also records `known`
   const sel = on || [];
   const toggle = (id) => save(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
-  const notReady = (p) => chk?.apps?.[p.id]?.reason;
+  const notReady = (p) => { const r = chk?.apps?.[p.id]?.reason; return r && /0x[0-9a-f]{12}/i.test(r) ? "Can't run right now, try later" : r; };
   const isDone = (p) => DONE.test(notReady(p) || "");
   const doneN = hub.partners.filter(isDone).length;
   const picked = hub.partners.filter((p) => sel.includes(p.id) && !notReady(p));

@@ -54,6 +54,8 @@ export async function getCampaign(id) {
       website: safeUrl(meta.website) || one?.url || null, x: safeUrl(meta.x),
       own: !meta.project && (id === 0 || partner.length > 1), // ZeroBots' own campaigns get the designed cover
     },
+    // Off-chain bonus links from the creator: shown apart from the tasks, never verified, never points.
+    bonus: (Array.isArray(meta.bonus) ? meta.bonus : []).slice(0, 4).map((b) => ({ label: String(b?.label || "Open link").slice(0, 40), url: safeUrl(b?.url) })).filter((b) => b.url?.startsWith("https://")),
     tasks: tasks.map((t, i) => ({ id: i, type: TASK_TYPES[t.taskType], target: t.target, amount: t.amount.toString(), points: t.points, label: t.label, completions: grid[i].filter(Boolean).length })),
     proof: { players: done.length, blocked: Number(blocked), badges: Number(badges), passes: people.length, passBlocked: Number(passBlocked) },
     done,

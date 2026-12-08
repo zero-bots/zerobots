@@ -169,3 +169,37 @@
 @media(max-width:1023px){.agl{overflow-x:clip}} /* the sideways toc must not widen the page (sticky still works with clip) */
 .ag .tbl{position:relative} /* keeps the visually hidden header inside the sideways scroller, so the page itself never gets wider */
 .cr .cb-tpl{padding:0;margin:40px 0 24px}
+/* /create v3 (round 4): compact inputs, free strip, template chips, task tools, sticky preview */
+.cr .inp{height:40px;font-size:14px;border-radius:10px}
+.cr label{margin-top:10px;font-size:12.5px}
+.cb-free{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 0;padding:0}
+.cb-free li{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.cb-free b{font:700 14px 'Space Grotesk';color:var(--lime)}.cb-free span{font-size:12.5px;color:var(--mute);line-height:1.35}
+@media(max-width:820px){.cb-free{grid-template-columns:1fr 1fr}}
+.cr .cb-tpl{margin:28px 0 18px;gap:8px}
+.cb-th{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.cb-th a{text-decoration:underline}
+.cb-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cb-chips>span{width:56px;flex:none;margin:0;line-height:32px}
+.cb-chips button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer}
+.cb-chips button:hover{color:var(--ink);border-color:#C6FF3D66}.cb-chips button.on{background:var(--lime);border-color:var(--lime);color:#0B0E11}
+@media(max-width:600px){.cb-chips>span{width:100%}}
+.cb-tsel{display:grid;grid-template-columns:200px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);margin-top:4px}
+.cb-tsh{display:flex;flex-direction:column;gap:2px}.cb-tt{font:700 16px 'Space Grotesk'}
+.cb-tmini{display:flex;gap:8px;flex-wrap:wrap;min-width:0}.cb-tmini .cb-mini{flex:1 1 160px;padding:8px 10px}.cb-mini b{font-size:13px}
+.cb-tact{display:flex;flex-direction:column;align-items:flex-end;gap:0}.cb-tact .btn.sm{margin:0;white-space:nowrap}
+@media(max-width:900px){.cb-tsel{grid-template-columns:1fr}.cb-tact{flex-direction:row;align-items:center;justify-content:space-between}}
+/* step tabs: always 6 equal columns; on phones only the current step shows its name */
+.cb-steps{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;gap:4px;overflow:visible}
+.cb-steps button{min-width:0;justify-content:center;padding:0 10px 0 5px;height:34px;gap:5px}.cb-steps button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.cb-steps{grid-template-columns:repeat(6,auto);justify-content:space-between}.cb-steps button:not(.on){padding:0 4px;border-color:transparent}.cb-steps button:not(.on) span{display:none}}
+.cr-task{padding:10px 12px;border-radius:14px}
+.cb-tbtn{display:flex;gap:4px}.cb-tbtn button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;font-size:14px}
+.cb-tbtn button:disabled{opacity:.35;cursor:default}.cb-tbtn button:not(:disabled):hover{color:var(--ink);border-color:#C6FF3D66}
+.cb-row2{display:grid;grid-template-columns:1fr 88px;gap:10px}
+.cb-note{border:1px dashed #FFB54777;border-radius:12px;padding:10px 12px;margin:12px 0 0;color:var(--mute);line-height:1.45}.cb-note b{color:var(--ink)}
+.cb-bon{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:10px}.cb-bon>span{width:100%}
+.cb-bl{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute)}
+/* live preview: the logo sits in front of the cover's bottom edge; the name starts below the cover */
+.cb-ph{position:relative;z-index:1;align-items:flex-start;margin-top:-28px}.cb-ph>div{padding-top:32px}
+.cb-pn{font-size:17px}
+@media(min-width:901px){.cr-out{position:sticky;top:84px;max-height:calc(100dvh - 100px);overflow:auto}}
+.cr-grid{gap:20px}
