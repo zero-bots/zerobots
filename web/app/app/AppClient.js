@@ -707,7 +707,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="hd uhd">
         <Avatar me={me} />
-        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{short(addr)} · {localStorage.getItem("zb.verified") === addr ? "Verified ✓" : me.hasAgentId ? "Agent ID ✓" : <span style={{ color: "var(--coral)" }}>No Agent ID on this wallet</span>}</div></div>
+        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? <span className="idpill" title="Your Agent ID"><span data-no-i18n>{me.agentName}</span><span className="idp-l"> · Agent ID</span> ✓</span> : !me.hasAgentId && <span style={{ color: "var(--coral)" }}>No Agent ID</span>}<button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button></div></div>
         <button className="menub helpb" aria-label="ZeroBots Helper" title="ZeroBots Helper" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
         <button className="menub" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button></div>
       <div className="scroll">
@@ -723,8 +723,8 @@ export default function AppClient({ stats }) {
             <button className={`btn${me.checkIn.checkedInToday ? " ck-done" : ""}`} disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
             <p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
         {me.hasPass && me.isHuman && me.zbtestClaimed === false && (
-          <div className="card in"><b>Claim 1000 ZBTEST</b><p className="mute s" style={{ marginTop: 4 }}>A test token that only verified humans can claim, once. No value, not for sale: it shows how any app can use the ZeroBots human check.</p>
-            <button className="btn sm" onClick={() => openAction("zbclaim", {}, "Claim 1000 ZBTEST")}>Claim my ZBTEST</button><p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
+          <div className="card in zbclaim"><div className="zbc-row"><div><b>Claim 1000 ZBTEST</b><p className="mute s" style={{ marginTop: 4 }}>A test token that only verified humans can claim, once. No value, not for sale: it shows how any app can use the ZeroBots human check.</p></div>
+            <button className="btn sm" onClick={() => openAction("zbclaim", {}, "Claim 1000 ZBTEST")}>Claim my ZBTEST</button></div><p className="dim xs" style={{ marginTop: 8 }}>{COST}</p></div>)}
         {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>

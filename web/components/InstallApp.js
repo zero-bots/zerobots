@@ -208,8 +208,8 @@ export function InstallButton({ className = "btn sm ghost", label = "Install app
   </>);
 }
 
-// Phones: from the 2nd visit (or after the first completed action) a small banner, and the guide opens by itself once.
-// ✕ on the banner hides both for good on this device.
+// Phones: a small "Get the app" banner from the first visit (Android has no install button of its own we can show);
+// the guide opens by itself once, from the 2nd visit or after the first completed action. ✕ hides the banner for 14 days.
 export function InstallBanner() {
   const { kind, mobile } = useInstall();
   const [show, setShow] = useState(false);
@@ -217,12 +217,13 @@ export function InstallBanner() {
   useEffect(() => {
     try {
       if (!sessionStorage.getItem("zb.visitCounted")) { sessionStorage.setItem("zb.visitCounted", "1"); localStorage.setItem("zb.visits", String(+(localStorage.getItem("zb.visits") || 0) + 1)); }
-      const ready = +(localStorage.getItem("zb.visits") || 0) >= 2 || localStorage.getItem("zb.didAction");
-      setShow(!!ready && !localStorage.getItem("zb.installHide"));
+      const hid = +(localStorage.getItem("zb.installHide") || 0); // ms timestamp ("1" from older versions counts as long ago)
+      setShow(!(hid > 1 && Date.now() - hid < 14 * 864e5));
     } catch {}
   }, []);
   useEffect(() => {
-    if (!show || !kind || !mobile || kind === "prompt" || localStorage.getItem("zb.installAuto")) return;
+    const ready = +(localStorage.getItem("zb.visits") || 0) >= 2 || localStorage.getItem("zb.didAction");
+    if (!show || !ready || !kind || !mobile || kind === "prompt" || localStorage.getItem("zb.installAuto")) return;
     localStorage.setItem("zb.installAuto", "1");
     const t = setTimeout(() => setOpen(true), 1200);
     return () => clearTimeout(t);
@@ -233,7 +234,7 @@ export function InstallBanner() {
       <img src="/icons/icon-192.png" alt="" width="40" height="40" />
       <div><b>Get the ZeroBots app</b><span>One tap from your Home Screen. Your wallet stays remembered.</span></div>
       <button type="button" className="btn sm" onClick={() => (kind === "prompt" ? runPrompt() : setOpen(true))}>Install</button>
-      <button type="button" className="ix" aria-label="Hide" onClick={() => { localStorage.setItem("zb.installHide", "1"); setShow(false); }}>✕</button>
+      <button type="button" className="ix" aria-label="Hide" onClick={() => { localStorage.setItem("zb.installHide", String(Date.now())); setShow(false); }}>✕</button>
     </div>
     {open && <InstallGuide kind={kind} onClose={() => setOpen(false)} />}
   </>);
