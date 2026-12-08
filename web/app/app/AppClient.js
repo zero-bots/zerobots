@@ -26,8 +26,10 @@ import CleanWallet from "../../components/CleanWallet";
 import { stepsMessage } from "../../lib/contracts";
 import { installed } from "../../lib/inapp";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
-import { PasteRow, ChevronRow } from "../../components/QuickPaste";
+import { PasteRow, ChevronRow, QuickField } from "../../components/QuickPaste";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
+// Required notes as a one-line toggle, full text inside (owner 2026-12-09: the 7-line disclaimer dominated the cards).
+const Notes = ({ text = ALL, className = "" }) => <details className={`znotes ${className}`}><summary>Notes &amp; risks</summary><p>{text}</p></details>;
 import Tile from "../../components/Tile";
 import { partnerByTarget } from "../../lib/partners";
 import { connect, sendTx, aiPrompt, short, getProvider, walletList, chosenWallet } from "../../lib/wallet";
@@ -330,6 +332,7 @@ export default function AppClient({ stats }) {
           setFlow(null);
           localStorage.setItem("zb.dev", "1"); setDevSeen(true);
           markAction();
+          window.scrollTo(0, 0);
           setDone({ title: f.title, hash: f.hash, scoreBefore, scoreAfter: h.score, pointsBefore, pointsAfter: h.points, streak: h.checkIn.currentStreak, checkin: h.checkIn.checkedInToday && !me?.checkIn?.checkedInToday });
         }
       } catch {}
@@ -502,7 +505,7 @@ export default function AppClient({ stats }) {
             {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </div>
           <div className="onbsoc"><Social size={18} /><LangPicker up /><ThemeToggle /></div>
-          <p className="dim xs c" style={{ maxWidth: 520, margin: "0 auto", opacity: .8 }}>{ALL}</p>
+          <Notes className="c" />
         </div>
       </div>{NoWallet}{Picker}{Toast}</div>
     );
@@ -538,7 +541,7 @@ export default function AppClient({ stats }) {
         <div className="row xs dfoot">
           <a className="dim" target="_blank" rel="noreferrer" href={done.hash ? `https://bscscan.com/tx/${done.hash}` : `https://bscscan.com/address/${addr}`}>Proof on BscScan ↗</a>
         </div>
-        <p className="dim xs">{ALL}</p>
+        <Notes />
       </div></div>{ShareSheet}{Toast}</div>
     );
   }
@@ -573,7 +576,7 @@ export default function AppClient({ stats }) {
               {flow.scanning && <p className="dim xs" style={{ marginTop: 10 }}>Looking for partner transactions on BNB Chain… found ones are added here.</p>}
               <div className="wait live"><span className="spin" />Waiting… we detect it automatically</div>
               <details className="fold"><summary>Already done? Paste the AI reply or tx hash</summary>{ReplyInner}</details>
-              <p className="dim xs" style={{ marginTop: 12 }}>{AI_DISCLAIMER} {RISK}</p>
+              <Notes text={`${AI_DISCLAIMER} ${RISK}`} />
             </div>
           </div>
         ) : (
@@ -653,7 +656,7 @@ export default function AppClient({ stats }) {
   const taskRow = (t, c) => { const pt = t.needsProof ? partnerByTarget(t.target) : null; return (
     <div key={`${c.id}-${t.id}`} className="li" style={{ cursor: "default", flexWrap: "wrap" }}>
       {pt ? <Tile p={pt} size={44} /> : <span className="ico" style={{ background: COLORS[(c.id * 3 + t.id) % COLORS.length] }}>{initials(t.label)}</span>}
-      <div className="f"><b>{t.label}</b><div className="dim xs">{t.needsProof ? "Verified from your real transaction" : t.type.replaceAll("_", " ").toLowerCase()} · +{t.points}</div></div>
+      <div className="f"><b>{t.label}</b><div className="dim xs">{t.needsProof ? "From your real transaction" : t.type.replaceAll("_", " ").toLowerCase()} <span className="tpts">· +{t.points}</span></div></div>
       {t.done ? <span className="ok">✓</span> : !me.hasPass ? <span className="pill xs">Get your Pass first</span> : t.needsProof ? (found[`${c.id}-${t.id}`] ?
         <button className="pill" style={{ borderColor: "var(--lime)" }} onClick={() => setSheet({ tx: found[`${c.id}-${t.id}`].next, title: `Get points: ${t.label}`, mode: isMe ? "wallet" : "ai" })}>Get my points</button> : null) :
         t.eligible === false ? <span className="pill xs notyet" title={t.detail}>{t.detail}</span> :
@@ -665,10 +668,10 @@ export default function AppClient({ stats }) {
           {pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for my AI</button>}
         </div>)}
       {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
-        <div className="tproof">
-          <PasteField wrapStyle={{ minWidth: 0 }} style={{ height: 42, fontSize: 12 }} placeholder="Tx hash 0x…" aria-label="Transaction hash" value={proofTx[`${c.id}-${t.id}`] || ""} onChange={(v) => setProofTx((p) => ({ ...p, [`${c.id}-${t.id}`]: v }))} pick={pickTx} onValid={(v) => verifyProof(c, t, v)} />
-          <button className="pill" disabled={busy} onClick={() => verifyProof(c, t)}>Check my transaction</button>
-        </div>)}
+        // We look for the tx in the wallet's history first (found[] above); pasting is the fallback, checked as soon as it is valid.
+        <details className="tproof"><summary>Can&apos;t find it? Paste tx</summary>
+          <QuickField pick={pickTx} onValid={(v) => verifyProof(c, t, v)} placeholder="Tx hash 0x…" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
+        </details>)}
     </div>
   ); };
 
@@ -798,7 +801,7 @@ export default function AppClient({ stats }) {
         <div className="sec">Badges</div>
         {badges.length === 0 ? <div className="empty"><img src="/3d/medal.webp" alt="" width="88" height="88" /><b>No badges yet</b><span className="dim s">Finish a quest to collect your first badge.</span></div> :
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{badges.map((c) => <div key={c.id} className="card c" style={{ padding: 10 }}><span style={{ display: "flex", justifyContent: "center" }}><QuestIcon c={c} size={48} /></span><div className="xs mute" style={{ marginTop: 6 }}>{c.name}</div></div>)}</div>}
-        <p className="dim xs c">{ALL}</p>
+        <Notes className="c" />
       </div>
     </>);
   }

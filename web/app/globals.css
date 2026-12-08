@@ -769,3 +769,5 @@ p,li,small{text-wrap:pretty}
 /* Phone header: logo left, the rest flush right whatever is hidden (owner 2026-12-08: ? and menu drifted left once Connect was hidden on Home) */
 @media(max-width:900px){#hd .wrap>a.row{margin-right:auto}}
 @media(max-width:380px){#hd .wrap{gap:6px}}
+/* iOS zooms the page when a field under 16px gets focus (owner 2026-12-09: the PWA stayed zoomed after paste + clear) */
+@media(pointer:coarse){input,textarea,select{font-size:16px!important}}

@@ -40,7 +40,7 @@ export function QuickField({ pick, onValid, placeholder, label, bad, init = "", 
         <input ref={ref} className="inp" value={v} onChange={(e) => { setHint(false); setV(e.target.value); check(e.target.value); }} placeholder={placeholder} aria-label={label} aria-invalid={!!err} autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" />
         <button type="button" className="qf-p" onClick={paste} aria-label="Paste from clipboard"><ClipIcon /></button>
       </div>
-      {err ? <span className="qf-e" role="alert">{err}</span> : hint && <span className="qf-h" role="status">Long-press the field and tap Paste</span>}
+      {err ? <span className="qf-e" role="alert">{err}</span> : hint && <span className="qf-h" role="status">{matchMedia("(pointer: coarse)").matches ? "Long-press the field and tap Paste" : "Press Ctrl+V to paste"}</span>}
     </form>
   );
 }

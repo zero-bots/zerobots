@@ -32,7 +32,7 @@ export default function PasteField({ value, onChange, pick, onValid, textarea, w
       {value
         ? <button type="button" className="pfb" onClick={() => { onChange(""); ref.current?.focus(); }} aria-label="Clear the field">Clear ✕</button>
         : <button type="button" className="pfb on" onClick={paste} aria-label="Paste from clipboard"><ClipIcon /> Paste</button>}
-      {hint && <span className="pfh" role="status">Press Ctrl+V, or long-press the field and tap Paste</span>}
+      {hint && <span className="pfh" role="status">{matchMedia("(pointer: coarse)").matches ? "Long-press the field and tap Paste" : "Press Ctrl+V to paste"}</span>}
     </div>
   );
 }
