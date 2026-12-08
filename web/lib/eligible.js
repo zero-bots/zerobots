@@ -8,13 +8,14 @@ export const ERRORS_ABI = parseAbi([
   "error AlreadyCompleted()", "error RequirementNotMet()", "error InvalidAttestation()", "error AttestationExpired()",
   "error TxAlreadyUsed()", "error NotAllTasksDone()", "error BadgeAlreadyClaimed()", "error TooManyTasks()", "error ZeroAddress()",
   "error NoPass()", "error NotVerified()", "error AlreadyCheckedIn()", "error AlreadyMinted()", "error Soulbound()",
-  "error NotMinter()", "error AlreadyHasBadge()",
+  "error NotMinter()", "error AlreadyHasBadge()", "error NotHuman()", "error AlreadyClaimed()",
 ]);
 
 // What each reason means for the player (shown in the app, returned by the API, listed in skill.md).
 export const REASONS = {
   NotHuman: "This wallet has no Human Pass or no Binance Agent ID. Mint the Human Pass first (needs an Agent ID).",
   NoPass: "Mint your Human Pass first.",
+  AlreadyClaimed: "This wallet already claimed its ZBTEST.",
   NotVerified: "This wallet has no Binance Agent ID.",
   AlreadyMinted: "This wallet already has its Human Pass.",
   AlreadyCheckedIn: "Already checked in today. The next check-in opens at 00:00 UTC.",

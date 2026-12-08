@@ -560,3 +560,4 @@ html[data-theme=light] .zm .sacct:hover,html[data-theme=light] .zm .sacct[aria-e
 .zm .sideuser .sacct:hover{border:0}
 .zm .sideuser .spop-a{height:44px;line-height:normal}
 html[data-theme=light] .zm .st.prog{color:#7a5b00;border-color:#e3d29a;background:#fbf5e3}
+@media (hover:none),(max-width:1024px){html .zm .pf .pfb{height:40px}}

@@ -5,7 +5,7 @@
 import { getAddress, isAddress, isHex } from "viem";
 import { client, chain, json } from "../../../../lib/chain";
 import { limited } from "../../../../lib/ratelimit";
-import { nonceStatus, signInTypedData } from "../../../../lib/login";
+import { nonceStatus, signInTypedData, ownToken } from "../../../../lib/login";
 
 export async function POST(req) {
   if (limited(req, "login", 20)) return json({ error: "too many requests, wait a minute" }, 429);
@@ -30,5 +30,5 @@ export async function POST(req) {
       } catch { note = "Could not check the signature: signed in view-only."; }
     }
   }
-  return json({ ok: true, address: user, verified, note });
+  return json({ ok: true, address: user, verified, note, ...(verified ? { own: ownToken(user) } : {}) }); // own: shows the holder their own Agent ID name
 }

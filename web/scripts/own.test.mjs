@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { ownToken, ownOk } from "../lib/login.js";
+const K = "test-key", A = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6", now = 1_800_000_000;
+const t = ownToken(A, now, K);
+assert.ok(ownOk(A.toLowerCase(), t, now, K), "token works for its own address");
+assert.ok(!ownOk("0x000000000000000000000000000000000000dEaD", t, now, K), "not for another address");
+assert.ok(!ownOk(A, t, now + 31 * 86400, K), "expires after 30 days");
+assert.ok(!ownOk(A, "1", now, K) && !ownOk(A, t.replace(/.$/, (c) => (c === "0" ? "1" : "0")), now, K), "forged tokens fail");
+assert.ok(!ownOk(A, t, now, "other-key"));
+console.log("own token ok");

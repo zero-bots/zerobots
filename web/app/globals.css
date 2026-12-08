@@ -232,7 +232,7 @@ html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
 @keyframes zfade{from{opacity:0}}
 /* hero on small phones */
 @media(max-width:480px){
-  .hero{padding-top:92px}
+  .hero{padding-top:92px;--hero-top:92px}
   .hero h1{font-size:35px;line-height:1.05}
   .hero h1 + p{font-size:15.5px!important;line-height:1.5;margin-top:14px!important}
   .hero h1 ~ div.ld:first-of-type{gap:8px!important;margin-top:20px!important;flex-wrap:nowrap!important}
@@ -449,7 +449,7 @@ html[data-theme=light] .cp-cover.gen{background:radial-gradient(70% 120% at 88% 
   body .stage .hp-frame{box-shadow:inset 0 0 0 1px #ffffff38,inset 0 0 0 2.5px #05060899,inset 0 1px 1px #ffffff55,0 0 0 1px #6b7380,0 0 0 2px #0a0b0d}
 }
 @media(min-width:400px) and (max-width:900px){body .stage .hp{zoom:1.1}body .hero .stage{height:540px}}
-@media(max-width:359px){body .stage .hp{zoom:.82}body .hero .stage{height:420px}}
+@media(max-width:359px){body .stage .hp{zoom:.82}body .hero .stage{height:420px}body .stage .hp-dots button{min-width:56px;min-height:56px}}
 @media(max-width:900px){html[data-theme=light] body .hero .stage .hp.hp{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 60%,rgba(0,0,0,.6) 66%,transparent 72%);mask-image:linear-gradient(180deg,#000 0%,#000 60%,rgba(0,0,0,.6) 66%,transparent 72%)}} /* light: show the top ~72% of the phone and end it with a short, steep fade (a long fade turns the black screen into grey haze on white) */
 
 .cp-bonus{margin-top:14px;border:1px dashed var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.cp-bonus>div{display:flex;flex-wrap:wrap;gap:8px}.cp-bonus .pill{text-decoration:none}
@@ -521,7 +521,7 @@ header#hd .wrap>a.row{min-height:44px}
 @media (hover:none),(max-width:1024px){
   html .btn.sm{height:40px}html .lp-b,html .thb{height:40px;min-width:40px}html .social a{width:40px;height:40px}
   html .ag .cp{min-height:40px}html .fold>summary,html footer summary{min-height:40px;display:flex;align-items:center}
-  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:44px;min-width:44px}html .zm .btn.sm{height:40px}html .bento .btn.sm{height:42px}html .pcard .pq{min-height:42px;display:inline-flex;align-items:center}html .toc a{min-height:40px;display:flex;align-items:center}
+  html .cr-seg button{min-height:40px}html .hp-dots button{min-height:44px;min-width:44px;flex:none}html .zm .btn.sm{height:40px}html .bento .btn.sm{height:42px}html .pcard .pq{min-height:42px;display:inline-flex;align-items:center}html .toc a{min-height:40px;display:flex;align-items:center}
 }
 /* audit 8 Dec: one visible keyboard focus ring for every control; cover kicker readable on the light theme */
 :where(a,button,summary,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2px solid var(--lime);outline-offset:2px}
@@ -530,3 +530,7 @@ html[data-theme=light] .cv-txt small{color:color-mix(in srgb,var(--c) 55%,#000)}
 .cp-boost{color:var(--lime);font-weight:600;font-size:11px;margin-left:2px}
 .u-xh{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--lime);border:1px solid #2e3b1a;border-radius:99px;padding:6px 12px;margin:0}
 .steps-v{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:min(100%,1000px)}.steps-v figure{margin:0;display:flex;flex-direction:column;gap:10px;text-align:left}.steps-v video{width:100%;height:auto;aspect-ratio:390/844;border-radius:22px;border:1px solid #232A34;background:#000}.steps-v figcaption{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.dr-top .msu-copy{background:none;border:0;padding:6px 8px 6px 0;margin:0;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:14px;min-height:44px}.dr-top .msu-copy:active{opacity:.7}.dr-top .msu-t{display:flex;flex-direction:column;min-width:0}.dr-top .msu-t .mono{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.dr-top .msu-t svg{opacity:.75;flex:none}
+@media(max-width:900px){html .hero{padding-top:calc(var(--hero-top,110px) + env(safe-area-inset-top))}} /* Home Screen app on iPhone: the header grows by the status bar, so the hero starts below it */
+.hinst:empty{display:none}.hinst{margin-top:14px}
+.qrow{flex-wrap:wrap}.qrow>.qt{flex:1 1 160px;min-width:0}@media(max-width:420px){.qrow>.btn{flex:1 1 100%;justify-content:center}}

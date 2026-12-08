@@ -22,6 +22,7 @@ const C = [
   ["QuestRegistry", ADDR.registry, "Quests. CONTRACT_CALL tasks need an attestation that the wallet really sent the tx (Proof-of-Action)."],
   ["Badges", ADDR.badges, "Soulbound ERC-1155 badges, minted only by QuestRegistry."],
   ["HumanScore", ADDR.score, "Public isHuman / scoreOf for any dApp. Formula is an on-chain constant (RULES, RULES_HASH)."],
+  ["ZBTestToken (ZBTEST)", "0x98cb7011a1F363DC34F6310a76775De712f3965E", "Our own test token (no value). claim() reverts unless HumanScore.isHuman(caller)."],
   ["AgentIdVerifier", "0xBB11fEe62066A90B33B8FAd547cdF5C547712647", "The gate: Agent ID balanceOf(wallet) > 0."],
   ["Agent ID (Binance, external)", ADDR.agentId, "Read-only. Non-transferable ERC-721 on BNB Chain."],
 ];
@@ -100,6 +101,13 @@ export default async function Judges() {
           <ol className="jt-line">{recent.map((x) => <li key={x.id}><b>Pass #{x.id}</b> <span className="mute">minted by</span> {x.address ? <a className="l" href={`/u/${x.address}`}><code>{short(x.address)}</code></a> : "?"} <span className="dim xs">· {ago(x.at)}</span></li>)}</ol>
           <p className="dim xs">Read from HumanPass.mintedAt on every refresh. All humans: <a className="l" href="/humans">Real Humans Board</a></p>
         </> : null}
+
+        <h2 className="h2">Used by</h2>
+        <p className="mute" style={{ marginTop: 6 }}>Honest list: so far only our own demos call HumanScore.isHuman() on-chain. No outside project uses it yet.</p>
+        <div className="eps">
+          <div className="ep"><b>ZBTEST test token</b><p className="mute">claim() checks isHuman(caller) on-chain before minting 1000 ZBTEST once. No value, not for sale.</p>{s?.zbtestClaims != null && <div className="big">{s.zbtestClaims} <span className="dim xs">claims</span></div>}</div>
+          <div className="ep"><b>Season 0: First 100 humans</b><p className="mute">Quest 7: hold a Human Pass + 2-day check-in streak. Badge only, no prize.</p>{s?.season0 != null && <div className="big">{s.season0} <span className="dim">/ 100</span></div>}<a className="l" href="/c/7">Open quest</a></div>
+        </div>
 
         <h2 className="h2">Verify the score yourself</h2>
         <p className="mute" style={{ marginTop: 6 }}>The HumanScore formula is a string constant inside the contract. Its keccak256 must equal the on-chain RULES_HASH.</p>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { copy as copyClip } from "../lib/copy";
 import { useOverlay } from "../lib/overlay";
 import { SOCIAL } from "./Social";
+import { ownTok } from "./AiSignIn";
 import "./shareScreen.css";
 
 // Full-screen share view, opened only from a Share button: the player's collectible card (portrait PNG from /api/card),
@@ -22,9 +23,9 @@ export default function ShareScreen({ s, onClose, onPlay, onPass }) {
   const [more, setMore] = useState(false);
   const [note, setNote] = useState("");
   const [loaded, setLoaded] = useState(false);
-  // signed in on this device (not a ?demo= / ?address= view): the card shows the player's own Agent ID name
-  const own = typeof location !== "undefined" && !/[?&](demo|address)=/.test(location.search);
-  const q = `address=${s.address}${s.tx ? `&tx=${s.tx}` : ""}${own ? "&own=1" : ""}`;
+  // owner token from a verified sign-in on this device: only then does the card show the player's own Agent ID name
+  const tok = typeof window !== "undefined" ? ownTok(s.address) : "";
+  const q = `address=${s.address}${s.tx ? `&tx=${s.tx}` : ""}${tok ? `&own=${tok}` : ""}`;
   const story = `/api/card?${q}&f=story`, wide = `/api/card?${q}`;
   const url = `https://zerobots.network/u/${s.address}`;
   const xUrl = `https://x.com/intent/post?text=${encodeURIComponent(s.text)}&url=${encodeURIComponent(url)}`;

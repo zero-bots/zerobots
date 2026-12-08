@@ -35,6 +35,19 @@ export function nonceStatus(nonce, now = Date.now() / 1000, key = secret()) {
 // -> expiry (unix s) the nonce was issued with, or null when forged / expired
 export const checkNonce = (nonce, now, key) => nonceStatus(nonce, now, key).expiry ?? null;
 
+// Owner token (30 days): "<expiry hex>.<hmac>" bound to one address. Given only after a verified signature, so the server
+// shows an Agent ID name to its holder and to nobody else (hackathon rule: a user only ever sees their OWN name).
+export function ownToken(address, now = Date.now() / 1000, key = secret()) {
+  if (!key) return null;
+  const exp = Math.floor(now) + 30 * 86400;
+  return exp.toString(16) + "." + createHmac("sha256", key).update(`own|${address.toLowerCase()}|${exp}`).digest("hex").slice(0, 24);
+}
+export function ownOk(address, tok, now = Date.now() / 1000, key = secret()) {
+  if (!key || typeof tok !== "string" || !/^[0-9a-f]{1,12}\.[0-9a-f]{24}$/.test(tok) || !address) return false;
+  const [e, t] = tok.split("."), exp = parseInt(e, 16);
+  return exp > now && createHmac("sha256", key).update(`own|${address.toLowerCase()}|${exp}`).digest("hex").slice(0, 24) === t;
+}
+
 // EIP-712 typed data the AI signs with `baw sign-message --signType EIP712`.
 export function signInTypedData(address, nonce, expiry, chainId = 56) {
   return {

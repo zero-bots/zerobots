@@ -1,3 +1,4 @@
+import { InstallButton } from "../components/InstallApp";
 import Link from "next/link";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -58,6 +59,7 @@ export default async function Home() {
           </p>
           {aw && <div className="ld" style={{ "--d": ".55s", marginTop: 14 }}><GoalRing n={aw.wallets} target={aw.target} size={44} /></div>}
           <div className="ld hsocial" style={{ "--d": ".6s" }}><span className="dim">Follow</span><Social size={18} /></div>
+          <div className="ld hinst" style={{ "--d": ".65s" }}><InstallButton className="btn sm ghost" label="Install the app" /></div>
         </div>
         <div className="stage ld" style={{ "--d": ".2s" }}>
           <HeroPhone />
@@ -72,9 +74,9 @@ export default async function Home() {
         <h2 className="sh sr">Everything a real player needs.<br />One ZeroBots.</h2>
         <div className="bento">
           <div className="bx wide sr"><h3>Quests with proof</h3><p>A quest counts only when your wallet really sends the transaction. Clicking a button never counts.</p>
-            <div className="pc" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center" }}>
+            <div className="pc qrow" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center" }}>
               <Tile p={SOUK} size={46} />
-              <div style={{ flex: 1 }}><b>Mint a free Souk Chest</b><div className="tx">found on BNB Chain · <b>verified tx</b></div></div>
+              <div className="qt"><b>Mint a free Souk Chest</b><div className="tx">found on BNB Chain · <b>verified tx</b></div></div>
               <Link href="/app?quest=1" className="btn sm">Open quest</Link>
             </div>
           </div>

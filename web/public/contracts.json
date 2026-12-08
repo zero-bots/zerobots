@@ -44,6 +44,13 @@
       "bscscan": "https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#code",
       "abi": "https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#code",
       "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/HumanScore.sol"
+    },
+    "ZBTestToken": {
+      "address": "0x98cb7011a1F363DC34F6310a76775De712f3965E",
+      "bscscan": "https://bscscan.com/address/0x98cb7011a1F363DC34F6310a76775De712f3965E#code",
+      "abi": "https://bscscan.com/address/0x98cb7011a1F363DC34F6310a76775De712f3965E#code",
+      "source": "https://github.com/zero-bots/zerobots/blob/main/contracts/ZBTestToken.sol",
+      "note": "Test token, no value, not for sale, no owner. claim() once per HumanScore.isHuman wallet."
     }
   },
   "permissions": "https://github.com/zero-bots/zerobots/blob/main/docs/PERMISSIONS.md"

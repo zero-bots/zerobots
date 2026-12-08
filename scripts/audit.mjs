@@ -18,8 +18,10 @@ const AND = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML,
 const D = (w, h) => ({ group: "desktop", eng: "chromium", w, h });
 const P = (w, eng = "webkit") => ({ group: "phone", eng, w, h: 844, ua: eng === "webkit" ? IPH : AND, touch: true });
 const SURF = [D(1280, 800), D(1440, 900), D(1920, 1080), D(2560, 1300), { ...D(768, 1024), group: "tablet", touch: true }, { ...D(1024, 768), group: "tablet", touch: true },
-  P(360, "chromium"), P(375), P(390), P(430), { ...P(390), group: "app", standalone: true }, { ...P(430), group: "app", standalone: true }];
-if (QUICK) SURF.splice(0, SURF.length, D(1440, 900), P(390), { ...P(390), group: "app", standalone: true });
+  P(360, "chromium"), P(412, "chromium"), P(375), P(390), P(430), { ...P(390), group: "app", standalone: true }, { ...P(430), group: "app", standalone: true },
+  // larger system text (Android font scale / iOS Larger Text) shrinks the room in CSS px: 360 px at 115% ≈ 313, at 130% ≈ 277
+  { ...P(313, "chromium"), tag: "360@115%" }, { ...P(277, "chromium"), tag: "360@130%" }];
+if (QUICK) SURF.splice(0, SURF.length, D(1440, 900), P(390), { ...P(390), group: "app", standalone: true }, P(360, "chromium"), { ...P(277, "chromium"), tag: "360@130%" });
 const STANDALONE = () => {
   const mm = window.matchMedia.bind(window);
   window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q));
@@ -51,6 +53,20 @@ const probe = (touch) => {
     if ((cs.overflow === "hidden" || cs.overflowX === "hidden") && cs.textOverflow !== "ellipsis" && e.scrollWidth > e.clientWidth + 2 && cs.whiteSpace === "nowrap")
       out.push({ k: "clip", sev: "P2", d: `text cut off without … "${name(e)}" (${sel(e)})` });
   }
+  // real rendered lines of the element's own text (box height would count button padding as lines)
+  const textLines = (e, lh) => {
+    const tops = [];
+    for (const c of e.childNodes) if (c.nodeType === 3 && c.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(c); for (const q of g.getClientRects()) if (q.width > 1 && !tops.some((t) => Math.abs(t - q.top) < lh / 2)) tops.push(q.top); }
+    return tops.length;
+  };
+  // squeezed text: a narrow text block wrapping to 3+ lines, or one word per line (icon + button eating the row)
+  for (const e of document.querySelectorAll("h1,h2,h3,h4,b,strong,p,span,a,td,li,small,div,label")) {
+    if (![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim().length > 2)) continue;
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    if (!vis(e, r) || cs.display === "inline" || e.closest("[aria-hidden=true],.mq,svg,pre,code")) continue;
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25, lines = textLines(e, lh), words = e.textContent.trim().split(/\s+/).length;
+    if (lines >= 3 && (r.width < 140 || (words >= 3 && lines >= words))) out.push({ k: "squeeze", sev: "P2", d: `squeezed text ${Math.round(r.width)}px wide, ${lines} lines "${name(e)}" (${sel(e)})` });
+  }
   for (const i of document.images) if (i.complete && i.naturalWidth === 0 && i.getBoundingClientRect().width) out.push({ k: "img", sev: "P1", d: `broken image ${i.currentSrc || i.src}` });
   const seen = new Set();
   return out.filter((f) => !seen.has(f.d) && seen.add(f.d));
@@ -75,7 +91,7 @@ for (const S of SURF) for (const theme of ["dark", "light"]) {
       errs = [];
       await page.goto(BASE + r, { waitUntil: "load", timeout: 60000 }).catch(() => {});
       await page.waitForTimeout(1800);
-      const surface = `${S.group}-${S.w}${S.standalone ? "-app" : ""}-${theme}${lang !== "en" ? "-" + lang : ""}`;
+      const surface = `${S.group}-${S.tag || S.w}${S.standalone ? "-app" : ""}-${theme}${lang !== "en" ? "-" + lang : ""}`;
       const got = await page.evaluate(probe, !!S.touch).catch(() => []);
       errs.filter((e) => !/favicon|Failed to load resource.*(404|net::ERR_ABORTED)/.test(e)).slice(0, 3).forEach((e) => got.push({ k: "console", sev: "P2", d: `console error: ${e}` }));
       if (AXE && (S.w === 1440 || (S.w === 390 && !S.standalone)) && lang === "en") {

@@ -63,6 +63,13 @@ for (const S of SURFACES) {
     }
     if (!bad.length) console.log(`  ✓ ${r}`);
   }
+  // Install button: offered on phones in the browser (home page), never inside the installed app.
+  if (S.id !== "desktop") {
+    await page.goto(BASE + (S.standalone ? "/app?demo=1" : "/"), { waitUntil: "load" }); await page.waitForTimeout(1500);
+    const n = await page.locator(S.standalone ? ".dr-inst, .pinst" : ".hinst button").count();
+    if (S.standalone ? n : !n) fail(S.id, S.standalone ? "install button shown inside the installed app" : "no Install the app button on the home page");
+    else console.log(`  ✓ install button ${S.standalone ? "hidden in the app" : "on the home page"}`);
+  }
   if (S.standalone) {
     // every in-app control stays in the app: bottom tabs and each menu row except "Open website" / outside links
     const inApp = () => page.evaluate(() => location.pathname.startsWith("/app") || document.documentElement.dataset.inapp === "1");
@@ -81,6 +88,29 @@ for (const S of SURFACES) {
       await page.locator(".dr-body .dr-a", { hasText: label }).first().click();
       await page.waitForTimeout(1500);
       if (!(await inApp())) fail(S.id, `menu "${label}" left the app: ${page.url()}`); else console.log(`  ✓ menu "${label}" stays in the app`);
+    }
+    // Kevin's iPhone (8 Dec): "‹ Home" on the Pass tab, closing the share card and Back in the in-app bar must never show the website.
+    const noWeb = async (what) => {
+      const st = await page.evaluate(() => ({ path: location.pathname, hd: !!document.querySelector("header#hd")?.offsetParent }));
+      if (st.hd || !(await inApp())) fail(S.id, `${what} showed the website: ${page.url()}`); else console.log(`  ✓ ${what} stays in the app`);
+    };
+    await page.goto(BASE + "/app?demo=1", { waitUntil: "load" }); await page.waitForTimeout(1500);
+    await page.locator("nav.tabs button.tb", { hasText: "Pass" }).first().click(); await page.waitForTimeout(500);
+    await page.locator(".homepill").first().click(); await page.waitForTimeout(1500); await noWeb("Pass tab ‹ Home");
+    await page.locator("nav.tabs button.tb", { hasText: "Pass" }).first().click(); await page.waitForTimeout(500);
+    await page.locator("button", { hasText: "Share my card" }).first().click(); await page.waitForTimeout(1200);
+    await page.locator(".ss-x").click(); await page.waitForTimeout(1500); await noWeb("Share card ✕");
+    await page.goto(BASE + "/", { waitUntil: "load" }); await page.waitForTimeout(2000); await noWeb("opening / in the app");
+    await page.goto(BASE + "/judges?in=app", { waitUntil: "load" }); await page.waitForTimeout(1200);
+    await page.locator(".iab-b").click(); await page.waitForTimeout(2000);
+    if (!(await page.evaluate(() => location.pathname.startsWith("/app")))) fail(S.id, `in-app Back went to ${page.url()}`); else console.log("  ✓ in-app Back goes to /app");
+    // outside links ask first ("Open in your browser?") and never navigate the app window
+    for (const label of ["Telegram community", "Open website"]) {
+      await page.goto(BASE + "/app?demo=1", { waitUntil: "load" }); await page.waitForTimeout(1200);
+      await page.locator('[aria-label="Open menu"]').first().click(); await page.waitForTimeout(400);
+      await page.locator(".dr-body .dr-a", { hasText: label }).first().click(); await page.waitForTimeout(800);
+      const asked = await page.locator('[role=dialog][aria-label="Open in your browser?"]').count();
+      if (!asked || !page.url().includes("/app")) fail(S.id, `menu "${label}" did not ask before leaving (${page.url()})`); else console.log(`  ✓ menu "${label}" asks first`);
     }
   }
   await b.close();

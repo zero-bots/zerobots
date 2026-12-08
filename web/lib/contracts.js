@@ -15,6 +15,7 @@ export const FN = {
   checkin: { contract: "CheckIn", ...fn("checkIn()", "Records today's on-chain check-in. No arguments, value 0, no token approval.") },
   task: { contract: "QuestRegistry", ...fn("completeTask(uint256,uint256,bytes)", "Claims the points of one quest task (campaignId, taskId, proof). The proof is a ZeroBots attestation for partner tasks, empty otherwise. Value 0, no token approval.") },
   claim: { contract: "QuestRegistry", ...fn("claimBadge(uint256)", "Mints the soulbound badge of a finished quest (campaignId). Value 0, no token approval.") },
+  zbclaim: { contract: "ZBTestToken", ...fn("claim()", "Claims 1000 ZBTEST once (test token, no value, not for sale). Reverts unless HumanScore.isHuman(your wallet). Value 0, no token approval.") },
 };
 
 export const OFFICIAL = [
@@ -23,6 +24,7 @@ export const OFFICIAL = [
   { name: "QuestRegistry", address: ADDR.registry, what: "Quests, tasks and points. Partner tasks need proof that your wallet really sent the transaction.", calls: ["task", "claim"], file: "QuestRegistry.sol" },
   { name: "Badges", address: ADDR.badges, what: "Soulbound ERC-1155 badges. Only QuestRegistry can mint them; you never call it directly.", calls: [], file: "Badges.sol" },
   { name: "HumanScore", address: ADDR.score, what: "Public read-only score: isHuman(address) and scoreOf(address) for any dApp. The formula is an on-chain constant.", calls: [], file: "HumanScore.sol" },
+  { name: "ZBTestToken", address: "0x98cb7011a1F363DC34F6310a76775De712f3965E", what: "ZBTEST test token: no value, not for sale, no owner. claim() gives 1000 once, only to a wallet HumanScore calls human. A demo of a dApp using our isHuman gate.", calls: ["zbclaim"], file: "ZBTestToken.sol" },
   { name: "AgentIdVerifier", address: VERIFIER, what: "The gate: a wallet passes when it holds a Binance Agent ID. Read-only for players.", calls: [], file: "AgentIdVerifier.sol" },
 ];
 
@@ -48,6 +50,7 @@ export function describe(tx, action, { campaignId, taskId, campaignName, task, p
   let call, gives, summary = tx.summary;
   if (action === "mint") { call = "mint()"; gives = "mints your free soulbound Human Pass"; }
   else if (action === "checkin") { call = "checkIn()"; gives = "records today's check-in for your streak"; }
+  else if (action === "zbclaim") { call = "claim()"; gives = "gives you 1000 ZBTEST (test token, no value) once"; }
   else if (action === "claim") { call = `claimBadge(campaignId=${campaignId}${name(campaignName)})`; gives = "mints the quest's soulbound badge"; summary = `Claim the badge of ${campaignName || `quest ${campaignId}`}`; }
   else {
     const t = task || {}, p = t.points != null ? `+${t.points} pts` : "points";
@@ -60,7 +63,7 @@ export function describe(tx, action, { campaignId, taskId, campaignName, task, p
       : t.taskType === 4 ? `Claim ${p} for your verified transaction: ${t.label}`
       : t.label ? `Claim ${p}: ${t.label}` : tx.summary;
   }
-  return { ...tx, summary, line: `ZeroBots ${c.name} ${sh(c.address)} · ${call} · ${gives}, no tokens move`, verified: code(c.address) };
+  return { ...tx, summary, line: `ZeroBots ${c.name} ${sh(c.address)} · ${call} · ${gives}, ${action === "zbclaim" ? "nothing leaves your wallet" : "no tokens move"}`, verified: code(c.address) };
 }
 
 // The whole message for Binance AI Pro: one block per step (line, verified source, To, Data).

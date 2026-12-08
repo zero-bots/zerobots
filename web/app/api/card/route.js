@@ -1,13 +1,14 @@
-// GET /api/card?address=0x..(&tx=0x..)(&f=story | &format=story|x)(&own=1) -> the player's metal ZeroBots card as a PNG:
+// GET /api/card?address=0x..(&tx=0x..)(&f=story | &format=story|x)(&own=<token>) -> the player's metal ZeroBots card as a PNG:
 // 1200x630 for X, 1080x1350 portrait for stories. Every number is read from BNB Chain.
 // Look: a brushed-metal plate per tier (bronze, silver, gold; holo = black titanium) with one soft foil sheen, a card chip
 // with the ZeroBots robot, the name, HumanScore ring, one stats row and the engraved serial "HUMAN #0001". No outside assets.
-// own=1: the signed-in player's own card (the app sends it), so the demo wallet shows its real Agent ID name only there.
+// own=<token>: owner token from a verified sign-in; only then does the card show the Agent ID name (others see the short address).
 import { ImageResponse } from "next/og";
 import { isAddress } from "viem";
 import { font } from "../../../lib/og";
 import { LogoSvg } from "../../../lib/logo";
 import { getProfile } from "../../../lib/profile";
+import { ownOk } from "../../../lib/login";
 import { configured, json } from "../../../lib/chain";
 import { rankOf, levelOf, TIER } from "../../../lib/rank";
 
@@ -61,7 +62,7 @@ export async function GET(req) {
   const story = q.get("f") === "story" || q.get("format") === "story";
   if (!isAddress(a)) return json({ error: "need address" }, 400);
   if (!configured()) return json({ error: "contracts not configured yet" }, 503);
-  const [p, sg, inter] = await Promise.all([getProfile(a, { own: q.get("own") === "1" }), font("SpaceGrotesk-Bold.ttf"), font("Inter-Medium.ttf")]);
+  const [p, sg, inter] = await Promise.all([getProfile(a, { own: ownOk(a, q.get("own")) }), font("SpaceGrotesk-Bold.ttf"), font("Inter-Medium.ttf")]);
   const rank = rankOf({ score: p.score, hasPass: p.hasPass, longest: p.longest, badges: p.badges.length }), lv = levelOf(p.points);
   // tier preview for design checks only, never on the live site (a shared card must show the real tier)
   const tierKey = process.env.VERCEL_ENV !== "production" && METAL[q.get("tier")] ? q.get("tier") : rank.tier;
@@ -128,6 +129,6 @@ export async function GET(req) {
     </div>,
     { width: W, height: H, fonts: [{ name: "Space Grotesk", data: sg, weight: 700 }, { name: "Inter", data: inter, weight: 500 }] },
   );
-  img.headers.set("cache-control", "public, max-age=60, s-maxage=60");
+  img.headers.set("cache-control", "public, max-age=300, s-maxage=300, stale-while-revalidate=86400"); // the app warms it before Share is tapped
   return img;
 }

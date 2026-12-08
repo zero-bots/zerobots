@@ -79,6 +79,9 @@ export function json(data, status = 200) {
 
 export const DEMO_WALLET = "0x7c31435e13391d793452a5f2ddeafcf01ae885b6"; // the public demo wallet (/app?demo=1, videos, screenshots)
 // xHuman (human-backed agents) on BNB Chain: read-only badge, ZeroBots deploys nothing for it. null = could not read.
+// ZBTEST: our own test token (no value, not for sale). claim() gives 1000 once, only if HumanScore.isHuman(caller).
+export const ZBTEST = "0x98cb7011a1F363DC34F6310a76775De712f3965E";
+export const zbtestAbi = parseAbi(["function claim()", "function claimed(address) view returns (bool)", "function totalSupply() view returns (uint256)"]);
 export const XHUMAN = "0x041EE45770F954419cd1040598ebb64A0a777fb0";
 export const xHumanOf = (user) => client.readContract({ address: XHUMAN, abi: parseAbi(["function isVerifiedHuman(address) view returns (bool)"]), functionName: "isVerifiedHuman", args: [user] }).catch(() => null);
 

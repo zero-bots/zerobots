@@ -9,7 +9,7 @@ import ProfileCard from "../../components/ProfileCard";
 import ShareScreen from "../../components/ShareScreen";
 import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
-import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin } from "../../components/AiSignIn";
+import { AiSignInCard, TxSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
 import DailyHub from "../../components/DailyHub";
 import NewToday from "../../components/NewToday";
@@ -21,6 +21,7 @@ import { copy, selectText } from "../../lib/copy";
 import Perks from "../../components/Perks";
 import CleanWallet from "../../components/CleanWallet";
 import { stepsMessage } from "../../lib/contracts";
+import { installed } from "../../lib/inapp";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
 import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
 import Tile from "../../components/Tile";
@@ -65,7 +66,7 @@ function Ring({ value, size = 110, stroke = 10, font = 30 }) {
 }
 
 const Brand = ({ size = 23 }) => (
-  <Link href="/" className="row" style={{ gap: 12, alignItems: "center", textDecoration: "none", justifyContent: "flex-start" }} aria-label="ZeroBots home">
+  <Link href="/" className="row" style={{ gap: 12, alignItems: "center", textDecoration: "none", justifyContent: "flex-start", minHeight: 44 }} aria-label="ZeroBots home" onClick={(e) => { if (installed()) { e.preventDefault(); scrollTo(0, 0); } }}>
     <Logo height={size} /></Link>);
 
 // Menu icons: one stroke set so every row looks the same.
@@ -165,6 +166,9 @@ export default function AppClient({ stats }) {
   const [quest, setQuest] = useState(null);
   const [sheet, setSheet] = useState(null);
   const [menu, setMenu] = useState(false);
+  const [leave, setLeave] = useState(null); // { url, label }: outside link waiting for "Open in your browser?"
+  // "‹ Home" goes to the website home in a browser, but to the app's own Home tab inside the installed app.
+  const toHome = (e) => { if (!installed()) return; e.preventDefault(); setQuest(null); setTab("home"); scrollTo(0, 0); };
   const [share, setShare] = useState(null); // { img, text, url }: the share sheet opens only when the player taps Share
   const [flow, setFlow] = useState(null);
   const [done, setDone] = useState(null);
@@ -194,11 +198,13 @@ export default function AppClient({ stats }) {
   const say = (msg, err) => { setToast({ msg, err }); setTimeout(() => setToast(null), 4000); };
 
   const load = useCallback(async (a) => {
-    const [h, q] = await Promise.all([api(`/api/human/${a}`), api(`/api/quests?address=${a}`)]);
+    const tok = ownTok(a);
+    const [h, q] = await Promise.all([api(`/api/human/${a}${tok ? `?own=${tok}` : ""}`), api(`/api/quests?address=${a}`)]);
     // The public demo wallet shows "ZeroBots" in demo views (?demo=1, videos, screenshots); signed in on a device, its holder sees the real name.
     // signed in on this device (not a ?demo=1 / ?address= view) counts as own: the name is the player's own, read from the Agent ID contract
-    const own = a.toLowerCase() === (accountRef.current || "").toLowerCase() || (localStorage.getItem("zb.verified") || "").toLowerCase() === a.toLowerCase() || !/[?&](demo|address)=/.test(location.search);
-    if (a.toLowerCase() === DEMO.toLowerCase() && !own && h?.agentName) h.agentName = "ZeroBots";
+    // Agent ID names: the server gives one only to its proven holder (owner token); a connected wallet reads its own through the wallet.
+    if (h && !h.agentName && a.toLowerCase() === (accountRef.current || "").toLowerCase()) { const eth = getProvider(); if (eth) h.agentName = await walletAgentName(eth, a); }
+    if (h && !h.agentName && a.toLowerCase() === DEMO.toLowerCase()) h.agentName = "ZeroBots";
     setMe(h); setQuests(q.quests || []);
     try { localStorage.setItem(LAST + a.toLowerCase(), JSON.stringify({ h, q: q.quests || [] })); } catch {}
     return { h, q: q.quests || [] };
@@ -209,6 +215,7 @@ export default function AppClient({ stats }) {
     const r = await verifyLogin(l);
     if (r.error) return say(r.error, true);
     localStorage.setItem("zb.verified", r.verified ? r.address : "");
+    saveOwn(r.address, r.own);
     setAddr(r.address);
     say(r.verified ? "Signed in · Verified ✓" : r.byAddress ? "Signed in by address" : "Signed in (view-only)");
   };
@@ -279,7 +286,7 @@ export default function AppClient({ stats }) {
   }, [watching, addr, quest]);
 
   const isMe = account && addr && account.toLowerCase() === addr.toLowerCase();
-  const fingerprint = (h, q) => JSON.stringify([h.hasPass, h.checkIn.totalDays, h.points, q.map((c) => [c.badgeClaimed, c.tasks.map((t) => t.done)])]);
+  const fingerprint = (h, q) => JSON.stringify([h.hasPass, h.zbtestClaimed, h.checkIn.totalDays, h.points, q.map((c) => [c.badgeClaimed, c.tasks.map((t) => t.done)])]);
 
   async function openAction(action, extra, title) {
     try {
@@ -447,6 +454,14 @@ export default function AppClient({ stats }) {
   </>);
 
   // Opened from the Home Screen and signed out: the full app shell with the 4 tabs, never the website look.
+  // Warm the share card (a 1080x1350 PNG drawn on the server, ~6 s cold) while the player looks at the app, so "Share" opens at once.
+  const meReady = !!me;
+  useEffect(() => {
+    if (!addr || !meReady) return;
+    const tok = ownTok(addr);
+    const t = setTimeout(() => fetch(`/api/card?address=${addr}${tok ? `&own=${tok}` : ""}&f=story`).catch(() => {}), tab === "pass" ? 0 : 4000);
+    return () => clearTimeout(t);
+  }, [addr, meReady, tab === "pass"]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!addr && pwa) {
     const goTab = (k) => { setTab(k); window.scrollTo(0, 0); };
     const nav = (title) => <div className="nav"><span /><span>{title}</span><span /></div>;
@@ -573,7 +588,7 @@ export default function AppClient({ stats }) {
 
   const ms = 86400000 - (now % 86400000); // to the next 00:00 UTC
   const resetIn = `${String(Math.floor(ms / 3600000)).padStart(2, "0")}:${String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0")}`;
-  function logout() { localStorage.removeItem(LAST + addr.toLowerCase()); setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); }
+  function logout() { localStorage.removeItem(LAST + addr.toLowerCase()); setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); localStorage.removeItem("zb.own"); }
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
   const proofTasks = allTasks.filter((t) => t.needsProof);
@@ -595,16 +610,26 @@ export default function AppClient({ stats }) {
     </Sheet>);
 
   const close = () => setMenu(false);
+  const ask = (url, label) => (e) => { e.preventDefault(); close(); setTimeout(() => setLeave({ url, label }), 250); };
+  const copyAddr = () => copy(addr).then((y) => say(y ? "Address copied ✓" : "Copy blocked"));
+  const Leave = leave && (
+    <Sheet onClose={() => setLeave(null)} label="Open in your browser?">
+      <h3>Open in your browser?</h3>
+      <p className="mute s" style={{ overflowWrap: "anywhere" }}>{leave.label}: {leave.url.replace(/^https:\/\//, "").replace(/\/$/, "")}</p>
+      <div className="row" style={{ gap: 10, marginTop: 16 }}>
+        <button type="button" className="btn ghost" style={{ marginTop: 0 }} onClick={() => setLeave(null)}>Cancel</button>
+        <a className="btn" style={{ marginTop: 0 }} href={leave.url} target="_blank" rel="noopener noreferrer" onClick={() => setTimeout(() => setLeave(null), 300)}>Open</a>
+      </div>
+    </Sheet>);
   const Row = ({ href, ic, ext, children, onClick }) => {
     const inner = <><span className="dr-i"><MIcon k={ic} /></span>{children}<span className="dr-chev" aria-hidden="true">{ext ? <MIcon k="ext" s={15} /> : "›"}</span></>;
-    return href ? <a className="dr-a" href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} onClick={close}>{inner}</a> : <button type="button" className="dr-a" onClick={onClick}>{inner}</button>;
+    return href ? <a className="dr-a" href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} onClick={ext ? ask(href, children) : close}>{inner}</a> : <button type="button" className="dr-a" onClick={onClick}>{inner}</button>;
   };
   const Menu = (
     <Drawer open={menu} onClose={close} label="Menu"
-      top={<div className="msu"><Avatar me={me} /><div><b>{display(me, addr)}</b><div className="dim xs mono">{short(addr)} · {me.points} points</div></div></div>}
+      top={<button type="button" className="msu msu-copy" onClick={copyAddr} aria-label={`Copy wallet address ${short(addr)}`}><Avatar me={me} /><span className="msu-t"><b>{display(me, addr)}</b><span className="dim xs mono">{short(addr)} <MIcon k="copy" s={13} /> · {me.points} points</span></span></button>}
 >
       <p className="dr-h">Account</p>
-      <Row ic="copy" onClick={() => copy(addr).then((y) => { close(); say(y ? "Address copied ✓" : "Copy blocked"); })}>Copy wallet address</Row>
       <Row ic="user" onClick={() => { close(); setQuest(null); setTab("pass"); window.scrollTo(0, 0); }}>My ZeroBots card</Row>
       <InstallButton className="dr-a dr-inst" />
       <p className="dr-h">Explore</p>
@@ -618,7 +643,7 @@ export default function AppClient({ stats }) {
       <p className="dr-h">Support</p>
       <Row ic="help" onClick={() => { close(); setTimeout(() => dispatchEvent(new Event("zb:helper")), 250); }}>Help &amp; support</Row>
       <Row ic="chat" href="https://t.me/zerobots_chat" ext>Telegram community</Row>
-      <Row ic="globe" href="/" ext={false}>Open website</Row>
+      <Row ic="globe" href="https://zerobots.network/" ext>Open website</Row>
       <button type="button" className="dr-a dr-out" onClick={() => { close(); logout(); }}><span className="dr-i"><LogoutIcon /></span>Log out</button>
       <div className="dr-set"><p className="dr-h">Settings</p><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></div>
     </Drawer>);
@@ -697,6 +722,9 @@ export default function AppClient({ stats }) {
             <Week streak={me.checkIn.currentStreak} today={me.checkIn.checkedInToday} />
             <button className={`btn${me.checkIn.checkedInToday ? " ck-done" : ""}`} disabled={me.checkIn.checkedInToday} onClick={() => openAction("checkin", {}, "Daily check-in")}>{me.checkIn.checkedInToday ? "Checked in today ✓" : "Check in today"}</button>
             <p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
+        {me.hasPass && me.isHuman && me.zbtestClaimed === false && (
+          <div className="card in"><b>Claim 1000 ZBTEST</b><p className="mute s" style={{ marginTop: 4 }}>A test token that only verified humans can claim, once. No value, not for sale: it shows how any app can use the ZeroBots human check.</p>
+            <button className="btn sm" onClick={() => openAction("zbclaim", {}, "Claim 1000 ZBTEST")}>Claim my ZBTEST</button><p className="dim xs c" style={{ marginTop: 8 }}>{COST}</p></div>)}
         {me.hasAgentId && <DailyHub steps={combo || []} say={say} addr={addr} />}
         {open.length > 0 && <div className="sec">Keep going</div>}
         <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div>
@@ -722,7 +750,7 @@ export default function AppClient({ stats }) {
     </>);
   } else if (tab === "quests") {
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as partner apps join.</span></div>}
         <div className="qgrid">{quests.filter((c) => !c.unlisted || c.id === quest).map((c, i) => questCard(c, i))}</div>
@@ -733,7 +761,7 @@ export default function AppClient({ stats }) {
     const n = ex ? ex.tasks.filter((t) => t.done).length : 0;
     const goal = ex ? ex.tasks.length : 3;
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Explorer</span><span /></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Explorer</span><span /></div>
       <div className="scroll">
         <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
           <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
@@ -748,7 +776,7 @@ export default function AppClient({ stats }) {
     </>);
   } else {
     body = (<>
-      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Human Pass</span><button type="button" className="linkb l s" style={{ fontWeight: 600 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}>Share</button></div>
+      <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Human Pass</span><button type="button" className="linkb l s" style={{ fontWeight: 600 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}>Share</button></div>
       <div className="scroll">
         <div className="in"><ProfileCard p={{ address: addr, name: me.agentName, hasAgentId: me.hasAgentId, score: me.score, points: me.points, streak: me.checkIn.currentStreak, longest: me.checkIn.longestStreak, days: me.checkIn.totalDays, passId: me.passId, hasPass: me.hasPass, badgeCount: badges.length }}
           badges={badges.map((c) => <span key={c.id} title={c.name}><QuestIcon c={c} size={34} /></span>)} /></div>
@@ -776,6 +804,6 @@ export default function AppClient({ stats }) {
     <div className="zm"><div className="col withnav">
       <div className="main">{body}</div>
       {<Tabs tab={camp ? "quests" : tab} addr={addr} me={me} logout={logout} go={(k) => { setQuest(null); setTab(k); window.scrollTo(0, 0); }} />}
-    </div>{ActionSheet}{Menu}{ShareSheet}{NoWallet}{Picker}{Toast}</div>
+    </div>{ActionSheet}{Menu}{ShareSheet}{NoWallet}{Picker}{Leave}{Toast}</div>
   );
 }

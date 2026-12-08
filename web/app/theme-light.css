@@ -296,6 +296,10 @@ html[data-theme=light] .u-xh {
     color: #4a7500;
     border: 1px solid #e7ebe0
 }
+html[data-theme=light] .steps-v video {
+    border: 1px solid #e0e4ea;
+    background: #ffffff
+}
 /* app/app/mobile.css */
 html[data-theme=light] .zm {
     --card: #f2f4f6;

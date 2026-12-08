@@ -1,7 +1,7 @@
 // Builds unsigned transactions + the matching Binance Agentic Wallet (baw) command.
 // ZeroBots never signs for the user: the user's wallet (or their AI agent via baw) signs and the user approves in the Binance app.
 import { encodeFunctionData } from "viem";
-import { ADDR, chain, passAbi, checkInAbi, registryAbi } from "./chain";
+import { ADDR, chain, passAbi, checkInAbi, registryAbi, ZBTEST, zbtestAbi } from "./chain";
 import { trustLines, describe } from "./contracts";
 
 export function buildTx({ action, from, campaignId, taskId, proof, ctx = {} }) {
@@ -22,8 +22,11 @@ export function buildTx({ action, from, campaignId, taskId, proof, ctx = {} }) {
     to = ADDR.registry;
     data = encodeFunctionData({ abi: registryAbi, functionName: "claimBadge", args: [BigInt(campaignId)] });
     summary = `Claim the soulbound badge of quest ${campaignId}`;
+  } else if (action === "zbclaim") {
+    to = ZBTEST; data = encodeFunctionData({ abi: zbtestAbi, functionName: "claim" });
+    summary = "Claim 1000 ZBTEST (test token, no value), once per verified human";
   } else {
-    throw new Error("action must be one of: mint, checkin, task, claim");
+    throw new Error("action must be one of: mint, checkin, task, claim, zbclaim");
   }
   const fromArg = from || "<your Agentic Wallet address>";
   const baw = `baw contract-call preview --binanceChainId ${chain.id} --from ${fromArg} --to ${to} --value 0 --inputData ${data}`;

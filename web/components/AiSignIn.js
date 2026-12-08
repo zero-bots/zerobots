@@ -17,6 +17,22 @@ export function parseLoginLink(text) {
 }
 
 // -> { ok, address, verified, note } or { error }
+// Owner token from a verified sign-in, kept on this device: lets the server show this wallet its own Agent ID name.
+export const saveOwn = (address, tok) => { try { localStorage.setItem("zb.own", tok ? JSON.stringify({ a: address.toLowerCase(), t: tok }) : ""); } catch {} };
+export function ownTok(address) {
+  try { const j = JSON.parse(localStorage.getItem("zb.own") || "null"); return j && address && j.a === address.toLowerCase() ? j.t : ""; } catch { return ""; }
+}
+// Connected wallet: read its own Agent ID name through the wallet itself (selector 0xc50a1514(address) -> string), no server involved.
+export async function walletAgentName(eth, address) {
+  try {
+    const hex = await eth.request({ method: "eth_call", params: [{ to: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F", data: "0xc50a1514" + address.slice(2).toLowerCase().padStart(64, "0") }, "latest"] });
+    const d = String(hex).slice(2), len = parseInt(d.slice(64, 128), 16);
+    if (!len) return "";
+    const bytes = d.slice(128, 128 + len * 2).match(/../g).map((x) => parseInt(x, 16));
+    return new TextDecoder().decode(new Uint8Array(bytes)).slice(0, 40);
+  } catch { return ""; }
+}
+
 export async function verifyLogin({ nonce, address, sig }) {
   try {
     const r = await fetch("/api/login/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nonce, address, sig }) });

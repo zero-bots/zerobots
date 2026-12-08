@@ -3,7 +3,7 @@ import { buildTx } from "../../../lib/tx";
 import { client, ADDR, configured, json, registryAbi, passAbi, checkInAbi } from "../../../lib/chain";
 import { REASONS, revertName, streakGap } from "../../../lib/eligible";
 
-// GET /api/tx?action=mint|checkin|task|claim&from=0x..&campaignId=0&taskId=1&proof=0x..
+// GET /api/tx?action=mint|checkin|task|claim|zbclaim&from=0x..&campaignId=0&taskId=1&proof=0x..
 // With `from`, the tx is simulated on BNB Chain first. If it would fail (or be counted as a blocked bot attempt),
 // the answer is HTTP 409 {eligible:false, reason, detail, retryAfter?} and no calldata, so nobody signs a tx that reverts.
 export async function GET(req) {
