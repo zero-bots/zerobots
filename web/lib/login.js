@@ -1,32 +1,39 @@
 // "Sign in with my AI": view-only identification, no session that can act. Every action is still approved in the Binance app.
-// Nonce = 3 random chars + 5 chars of HMAC(secret, rand|window). No storage: the HMAC proves we issued it, the 5-min window
-// (current or previous one is accepted) makes it expire after 5-10 min.
+// Nonce = issue minute (6 chars) + 3 random chars + 6 chars of HMAC(secret, minute|rand). Stateless: no server or client storage,
+// so it works on any serverless instance, in Safari, the PWA and another browser. Valid for 30 minutes from issue.
 import { createHash, createHmac, randomBytes } from "node:crypto";
 
-const WIN = 300; // seconds
+export const TTL = 1800; // seconds
 const A = "abcdefghjkmnpqrstuvwxyz23456789"; // no look-alike chars
 const enc = (buf, n) => Array.from(buf.subarray(0, n), (b) => A[b % A.length]).join("");
+const encNum = (x, n) => Array.from({ length: n }, (_, i) => A[Math.floor(x / A.length ** (n - 1 - i)) % A.length]).join("");
+const decNum = (s) => [...s].reduce((x, c) => x * A.length + A.indexOf(c), 0);
 
 const secret = () => process.env.LOGIN_SECRET
   || (process.env.ATTESTATION_PK && createHash("sha256").update("zerobots-login:" + process.env.ATTESTATION_PK).digest("hex"))
   || null;
 
-const tag = (key, rand, w) => enc(createHmac("sha256", key).update(`${rand}|${w}`).digest(), 5);
+const tag = (key, m, rand) => enc(createHmac("sha256", key).update(`v2|${m}|${rand}`).digest(), 6);
 
 export function issueNonce(now = Date.now() / 1000, key = secret()) {
   if (!key) return null;
-  const w = Math.floor(now / WIN);
-  const rand = enc(randomBytes(3), 3);
-  return { nonce: rand + tag(key, rand, w), expiry: (w + 2) * WIN };
+  const m = Math.floor(now / 60), t = encNum(m, 6), rand = enc(randomBytes(3), 3);
+  return { nonce: t + rand + tag(key, m, rand), expiry: m * 60 + TTL };
+}
+
+// -> { expiry } when the nonce is ours and fresh, else { reason } ("format" | "forged" | "expired" | "future" | "no-secret")
+export function nonceStatus(nonce, now = Date.now() / 1000, key = secret()) {
+  if (!key) return { reason: "no-secret" };
+  if (typeof nonce !== "string" || !/^[a-z2-9]{15}$/.test(nonce)) return { reason: "format" };
+  const m = decNum(nonce.slice(0, 6)), rand = nonce.slice(6, 9);
+  if (tag(key, m, rand) !== nonce.slice(9)) return { reason: "forged" };
+  if (m * 60 > now + 120) return { reason: "future" };
+  if (m * 60 + TTL < now) return { reason: "expired" };
+  return { expiry: m * 60 + TTL };
 }
 
 // -> expiry (unix s) the nonce was issued with, or null when forged / expired
-export function checkNonce(nonce, now = Date.now() / 1000, key = secret()) {
-  if (!key || typeof nonce !== "string" || !/^[a-z2-9]{8}$/.test(nonce)) return null;
-  const w = Math.floor(now / WIN), rand = nonce.slice(0, 3);
-  for (const x of [w, w - 1]) if (tag(key, rand, x) === nonce.slice(3)) return (x + 2) * WIN;
-  return null;
-}
+export const checkNonce = (nonce, now, key) => nonceStatus(nonce, now, key).expiry ?? null;
 
 // EIP-712 typed data the AI signs with `baw sign-message --signType EIP712`.
 export function signInTypedData(address, nonce, expiry, chainId = 56) {

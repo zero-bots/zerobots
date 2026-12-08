@@ -157,7 +157,7 @@ export default function AppClient({ stats }) {
     if (r.error) return say(r.error, true);
     localStorage.setItem("zb.verified", r.verified ? r.address : "");
     setAddr(r.address);
-    say(r.verified ? "Signed in · Verified ✓" : "Signed in (view-only)");
+    say(r.verified ? "Signed in · Verified ✓" : r.byAddress ? "Signed in by address" : "Signed in (view-only)");
   };
   // "Sign in with a transaction": the sender of any tx from the Agentic Wallet is the address (view-only).
   const signInTx = async (txHash) => {

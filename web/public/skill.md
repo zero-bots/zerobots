@@ -127,7 +127,7 @@ Read the custom error name from the failed preview (or `reason` from `/api/tx`) 
 
 View-only sign-in for the player's device. No QR login, no wallet pairing, no session that can act: every transaction is still approved by the player in the Binance app.
 
-1. The player taps **Copy for my AI** on zerobots.network/app. The message holds a one-time nonce (8 characters, valid 5-10 minutes, used once). Agents can also get one: `GET /api/login/nonce` -> `{nonce, expiry, typedData}`.
+1. The player taps **Copy for my AI** on zerobots.network/app. The message holds a signed code (15 characters, valid 30 minutes, made fresh when Copy is tapped). An old or broken code still signs in view-only by address. Agents can also get one: `GET /api/login/nonce` -> `{nonce, expiry, typedData}`.
 2. Sign in to the player's Agentic Wallet, read its address on BNB Chain and check that it holds an Agent ID.
 3. Reply with the link `https://zerobots.network/app?login=NONCE&addr=ADDRESS`, ADDRESS replaced by that address.
 

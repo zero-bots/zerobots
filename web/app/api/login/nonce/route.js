@@ -9,5 +9,5 @@ export async function GET(req) {
   if (limited(req, "nonce", 30)) return json({ error: "too many requests, wait a minute" }, 429);
   const n = issueNonce();
   if (!n) return json({ error: "sign-in service not configured" }, 503);
-  return json({ ...n, validFor: "5-10 minutes, once", typedData: signInTypedData("ADDRESS", n.nonce, n.expiry, chain.id) });
+  return json({ ...n, validFor: "30 minutes", typedData: signInTypedData("ADDRESS", n.nonce, n.expiry, chain.id) });
 }

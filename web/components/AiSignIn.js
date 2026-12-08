@@ -4,16 +4,16 @@ import PasteField, { pickTx } from "./PasteField";
 import WherePaste from "./WherePaste";
 import { copy as copyClip } from "../lib/copy";
 
-// "Sign in with my AI": the AI replies with a link carrying a one-time nonce + the wallet address (+ optional EIP-712 signature).
+// "Sign in with my AI": the AI replies with a link carrying a signed 30-minute code + the wallet address (+ optional EIP-712 signature).
 // View-only identification: no QR, no wallet pairing, no server session that can act. Every action is still approved in the Binance app.
 
 // Reads ?login=&addr=&sig= from a URL or any pasted text -> { nonce, address, sig } or null
 export function parseLoginLink(text) {
   const s = String(text || "");
-  const nonce = s.match(/[?&]login=([a-z2-9]{8})/)?.[1];
+  const nonce = s.match(/[?&]login=([a-z0-9]{0,40})/i)?.[1]; // any code: the server checks it and falls back to sign-in by address
   const address = s.match(/[?&]addr=(0x[0-9a-fA-F]{40})/)?.[1];
   const sig = s.match(/[?&]sig=(0x[0-9a-fA-F]+)/)?.[1];
-  return nonce && address ? { nonce, address, sig } : null;
+  return nonce != null && address ? { nonce, address, sig } : null;
 }
 
 // -> { ok, address, verified, note } or { error }
@@ -40,23 +40,34 @@ function verifyPrompt(n, address) {
   ].join("\n");
 }
 
+const getNonce = () => fetch("/api/login/nonce", { cache: "no-store" }).then((r) => r.json()).then((j) => (j.nonce ? j : Promise.reject()));
+
+// A code is kept ready (refreshed every 2 min) as the fallback; Copy asks for a brand-new one at the tap.
 function useNonce() {
   const [n, setN] = useState(null);
   useEffect(() => {
     let live = true;
-    const get = () => fetch("/api/login/nonce").then((r) => r.json()).then((j) => live && j.nonce && setN(j)).catch(() => {});
+    const get = () => getNonce().then((j) => live && setN(j)).catch(() => {});
     get();
-    const t = setInterval(get, 4 * 60_000); // keep a fresh nonce so Copy works synchronously (iOS needs the tap gesture)
+    const t = setInterval(get, 2 * 60_000);
     return () => { live = false; clearInterval(t); };
   }, []);
-  return n;
+  return [n, setN];
 }
 
-function useCopy(say) {
+// copy(make, n): copies make(fresh code). ClipboardItem takes a promise, so the fetch happens inside the tap (iOS keeps the
+// gesture); browsers without it copy with the ready code at once.
+function useCopy(say, setN) {
   const [copied, setCopied] = useState(false);
-  const copy = (text) => {
-    if (!text) return say("Getting a sign-in code, try again in a second", true);
-    copyClip(text).then((y) => { if (y) { setCopied(true); setTimeout(() => setCopied(false), 2500); } else say("Copy blocked by the browser. Long-press the message to copy it.", true); });
+  const copy = async (make, n) => {
+    if (!n) return say("Getting a sign-in code, try again in a second", true);
+    let ok = false;
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      const text = getNonce().then((j) => { setN(j); return make(j); }).catch(() => make(n));
+      try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((t) => new Blob([t], { type: "text/plain" })) })]); ok = true; navigator.vibrate?.(20); } catch {}
+    }
+    if (!ok) ok = await copyClip(make(n));
+    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2500); } else say("Copy blocked by the browser. Long-press the message to copy it.", true);
   };
   return [copied, copy];
 }
@@ -80,8 +91,8 @@ function LinkPaste({ onLink, say, placeholder }) {
 }
 
 export function AiSignInCard({ onLink, say, easiest = true }) {
-  const n = useNonce();
-  const [copied, copy] = useCopy(say);
+  const [n, setN] = useNonce();
+  const [copied, copy] = useCopy(say, setN);
   return (
     <div className="card hero in aisign" style={{ display: "block", animationDelay: ".05s" }}>
       <div className="ais-hd"><span className="ais-ic" aria-hidden="true">🤖</span><div><b style={{ fontSize: 18 }}>Sign in with Binance AI Pro</b>{easiest && <span className="rec">Easiest</span>}</div></div>
@@ -91,9 +102,9 @@ export function AiSignInCard({ onLink, say, easiest = true }) {
         <li><i>3</i>Open the link: you are in</li>
       </ol>
       <WherePaste compact />
-      <button type="button" className="btn sm" onClick={() => copy(n && simplePrompt(n))} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI Pro" : "Copy for Binance AI Pro"}</button>
+      <button type="button" className="btn sm" onClick={() => copy(simplePrompt, n)} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI Pro" : "Copy for Binance AI Pro"}</button>
       <LinkPaste onLink={onLink} say={say} placeholder="Or paste the link from Binance AI Pro here" />
-      <p className="dim xs" style={{ marginTop: 10 }}>View-only sign-in: no QR, no pairing, no keys. The link works once, for 10 minutes. Every action is still approved by you in the Binance app.</p>
+      <p className="dim xs" style={{ marginTop: 10 }}>View-only sign-in: no QR, no pairing, no keys. The link works for 30 minutes. Every action is still approved by you in the Binance app.</p>
     </div>
   );
 }
@@ -116,14 +127,14 @@ export function TxSignInCard({ onTx }) {
 
 // Pass tab: optional EIP-712 proof -> "Verified ✓". Never needed to play.
 export function VerifyWalletCard({ addr, verified, onLink, say }) {
-  const n = useNonce();
-  const [copied, copy] = useCopy(say);
+  const [n, setN] = useNonce();
+  const [copied, copy] = useCopy(say, setN);
   if (verified) return <div className="card in aisign"><b>Wallet verified ✓</b><p className="mute s" style={{ marginTop: 4 }}>This wallet signed a ZeroBots sign-in proof on this device.</p></div>;
   return (
     <div className="card in aisign" style={{ display: "block" }}>
       <b>Verify my wallet <span className="dim xs">(advanced, optional)</span></b>
       <p className="mute s" style={{ marginTop: 4 }}>Ask your AI to sign a free message (no transaction, no gas) to show &quot;Verified ✓&quot;. You can play without it.</p>
-      <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => copy(n && verifyPrompt(n, addr))} disabled={!n}>{copied ? "Copied ✓ Now paste it to your AI" : "Copy the verify message"}</button>
+      <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => copy((x) => verifyPrompt(x, addr), n)} disabled={!n}>{copied ? "Copied ✓ Now paste it to your AI" : "Copy the verify message"}</button>
       <LinkPaste onLink={onLink} say={say} placeholder="Paste the link with the signature" />
     </div>
   );

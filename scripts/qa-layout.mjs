@@ -12,7 +12,7 @@ const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const ROUTES = ["/", "/app", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#explorer", "/app?demo=1#pass", "/demo", "/judges", "/agents", "/contracts", "/create", "/c/0", "/c/1", `/u/${DEMO}`, "/no-such-page"];
 const WIDTHS = [320, 360, 390, 414, 768, 1024, 1280, 1440, 1920];
 const SHOT = new Set([390, 1440]);
-const ONLY = process.env.QA_ONLY; // "popups": skip the page loop
+const ONLY = process.env.QA_ONLY; // "popups": skip the page loop; "taps": only the iPhone tap tests
 mkdirSync(OUT, { recursive: true });
 
 // runs in the page: what is wrong with the layout right now
@@ -71,7 +71,7 @@ async function run(path, w, theme, standalone = false, lang = "", br = b) {
   if (issues.length) found.push({ tag, issues });
   await ctx.close();
 }
-if (ONLY !== "popups") {
+if (!ONLY) {
   for (const path of ROUTES) for (const w of WIDTHS) for (const t of ["dark", "light"]) await run(path, w, t);
   for (const path of ["/app?demo=1", "/app?demo=1#pass", "/app"]) for (const t of ["dark", "light"]) await run(path, 390, t, true);
   // Translated pages: Arabic (right-to-left) and Vietnamese (long words) must not overflow or break either.
@@ -108,7 +108,67 @@ async function popups() {
     await ctx.close();
   }
 }
-await popups();
+// Taps on an iPhone (WebKit, touch): every menu link must navigate or scroll, and every main control must do something.
+// (2026-12-08: menu links did nothing on iPhone Safari because closing the menu popped history after the link navigated.)
+async function taps() {
+  const { devices } = await import(process.env.PW || "playwright-core");
+  const wk = await webkit.launch().catch((e) => { console.log("Tap tests skipped: " + e.message.split(String.fromCharCode(10))[0]); return null; });
+  if (!wk) return;
+  const page = async () => { const ctx = await wk.newContext({ ...devices["iPhone 15"], serviceWorkers: "block" }); return [ctx, await ctx.newPage()]; };
+  const state = (p) => p.evaluate(() => ({ u: location.href, y: Math.round(scrollY), open: !!document.querySelector(".dr-root.on, .zm .sheet") }));
+  const test = async (name, path, steps) => {
+    const [ctx, p] = await page();
+    try { await p.goto(BASE + path, { waitUntil: "networkidle" }); await p.waitForTimeout(700); const m = await steps(p); if (m) found.push({ tag: `tap: ${name}`, issues: [m] }); }
+    catch (e) { found.push({ tag: `tap: ${name}`, issues: [e.message.split(String.fromCharCode(10))[0].slice(0, 120)] }); }
+    await ctx.close();
+  };
+  const menuLink = (start, label) => test(`${start} menu → ${label}`, start, async (p) => {
+    await p.tap(".mmb"); await p.waitForSelector(".dr-root.on"); await p.waitForTimeout(400);
+    const a = await state(p);
+    await p.locator(".dr-root.on .dr-body a", { hasText: label }).first().tap(); await p.waitForTimeout(2000);
+    const z = await state(p);
+    if (z.open) return "the menu is still open after the tap";
+    if (z.u === a.u && Math.abs(z.y - a.y) < 40) return `nothing happened (still ${z.u}, scroll ${z.y})`;
+  });
+  for (const start of ["/", "/judges"]) for (const [h, label] of [["/app", "Open the app"], ["/app", "Quests"], ["/#explorer", "Explorer"], ["/#how", "Guide"], ["/demo", "Demo"], ["/judges", "For judges"], ["/agents", "For agents"], ["/contracts", "Contracts"], ["/create", "Create campaign"]]) if (h !== start) await menuLink(start, label);
+  await test("menu theme switch", "/", async (p) => {
+    await p.tap(".mmb"); await p.waitForSelector(".dr-root.on"); await p.waitForTimeout(400);
+    const t0 = await p.evaluate(() => document.documentElement.dataset.theme);
+    await p.tap(".dr-root.on .dr-foot .tgl"); await p.waitForTimeout(400);
+    if ((await p.evaluate(() => document.documentElement.dataset.theme)) === t0) return "theme did not change";
+  });
+  await test("menu language picker", "/", async (p) => {
+    await p.tap(".mmb"); await p.waitForSelector(".dr-root.on"); await p.waitForTimeout(400);
+    await p.tap(".dr-root.on .lp-b"); await p.tap(".dr-root.on .lp-l button[lang=vi]"); await p.waitForTimeout(800);
+    if ((await p.evaluate(() => document.documentElement.lang)) !== "vi") return "language did not change";
+  });
+  await test("/app signed out → open the live demo", "/app", async (p) => {
+    await p.locator("button", { hasText: "Open the live demo" }).tap(); await p.waitForTimeout(1500);
+    if (!(await p.locator(".zm .tabs").count())) return "the demo did not open";
+  });
+  await test("/app top-bar menu → ZeroBots home", "/app?demo=1", async (p) => {
+    await p.tap(".menub:not(.helpb)"); await p.waitForSelector(".dr-root.on"); await p.waitForTimeout(400);
+    await p.locator(".dr-root.on a", { hasText: "ZeroBots home" }).tap(); await p.waitForTimeout(2000);
+    if (new URL(p.url()).pathname !== "/") return `still on ${p.url()}`;
+  });
+  await test("/app bottom tabs", "/app?demo=1", async (p) => {
+    for (let i = 3; i >= 0; i--) {
+      await p.locator(".zm .tabs .tb").nth(i).tap(); await p.waitForTimeout(600);
+      if ((await p.locator(".zm .tabs .tb").nth(i).getAttribute("aria-current")) !== "page") return `tab ${i + 1} did not open`;
+    }
+  });
+  await test("/app Daily Hub button", "/app?demo=1", async (p) => {
+    await p.locator("button", { hasText: "Open Daily Hub" }).tap(); await p.waitForTimeout(800);
+    if (!(await p.locator(".zm .sheet.hub-sheet").count())) return "the Daily Hub sheet did not open";
+  });
+  await test("/app Helper button", "/app?demo=1", async (p) => {
+    await p.tap(".helpb"); await p.waitForTimeout(800);
+    if (!(await p.evaluate(() => [...document.querySelectorAll("[class*=hl-]")].some((e) => e.getBoundingClientRect().height > 100)))) return "the Helper did not open";
+  });
+  await wk.close();
+}
+if (ONLY !== "taps") await popups();
+await taps();
 // Home tab on a 390x844 phone: the first quest card must start inside the first screen (Daily Hub stays a compact card).
 {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });

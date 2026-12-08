@@ -255,7 +255,7 @@
     },
     "/api/login/nonce": {
       "get": {
-        "summary": "One-time sign-in nonce (valid 5-10 min, single use) and the EIP-712 SignIn typed data",
+        "summary": "Signed sign-in code (stateless, valid 30 min) and the EIP-712 SignIn typed data",
         "responses": {
           "200": {
             "description": "{nonce, expiry, validFor, typedData}"

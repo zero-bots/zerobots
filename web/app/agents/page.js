@@ -20,7 +20,7 @@ const ENDPOINTS = [
   ["GET", "/api/tx?action=checkin&from={address}", "A baw preview for the daily check-in", `/api/tx?action=checkin&from=${DEMO}`],
   ["GET", "/api/attest/auto?address={address}", "Partner transactions found on-chain, ready to claim", `/api/attest/auto?address=${DEMO}&campaign=1`],
   ["POST", "/api/attest", "Verify one txHash, or many with { address, txHashes }", null],
-  ["GET", "/api/login/nonce", "One-time nonce + EIP-712 typed data for Sign in with my AI", "/api/login/nonce"],
+  ["GET", "/api/login/nonce", "Signed 30-minute code + EIP-712 typed data for Sign in with my AI", "/api/login/nonce"],
   ["POST", "/api/login/tx", "Sign in with a transaction: { txHash } -> the sender address and whether it holds an Agent ID", null],
   ["POST", "/api/login/verify", "Check { address, nonce, sig? }: view-only sign-in, Verified ✓ when the signature matches", null],
 ];
