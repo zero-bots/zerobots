@@ -9,7 +9,7 @@ const enc = (buf, n) => Array.from(buf.subarray(0, n), (b) => A[b % A.length]).j
 const encNum = (x, n) => Array.from({ length: n }, (_, i) => A[Math.floor(x / A.length ** (n - 1 - i)) % A.length]).join("");
 const decNum = (s) => [...s].reduce((x, c) => x * A.length + A.indexOf(c), 0);
 
-const secret = () => process.env.LOGIN_SECRET
+export const secret = () => process.env.LOGIN_SECRET
   || (process.env.ATTESTATION_PK && createHash("sha256").update("zerobots-login:" + process.env.ATTESTATION_PK).digest("hex"))
   || null;
 

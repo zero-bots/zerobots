@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { startCode, readStart, okToken, readOk, START_RE } from "../lib/tgcheck.js";
+const K = "k", W = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
+const s = startCode(7, W, K);
+assert.ok(s.length <= 64 && START_RE.test(s), "fits a Telegram start payload");
+assert.deepEqual(readStart(s, K), { cid: 7, wallet: W.toLowerCase() });
+assert.equal(readStart(s.replace(/.$/, (c) => (c === "0" ? "1" : "0")), K), null, "forged code fails");
+assert.equal(readStart(s, "other"), null);
+const t = okToken(7, W, 1000, K);
+assert.equal(readOk(7, t, 1000, K), W.toLowerCase());
+assert.equal(readOk(8, t, 1000, K), null, "other campaign fails");
+assert.equal(readOk(7, t, 1000 + 31 * 86400, K), null, "expired fails");
+console.log("tgcheck ok");

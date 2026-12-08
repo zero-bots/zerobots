@@ -3,6 +3,10 @@
 // and sets the menu button, commands, description and short description. The token is never returned.
 import { createHash } from "node:crypto";
 import { handle, COMMANDS, DESCRIPTION, SHORT } from "../../../lib/tgbot";
+import { readStart, okToken, IN_GROUP } from "../../../lib/tgcheck";
+import { client, ADDR, registryAbi } from "../../../lib/chain";
+import { parseMeta } from "../../../lib/campaign";
+import { TG_GROUP } from "../../../lib/socials";
 
 const TOKEN = () => process.env.TELEGRAM_BOT_TOKEN || "";
 const secret = () => createHash("sha256").update("zerobots-tg:" + TOKEN()).digest("hex").slice(0, 48);
@@ -36,6 +40,20 @@ export async function POST(req) {
   const isRestricted = async (chat_id, user_id) => (await api("getChatMember", { chat_id, user_id })).result?.status === "restricted";
   const human = (a) => get(`/api/human/${a}`); // public read, never returns an Agent ID name without the owner token
   const quests = async () => (await get("/api/quests"))?.quests || null;
-  for (const [method, body] of await handle(update, { me: process.env.TELEGRAM_BOT_USERNAME || "zero_bots_bot", isRestricted, human, quests })) await api(method, body);
+  // "Join Telegram" social task: is this Telegram user in the campaign's public group? Answers with a signed link back to /c/[id].
+  const tgJoin = async (code, uid) => {
+    const s = readStart(code);
+    if (!s || !uid) return { text: "This check link is not valid. Open the campaign page and tap Check again." };
+    const c = await client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "getCampaign", args: [BigInt(s.cid)] }).catch(() => null);
+    const g = (parseMeta(c?.metadataURI || "").bonus || []).map((b) => b?.kind === "tg" && TG_GROUP.exec(b.url || "")?.[1]).find(Boolean);
+    if (!g) return { text: "This campaign has no Telegram group to check." };
+    const page = `${site}/c/${s.cid}`, again = `https://t.me/${process.env.TELEGRAM_BOT_USERNAME || "zero_bots_bot"}?start=${code}`;
+    const r = await api("getChatMember", { chat_id: `@${g}`, user_id: uid });
+    if (!r.ok) return { text: `I can't check @${g} yet: the project must add @${process.env.TELEGRAM_BOT_USERNAME || "zero_bots_bot"} to the group as an admin. Ask them, then tap Check again.`, rows: [[{ text: "↩️ Back to the campaign", url: page }]] };
+    const st = r.result?.status, inside = IN_GROUP.includes(st) || (st === "restricted" && r.result?.is_member);
+    if (!inside) return { text: `❌ You're not in @${g} yet.\nJoin the group, then tap Check again.`, rows: [[{ text: `Join @${g}`, url: `https://t.me/${g}` }], [{ text: "🔁 Check again", url: again }]] };
+    return { text: `✅ You're in @${g}. Tap below to mark the task on the campaign page.\n(Bonus task: 0 points, not on-chain.)`, rows: [[{ text: "✅ Back to the campaign", url: `${page}?tg=${okToken(s.cid, s.wallet)}` }]] };
+  };
+  for (const [method, body] of await handle(update, { me: process.env.TELEGRAM_BOT_USERNAME || "zero_bots_bot", isRestricted, human, quests, tgJoin })) await api(method, body);
   return Response.json({ ok: true }); // always 200 so Telegram does not retry
 }

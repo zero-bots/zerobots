@@ -119,7 +119,7 @@ export function questsText(qs) {
 
 // isRestricted(chatId, userId) -> Promise<boolean>, only called for group messages that contain a link.
 // human(address) -> /api/human JSON (no name) or null; quests() -> /api/quests list or null.
-export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Date.now() / 1000), isRestricted = async () => false, human = async () => null, quests = async () => null } = {}) {
+export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Date.now() / 1000), isRestricted = async () => false, human = async () => null, quests = async () => null, tgJoin = async () => null } = {}) {
   const m = update.message;
   if (!m) return [];
   const chat = m.chat.id, group = m.chat.type === "group" || m.chat.type === "supergroup", calls = [];
@@ -139,6 +139,7 @@ export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Da
   const openBtn = group ? btn("🚀 Open ZeroBots", `${SITE}/app`) : { text: "🚀 Open ZeroBots", web_app: { url: `${SITE}/app` } };
   if (cmd) {
     const c = cmd[1].toLowerCase(), arg = cmd[3] || "";
+    if (c === "start" && arg && !group) { const r = await tgJoin(arg, m.from?.id); if (r) return send(r.text, r.rows); }
     if (c === "start") return send(START, [[openBtn], [btn("📢 News", "https://t.me/zerobots_news"), btn("💬 Chat", "https://t.me/zerobots_chat")]]);
     if (c === "join" || c === "howto") return send(JOIN, [[openBtn]]);
     if (c === "app") return send("Open ZeroBots 👇\nzerobots.network/app", [[openBtn]]);

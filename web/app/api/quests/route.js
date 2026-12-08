@@ -1,4 +1,4 @@
-// GET /api/quests[?address=0x..] -> live quests with tasks; with an address also the wallet's progress and, per task,
+// GET /api/quests[?address=0x..][&campaign=N] -> live quests with tasks; with an address also the wallet's progress and, per task,
 // eligible + reason + detail (+ retryAfter seconds): call this before completeTask and never send a tx when eligible is false.
 import { getAddress, isAddress } from "viem";
 import { client, ADDR, registryAbi, checkInAbi, scoreAbi, erc721Abi, TASK_TYPES, configured, json } from "../../../lib/chain";
@@ -11,6 +11,7 @@ export async function GET(req) {
   if (!configured()) return json({ error: "contracts not configured yet" }, 503);
   const a = new URL(req.url).searchParams.get("address");
   const user = a && isAddress(a) ? getAddress(a) : null;
+  const only = /^\d+$/.test(new URL(req.url).searchParams.get("campaign") || "") ? Number(new URL(req.url).searchParams.get("campaign")) : null; // one campaign only (the /c page polls it)
   const [n, me] = await Promise.all([
     read(ADDR.registry, registryAbi, "campaignCount"),
     user ? Promise.all([
@@ -19,7 +20,8 @@ export async function GET(req) {
     ]).then(([human, longest, current, today]) => ({ human, longest, current, today })) : null,
   ]);
   const now = Math.floor(Date.now() / 1000);
-  const out = await Promise.all(Array.from({ length: Number(n) }, async (_, id) => {
+  const ids = Array.from({ length: Number(n) }, (_, i) => i).filter((i) => only == null || i === only);
+  const out = await Promise.all(ids.map(async (id) => {
     const [c, tasks] = await Promise.all([read(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]), read(ADDR.registry, registryAbi, "getTasks", [BigInt(id)])]);
     if (c.hidden) return null;
     const active = now >= Number(c.startTime) && (Number(c.endTime) === 0 || now <= Number(c.endTime));
