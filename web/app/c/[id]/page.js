@@ -25,7 +25,7 @@ const load = async (id) => (configured() && /^\d+$/.test(id) ? getCampaign(Numbe
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const c = await load(id);
-  if (!c) return { title: "Campaign · ZeroBots" };
+  if (!c) return { title: "Campaign · ZeroBots", description: "A ZeroBots campaign: quests only real Binance Agent ID holders can finish, verified on BNB Chain." };
   const title = `${c.name} · ZeroBots campaign`;
   const description = `${c.proof.players} real Agent ID players so far. Only Binance Agent ID holders can complete these tasks on BNB Chain.`;
   return { title, description, alternates: { canonical: `${SITE}/c/${c.id}` }, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
