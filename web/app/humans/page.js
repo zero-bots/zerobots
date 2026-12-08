@@ -21,7 +21,7 @@ export default async function Humans() {
         <p className="mute lead">Every wallet here holds a Human Pass, so it passed the Binance Agent ID check on BNB Chain. Ranked by HumanScore, read from the chain every hour. No prizes, no money: just proof.</p>
         {b ? <>
           <p className="mute xs" style={{ marginTop: 8 }}>{b.rows.length} humans · updated {b.at.slice(0, 16).replace("T", " ")} UTC · <a className="l" href="/app">Get your Human Pass</a></p>
-          <div className="tbl" tabIndex={0} role="region" aria-label="Real Humans Board"><table>
+          <div className="tbl" tabIndex={0} role="region" aria-label="Real Humans Board"><table className="hbt">
             <thead><tr><th>#</th><th>Human</th><th>HumanScore</th><th>Rank</th><th>Streak</th></tr></thead>
             <tbody>{b.rows.map((r) => (
               <tr key={r.id}>

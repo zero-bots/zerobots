@@ -260,7 +260,9 @@
 .zm .ibanner>div b{font-size:14px}.zm .ibanner>div span{font-size:11.5px;color:var(--dim);line-height:1.3}
 .zm .ibanner .btn{width:auto;flex:none;min-width:0;margin:0;padding:9px 14px;display:inline-flex;align-items:center;gap:6px}
 .zm .ibanner .btn svg{display:none}
-.zm .ibanner .ix{background:none;border:0;color:var(--dim);font-size:14px;width:32px;height:40px;cursor:pointer;flex:none}
+.zm .ibanner .ix{background:none;border:0;color:var(--dim);font-size:14px;width:40px;height:40px;margin-right:-6px;cursor:pointer;flex:none}
+/* narrow phones and large text: keep the title readable, drop the subtitle, then the icon */
+@media(max-width:400px){.zm .ibanner>div span{display:none}}@media(max-width:330px){.zm .ibanner img{display:none}}
 /* inside the installed app: keep clear of the iPhone status bar and home indicator */
 /* Home Screen app (iOS draws the status bar over the page: black-translucent) and notched phones: keep clear of it */
 .zm{box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
@@ -578,7 +580,7 @@ html[data-theme=light] .zm .uhd .uav.ubot .idbadge{background:#fff}
 .zm .uhd .idpill{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 8px;border-radius:99px;background:#C6FF3D24;color:var(--lime);font-size:12px;font-weight:600}
 html[data-theme=light] .zm .uhd .idpill{background:#EEF8D9;color:#3F6B00}
 @media(max-width:480px){.zm .uhd .idp-l{display:none}} /* phones: "name ✓" so the pill and the wallet both fit */
-.zm .uhd .hcopy{all:unset;flex:none;box-sizing:border-box;height:32px;margin:-8px 0;padding:0 2px;cursor:pointer;font:inherit;color:inherit;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.zm .uhd .hcopy{all:unset;flex:none;box-sizing:border-box;height:40px;margin:-12px 0;padding:0 2px;cursor:pointer;font:inherit;color:inherit;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
 .zm .uhd .hcopy:hover{color:var(--ink)}.zm .uhd .hcopy:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
 /* ZBTEST claim: compact button on the right of the text; full width only when the card is narrow. */
 .zm .zbclaim{container-type:inline-size}

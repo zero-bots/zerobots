@@ -405,3 +405,4 @@ html[data-theme=light] .adm-s{color:#9a5b00}html[data-theme=light] .adm-s.approv
 .cr .cr-sum .linkb{margin:0;line-height:1.4;align-self:start}
 @media(max-width:600px){.cr3 .cr-two{grid-template-columns:1fr}}
 .adm-note{padding:10px 14px;border:1px solid var(--line);border-radius:12px;max-width:760px}
+@media(max-width:400px){.ag .callout{padding:10px 12px}.ag .callout svg{display:none}.ag .term .tbody{padding-left:14px;padding-right:14px}}

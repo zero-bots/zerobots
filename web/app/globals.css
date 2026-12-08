@@ -47,7 +47,7 @@ section{padding:110px 0}
 .way{border-radius:24px;background:var(--card);border:1px solid var(--line);padding:30px;position:relative;overflow:hidden}
 .way::after{content:"";position:absolute;inset:auto -10% -70% -10%;height:100%;background:radial-gradient(closest-side,#c6ff3d22,transparent)}
 .pvc{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:#000}
-.pvc div{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}.pvc div:last-child{border:0}.pvc span{color:var(--mute)}
+.pvc div{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}.pvc div:last-child{border:0}.pvc span{color:var(--mute);flex:none}.pvc div{gap:12px;align-items:baseline}.pvc b{text-align:right;min-width:0}
 .code{margin-top:18px;font:13px/1.7 'JetBrains Mono',monospace;background:#000;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:#CDD3DB}.code b{color:var(--lime);font-weight:500}
 .final{text-align:center;padding:120px 0 90px;position:relative}
 .final::before{content:"";position:absolute;left:50%;top:40%;width:700px;height:400px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#c6ff3d26,transparent)}
@@ -595,3 +595,6 @@ html[data-theme=light] .cp2 .cr-tag.amb,html[data-theme=light] .ct-i.amb{color:#
   .ct-mini{flex-direction:column}
 }
 @media(max-width:600px){.cp-meta{gap:6px 12px}.cp-meta>span:not(.cp-st)::before{content:none}}
+/* Real Humans Board on phones: #, Human, HumanScore fit the screen; rank and streak are on each /u card */
+.hbt .hb-who code{white-space:nowrap}
+@media(max-width:600px){.hb .tbl table.hbt{min-width:0}.hbt th:nth-child(n+4),.hbt td:nth-child(n+4),.hbt .hb-who .xs{display:none}}
