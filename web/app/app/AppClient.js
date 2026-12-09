@@ -12,7 +12,7 @@ import ProfileCard from "../../components/ProfileCard";
 import ShareScreen from "../../components/ShareScreen";
 import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
-import { AiSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
+import { AiCopyBlock, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
 import DailyHub from "../../components/DailyHub";
 import NewToday from "../../components/NewToday";
@@ -442,7 +442,7 @@ export default function AppClient({ stats }) {
     <Sheet onClose={() => setNoWallet(false)} label="No wallet in this browser">
       <h3>No wallet in this browser</h3>
       <p className="mute s">That is fine. Pick one way to play:</p>
-      <button className="opt on" onClick={() => { setNoWallet(false); if (addr) { setAddr(""); setMe(null); } setTimeout(() => { document.querySelector(".others")?.setAttribute("open", ""); openAddr.current?.(); }, 150); }}>
+      <button className="opt on" onClick={() => { setNoWallet(false); if (addr) { setAddr(""); setMe(null); } setTimeout(() => { openAddr.current?.(); document.querySelector(".sgl")?.scrollIntoView({ block: "center" }); }, 150); }}>
         <span className="oi">🤖</span><span className="f"><b>Play with Binance AI Pro</b><span className="rec">Easiest</span><br /><span className="dim xs">Sign in with your Agentic Wallet. Binance AI Pro sends each step, you approve.</span></span></button>
       <a className="opt" href="https://metamask.io/download/" target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
         <span className="oi">🦊</span><span className="f"><b>Install MetaMask</b><br /><span className="dim xs">A browser wallet. Your Agent ID must be in that wallet to play.</span></span></a>
@@ -452,18 +452,21 @@ export default function AppClient({ stats }) {
 
   const ic = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
   const signInCards = (<div className="sgn">
-          <div className="sgn-h in"><h2>Sign in</h2><p>One time. Your Agent ID wallet address is all we need.</p></div>
-          {phone ? <><QrSignInCard primary onAddress={signInAddr} say={say} /><AiSignInCard onLink={signInLink} say={say} easiest={false} /></> : <AiSignInCard onLink={signInLink} say={say} />}
-          <details className="others in">
-            <summary>Other ways to sign in</summary>
-            <div className="othersb">
-          {!phone && <QrSignInCard onAddress={signInAddr} say={say} />}
-          <PasteRow openRef={openAddr} icon={ic(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>)} title="Wallet address" hint="Agentic Wallet → Receive" pick={pickAddr} onValid={signInAddr} placeholder="Paste your wallet address 0x…" always label="Wallet address" bad="That is not a wallet address (0x + 40 characters)" />
-          <PasteRow icon={ic(<><path d="M7 4v16M17 4v16M4 9h16M4 15h16" /></>)} title="Transaction hash" hint="We read the sender on BNB Chain" pick={pickTx} onValid={signInTx} placeholder="Paste a tx hash from your Agentic Wallet" always label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
-          <ChevronRow icon={ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>)} title="Wallet that opens websites" hint="MetaMask or Binance Wallet app" onClick={() => onConnect()} />
-            </div>
-          </details>
-          <button className="sgn-demo dim xs c" onClick={() => setAddr(DEMO)}>Just looking? Open the live demo</button>
+          <div className="sgn-h in"><h2>Sign in</h2><p>One time. We only need your wallet address.</p></div>
+          <section className="card sgw in" aria-label="Use your Agentic Wallet">
+            <div className="sgw-hd"><span className="sgr-ic" aria-hidden="true">{ic(<><rect x="4" y="7" width="16" height="12" rx="3" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /></>)}</span><span><b>Use your Agentic Wallet</b><small>Pick one. Both take under a minute.</small></span></div>
+            <AiCopyBlock onLink={signInLink} say={say} />
+            <p className="sgw-or">or</p>
+            <QrSignInCard bare onAddress={signInAddr} say={say} />
+          </section>
+          <p className="sgn-sec">Other ways</p>
+          <section className="card sgl in" aria-label="Other ways to sign in">
+            <PasteRow defOpen openRef={openAddr} icon={ic(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>)} title="Wallet address" hint="Agentic Wallet → Receive → copy" pick={pickAddr} onValid={signInAddr} placeholder="Paste your wallet address 0x…" label="Wallet address" bad="That is not a wallet address (0x + 40 characters)" />
+            <PasteRow defOpen icon={ic(<><path d="M7 4v16M17 4v16M4 9h16M4 15h16" /></>)} title="Transaction hash" hint="Any tx your Agentic Wallet sent" pick={pickTx} onValid={signInTx} placeholder="Paste a tx hash 0x…" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
+            <ChevronRow icon={ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>)} title="Wallet browser" hint="MetaMask or Binance Wallet app" onClick={() => onConnect()} />
+            <ChevronRow icon={ic(<path d="M8 5l11 7-11 7z" />)} title="Just looking" hint="Open the live demo" onClick={() => setAddr(DEMO)} />
+          </section>
+          <p className="sgn-note">View-only sign-in. No keys, no pairing. You approve every action in the Binance app.</p>
   </div>);
 
   // Opened from the Home Screen and signed out: the full app shell with the 4 tabs, never the website look.

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { QuickField } from "./QuickPaste";
+import { QuickField, ClipIcon } from "./QuickPaste";
 import WherePaste from "./WherePaste";
 import { copy as copyClip } from "../lib/copy";
 
@@ -100,6 +100,19 @@ function useCopy(say, setN) {
 const pickLink = (s) => (parseLoginLink(s) ? s : null);
 const BAD_LINK = "That is not a sign-in link. Paste the whole link your AI sent (zerobots.network/app?login=…)";
 const LinkPaste = ({ onLink, placeholder = "Sign-in link" }) => <QuickField pick={pickLink} onValid={(s) => onLink(parseLoginLink(s))} placeholder={placeholder} label="Sign-in link from your AI" bad={BAD_LINK} />;
+
+// Inside the sign-in card: Copy (primary), a small "How?" with where to paste, then the field for the link the AI sends back.
+export function AiCopyBlock({ onLink, say }) {
+  const [n, setN] = useNonce();
+  const [copied, copy] = useCopy(say, setN);
+  return (
+    <>
+      <button type="button" className="btn sgw-b" onClick={() => copy(simplePrompt, n)} disabled={!n} aria-live="polite"><ClipIcon /> {copied ? "Copied ✓ Now paste it in Binance AI Pro" : "Copy for Binance AI Pro"}</button>
+      <div className="sgw-c">Send it to Binance AI Pro, then paste the link it replies with. <details className="sgw-how"><summary>How?</summary><WherePaste compact /></details></div>
+      <LinkPaste onLink={onLink} placeholder="Paste the link AI Pro sends" />
+    </>
+  );
+}
 
 export function AiSignInCard({ onLink, say, easiest = true }) {
   const [n, setN] = useNonce();

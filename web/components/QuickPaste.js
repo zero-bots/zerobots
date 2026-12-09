@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Sign-in fields without a Go button: a valid value (pasted or typed) signs in by itself after 300 ms.
 // QuickField: input with a 36px icon-only Paste button inside its right edge. PasteRow: one 64px row (icon, title, one-line hint)
-// with a Paste pill that reads the clipboard and signs in at once; it opens the field when the clipboard can't be read or holds
-// something else (iOS without permission, Firefox).
+// that opens the field (always shown with its title, so it is clear what goes in it).
 
 export const ClipIcon = ({ s = 16 }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -45,27 +44,22 @@ export function QuickField({ pick, onValid, placeholder, label, bad, init = "", 
   );
 }
 
-// always: the field is shown from the start under the title (no Paste pill), so it is clear what goes in it.
-export function PasteRow({ icon, title, hint, pick, onValid, placeholder, label, bad, openRef, always = false }) {
-  const [open, setOpen] = useState(always);
-  const [init, setInit] = useState("");
-  if (openRef) openRef.current = () => setOpen(true);
-  const quick = async () => {
-    const s = await readClip();
-    const x = s && pick(s);
-    if (x) return onValid(x);
-    setInit(s); setOpen(true);
-  };
+// A row (icon tile, title, hint, chevron) that opens a field; defOpen shows the field from the start.
+export function PasteRow({ icon, title, hint, pick, onValid, placeholder, label, bad, openRef, defOpen = false }) {
+  const [open, setOpen] = useState(defOpen);
+  const tapped = useRef(false);
+  const show = () => { tapped.current = true; setOpen(true); };
+  if (openRef) openRef.current = show;
   return (
-    <div className={`sgr${open ? " on" : ""}${always ? " al" : ""}`}>
+    <div className={`sgr${open ? " on" : ""}`}>
       <div className="sgr-r">
-        <button type="button" className="sgr-hd" onClick={() => !always && setOpen(!open)} aria-expanded={always ? undefined : open}>
+        <button type="button" className="sgr-hd" onClick={() => (open ? setOpen(false) : show())} aria-expanded={open}>
           <span className="sgr-ic" aria-hidden="true">{icon}</span>
           <span className="sgr-t"><b>{title}</b><small>{hint}</small></span>
+          <span className={`sgr-ch${open ? " up" : ""}`} aria-hidden="true">›</span>
         </button>
-        {!open && !always && <button type="button" className="sgr-pb" onClick={quick}><ClipIcon s={14} /> Paste</button>}
       </div>
-      {open && <div className="sgr-b"><QuickField key={init} init={init} focus={!always || !!init} pick={pick} onValid={onValid} placeholder={placeholder} label={label} bad={bad} /></div>}
+      {open && <div className="sgr-b"><QuickField focus={tapped.current} pick={pick} onValid={onValid} placeholder={placeholder} label={label} bad={bad} /></div>}
     </div>
   );
 }

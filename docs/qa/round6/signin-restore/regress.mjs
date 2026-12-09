@@ -46,13 +46,18 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
     ok(dev, "stats strip: no empty numbers", nums.length === 0 || nums.every((n) => /\d/.test(n)), nums.join("/") || "strip hidden");
   }
   ok(dev, "Sign in heading", await vis(p, p.getByRole("heading", { name: "Sign in" })));
-  ok(dev, "QR: Upload screenshot (file picker)", (await vis(p, p.locator("label.btn", { hasText: "Upload screenshot" }))) && (await p.locator("label.btn input[type=file]").count()) > 0);
-  // the camera button shows only where the browser has a camera API and a touch screen (same rule as before the redesign)
+  // Scan wallet QR: opens the camera where the browser has one (the scanner also offers "Choose screenshot"), else the photo picker
   const camApi = await p.evaluate(() => !!navigator.mediaDevices?.getUserMedia && matchMedia("(pointer: coarse)").matches);
-  ok(dev, "QR: Use camera", camApi ? await vis(p, p.getByRole("button", { name: /Use camera/ })) : (await p.getByRole("button", { name: /Use camera/ }).count()) === 0, camApi ? "" : "no camera API here: correctly hidden");
+  ok(dev, "QR: Scan wallet QR", await vis(p, p.locator(".sgw-b", { hasText: "Scan wallet QR" })));
+  ok(dev, camApi ? "QR: Scan opens the camera" : "QR: Scan opens the photo picker", camApi ? (await p.getByRole("button", { name: /Scan wallet QR/ }).count()) > 0 : (await p.locator("label.sgw-b input[type=file]").count()) > 0);
+  ok(dev, "QR: Receive → screenshot hint", await vis(p, p.getByText(/Agentic Wallet → Receive/).first()));
+  const how = p.locator(".sgw-how > summary");
+  ok(dev, "Where to paste: How? toggle", await vis(p, how));
+  await how.first().click({ timeout: 4000 }).catch(() => {});
+  ok(dev, "Where to paste: opens", await vis(p, p.getByText("Where to paste")));
   const copyBtn = p.getByRole("button", { name: /^Copy for Binance AI Pro/ });
   ok(dev, "Copy for Binance AI Pro: visible", await vis(p, copyBtn));
-  const enabled = await p.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /^Copy for Binance AI Pro/.test(b.textContent) && !b.disabled), null, { timeout: 15000 }).then(() => true).catch(() => false);
+  const enabled = await p.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /^Copy for Binance AI Pro/.test(b.textContent.trim()) && !b.disabled), null, { timeout: 15000 }).then(() => true).catch(() => false);
   if (enabled) {
     await copyBtn.first().click({ timeout: 4000 }).catch(() => {});
     const after = await p.waitForFunction(() => /Copied ✓|Copy blocked/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true).catch(() => false);
@@ -70,11 +75,20 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   await tx.first().fill("0x123", { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(600);
   ok(dev, "Tx hash: bad text shows an error", await vis(p, p.getByText(/That is not a tx hash/)));
   ok(dev, "Paste icon inside the fields", (await p.locator(".qf-p").count()) >= 3);
-  ok(dev, "Wallet that opens websites (connect wallet)", await vis(p, p.getByRole("button", { name: /Wallet that opens websites/ })));
+  ok(dev, "Wallet browser (connect wallet)", await vis(p, p.getByRole("button", { name: /Wallet browser/ })));
   ok(dev, "Live demo link", await vis(p, p.getByRole("button", { name: /Open the live demo/ })));
+  const lay = await p.evaluate(() => {
+    const vw = innerWidth, r = (e) => e.getBoundingClientRect();
+    const over = [...document.querySelectorAll(".sgn *")].filter((e) => r(e).width && r(e).right > vw + 1).map((e) => e.className || e.tagName);
+    return { over, rows: [...document.querySelectorAll(".sgl .sgr-r")].map((e) => Math.round(r(e).height)), tiles: [...document.querySelectorAll(".sgn .sgr-ic")].map((e) => Math.round(r(e).width)), inputs: matchMedia("(pointer: coarse)").matches ? [...document.querySelectorAll(".sgn input:not([type=file])")].map((e) => parseFloat(getComputedStyle(e).fontSize)) : [] }; // 16px matters on touch screens only
+  });
+  ok(dev, "layout: nothing wider than the screen", !lay.over.length, lay.over.slice(0, 3).join(","));
+  ok(dev, "layout: list rows same height", new Set(lay.rows).size === 1, lay.rows.join("/"));
+  ok(dev, "layout: icon tiles same size", new Set(lay.tiles).size === 1, lay.tiles.join("/"));
+  ok(dev, "layout: inputs 16px or more (no iOS zoom)", lay.inputs.every((f) => f >= 16), lay.inputs.join("/"));
   if (OUT) await p.screenshot({ path: `${OUT}/${dev}-${theme}.png`, fullPage: !pwa });
   // works: connect wallet opens the wallet choice or the no-wallet sheet
-  await p.getByRole("button", { name: /Wallet that opens websites/ }).first().click({ timeout: 4000 }).catch(() => {});
+  await p.getByRole("button", { name: /Wallet browser/ }).first().click({ timeout: 4000 }).catch(() => {});
   ok(dev, "Connect wallet opens a sheet", await p.waitForSelector("[role=dialog], .sheet", { timeout: 6000 }).then(() => true).catch(() => false));
   await p.context().close();
   // works: a valid wallet address signs in by itself

@@ -677,4 +677,27 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 .zm .tproof .qf .inp{height:44px;font-size:14px}
 .zm .tacts .pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:8px 10px} /* "Open LORDHOLD ↗" on one line at 320px */
 
-.zm .sgr.al .sgr-hd{cursor:default;padding-bottom:6px;min-height:56px}
+/* Sign-in v2 (mockup docs/qa/round6/signin-mockup, owner OK 2026-12-09): one card, one list, 40px tiles, 48px controls */
+.zm .sgn{max-width:520px;width:100%;margin-inline:auto}
+.zm .sgn .sgn-h p,.zm .sgw-c,.zm .sgn-note{text-wrap:pretty}
+.zm .sgw{display:flex;flex-direction:column;gap:12px;padding:16px;margin:0}
+.zm .sgw-hd{display:flex;align-items:center;gap:12px}
+.zm .sgw-hd b{display:block;font:600 15px/1.3 Inter;color:var(--ink)}
+.zm .sgw-hd small{display:block;font-size:13px;line-height:1.4;color:var(--mute)}
+.zm .sgw .sgw-b{width:100%;height:48px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;cursor:pointer}
+.zm .sgw-c{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+.zm .sgw-how{display:inline}
+.zm .sgw-how>summary{display:inline;cursor:pointer;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:2px;list-style:none}
+.zm .sgw-how>summary::-webkit-details-marker{display:none}
+.zm .sgw-how[open]>.wp{margin-top:10px}
+.zm .sgw .qf{margin:0}
+.zm .sgw-or{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--mute)}
+.zm .sgw-or::before,.zm .sgw-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.zm .sgw .qr-ok{margin:0}
+.zm .sgn-sec{margin:4px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.zm .sgl{padding:0;margin:0;overflow:hidden;display:block}
+.zm .sgl .sgr:first-child{border-top:0}
+.zm .sgl .sgr-hd{padding:10px 4px 10px 16px;min-height:60px}
+.zm .sgl .sgr-r{min-height:60px}
+.zm .sgl .sgr-b{padding:0 16px 16px}
+.zm .sgn-note{margin:0;text-align:center;font-size:13px;line-height:1.45;color:var(--mute)}
