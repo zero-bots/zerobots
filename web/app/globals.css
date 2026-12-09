@@ -787,3 +787,6 @@ html[data-theme=light] .rb-t .rb-w{fill:#0B0E11}html[data-theme=light] .rb-t .rb
 
 /* iPhone QA 2026-12-09: 44px tap areas on touch screens. Vertical padding on an inline link grows its hit area without moving the text. */
 @media(pointer:coarse){a.tx{position:relative}a.tx::after{content:"";position:absolute;inset:-4px 0}a.l,.cp-foot a{padding-block:15px}html .pk-cta{height:44px;min-height:44px}}
+
+/* 6 social icons: on very small phones drop the "Follow" word so the hero row stays one line (2026-12-10) */
+@media(max-width:380px){.hsocial>.dim{display:none}}

@@ -31,3 +31,5 @@ Agents: for every transaction run preview, show the user parsedTx, risks and aut
 - [X @zero_bots](https://x.com/zero_bots)
 - [Telegram channel](https://t.me/zerobots_news)
 - [Telegram group](https://t.me/zerobots_chat)
+- [YouTube](https://www.youtube.com/@zero_bots)
+- [Discord](https://discord.gg/PDwxmY8Bh)

@@ -28,7 +28,9 @@
   "social": {
     "x": "https://x.com/zero_bots",
     "telegram": "https://t.me/zerobots_news",
-    "chat": "https://t.me/zerobots_chat"
+    "chat": "https://t.me/zerobots_chat",
+    "youtube": "https://www.youtube.com/@zero_bots",
+    "discord": "https://discord.gg/PDwxmY8Bh"
   },
   "openapi": "https://zerobots.network/openapi.json",
   "contracts": "https://zerobots.network/contracts.json",
