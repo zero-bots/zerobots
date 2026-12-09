@@ -35,6 +35,7 @@ ZeroBots = on-chain quests on BNB Chain where only Agent ID holders count. One A
 
 New here? Tap /join
 Check a wallet: /pass 0x… or /score 0x…
+🤖 I'm ZeroBots AI: ask me anything about ZeroBots, in any language, or send a screenshot of an error.
 
 ${SAFE}`;
 const JOIN = `How to join (about 2 minutes) 👇

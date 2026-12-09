@@ -74,15 +74,15 @@ export default function Helper() {
     </div>);
 
   return (<>
-    <button type="button" className={`hl-fab${open ? " on" : ""}`} aria-label="ZeroBots Helper" aria-expanded={open} title="ZeroBots Helper" onClick={() => setOpen(!open)}>
+    <button type="button" className={`hl-fab${open ? " on" : ""}`} aria-label="ZeroBots AI" aria-expanded={open} title="ZeroBots AI" onClick={() => setOpen(!open)}>
       <AiFace size={52} />
     </button>
     {open && (<>
       <div className="hl-scrim" onClick={() => setOpen(false)} role="presentation" />
-      <div className="hl-panel" role="dialog" aria-modal="true" aria-label="ZeroBots Helper">
+      <div className="hl-panel" role="dialog" aria-modal="true" aria-label="ZeroBots AI">
         <div className="hl-hd">
           <span className="hl-av"><AiFace size={36} /></span>
-          <div><b>ZeroBots Helper</b><small className="dim">Quick fixes · free</small></div>
+          <div><b>ZeroBots AI</b><small className="dim">Ask in any language · free</small></div>
           <button type="button" className="hl-x" aria-label="Close" onClick={() => setOpen(false)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         </div>
         <div className="hl-body">
