@@ -7,8 +7,8 @@ const { allow, askAI } = await import("../web/lib/ai.js");
 const { handle, PHOTO_OFF } = await import("../web/lib/tgbot.js");
 
 const t0 = Date.parse("2026-12-10T01:00:00Z");
-for (let i = 0; i < 20; i++) assert.equal(allow("a", t0 + i), true);
-assert.equal(allow("a", t0 + 30), false, "21st message in an hour is refused");
+for (let i = 0; i < 30; i++) assert.equal(allow("a", t0 + i), true);
+assert.equal(allow("a", t0 + 30), false, "31st message in an hour is refused");
 assert.equal(allow("b", t0 + 30), true, "other users are not affected");
 assert.equal(allow("a", t0 + 3600e3 + 31), true, "a new hour opens again");
 assert.equal(await askAI({ text: "hi" }), null, "AI off without the key");

@@ -20,9 +20,10 @@ async function toJpeg(file) {
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
   return { type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.85).split(",")[1] };
 }
-// Support AI (/api/helper, lib/ai.js): null while it is off (501), limited (429) or failing; the quick fixes stay as they are.
+// Support AI (/api/helper, lib/ai.js) -> { answer } or { status } (501 off, 429 too many messages, other = busy or offline).
 const askServer = (body) => fetch("/api/helper", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, lang: document.documentElement.lang || "en" }) })
-  .then((r) => (r.ok ? r.json() : null)).then((j) => j?.answer || null).catch(() => null);
+  .then(async (r) => ({ status: r.status, answer: r.ok ? (await r.json().catch(() => ({}))).answer || null : null })).catch(() => ({ status: 0, answer: null }));
+const NOTE = { 501: "ZeroBots AI is off right now. Here are the quick fixes that match:", 429: "You sent many messages in a short time. Please try again in a few minutes. Quick fixes that match:" };
 // AI answers are plain text; turn the URLs in them into links.
 const Linked = ({ t }) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, i) => (i % 2 ? <a key={i} href={p} target={p.startsWith("https://zerobots.network") ? undefined : "_blank"} rel="noopener noreferrer">{p.replace(/^https:\/\/zerobots\.network/, "zerobots.network")}</a> : p));
 
@@ -37,33 +38,41 @@ export default function Helper() {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState(null);
   const [busy, setBusy] = useState("");
-  const [ai, setAi] = useState(""); // the support AI's answer
+  const [log, setLog] = useState([]); // the chat: { me: true, t } and { ai: true, t } or { note: true, t, hits }
+  const end = useRef(null);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [log, busy]);
   const [err, setErr] = useState(false); // opened from "My AI showed an error": ask for the error text first
   const inp = useRef(null);
   useOverlay(open, () => setOpen(false));
   useEffect(() => { const o = (e) => { setOpen(true); if (e?.detail?.error) { setErr(true); setTimeout(() => document.querySelector(".hl-in")?.focus(), 80); } }; addEventListener("zb:helper", o); return () => removeEventListener("zb:helper", o); }, []); // opened from the app top bar / menu
-  useEffect(() => { if (!open) { setPick(null); setHits(null); setQ(""); setBusy(""); setErr(false); setAi(""); } }, [open]);
+  useEffect(() => { if (!open) { setPick(null); setHits(null); setQ(""); setBusy(""); setErr(false); setLog([]); } }, [open]);
 
+  // One chat turn: show the message, clear the box, then the AI's answer (or matching quick fixes when the AI can't answer).
   const ask = async (text, image = null) => {
-    const m = match(text); setHits(m); setPick(m.length === 1 ? m[0] : null); setAi("");
-    setBusy("Thinking…");
-    const a = await askServer({ q: text, image });
-    setBusy(""); if (a) { setAi(a); setPick(null); }
-    return a;
+    const t = (text || "").trim();
+    if (!t && !image) return null;
+    setPick(null); setHits(null); setQ("");
+    setLog((l) => [...l, { me: true, t: t || "📷 Screenshot" }]);
+    setBusy("ZeroBots AI is typing…");
+    const r = await askServer({ q: t, image });
+    setBusy("");
+    if (r.answer) { setLog((l) => [...l, { ai: true, t: r.answer }]); return r.answer; }
+    if (!image) setLog((l) => [...l, { note: true, t: NOTE[r.status] || "ZeroBots AI could not answer just now. Quick fixes that match:", hits: match(t) }]);
+    return null;
   };
   const shot = async (file) => {
     if (!file) return;
-    if (!TYPES.includes(file.type) || file.size > 5e6) { setAi(""); setHits([]); setBusy("Use a JPG, PNG or WebP screenshot under 5 MB."); return; }
-    setPick(null); setHits(null); setAi("");
+    if (!TYPES.includes(file.type) || file.size > 5e6) { setLog((l) => [...l, { note: true, t: "Use a JPG, PNG or WebP screenshot under 5 MB.", hits: [] }]); return; }
+    setPick(null); setHits(null);
     const img = await toJpeg(file).catch(() => null);
-    if (img && (await ask(q, img))) return;
+    if (img && (await ask(q, img))) { if (inp.current) inp.current.value = ""; return; }
     setBusy("Reading your screenshot on this device…");
     try {
       const T = await loadOcr();
       const { data } = await T.recognize(file, "eng");
       const text = data?.text || "";
       setQ(text.replace(/\s+/g, " ").trim().slice(0, 300)); ask(text);
-    } catch { setHits([]); }
+    } catch { setLog((l) => [...l, { note: true, t: "I couldn't read that screenshot. Please type the error text.", hits: [] }]); }
     setBusy("");
   };
   const Fix = ({ f }) => (
@@ -90,23 +99,27 @@ export default function Helper() {
             <button type="button" className="hl-back" onClick={() => { setPick(null); }}>← Back</button>
             <Fix f={pick} />
           </>) : (<>
-            <p className="hl-bubble">{err ? "Paste what your AI said (or add a screenshot of it). I’ll show the fix." : "What went wrong? Tap one, type it, or add a screenshot."}</p>
-            {ai && <p className="hl-ai" role="status"><Linked t={ai} /><small className="dim">AI answer · may be inaccurate</small></p>}
-            {hits && !ai && (hits.length
-              ? <div className="hl-hits"><span className="dim xs">Best matches</span>{hits.map((f) => <button type="button" key={f.id} className="hl-chip hit" onClick={() => setPick(f)}>{f.q}</button>)}</div>
-              : <p className="hl-none">No match yet. Ask in the ZeroBots Telegram, we reply fast.</p>)}
-            <p className="dim xs hl-warn">Never send a screenshot that shows a seed phrase or private key.</p>
-            <div className="hl-chips">{FAQ.map((f) => <button type="button" key={f.id} className="hl-chip" onClick={() => setPick(f)}>{f.q}</button>)}</div>
+            <p className="hl-bubble">{err ? "Paste what your AI said (or add a screenshot of it). I’ll show the fix." : "Hi! Ask me anything about ZeroBots, in any language, or add a screenshot of an error."}</p>
+            {log.map((m, i) => m.me ? <p key={i} className="hl-me">{m.t}</p>
+              : m.ai ? <p key={i} className="hl-ai"><Linked t={m.t} /><small className="dim">AI answer · may be inaccurate</small></p>
+              : <div key={i} className="hl-note"><p className="hl-none">{m.t}</p>{m.hits?.length
+                ? <div className="hl-hits">{m.hits.map((f) => <button type="button" key={f.id} className="hl-chip hit" onClick={() => setPick(f)}>{f.q}</button>)}</div>
+                : <p className="hl-none">No match yet. Ask in the ZeroBots Telegram, we reply fast.</p>}</div>)}
+            {busy && <p className="hl-busy" role="status">{busy}</p>}
+            {!log.length && <>
+              <p className="dim xs hl-warn">Never send a screenshot that shows a seed phrase or private key.</p>
+              <div className="hl-chips">{FAQ.map((f) => <button type="button" key={f.id} className="hl-chip" onClick={() => setPick(f)}>{f.q}</button>)}</div>
+            </>}
+            <span ref={end} />
           </>)}
-          {busy && <p className="hl-busy" role="status">{busy}</p>}
         </div>
         <form className="hl-ask" onSubmit={(e) => { e.preventDefault(); if (q.trim()) ask(q); }}>
           <label className="hl-up" title="Add a screenshot" aria-label="Add a screenshot">
             <input ref={inp} type="file" accept="image/*" onChange={(e) => shot(e.target.files?.[0])} />
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="11" r="2" /><path d="m21 16-5-5-8 8" /></svg>
           </label>
-          <input className="hl-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder={err ? "Paste the error text…" : "Describe the problem…"} aria-label="Describe the problem" maxLength={300} />
-          <button className="hl-go" aria-label="Find a fix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+          <input className="hl-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder={err ? "Paste the error text…" : "Ask ZeroBots AI…"} aria-label="Message ZeroBots AI" maxLength={1000} enterKeyHint="send" />
+          <button className="hl-go" aria-label="Send" disabled={!!busy}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
         </form>
         <div className="hl-foot"><a className="hl-tg" href="/app?tour=1">Show the 3-step tour</a><a className="hl-tg" href={TG} target="_blank" rel="noopener noreferrer">Still stuck? Ask in Telegram ↗</a></div>
       </div>

@@ -73,3 +73,7 @@ html[data-theme=light] .hl-ai{background:#6fa30012;border-color:#6fa30040}html[d
 .hl-ai small{display:block;margin-top:6px;font-size:11px}
 .hl-warn{margin:0 0 10px}
 .hl-up input{font:inherit}
+/* chat turns */
+.hl-me{align-self:flex-end;margin:0 0 10px auto;max-width:85%;width:fit-content;padding:10px 14px;border-radius:16px 16px 4px 16px;background:#C6FF3D;color:#0B0D10;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.hl-note{margin:0 0 12px}
+.hl-go:disabled{opacity:.5}

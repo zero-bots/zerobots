@@ -10,7 +10,7 @@ export const aiOn = () => !!process.env.ANTHROPIC_API_KEY;
 
 // shortcut: counters live in this server instance's memory, so the limits are per instance (a cold start resets them).
 // Upgrade to a shared store (KV) if traffic grows. A monthly spend limit in the Anthropic Console is the hard cap.
-const PER_HOUR = 20, DAILY = Number(process.env.AI_DAILY_MAX || 1500);
+const PER_HOUR = 30, DAILY = Number(process.env.AI_DAILY_MAX || 1500);
 const hits = new Map(), day = { d: "", n: 0 };
 export function allow(who, now = Date.now()) {
   const d = new Date(now).toISOString().slice(0, 10);
@@ -51,8 +51,9 @@ const SYSTEM = [RULES, FACTS, PAGES, FIXES].join("\n\n");
 let client;
 // text: the question; image: optional { type: "image/jpeg"|"image/png"|"image/webp", data: base64 } (never stored).
 // Returns the answer text, or null when the AI is off, limited or failed (callers fall back to canned answers).
+// who: the person's key for the hourly limit; null when the caller already checked allow().
 export async function askAI({ text = "", image = null, who = "anon", lang = "" }) {
-  if (!aiOn() || (!text.trim() && !image) || !allow(who)) return null;
+  if (!aiOn() || (!text.trim() && !image) || (who !== null && !allow(who))) return null;
   client ||= new Anthropic();
   const content = [];
   if (image) content.push({ type: "image", source: { type: "base64", media_type: image.type, data: image.data } });
