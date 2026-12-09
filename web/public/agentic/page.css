@@ -68,4 +68,5 @@ body > dialog { color: #1f2328; }
   .top nav { gap: 12px; }
   .card { padding: 16px; border-radius: 18px; }
   .row { flex-direction: column; }
+  #wallet-input { flex: none; }
 }
