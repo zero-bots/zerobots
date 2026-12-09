@@ -10,7 +10,7 @@ import InAppBar from "../components/InAppBar";
 import { INAPP_SCRIPT } from "../lib/inapp";
 
 export const metadata = {
-  title: "ZeroBots — Zero bots. Real players.",
+  title: "ZeroBots · Real humans only",
   description: "On-chain quests on BNB Chain where only Binance Agent ID holders count. One Agent ID, one player.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://zerobots.network"),
   applicationName: "ZeroBots",

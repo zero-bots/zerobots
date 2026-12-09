@@ -5,7 +5,7 @@ import { GH, TRUST as P } from "../../lib/contracts";
 import "../agents/agents.css";
 
 export const revalidate = 300;
-export const metadata = { title: "ZeroBots — Security self-check", description: "Live on-chain check of who controls the ZeroBots contracts, what ZeroBots can and cannot do, and how to stay safe." };
+export const metadata = { title: "Security · ZeroBots", description: "Live on-chain check of who controls the ZeroBots contracts, what ZeroBots can and cannot do, and how to stay safe." };
 
 const Dot = ({ ok }) => <span className={`st-dot ${ok ? "ok" : "bad"}`} aria-hidden="true" />;
 

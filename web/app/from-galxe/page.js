@@ -2,7 +2,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import "../agents/agents.css";
 
-export const metadata = { title: "Moving quests from Galxe · ZeroBots", description: "Galxe Quest is closing. What carries over to ZeroBots, what does not, and how to start a free quest on BNB Chain." };
+export const metadata = { title: "From Galxe · ZeroBots", description: "Galxe Quest is closing. What carries over to ZeroBots, what does not, and how to start a free quest on BNB Chain." };
 
 // Facts checked 8/12/2026 (Galxe announcement 9/11/2026 and press coverage). Keep the tone factual; no logos.
 const DATES = [["9 Nov 2026", "Galxe stopped new campaigns (Quest, ID and Passport are closing)."], ["5 Dec 2026", "Last day to take part in Galxe campaigns."], ["15 Dec 2026", "Galxe reward claims close and the site becomes read-only."]];

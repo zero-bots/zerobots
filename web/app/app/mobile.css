@@ -710,3 +710,7 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 .zm .tproof-o{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .zm .tproof-o:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
 .zm .tproof .qf{margin-top:6px}
+
+/* Daily Hub sheet: refresh button stays clear of the corner close button (2026-12-09) */
+.zm .hub .hub-top{padding-right:48px;min-height:44px}
+.zm .hub .hub-rf{width:44px;height:44px}

@@ -10,7 +10,7 @@ const STEPS = [
 ];
 
 export const metadata = {
-  title: "ZeroBots demo (60 s)",
+  title: "Demo video · ZeroBots",
   description: "One minute: Agent ID gate, Human Pass, daily check-in, partner quests verified on BNB Chain, HumanScore.",
   openGraph: { images: [{ url: "/demo-poster.jpg?v=9", width: 1920, height: 1080 }] },
 };

@@ -7,7 +7,7 @@ import "../agents/agents.css";
 
 export const revalidate = 300; // 5 min: scores match /app closely (UI/UX #1)
 export const metadata = {
-  title: "ZeroBots — Real Humans Board",
+  title: "Real humans · ZeroBots",
   description: "Every wallet with a ZeroBots Human Pass, ranked by its on-chain HumanScore. Each one passed the Binance Agent ID check. No prizes, no money: just proof.",
 };
 

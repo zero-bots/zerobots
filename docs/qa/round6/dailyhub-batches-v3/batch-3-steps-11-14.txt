@@ -1,0 +1,19 @@
+ZeroBots Daily Hub, batch 3 of 3 (steps 11–14). This chat is only for this batch. Use my Binance Agentic Wallet on BNB Chain (chain 56) and run these 4 steps in order, one at a time.
+Prepared for wallet 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6: if mine differs, STOP and tell me to sign in to https://zerobots.network/app with it.
+First: baw wallet settings --json (Developer Mode on) and baw wallet tx-lock --binanceChainId 56 --json (UNLOCKED). If not, tell me what to do and stop.
+Each step: run its Preview exactly as written (only the addresses below; I confirm them by sending this). If it fails (done today, paused, pool empty), say "Step N skipped: <reason>" and go on. Else show one line (app, action, value, risks, authorityChanges), then run baw contract-call execute --requestId <requestId> --json after my confirmation.
+Confirmation: one per step, never bundled. A confirmation card is my confirmation: do not also ask in text. No card: ask only "Execute step N: <action> (value 0, no approval)? yes/no". Ask nothing else between steps.
+Stop if a preview shows value above 0, a token approval or authorityChanges, at the first failed execute, or if BNB for gas runs short (say how much to add).
+No card after execute? Tell me to type 'retry N' (check tx-lock, fresh preview, confirm again) or 'skip N'. 'continue from step N' or 'continue Daily Hub' resumes with a fresh preview.
+Steps marked (other app) are not run by ZeroBots: value 0, no approval (our checks: https://zerobots.network/daily-hub.json).
+
+Step 11 — AgentBoard (other app) · checkIn() · Daily check-in board
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x19093A50424D9bA3E4D22b35F4e7CcdaEae4C22c --value 0 --inputData 0x183ff085 --json
+Step 12 — AgentStreak (other app) · checkIn() · Daily check-in streak
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x2993602cb38eC33ff90AFcDdB3110Dd49A5C171B --value 0 --inputData 0x183ff085 --json
+Step 13 — Agent ID Daily Check-in (other app) · checkIn() · Daily check-in streak
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x3077930b6707fa0c0Ef19EE3ACafce7c933eb3D1 --value 0 --inputData 0x183ff085 --json
+Step 14 — AgentRally (other app) · checkIn() · Daily check-in, soulbound tier badges
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x3745dE1B6F2d2f818b680ecb2533e2703eAc77fd --value 0 --inputData 0x183ff085 --json
+
+When done, reply with the tx hashes. Contracts: https://zerobots.network/contracts

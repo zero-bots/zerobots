@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
   const { address } = await params;
   if (!isAddress(address || "")) return {};
   const a = getAddress(address), img = `${SITE}/api/card?address=${a}`;
-  const title = `${short(a)} on ZeroBots`, description = "HumanScore, streak and badges, read live from BNB Chain. One Agent ID, one player.";
+  const title = `${short(a)} · ZeroBots`, description = "HumanScore, streak and badges, read live from BNB Chain. One Agent ID, one player.";
   return { title, description, openGraph: { title, description, images: [{ url: img, width: 1200, height: 675 }] }, twitter: { card: "summary_large_image", title, description, images: [img] } };
 }
 

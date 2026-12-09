@@ -7,7 +7,7 @@ import { CopyBtn } from "../agents/AgentsClient";
 import "../agents/agents.css";
 
 export const metadata = {
-  title: "ZeroBots — Official contracts",
+  title: "Contracts · ZeroBots",
   description: "The official ZeroBots contracts on BNB Chain mainnet, their verified source and what each function the app asks you to call does.",
 };
 

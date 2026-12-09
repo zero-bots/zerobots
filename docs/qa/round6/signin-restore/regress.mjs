@@ -134,6 +134,12 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   ok(dev, "Live demo opens", await signedIn(p3));
   await p3.context().close();
 }
+// every text we copy for Binance AI Pro fits its chat input (it cut a 5,042-character paste): at most 4,000 characters
+{ const W = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6", get = (u) => fetch(BASE + u).then((r) => r.json()).catch(() => ({}));
+  const c = await get(`/api/combo?address=${W}`); ok("api", "Combo message fits (<= 4000)", !c.message || c.message.length <= 4000, `${(c.message || "").length} chars`);
+  for (const slug of ["lordhold", "souk", "showofhands", "parley", "pancakeswap", "venus", "wicket", "yellowslot"]) {
+    const j = await get(`/api/partner-step?slug=${slug}&from=${W}`); ok("api", `Partner copy fits: ${slug}`, !j.message || j.message.length <= 4000, `${(j.message || j.error || "").length} chars`);
+  } }
 await Promise.all(Object.values(browsers).map((b) => b.close()));
 console.log(passes.map((s) => "ok   " + s).join("\n"));
 console.log(fails.map((s) => "FAIL " + s).join("\n"));

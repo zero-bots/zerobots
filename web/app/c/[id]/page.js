@@ -27,11 +27,13 @@ const WHAT = {
 };
 const load = async (id) => (configured() && /^\d+$/.test(id) ? getCampaign(Number(id)).catch(() => null) : null);
 
+// Tab titles stay under ~30 characters: long names are cut at a word boundary.
+const fit = (s, n) => s.length <= n ? s : (s.slice(0, n + 1).replace(/\s+\S*$/, "") || s.slice(0, n)) + "…";
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const c = await load(id);
   if (!c) return { title: "Campaign · ZeroBots", description: "A ZeroBots campaign: quests only real Binance Agent ID holders can finish, verified on BNB Chain." };
-  const title = `${c.name} · ZeroBots campaign`;
+  const title = `${fit(c.name, 22)} · ZeroBots`;
   const description = `${c.proof.players} real Agent ID players so far. Only Binance Agent ID holders can complete these tasks on BNB Chain.`;
   return { title, description, alternates: { canonical: `${SITE}/c/${c.id}` }, openGraph: { title, description, images: [{ url: "https://zerobots.network/og-home-v2.png", width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: ["https://zerobots.network/og-home-v2.png"] } };
 }

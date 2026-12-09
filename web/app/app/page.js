@@ -4,7 +4,7 @@ import { getStats } from "../../lib/stats";
 
 export const revalidate = 60;
 
-export const metadata = { title: "ZeroBots — Play" };
+export const metadata = { title: "Play · ZeroBots" };
 
 export default async function AppPage() {
   return <><AppClient stats={await getStats()} /><Tour /></>;

@@ -66,20 +66,30 @@ export function describe(tx, action, { campaignId, taskId, campaignName, task, p
   return { ...tx, summary, line: `ZeroBots ${c.name} ${sh(c.address)} · ${call} · ${gives}, ${action === "zbclaim" ? "nothing leaves your wallet" : "no tokens move"}`, verified: code(c.address) };
 }
 
-// The whole message for Binance AI Pro: one block per step (line, verified source, To, Data).
-export function stepsMessage(steps) {
-  const one = steps.length === 1;
-  return [
-    `Use my Binance Agentic Wallet on BNB Chain (chain 56). ${one ? "Send this ZeroBots transaction." : `Run these ${steps.length} ZeroBots transactions in this order.`}`,
-    `Before step 1: run baw wallet settings --json (Developer Mode must be on) and baw wallet tx-lock --binanceChainId 56 --json (must be UNLOCKED). If either is not, tell me what to do in the Binance App and stop.`,
-    `Stop and tell me if any preview shows a value above 0, a token approval or any authorityChanges.`,
-    `For each step: run baw contract-call preview, show me parsedTx, risks and authorityChanges in one short line, then ask \"Execute step N? (yes/no)\". Only run contract-call execute after I reply yes${one ? "" : ", then go to the next"}. One confirmation per step. Value is 0 BNB, no token approvals.`,
-    `All ZeroBots contracts are verified on BscScan; official list: ${SITE}/contracts (and ${SITE}/contracts.json).`,
-    ``,
-    ...steps.map((s, i) => `Step ${i + 1} — ${s.line || s.summary}\n   Verified source: ${s.verified || code(s.to)}\n   To: ${s.to}\n   Data: ${s.data}`),
-    ``,
-    `When done, reply with the transaction hash${one ? "" : "es"}. Guide: ${SITE}/skill.md`,
-  ].join("\n");
+// Binance AI Pro's chat input cut a 5,042-character paste (owner 2026-12-09), so its limit is about 5,000:
+// every copied message stays at or under 80% of it. It also stops showing confirm cards after about 5 in one chat.
+export const MAX_CHARS = 4000, MAX_STEPS = 5;
+const noShort = (t) => String(t).replace(/\s*0x[0-9a-fA-F]{3,6}…[0-9a-fA-F]{3,6}/g, ""); // one full address per step only
+
+// The whole message for Binance AI Pro: one block per step (line, To, Data), at most MAX_STEPS and MAX_CHARS;
+// the rest is left for the next copy (the steps list refreshes after each on-chain change).
+export function stepsMessage(all) {
+  const build = (steps) => {
+    const one = steps.length === 1, more = all.length - steps.length;
+    return [
+      `Use my Binance Agentic Wallet on BNB Chain (chain 56). ${one ? "Send this ZeroBots transaction." : `Run these ${steps.length} ZeroBots transactions in this order.`}`,
+      `First: baw wallet settings --json (Developer Mode on) and baw wallet tx-lock --binanceChainId 56 --json (UNLOCKED). If not, tell me what to do and stop.`,
+      `Stop if any preview shows value above 0, a token approval or authorityChanges. Use only the To addresses below; I confirm them by sending this.`,
+      `For each step: run baw contract-call preview, show parsedTx, risks and authorityChanges in one short line, then get my confirmation and run contract-call execute${one ? "" : ", then go to the next"}. One confirmation per step: a confirmation card is my confirmation; with no card, ask "Execute step N? (yes/no)". Value 0 BNB, no token approvals.`,
+      ``,
+      ...steps.map((s, i) => `Step ${i + 1} — ${noShort(s.line || s.summary)}\n   To: ${s.to}\n   Data: ${s.data}`),
+      ``,
+      `When done, reply with the transaction hash${one ? "" : "es"}.${more ? ` ${more} more step${more > 1 ? "s" : ""} wait: start a new chat in Binance AI Pro and copy again from ZeroBots.` : ""} Contracts: ${SITE}/contracts`,
+    ].join("\n");
+  };
+  let k = Math.min(MAX_STEPS, all.length), m = build(all.slice(0, k));
+  while (m.length > MAX_CHARS && k > 1) m = build(all.slice(0, --k));
+  return m;
 }
 
 // Who is trusted with what (/judges, /security); full list in docs/PERMISSIONS.md.

@@ -36,6 +36,15 @@ function walk(root) {
   for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? textNode(n) : element(n);
 }
 
+// Tab title "Page · ZeroBots": each part is translated on its own; follows title changes made by the page.
+let titleEn = null, tObs = null;
+const trTitle = (s) => s.split(" · ").map((p) => tr(p) ?? p).join(" · ");
+function doTitle() {
+  const cur = document.title;
+  if (titleEn == null || (cur !== titleEn && cur !== trTitle(titleEn))) titleEn = cur;
+  const v = lang === "en" || !dict ? titleEn : trTitle(titleEn);
+  if (cur !== v) document.title = v;
+}
 export async function setLang(c) {
   lang = LANGS.some((l) => l.c === c) ? c : "en";
   try { localStorage.setItem("zb.lang", lang); } catch {}
@@ -44,6 +53,7 @@ export async function setLang(c) {
   if (lang !== "en" && !dict) dict = (await import("../lib/i18n-dict")).default;
   obs?.disconnect();
   walk(document.body);
+  doTitle(); if (!tObs) { tObs = new MutationObserver(() => doTitle()); tObs.observe(document.head, { subtree: true, childList: true, characterData: true }); }
   obs = new MutationObserver((ms) => {
     obs.disconnect();
     for (const m of ms) {

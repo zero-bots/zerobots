@@ -5,7 +5,7 @@ import { code } from "../../lib/contracts";
 import "../agents/agents.css";
 
 export const revalidate = 60;
-export const metadata = { title: "ZeroBots — Status", description: "Live health of ZeroBots: BNB Chain RPC, the official contracts and the public API." };
+export const metadata = { title: "Status · ZeroBots", description: "Live health of ZeroBots: BNB Chain RPC, the official contracts and the public API." };
 
 const Dot = ({ ok }) => <span className={`st-dot ${ok ? "ok" : "bad"}`} aria-hidden="true" />;
 

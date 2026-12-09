@@ -177,6 +177,7 @@ export default function AppClient({ stats }) {
   const [quests, setQuests] = useState([]);
   const [tab, setTab] = useState("home");
   const [quest, setQuest] = useState(null);
+  useEffect(() => { document.title = `${quest != null ? "Quest" : { quests: "Quests", explorer: "Explorer", pass: "My card" }[tab] || "Play"} · ZeroBots`; }, [tab, quest]);
   const [sheet, setSheet] = useState(null);
   const [menu, setMenu] = useState(false);
   const [leave, setLeave] = useState(null); // { url, label }: outside link waiting for "Open in your browser?"

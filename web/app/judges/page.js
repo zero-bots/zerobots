@@ -13,7 +13,7 @@ import { latestPasses } from "../../lib/humans";
 import { short } from "../../lib/rank";
 
 export const revalidate = 60;
-export const metadata = { title: "ZeroBots — For judges" };
+export const metadata = { title: "For judges · ZeroBots" };
 
 const GH = "https://github.com/zero-bots/zerobots";
 const C = [

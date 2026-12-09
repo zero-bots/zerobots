@@ -1,0 +1,21 @@
+ZeroBots Daily Hub, batch 1 of 3 (steps 1–5). This chat is only for this batch. Use my Binance Agentic Wallet on BNB Chain (chain 56) and run these 5 steps in order, one at a time.
+Prepared for wallet 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6: if mine differs, STOP and tell me to sign in to https://zerobots.network/app with it.
+First: baw wallet settings --json (Developer Mode on) and baw wallet tx-lock --binanceChainId 56 --json (UNLOCKED). If not, tell me what to do and stop.
+Each step: run its Preview exactly as written (only the addresses below; I confirm them by sending this). If it fails (done today, paused, pool empty), say "Step N skipped: <reason>" and go on. Else show one line (app, action, value, risks, authorityChanges), then run baw contract-call execute --requestId <requestId> --json after my confirmation.
+Confirmation: one per step, never bundled. A confirmation card is my confirmation: do not also ask in text. No card: ask only "Execute step N: <action> (value 0, no approval)? yes/no". Ask nothing else between steps.
+Stop if a preview shows value above 0, a token approval or authorityChanges, at the first failed execute, or if BNB for gas runs short (say how much to add).
+No card after execute? Tell me to type 'retry N' (check tx-lock, fresh preview, confirm again) or 'skip N'. 'continue from step N' or 'continue Daily Hub' resumes with a fresh preview.
+Steps marked (other app) are not run by ZeroBots: value 0, no approval (our checks: https://zerobots.network/daily-hub.json).
+
+Step 1 — LINGA (other app) · claim() · Claim the daily LINGA drop
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x12c69A06f2215cfddC80d879C8475A25F75a850a --value 0 --inputData 0x4e71d92d --json
+Step 2 — AuraAgentHub (other app) · checkIn() · Daily check-in
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x48F9373F0b62920CB34B63B18A84bd776A71B23a --value 0 --inputData 0x183ff085 --json
+Step 3 — AgentTrail (other app) · stamp() · Daily stamp (soulbound NFT)
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x6fd54150178C653E267f48f4059d0d95014BA28D --value 0 --inputData 0xc85e07b9 --json
+Step 4 — Daily Fest (other app) · mintDish() · Daily dish (soulbound NFT)
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x01F1AE5E05A1807A0B26123c8a24B087360aC77a --value 0 --inputData 0xff3adb7b --json
+Step 5 — Konoha (other app) · claim() · Daily KNO claim
+   Preview: baw contract-call preview --binanceChainId 56 --from 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 --to 0x1F9a91fc0965Cb03aBD65035665329681141dcEd --value 0 --inputData 0x4e71d92d --json
+
+When done, reply with the tx hashes. Then tell me: "Batch 1 done. Start a new chat in Binance AI Pro, then tap "Copy next" (from step 6) in ZeroBots and paste it there." Run no more steps here. Contracts: https://zerobots.network/contracts

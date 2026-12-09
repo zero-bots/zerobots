@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import hub from "../public/daily-hub.json";
-import { hubMessage, BATCH } from "../lib/hub";
+import { hubMessage, BATCH, MAX_CHARS } from "../lib/hub";
 import { copy, selectText } from "../lib/copy";
 import Sheet from "./Sheet";
 import { AiErrorLink } from "./Helper";
@@ -36,6 +36,7 @@ export default function DailyHub({ steps = [], say, addr }) {
   const [on, setOn] = useState(null);
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState(false);
+  useEffect(() => { if (!open) return; const t = document.title; document.title = "Daily Hub · ZeroBots"; return () => { document.title = t; }; }, [open]);
   useEffect(() => { if (new URLSearchParams(location.search).get("hub") === "1") setOpen(true); }, []); // deep link /app?hub=1
   const close = () => {
     setOpen(false);
@@ -103,8 +104,17 @@ export default function DailyHub({ steps = [], say, addr }) {
   const build = (skip, r) => {
     const queue = [...steps.map((s) => ({ k: zbKey(s), s })), ...picked.map((p) => ({ k: p.id, p }))].filter((x) => !skip.includes(x.k));
     const from = skip.length + 1, total = skip.length + queue.length;
-    const batch = queue.slice(0, BATCH), of = r + Math.ceil(queue.length / BATCH), part = of > 1 ? { i: r + 1, of, from, total } : null;
-    return { batch, of, part, range: `${from}–${from + batch.length - 1}`, more: queue.length > BATCH, message: hubMessage(batch.filter((x) => x.s).map((x) => x.s), batch.filter((x) => x.p).map((x) => x.p), addr, part) };
+    // up to BATCH steps, fewer if the message would pass the AI chat's input limit
+    const msg = (b, part) => hubMessage(b.filter((x) => x.s).map((x) => x.s), b.filter((x) => x.p).map((x) => x.p), addr, part);
+    let k = Math.min(BATCH, queue.length), of, part, message;
+    for (;;) {
+      of = r + Math.ceil(queue.length / Math.max(1, k)); part = of > 1 ? { i: r + 1, of, from, total } : null;
+      message = msg(queue.slice(0, k), part);
+      if (message.length <= MAX_CHARS || k <= 1) break;
+      k--;
+    }
+    const batch = queue.slice(0, k);
+    return { batch, of, part, range: `${from}–${from + batch.length - 1}`, more: queue.length > k, message };
   };
   const { batch, of, part, range, more, message } = build(sent, round);
   const n = steps.length + picked.length;
@@ -203,6 +213,7 @@ export default function DailyHub({ steps = [], say, addr }) {
         : round > 0 ? <><span>Copy next</span> <span data-no-i18n>{batch.length} ({range})</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
         : <><span>Copy for Binance AI Pro</span><span className="hub-n" data-no-i18n>{part ? `1/${of}` : n}</span></>}</button>
       {round > 0 && batch.length > 0 && !more && part && <p className="dim xs c" style={{ marginTop: 6 }}>Last batch</p>}
+      {n > 0 && batch.length > 0 && <p className="dim xs c" style={{ marginTop: 6 }}><span data-no-i18n>{message.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")}</span> <span>characters</span></p>}
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
       <AiErrorLink />
       <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>

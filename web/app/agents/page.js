@@ -5,7 +5,7 @@ import Footer from "../../components/Footer";
 import { CopyBtn, EmbedPreview, ApiTable, TocNav } from "./AgentsClient";
 import "./agents.css";
 
-export const metadata = { title: "ZeroBots — For AI agents" };
+export const metadata = { title: "For AI agents · ZeroBots" };
 
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const PROMPT = "Read https://zerobots.network/skill.md and do my ZeroBots daily for 0x…";
