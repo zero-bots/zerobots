@@ -94,6 +94,11 @@ export default function DailyHub({ steps = [], say, addr }) {
   // only what is still not done on-chain (done apps drop out of `picked` once the status check sees them).
   const [sent, setSent] = useState([]);
   const [round, setRound] = useState(0);
+  // Batches already copied today survive a reload or a trip to Binance AI Pro, so the button is "Copy next 5" on return.
+  const bKey = `zb.hub.batch.${(addr || "anon").toLowerCase()}.${new Date().toISOString().slice(0, 10)}`;
+  const bLoaded = useRef(false);
+  useEffect(() => { try { const b = JSON.parse(localStorage.getItem(bKey) || "null"); if (b?.sent?.length) { setSent(b.sent); setRound(b.round || 0); } } catch {} bLoaded.current = true; }, [bKey]);
+  useEffect(() => { if (bLoaded.current) try { localStorage.setItem(bKey, JSON.stringify({ sent, round })); } catch {} }, [bKey, sent, round]);
   const zbKey = (s) => `zb:${s.to}:${s.data}`;
   const build = (skip, r) => {
     const queue = [...steps.map((s) => ({ k: zbKey(s), s })), ...picked.map((p) => ({ k: p.id, p }))].filter((x) => !skip.includes(x.k));
@@ -122,6 +127,7 @@ export default function DailyHub({ steps = [], say, addr }) {
       return;
     }
     if (again) { setSent([]); setRound(0); } // show the restarted message to long-press
+    if (!fold.current) setOpen(true); // copied from the card: open the sheet so the message can be long-pressed
     if (fold.current) { fold.current.open = true; selectText(fold.current.querySelector(".msg")); }
     say?.("Copy blocked by this browser. Long-press the message → Copy.", true);
   };
@@ -136,7 +142,10 @@ export default function DailyHub({ steps = [], say, addr }) {
         {next.length > 0 && <span className="hub-av" aria-hidden="true">{next.map((p) => <i key={p.id} data-no-i18n>{ICO[p.id] || p.name.slice(0, 2).toUpperCase()}</i>)}</span>}
       </div>
       {low && <p className="hub-warn xs" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b></p>}
-      <button className="btn" onClick={() => setOpen(true)}><span>Open Daily Hub</span>{n > 0 && <span className="hub-n hub-rdy"><b data-no-i18n>{n}</b>&nbsp;<span>ready</span></span>}</button>
+      {round > 0 && batch.length > 0 && n > 0
+        ? <><button className="btn" onClick={doCopy}>{copied ? "Copied ✓ Paste it in a new chat" : <><span>Copy next</span> <span data-no-i18n>{batch.length} ({range})</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>}</button>
+          <p className="dim xs c" style={{ marginTop: 6 }}><span>Paste it in a new chat in Binance AI Pro.</span> <button type="button" className="l" style={{ all: "unset", cursor: "pointer", textDecoration: "underline" }} onClick={() => setOpen(true)}>Open Daily Hub</button></p></>
+        : <button className="btn" onClick={() => setOpen(true)}><span>Open Daily Hub</span>{n > 0 && <span className="hub-n hub-rdy"><b data-no-i18n>{n}</b>&nbsp;<span>ready</span></span>}</button>}
     </div>);
   return (<>
     {card}
@@ -191,7 +200,7 @@ export default function DailyHub({ steps = [], say, addr }) {
       <button className="btn" disabled={!n} onClick={doCopy}>{copied ? "Copied ✓ Paste it in Binance AI Pro"
         : !n ? <span>{chk && !ready.length ? "All done today ✓" : "Tick the apps to include"}</span>
         : !batch.length ? <span>Copy again (only what is left)</span>
-        : round > 0 ? <><span>Copy steps</span> <span data-no-i18n>{range}</span> <span>only</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
+        : round > 0 ? <><span>Copy next</span> <span data-no-i18n>{batch.length} ({range})</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>
         : <><span>Copy for Binance AI Pro</span><span className="hub-n" data-no-i18n>{part ? `1/${of}` : n}</span></>}</button>
       {round > 0 && batch.length > 0 && !more && part && <p className="dim xs c" style={{ marginTop: 6 }}>Last batch</p>}
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>

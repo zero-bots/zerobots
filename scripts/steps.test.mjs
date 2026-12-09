@@ -54,7 +54,7 @@ assert.equal(hubMessage([], []), "");
 assert.match(hm, /reply 'continue Daily Hub' and resume from the first step not yet confirmed on-chain/);
 const hb = hubMessage([], hub.partners.slice(0, 2), "", { i: 1, of: 2, from: 1, total: 2 });
 const h2 = hubMessage([], hub.partners.slice(0, 5), "", { i: 2, of: 3, from: 6, total: 12 });
-assert.match(h2, /batch 2 of 3 \(steps 6–10\)\. This chat is only for this batch\./); assert.match(h2, /Step 6 —/); assert.match(h2, /Copy steps 11–12/); assert.match(h2, /Start a new chat in Binance AI Pro/); assert.match(h2, /Do not run any more steps in this chat/); assert.equal((h2.match(/^Step \d+ — /gm) || []).length, 5); assert.doesNotMatch(h2, / of 12/);
+assert.match(h2, /batch 2 of 3 \(steps 6–10\)\. This chat is only for this batch\./); assert.match(h2, /Step 6 —/); assert.match(h2, /Copy next 2 \(11–12\)/); assert.match(h2, /go straight to the next step's preview/); assert.doesNotMatch(h2, /Next batch\?|continue\? yes/i); assert.match(h2, /Start a new chat in Binance AI Pro/); assert.match(h2, /Do not run any more steps in this chat/); assert.equal((h2.match(/^Step \d+ — /gm) || []).length, 5); assert.doesNotMatch(h2, / of 12/);
 assert.match(hb, /Daily Hub batch 1 of 2 \(steps 1–2\)\. This chat is only for this batch\. Run these 2 daily steps/);
 assert.match(hb, /Batch 1 done\. Start a new chat/);
 assert.doesNotMatch(hubMessage([], hub.partners.slice(0, 2), "", { i: 2, of: 2 }), /Start a new chat/);
