@@ -1,0 +1,8 @@
+The screenshot shows NotHuman(), which means this wallet has no ZeroBots Human Pass yet. Developer Mode is a separate step, so here is how to fix both:
+
+1. Turn on Developer Mode: Binance app → Agentic Wallet → Settings → Developer Mode → turn it on.
+2. Check your Agent ID wallet: ask Binance AI Pro: run baw wallet agent-id --json. Use the Agentic Wallet that has the Agent ID.
+3. Mint your free Human Pass in the app (one tap, gas only), then say to AI Pro: try again.
+
+Guide: zerobots.network/app
+AI answer · may be inaccurate
