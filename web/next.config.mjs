@@ -10,10 +10,18 @@ export default {
   poweredByHeader: false,
   env: { BUILD_AT: new Date().toISOString() }, // "Last deploy" on /status
   outputFileTracingIncludes: { "/api/card": ["./lib/fonts/**"], "/github-preview": ["./lib/fonts/**"] }, // fonts are read at request time
+  async rewrites() {
+    return [{ source: "/agentic", destination: "/agentic/index.html" }, { source: "/agentic/", destination: "/agentic/index.html" }];
+  },
   async headers() {
     const cors = { key: "access-control-allow-origin", value: "*" };
     return [
-      { source: "/:path*", headers: security },
+      // Other agent sites load /agentic/bridge/ in a hidden frame (open agentic web spec), so it skips the frame-blocking pair.
+      { source: "/:path((?!agentic/bridge/).*)", headers: security },
+      { source: "/agentic/bridge/:file*", headers: security.filter((h) => h.key !== "X-Frame-Options" && h.key !== "Content-Security-Policy") },
+      { source: "/agentic/:file(agent-manifest.json|zerobots.network.json|zerobots.hocon|links.json|agent-mcp.json)", headers: [cors] },
+      { source: "/agentic/.well-known/:file*", headers: [cors] },
+      { source: "/agentic/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }] },
       { source: "/:file(skill.md|llms.txt)", headers: [cors, { key: "content-type", value: "text/plain; charset=utf-8" }] },
       { source: "/:file(agent.json|openapi.json|contracts.json|daily-hub.json|embed.js)", headers: [cors] },
       { source: "/.well-known/:file*", headers: [cors] },

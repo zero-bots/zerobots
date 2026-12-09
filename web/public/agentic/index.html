@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ZeroBots on the open agentic web: is this wallet a real person?</title>
+    <meta name="description" content="An open agentic website: any person or any agent can ask ZeroBots whether a BNB Chain wallet belongs to a verified human, straight from public on-chain data.">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/json" title="Agent manifest" href="/agentic/agent-manifest.json">
+    <link rel="stylesheet" href="/agentic/assistant.css">
+    <link rel="stylesheet" href="/agentic/page.css">
+    <script type="module" src="/agentic/app.js"></script>
+    <script type="module" src="/agentic/site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="ZeroBots home"><img src="/logo.svg" alt="ZeroBots" width="150" height="24"></a>
+      <nav aria-label="Links">
+        <a href="/app">Play</a>
+        <a href="/agents">For agents</a>
+        <a href="#builders">Call this network</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="kicker">Open agentic web · BNB Chain mainnet</p>
+        <h1>Is this wallet a <span class="l">real person</span>?</h1>
+        <p class="sub">Airdrops, quests and votes are farmed by bots. ZeroBots counts one player per Binance Agent ID and publishes a HumanScore on-chain. Ask below, or let your own agent site ask the ZeroBots agent network: it runs in the visitor's browser and reads only public chain data.</p>
+      </section>
+
+      <div class="grid">
+        <section id="wallet-panel" class="card" aria-labelledby="wallet-heading">
+          <h2 id="wallet-heading">Check a wallet</h2>
+          <p class="mute">No sign-in, no gas. Reads the HumanScore contract and simulates the Human Pass mint (nothing is signed or sent).</p>
+          <form id="wallet-form" novalidate>
+            <label for="wallet-input">Wallet address</label>
+            <div class="row">
+              <input id="wallet-input" name="address" autocomplete="off" spellcheck="false" maxlength="64" placeholder="0x…" required>
+              <button type="submit" class="btn">Check</button>
+            </div>
+            <p id="wallet-error" role="status" class="err"></p>
+          </form>
+          <div id="w-card" hidden>
+            <div class="w-head"><code id="w-address"></code><span id="w-badge" class="badge"></span></div>
+            <label for="w-meter" class="mute">HumanScore <b id="w-score"></b></label>
+            <meter id="w-meter" min="0" max="100" low="40" high="70" optimum="100" value="0"></meter>
+            <dl>
+              <dt>Binance Agent ID</dt><dd id="w-agent"></dd>
+              <dt>Human Pass</dt><dd id="w-pass"></dd>
+              <dt>Check-in streak</dt><dd id="w-streak"></dd>
+              <dt>Quest points</dt><dd id="w-points"></dd>
+              <dt>Bot gate</dt><dd id="w-gate"></dd>
+            </dl>
+            <a id="w-profile" href="/">Open the public profile</a>
+          </div>
+        </section>
+
+        <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+          <h2 id="assistant-heading">Ask ZeroBots</h2>
+          <p class="mute">Check one wallet or audit a whole airdrop list, see live quests, or learn how to join. The assistant can also fill the wallet card on this page.</p>
+          <p class="assistant-note">Your messages and the public data it reads go to the AI provider you choose in the settings below. Your key stays in this browser and is never sent to ZeroBots.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the wallet check.</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </section>
+      </div>
+
+      <section id="builders" class="card builders" aria-labelledby="builders-heading">
+        <h2 id="builders-heading">Call this network from your agent site</h2>
+        <p class="mute">ZeroBots follows the <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic web</a> spec. Add one line to your agent's tools and your visitors' assistant can ask ZeroBots before it pays a reward. The network runs in your visitor's browser on their own model and key, after they agree on a consent card; ZeroBots never sees the key.</p>
+        <pre><code>"tools": ["https://zerobots.network/agentic/zerobots"]</code></pre>
+        <ul>
+          <li>Shared with every site (public chain data only): <code>check_wallet_human</code>, <code>try_bot_mint</code>, <code>list_live_quests</code>, <code>get_site_status</code>, <code>get_zerobots_facts</code>.</li>
+          <li>Public files: <a href="/agentic/agent-manifest.json">agent-manifest.json</a> · <a href="/agentic/zerobots.network.json">zerobots.network.json</a> · <a href="/agentic/zerobots.hocon">zerobots.hocon</a> · <a href="/agentic/links.json">links.json</a></li>
+          <li>Prefer plain HTTP? The same data is at <a href="/api/human/0x000000000000000000000000000000000000dEaD">/api/human/{address}</a> (<a href="/openapi.json">OpenAPI</a>).</li>
+          <li>Example caller: <a href="https://zero-bots.github.io/fair-drop/">Fair Drop</a>, an airdrop page on another origin whose agent asks ZeroBots which wallets are human.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot mute">
+      <p>Points and badges are not tokens and have no cash value. AI answers can be wrong; the wallet card shows the chain data itself. Nothing here is financial advice.</p>
+      <p><a href="https://github.com/zero-bots/zerobots">Source (MIT)</a> · <a href="/contracts">Verified contracts</a> · <a href="mailto:contact@zerobots.network">contact@zerobots.network</a></p>
+    </footer>
+  </body>
+</html>

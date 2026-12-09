@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "zerobots",
+      "front_man": "zerobots_guide",
+      "aliases": [
+        "zerobots",
+        "zerobots_guide"
+      ],
+      "url": "zerobots"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

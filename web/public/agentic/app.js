@@ -1,0 +1,102 @@
+// The page's own wallet checker. The page's form and the assistant's website_show_wallet_card call the
+// same App.page.showWallet, so both follow one set of rules. It only reads public chain data.
+import { ZeroBots } from "./zb-data.js";
+
+const VERDICT = {
+  pass: "Would pass the bot gate",
+  member: "Already a member",
+  blocked: "Blocked as a bot",
+};
+
+class Page {
+  constructor() {
+    this.version = 0;
+    this.shown = null;
+  }
+
+  /** What the wallet panel shows now, as plain JSON. */
+  getState() {
+    return { version: this.version, walletPanel: this.shown ? { ...this.shown } : null };
+  }
+
+  /**
+   * Check a wallet and show its card in the wallet panel.
+   *
+   * :param address: A wallet address.
+   * :return: {ok: true, card} or a refusal {ok: false, reason, field}; a refusal changes nothing.
+   */
+  async showWallet(address) {
+    const refusal = ZeroBots.badAddress(address);
+    if (refusal) {
+      return refusal;
+    }
+    const [wallet, gate] = await Promise.all([ZeroBots.wallet(address), ZeroBots.botTest(address)]);
+    if (!wallet.ok) {
+      return wallet;
+    }
+    this.version += 1;
+    this.shown = {
+      address: wallet.address,
+      isHuman: wallet.isHuman,
+      humanScore: wallet.humanScore,
+      hasBinanceAgentId: wallet.hasBinanceAgentId,
+      hasHumanPass: wallet.hasHumanPass,
+      streak: wallet.checkIn?.currentStreak ?? 0,
+      questPoints: wallet.questPoints,
+      gate: gate.ok ? gate.verdict : null,
+      gateSays: gate.ok ? gate.says : null,
+      profilePage: wallet.profilePage,
+    };
+    this.render();
+    return { ok: true, version: this.version, card: { ...this.shown } };
+  }
+
+  /** Draw the wallet card. No innerHTML: every value is set as text. */
+  render() {
+    const panel = typeof document !== "undefined" && document.getElementById("wallet-panel");
+    if (!panel || !this.shown) {
+      return;
+    }
+    const s = this.shown;
+    document.getElementById("wallet-error").textContent = "";
+    document.getElementById("w-address").textContent = s.address;
+    const badge = document.getElementById("w-badge");
+    badge.textContent = s.isHuman ? "Verified human" : "Not verified";
+    badge.dataset.human = String(Boolean(s.isHuman));
+    document.getElementById("w-score").textContent = `${s.humanScore} / 100`;
+    document.getElementById("w-meter").value = s.humanScore;
+    document.getElementById("w-agent").textContent = s.hasBinanceAgentId ? "Yes" : "No";
+    document.getElementById("w-pass").textContent = s.hasHumanPass ? "Yes" : "No";
+    document.getElementById("w-streak").textContent = `${s.streak} day${s.streak === 1 ? "" : "s"}`;
+    document.getElementById("w-points").textContent = String(s.questPoints);
+    document.getElementById("w-gate").textContent = s.gate ? `${VERDICT[s.gate] || s.gate}. ${s.gateSays}` : "Could not simulate the mint.";
+    const link = document.getElementById("w-profile");
+    link.href = s.profilePage;
+    document.getElementById("w-card").hidden = false;
+  }
+}
+
+export class App {
+  static page = new Page();
+}
+
+// The page's own form. The handler keeps focus and messages; the operation only reads and renders.
+if (typeof document !== "undefined") {
+  const form = document.getElementById("wallet-form");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const input = document.getElementById("wallet-input");
+    const error = document.querySelector("#wallet-error");
+    const button = form.querySelector("button");
+    button.disabled = true;
+    error.textContent = "Reading BNB Chain…";
+    try {
+      const result = await App.page.showWallet(input.value);
+      error.textContent = result.ok ? "" : result.reason;
+    } catch {
+      error.textContent = "ZeroBots could not be reached. Try again in a minute.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}

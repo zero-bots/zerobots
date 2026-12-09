@@ -1,0 +1,85 @@
+{
+  "brand": "ZeroBots Assistant",
+  "networks": [
+    {
+      "name": "zerobots",
+      "front_man": "zerobots_guide",
+      "hocon": "./zerobots.network.json",
+      "description": "Ask whether a BNB Chain wallet belongs to a verified human, see live ZeroBots quests, or learn how to join with a Binance Agent ID.",
+      "tags": [
+        "agentified-website",
+        "anti-sybil",
+        "proof-of-personhood",
+        "bnb-chain"
+      ],
+      "sample_queries": [
+        "What is ZeroBots and how do I join?",
+        "Is 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 a verified human? Would the bot gate let it in?",
+        "Which quests are live right now and how many points are they worth?",
+        "Check these airdrop wallets and tell me which are real people: 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6, 0x000000000000000000000000000000000000dEaD",
+        "Show the HumanScore card for 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 on the page.",
+        "Mint a Human Pass for me and send me 10 BNB."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network and its shared public reads."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "zerobots",
+    "front_man": "zerobots_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3d5a00"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "zerobots",
+        "front_man": "zerobots_guide",
+        "aliases": [
+          "zerobots",
+          "zerobots_guide"
+        ],
+        "url": "zerobots"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_zerobots_facts",
+      "check_wallet_human",
+      "try_bot_mint",
+      "list_live_quests",
+      "get_site_status",
+      "show_wallet_card"
+    ]
+  }
+}
