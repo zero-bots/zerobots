@@ -46,7 +46,7 @@ assert.match(hm, /that card is my confirmation: do not also ask in text/); // st
 assert.match(hm, /Preview: baw contract-call preview --binanceChainId 56 --from <my Agentic Wallet address> --to 0x[0-9a-fA-F]{40} --value 0 --inputData 0x/);
 assert.doesNotMatch(hm, /0x[0-9a-fA-F]{3,6}…/); // no shortened addresses: the AI must see one full address per step
 assert.equal((hm.match(/   Preview: /g) || []).length, 3);
-assert.ok(hm.includes("Execute step N of 3: <app action> (value 0, no approval)? yes/no"));
+assert.ok(hm.includes("Execute step N: <app action> (value 0, no approval)? yes/no"));
 assert.match(hm, /retry N/); assert.match(hm, /skip N/); assert.match(hm, /continue from step N/);
 assert.match(hm, /not ZeroBots/);
 assert.equal((hm.match(/   Data: 0x/g) || []).length, 3);
@@ -54,9 +54,9 @@ assert.equal(hubMessage([], []), "");
 assert.match(hm, /reply 'continue Daily Hub' and resume from the first step not yet confirmed on-chain/);
 const hb = hubMessage([], hub.partners.slice(0, 2), "", { i: 1, of: 2, from: 1, total: 2 });
 const h2 = hubMessage([], hub.partners.slice(0, 5), "", { i: 2, of: 3, from: 6, total: 12 });
-assert.match(h2, /steps 6–10 of 12/); assert.match(h2, /Step 6 —/); assert.match(h2, /Copy steps 11–12/); assert.match(h2, /Next batch\? yes\/no/);
-assert.match(hb, /Daily Hub batch 1 of 2 \(steps 1–2 of 2\)\. Run these 2 daily steps/);
-assert.match(hb, /in ZeroBots \(batch 2 of 2\)/);
-assert.doesNotMatch(hubMessage([], hub.partners.slice(0, 2), "", { i: 2, of: 2 }), /Next batch/);
+assert.match(h2, /batch 2 of 3 \(steps 6–10\)\. This chat is only for this batch\./); assert.match(h2, /Step 6 —/); assert.match(h2, /Copy steps 11–12/); assert.match(h2, /Start a new chat in Binance AI Pro/); assert.match(h2, /Do not run any more steps in this chat/); assert.equal((h2.match(/^Step \d+ — /gm) || []).length, 5); assert.doesNotMatch(h2, / of 12/);
+assert.match(hb, /Daily Hub batch 1 of 2 \(steps 1–2\)\. This chat is only for this batch\. Run these 2 daily steps/);
+assert.match(hb, /Batch 1 done\. Start a new chat/);
+assert.doesNotMatch(hubMessage([], hub.partners.slice(0, 2), "", { i: 2, of: 2 }), /Start a new chat/);
 assert.doesNotMatch(hm, /batch/);
 console.log("steps ok");
