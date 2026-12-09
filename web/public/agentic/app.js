@@ -135,3 +135,16 @@ themeBtn?.addEventListener("click", () => {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", n === "light" ? "#F6F7F9" : "#0B0E11"));
   showTheme();
 });
+
+// Empty state: the suggestion chips sit inside the chat, under the greeting; CSS hides them after the first question.
+const chips = typeof MutationObserver !== "undefined" ? document.getElementById?.("chips") : null; // the test stub has no layout
+const placeChips = () => {
+  const bar = document.querySelector?.("#agent-app .ns-inputbar");
+  if (!chips || !bar) return false;
+  bar.before(chips);
+  return true;
+};
+if (chips && !placeChips()) {
+  const mo = new MutationObserver(() => { if (placeChips()) mo.disconnect(); });
+  mo.observe(document.getElementById("agent-app"), { childList: true, subtree: true });
+}

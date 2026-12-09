@@ -12,8 +12,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/agentic/assistant.css">
-    <link rel="stylesheet" href="/agentic/page.css">
+    <link rel="stylesheet" href="/agentic/assistant.css?v=4">
+    <link rel="stylesheet" href="/agentic/page.css?v=4">
     <script type="module" src="/agentic/app.js"></script>
     <script type="module" src="/agentic/site.js"></script>
   </head>
@@ -36,31 +36,26 @@
       <section class="hero">
         <span class="tag"><i></i> Open agentic web · BNB Chain</span>
         <h1>Is this wallet a <span class="l">real person</span>?</h1>
-        <p class="sub">One Binance Agent ID, one player. Ask ZeroBots, or let any agent website ask for you.</p>
-        <ol class="steps" aria-label="How it works">
-          <li><a class="step" href="#wallet-panel"><span class="num">1</span><h3>Check a wallet</h3><p>Free. No key, no sign-in.</p></a></li>
-          <li><button type="button" class="step" data-open-settings><span class="num">2</span><h3>Connect your AI</h3><p>Your key stays in this browser.</p></button></li>
-          <li><a class="step" href="#ask"><span class="num">3</span><h3>Ask or audit a list</h3><p>One wallet or a whole airdrop.</p></a></li>
-        </ol>
-      </section>
+        <p class="sub">One Binance Agent ID, one player. Check any wallet here, or ask the assistant below.</p>
 
-      <div class="grid">
-        <section id="wallet-panel" class="bx panel" aria-labelledby="wallet-heading">
-          <h2 id="wallet-heading">Check a wallet</h2>
-          <p class="mute small">Reads the chain. Nothing is signed or sent.</p>
+        <div id="wallet-panel" class="check">
           <form id="wallet-form" novalidate>
             <label for="wallet-input" class="sr-only">Wallet address</label>
-            <input id="wallet-input" name="address" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste a wallet: 0x…" required>
-            <div class="row">
+            <div class="field">
+              <input id="wallet-input" name="address" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste a wallet: 0x…" required>
               <button type="submit" class="btn">Check</button>
-              <button type="button" class="btn ghost" data-demo>Demo wallet</button>
             </div>
+            <p class="alt">No wallet at hand? <button type="button" data-demo>Try the demo wallet</button> · Reads the chain, nothing is signed.</p>
             <p id="wallet-error" role="status" class="err"></p>
           </form>
-          <div id="w-card" hidden>
-            <div class="w-head"><span id="w-badge" class="badge"></span><b id="w-score" class="score"></b></div>
-            <meter id="w-meter" min="0" max="100" low="40" high="70" optimum="100" value="0" aria-label="HumanScore out of 100"></meter>
-            <code id="w-address" class="addr"></code>
+          <div id="w-card" class="bx" hidden>
+            <div class="w-sum">
+              <span id="w-badge" class="badge"></span>
+              <b id="w-score" class="score"></b>
+              <meter id="w-meter" min="0" max="100" low="40" high="70" optimum="100" value="0" aria-label="HumanScore out of 100"></meter>
+              <code id="w-address" class="addr"></code>
+              <a id="w-profile" class="link" href="/">Public profile →</a>
+            </div>
             <dl class="pvc">
               <div><dt>Binance Agent ID</dt><dd id="w-agent"></dd></div>
               <div><dt>Human Pass</dt><dd id="w-pass"></dd></div>
@@ -68,25 +63,20 @@
               <div><dt>Quest points</dt><dd id="w-points"></dd></div>
               <div class="gate"><dt>Bot gate</dt><dd id="w-gate"></dd></div>
             </dl>
-            <a id="w-profile" class="link" href="/">Public profile →</a>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="ask" class="bx panel assistant" aria-labelledby="assistant-heading">
+      <section class="sec">
+        <div id="ask" class="bx assistant" aria-labelledby="assistant-heading">
           <div class="ask-head">
             <h2 id="assistant-heading">Ask ZeroBots</h2>
-            <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the wallet check.</p>
-          </div>
-          <div class="chips" aria-label="Try one">
-            <button type="button" data-prompt="Is 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 a verified human?">Is this wallet human?</button>
-            <button type="button" data-prompt="Check these airdrop wallets and tell me which are real people: 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6, 0x000000000000000000000000000000000000dEaD, 0x0000000000000000000000000000000000000001">Audit an airdrop list</button>
-            <button type="button" data-prompt="Which quests are live right now and how many points are they worth?">Live quests</button>
-            <button type="button" data-prompt="What is ZeroBots and how do I join?">How to join</button>
+            <p id="assistant-status" role="status">Connecting the assistant…</p>
           </div>
           <div id="agent-app">
             <div data-ns-slot="header"></div>
             <div class="connect">
-              <p class="connect-title">Pick a provider, paste its API key, then <b>Save and start</b>.</p>
+              <p class="connect-title">Connect an AI to chat: pick a provider, paste its API key, then <b>Save and start</b>.</p>
               <div data-ns-slot="settings"></div>
             </div>
             <div class="assistant-panels">
@@ -94,9 +84,15 @@
               <div data-ns-slot="agents"></div>
             </div>
           </div>
-          <p class="note">Your messages and the public data it reads go to the AI provider you pick. Your key is never sent to ZeroBots. AI can be wrong; the wallet card is the chain data.</p>
-        </section>
-      </div>
+          <div class="chips" id="chips" aria-label="Try one">
+            <button type="button" data-prompt="Is 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 a verified human?">Is this wallet human?</button>
+            <button type="button" data-prompt="Check these airdrop wallets and tell me which are real people: 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6, 0x000000000000000000000000000000000000dEaD, 0x0000000000000000000000000000000000000001">Audit an airdrop list</button>
+            <button type="button" data-prompt="Which quests are live right now and how many points are they worth?">Live quests</button>
+            <button type="button" data-prompt="What is ZeroBots and how do I join?">How to join</button>
+          </div>
+          <p class="note">Your key stays in this browser. AI can be wrong; the wallet check above is the chain data.</p>
+        </div>
+      </section>
 
       <section id="builders" class="builders" aria-labelledby="builders-heading">
         <h2 id="builders-heading" class="sh">Plug ZeroBots into <span class="l">your agent</span></h2>
