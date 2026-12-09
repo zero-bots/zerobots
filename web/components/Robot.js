@@ -3,8 +3,8 @@ export default function Robot({ size = 24, className, style }) {
   const L = [[30,0],[40,40],[30,50],[20,60]];
   return (
     <svg width={size * 69 / 89} height={size} viewBox="0 0 69 89" aria-hidden="true" className={className} style={style}>
-      {W.map(([x, y]) => <rect key={"w" + x + "-" + y} x={x} y={y} width="9" height="9" rx="1.5" fill="#F2F4F7" />)}
-      {L.map(([x, y]) => <rect key={"l" + x + "-" + y} x={x} y={y} width="9" height="9" rx="1.5" fill="#C6FF3D" />)}
+      {W.map(([x, y]) => <rect key={"w" + x + "-" + y} x={x} y={y} width="9" height="9" rx="1.5" fill="#F2F4F7" className="rb-w" />)}
+      {L.map(([x, y]) => <rect key={"l" + x + "-" + y} x={x} y={y} width="9" height="9" rx="1.5" fill="#C6FF3D" className="rb-l" />)}
     </svg>
   );
 }

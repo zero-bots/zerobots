@@ -138,12 +138,12 @@ export default async function Home() {
           <li><i>3</i><b>You publish</b><span className="mute">It shows up on ZeroBots by itself and players can start right away.</span></li>
         </ol>
         <div className="lp-ban sr"><b>Building for the hackathon? Need real Agent ID users?</b><span className="mute">Open a free campaign pointing at your contract. Your campaign page shows the proof: unique Agent ID players, blocked bots, completions per task.</span></div>
-        {camps.length > 0 && <div className="lp-camps sr" aria-label="Live campaigns">{camps.map((c) => <Link key={c.id} href={`/c/${c.id}`} className="lp-camp"><span className={c.live ? "on" : ""} aria-hidden="true" />{c.name}</Link>)}</div>}
+        {camps.length > 0 && <div className="lp-camps sr" aria-label="Live campaigns">{camps.map((c) => <Link key={c.id} href={`/c/${c.id}`} className="lp-camp"><span className={c.live ? "on" : ""} aria-hidden="true" /><b className="lp-cn">{c.name}</b></Link>)}</div>}
         <div className="sr" style={{ display: "flex", justifyContent: "center", marginTop: 26 }}><a className="btn" href="/create">Create campaign</a></div>
       </div></section>
 
       <div className="final"><div className="wrap" style={{ position: "relative" }}>
-        <div className="sr" style={{ display: "flex", justifyContent: "center" }}><Robot size={90} /></div>
+        <div className="sr" style={{ display: "flex", justifyContent: "center" }}><Robot size={90} className="rb-t" /></div>
         <h2 className="sh sr" style={{ marginTop: 26 }}>Prove you&apos;re real.</h2>
         <p className="sub sr">One Agent ID, one player.</p>
         <div className="sr" style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 30, flexWrap: "wrap" }}>

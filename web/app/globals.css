@@ -776,3 +776,11 @@ p,li,small{text-wrap:pretty}
 /* iPhone SE: no cut names, no one-word last lines (QA rerun1) */
 .cr-tt>span{text-wrap:balance}
 @media(max-width:380px){.xcard .pn2{white-space:normal;text-overflow:clip}.pc-id{gap:10px}.pc-id>.pc-av{width:44px;height:44px}.pc-id>.pc-ring{width:60px;height:60px}.pc-who .pc-name{font-size:19px}}
+/* Home 2026-12-09: pixel robot follows the theme toggle (on-light colours of brand/logo-light.svg); campaign grid; banner aligned with the step cards */
+html[data-theme=light] .rb-t .rb-w{fill:#0B0E11}html[data-theme=light] .rb-t .rb-l{fill:#6FA300}
+.lp-ban{max-width:980px;margin:14px auto 0;text-align:left;padding:20px}
+.lp-camps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:980px;margin:14px auto 0}
+.lp-camp{height:44px;border-radius:14px;padding:0 14px;min-width:0}
+.lp-camp span{flex:none}
+.lp-cn{font-weight:600;min-width:0;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:760px){.lp-camps{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-camp{font-size:13px;padding:0 12px;height:54px}}
