@@ -8,6 +8,20 @@ import { client, ADDR, registryAbi } from "../../../lib/chain";
 import { parseMeta } from "../../../lib/campaign";
 import { TG_GROUP } from "../../../lib/socials";
 import * as ops from "../../../lib/ops";
+import { askAI, aiOn } from "../../../lib/ai";
+
+// Support AI for the bot: text, or the largest photo size up to ~1568 px (Telegram sends JPEG without EXIF). Nothing is stored.
+async function tgAI(text, photo, who) {
+  if (!aiOn()) return null;
+  let image = null;
+  if (photo?.length) {
+    const p = [...photo].reverse().find((s) => Math.max(s.width, s.height) <= 1600 && (s.file_size || 0) <= 4e6) || photo[0];
+    const f = await api("getFile", { file_id: p.file_id });
+    if (f.ok) image = await fetch(`https://api.telegram.org/file/bot${TOKEN()}/${f.result.file_path}`).then(async (r) => (r.ok ? { type: "image/jpeg", data: Buffer.from(await r.arrayBuffer()).toString("base64") } : null)).catch(() => null);
+    if (!image && !text) return null;
+  }
+  return askAI({ text, image, who });
+}
 
 const TOKEN = () => process.env.TELEGRAM_BOT_TOKEN || "";
 const secret = () => createHash("sha256").update("zerobots-tg:" + TOKEN()).digest("hex").slice(0, 48);
@@ -80,6 +94,6 @@ export async function POST(req) {
     if (!inside) return { text: `❌ You're not in @${g} yet.\nJoin the group, then tap Check again.`, rows: [[{ text: `Join @${g}`, url: `https://t.me/${g}` }], [{ text: "🔁 Check again", url: again }]] };
     return { text: `✅ You're in @${g}. Tap below to mark the task on the campaign page.\n(Bonus task: 0 points, not on-chain.)`, rows: [[{ text: "✅ Back to the campaign", url: `${page}?tg=${okToken(s.cid, s.wallet)}` }]] };
   };
-  for (const [method, body] of await handle(update, { me: process.env.TELEGRAM_BOT_USERNAME || "zero_bots_bot", isRestricted, human, quests, tgJoin })) await api(method, body);
+  for (const [method, body] of await handle(update, { me: process.env.TELEGRAM_BOT_USERNAME || "zero_bots_bot", isRestricted, human, quests, tgJoin, ai: tgAI })) await api(method, body);
   return Response.json({ ok: true }); // always 200 so Telegram does not retry
 }

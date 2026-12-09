@@ -97,6 +97,7 @@ export const TIPS = [
 export const tipOf = (now) => TIPS[Math.floor(now / DAY) % TIPS.length];
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const ADDR_HELP = (c) => `Send a wallet address like this:\n/${c} 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6`;
+export const PHOTO_OFF = "Screenshots work once the AI helper is on. For now, describe the error in text (or type /faq).\nNever send a screenshot that shows a seed phrase or private key.";
 const answer = (text) => {
   const hits = match(text);
   if (!hits.length) return HELP; // private chat fallback
@@ -119,7 +120,7 @@ export function questsText(qs) {
 
 // isRestricted(chatId, userId) -> Promise<boolean>, only called for group messages that contain a link.
 // human(address) -> /api/human JSON (no name) or null; quests() -> /api/quests list or null.
-export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Date.now() / 1000), isRestricted = async () => false, human = async () => null, quests = async () => null, tgJoin = async () => null } = {}) {
+export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Date.now() / 1000), isRestricted = async () => false, human = async () => null, quests = async () => null, tgJoin = async () => null, ai = async () => null } = {}) {
   const m = update.message;
   if (!m) return [];
   const chat = m.chat.id, group = m.chat.type === "group" || m.chat.type === "supergroup", calls = [];
@@ -129,7 +130,7 @@ export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Da
       permissions: { can_send_messages: true, can_send_photos: false, can_send_videos: false, can_send_documents: false, can_send_audios: false, can_send_voice_notes: false, can_send_video_notes: false, can_send_polls: false, can_send_other_messages: false, can_add_web_page_previews: false } }]);
     return calls;
   }
-  const text = (m.text || "").trim();
+  const text = (m.text || m.caption || "").trim();
   if (group && m.from && LINK(m) && (await isRestricted(chat, m.from.id))) return [["deleteMessage", { chat_id: chat, message_id: m.message_id }]];
   const cmd = text.match(/^\/(\w+)(@\w+)?(?:\s+(\S+))?/);
   if (cmd && cmd[2] && cmd[2].slice(1).toLowerCase() !== me.toLowerCase()) return [];
@@ -160,7 +161,12 @@ export async function handle(update, { me = "zero_bots_bot", now = Math.floor(Da
     }
     return group ? [] : send(HELP);
   }
-  if (!text) return [];
-  if (!group || text.toLowerCase().includes(`@${me.toLowerCase()}`) || m.reply_to_message?.from?.username?.toLowerCase() === me.toLowerCase()) return send(answer(text.replace(new RegExp(`@${me}`, "ig"), "")));
+  if (!text && !m.photo) return [];
+  // Questions (and error screenshots) go to the support AI when it is on (lib/ai.js), else to the free FAQ answers.
+  if (!group || text.toLowerCase().includes(`@${me.toLowerCase()}`) || m.reply_to_message?.from?.username?.toLowerCase() === me.toLowerCase()) {
+    const t = text.replace(new RegExp(`@${me}`, "ig"), "").trim();
+    const a = await ai(t, m.photo || null, `tg:${m.from?.id ?? chat}`);
+    return send(a || (t ? answer(t) : PHOTO_OFF));
+  }
   return [];
 }

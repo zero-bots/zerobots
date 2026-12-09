@@ -1,9 +1,21 @@
 /* ZeroBots Helper: robot button + chat-style panel */
-.hl-fab{all:unset;box-sizing:border-box;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;width:56px;height:56px;border-radius:999px;display:grid;place-items:center;background:#0E1116;border:1px solid #C6FF3D66;box-shadow:0 10px 30px -8px #000c,0 0 0 4px #C6FF3D14;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.hl-fab{all:unset;box-sizing:border-box;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;width:52px;height:52px;border-radius:999px;display:grid;place-items:center;background:none;border:0;box-shadow:0 10px 30px -8px #000c,0 0 0 4px #C6FF3D14;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .hl-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px -8px #000c,0 0 0 6px #C6FF3D22}
 .hl-fab:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .hl-fab.on{transform:scale(.94)}
-@media(max-width:900px){html:has(.zm .tabs) .hl-fab,html:has(.zm.onb) .hl-fab,html:has(#hd .hhelp) .hl-fab{display:none}} /* on phones the Helper opens from the header / app top bar, never floating over content */ /* in the app on phones the Helper sits in the top bar (?) and the menu, never over content */
+/* Phones (owner 2026-12-10): a small round lime button (38 px, 44 px tap area) at the bottom right, above the app's bottom
+   bar and sticky buttons, hidden while a menu, sheet, dock or the keyboard is open. Page content gets room below it. */
+@media(max-width:900px){
+  .hl-fab{width:38px;height:38px;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 8px 22px -6px #000a}
+  .hl-fab::before{content:"";position:absolute;inset:-3px;border-radius:inherit}
+  .hl-fab svg{width:38px;height:38px}
+  html:has(.zm .tabs) .hl-fab{bottom:calc(84px + env(safe-area-inset-bottom))}
+  html:has(.ct-sticky) .hl-fab{bottom:calc(80px + env(safe-area-inset-bottom))}
+  html:has(.zm .dock) .hl-fab,html:has(.ss-sheet) .hl-fab,html:has(.hl-panel) .hl-fab:not(.on),html:has(input:focus,textarea:focus,select:focus) .hl-fab:not(.on){display:none}
+  .hl-panel{bottom:calc(64px + env(safe-area-inset-bottom))}
+  html:has(.zm .tabs) .hl-panel{bottom:calc(132px + env(safe-area-inset-bottom));max-height:calc(100dvh - 190px)}
+  footer.ft{padding-bottom:56px}
+}
 html:has(.dr-root.on) .hl-fab,html:has(.zm .sheet) .hl-fab{display:none}
 .hl-scrim{position:fixed;inset:0;z-index:70;background:#0008;backdrop-filter:blur(2px)}
 .hl-panel{position:fixed;z-index:71;right:max(16px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 32px));max-height:min(640px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#0E1116;border:1px solid #232A34;border-radius:22px;box-shadow:0 30px 80px -20px #000;color:var(--ink);overflow:hidden;animation:hlUp .22s ease-out}
@@ -11,7 +23,7 @@ html:has(.dr-root.on) .hl-fab,html:has(.zm .sheet) .hl-fab{display:none}
 @media(max-width:600px){.hl-panel{left:0;right:0;bottom:0;width:auto;max-height:86dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
 .hl-hd{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 16px;border-bottom:1px solid #1B2029}
 .hl-hd div{display:flex;flex-direction:column;flex:1;min-width:0}.hl-hd b{font-size:15px}.hl-hd small{font-size:12px}
-.hl-av{width:36px;height:36px;border-radius:999px;display:grid;place-items:center;background:#151A21;flex:none}
+.hl-av{width:36px;height:36px;border-radius:999px;display:grid;place-items:center;flex:none}
 .hl-x{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:var(--mute);cursor:pointer;background:#ffffff0a}
 .hl-x:hover{color:var(--ink)}.hl-x:focus-visible{outline:2px solid var(--lime)}
 .hl-body{padding:14px 16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
@@ -36,9 +48,9 @@ html:has(.dr-root.on) .hl-fab,html:has(.zm .sheet) .hl-fab{display:none}
 .hl-tg{display:block;text-align:center;padding:0 0 12px;font-size:12.5px;color:var(--mute);text-decoration:none}
 .hl-tg:hover{color:var(--lime)}
 html[data-theme=light] .hl-panel{background:#fff;border-color:#E3E7EC}
-html[data-theme=light] .hl-fab{background:#0E1116;border-color:#3F7A00} /* the robot is white pixels: keep its dark tile in light mode */
+html[data-theme=light] .hl-fab{box-shadow:0 10px 26px -10px #0006}
 html[data-theme=light] .hl-bubble{background:#F1F3F6}
-html[data-theme=light] .hl-av{background:#0E1116}
+
 html[data-theme=light] .hl-hd,html[data-theme=light] .hl-ask{border-color:#EEF0F3}
 html[data-theme=light] .hl-in{background:#F6F7F9;border-color:#E3E7EC}
 html[data-theme=light] .hl-chip{border-color:#DDE2E8}
@@ -54,3 +66,10 @@ html[data-theme=light] .hl-x,html[data-theme=light] .hl-up{background:#0000000a}
 .aierr{all:unset;cursor:pointer;color:var(--lime);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;min-height:40px;display:inline-flex;align-items:center}
 .aierr:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 html[data-theme=light] .aierr{color:#3F7A00}
+/* support AI answer (lib/ai.js) */
+.hl-ai{white-space:pre-wrap;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#c6ff3d12;border:1px solid #c6ff3d33;font-size:14px;line-height:1.5}
+.hl-ai a{color:var(--lime);word-break:break-all}
+html[data-theme=light] .hl-ai{background:#6fa30012;border-color:#6fa30040}html[data-theme=light] .hl-ai a{color:#4d7c00}
+.hl-ai small{display:block;margin-top:6px;font-size:11px}
+.hl-warn{margin:0 0 10px}
+.hl-up input{font:inherit}
