@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import StepVideo from "../../components/StepVideo";
 
-// Short phone recordings of the live demo wallet (read-only), 12 s each. Recorded with Playwright recordVideo at 390x844 (dark), remuxed with ffmpeg -c copy.
+// Short phone recordings of the live demo wallet (read-only), 12 s each. Recorded with Playwright recordVideo at 390x844 (dark), remuxed with ffmpeg -c copy; MP4 copies (H.264, for iPhone Safari) made with Chrome's MediaRecorder.
 const STEPS = [
   ["1-home", "Your score and daily check-in", "HumanScore, streak and the one-tap check-in."],
   ["2-quests", "Quests", "Tasks checked on BNB Chain, then a soulbound badge."],
@@ -32,7 +33,7 @@ export default function Demo() {
         <h2 className="sh" id="steps" style={{ fontSize: "clamp(24px,3.4vw,36px)", marginTop: 28 }}>Step by step, on a phone</h2>
         <div className="steps-v">{STEPS.map(([f, t, d], i) => (
           <figure key={f}>
-            <video src={`/steps/${f}.webm`} poster={`/steps/${f}.webp`} controls muted playsInline loop preload="none" width="390" height="844" />
+            <StepVideo f={f} />
             <figcaption><b>{i + 1}. {t}</b><span className="dim">{d}</span></figcaption>
           </figure>))}
         </div>

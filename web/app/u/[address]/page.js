@@ -12,6 +12,8 @@ import { getProfile } from "../../../lib/profile";
 import { ALL } from "../../../lib/legal";
 
 export const revalidate = 60;
+// Build no pages ahead; each campaign page is cached on first visit and refreshed every `revalidate` seconds (ISR).
+export async function generateStaticParams() { return []; }
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export async function generateMetadata({ params }) {

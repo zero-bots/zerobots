@@ -411,3 +411,7 @@ html[data-theme=light] .adm-s{color:#9a5b00}html[data-theme=light] .adm-s.approv
 .jbar a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap}
 .jbar a:hover{border-color:var(--lime)}
 .ag h2[id]{scroll-margin-top:84px}
+
+/* iPhone QA 2026-12-09: judges tabs wrap on phones instead of being cut at the edge; 44px tap targets */
+.jbar a{min-height:44px}
+@media(max-width:640px){.jbar{flex-wrap:wrap;overflow:visible}}

@@ -18,7 +18,7 @@ export const metadata = {
   openGraph: { images: [{ url: "https://zerobots.network/og-home-v2.png", width: 1200, height: 630, alt: "ZeroBots — Zero bots. Real players." }] },
   twitter: { card: "summary_large_image", images: ["https://zerobots.network/og-home-v2.png"] },
   appleWebApp: { capable: true, title: "ZeroBots", statusBarStyle: "black-translucent" },
-  formatDetection: { telephone: false },
+  formatDetection: { telephone: false, date: false, address: false, email: false }, // iOS Safari turns dates into links before React hydrates (#418 on /c/7, /from-galxe)
 };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0B0E11", viewportFit: "cover" }; // the head theme script switches theme-color to #F6F7F9 for the light theme
 
