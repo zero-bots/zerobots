@@ -206,7 +206,7 @@ html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
 .mmb.x .mmb-l i:nth-child(1){transform:translateY(6px) rotate(45deg)}.mmb.x .mmb-l i:nth-child(2){opacity:0}.mmb.x .mmb-l i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 .dr-root{position:fixed;inset:0;z-index:80;pointer-events:none;visibility:hidden;transition:visibility 0s .3s}
 .dr-root.on{pointer-events:auto;visibility:visible;transition:none}
-.dr-scrim{position:absolute;inset:0;background:#05070acc;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;transition:opacity .28s}
+.dr-scrim{position:absolute;inset:0;background:#000000a0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .28s}
 .dr-root.on .dr-scrim{opacity:1}
 .dr{position:absolute;top:0;right:0;bottom:0;width:min(86vw,360px);height:100dvh;display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--line);box-shadow:-24px 0 60px #0008;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 0}
 .dr-root.on .dr{transform:none}
@@ -218,7 +218,7 @@ html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
 .dr-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 12px}
 .dr-cta{display:flex;justify-content:center;width:100%;height:48px;margin:4px 0 10px;font-size:15px}
 .dr-g{margin-top:10px}
-.dr-gh{display:block;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:6px 10px}
+.dr-gh{display:block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);padding:6px 10px}
 .dr-a{display:flex;align-items:center;gap:12px;height:48px;padding:0 10px;border-radius:14px;font:600 15px Inter,sans-serif;color:var(--ink)}
 .dr-a:active{background:rgba(255,255,255,.06)}
 .dr-a.cur{background:rgba(198,255,61,.1)}.dr-a.cur .dr-i{color:var(--lime)}
@@ -792,20 +792,28 @@ html[data-theme=light] .rb-t .rb-w{fill:#0B0E11}html[data-theme=light] .rb-t .rb
 @media(max-width:380px){.hsocial>.dim{display:none}}
 
 /* Every page, grouped (lib/nav.js): header "More" panel and phone-menu descriptions (2026-12-10) */
-.mm{position:relative;display:flex}
-.mm-b{all:unset;display:inline-flex;align-items:center;gap:4px;padding:12px 2px;cursor:pointer;white-space:nowrap;color:inherit}
-.mm-b:hover,.mm-b[aria-expanded=true]{color:var(--ink)}
-.mm-b:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:4px}
-.mm-b[aria-expanded=true] svg{transform:rotate(180deg)}
-.mm-p{position:absolute;top:calc(100% + 8px);right:-160px;display:grid;grid-template-columns:repeat(4,200px);gap:18px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px #0008;z-index:30}
-.mm-h{display:block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:0 10px 6px}
-.mm-a{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;text-decoration:none;white-space:normal}
-.mm-a b{color:var(--ink);font-weight:600;font-size:14px}
-.mm-a small{color:var(--mute);font-size:12px;font-weight:400;line-height:1.35}
-.mm-a:hover,.mm-a:focus-visible{background:#ffffff0a;outline:none}.mm-a:hover b{color:var(--lime)}
-html[data-theme=light] .mm-a:hover,html[data-theme=light] .mm-a:focus-visible{background:#0000000a}
-html[data-theme=light] .mm-a:hover b{color:#4d7c00}
-@media(max-width:1180px){.mm-p{grid-template-columns:repeat(2,220px);right:-60px}}
+.mm-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 11px;border-radius:999px;border:1px solid var(--line);cursor:pointer;white-space:nowrap;color:inherit;font-weight:600;transition:background .15s,border-color .15s,color .15s}
+.mm-b:hover{color:var(--ink);border-color:#ffffff33}
+.mm-b.on{color:#0B0D10;background:var(--lime);border-color:var(--lime)}
+.mm-b:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.mm-cv{transition:transform .2s}.mm-b.on .mm-cv{transform:rotate(180deg)}
+.mm-root{position:fixed;inset:0;z-index:90}
+.mm-scrim{position:absolute;inset:0;background:#000000a0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:mmf .18s ease-out}
+.mm-p{position:relative;margin:76px auto 0;width:min(1040px,calc(100vw - 48px));max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:32px 28px 28px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 80px #000a;animation:mms .2s cubic-bezier(.2,.8,.2,1)}
+.mm-x{all:unset;position:absolute;top:12px;right:12px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--mute);background:#ffffff0d}
+.mm-x:hover{color:var(--ink)}.mm-x:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.mm-g{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mm-h{display:block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);padding:0 10px 8px}
+.mm-a{display:flex;align-items:flex-start;gap:12px;padding:9px 10px;border-radius:14px;text-decoration:none;color:inherit}
+.mm-i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#ffffff0d;color:var(--mute)}
+.mm-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mm-t b{color:var(--ink);font:600 14px/1.3 Inter,sans-serif}
+.mm-t small{color:var(--mute);font:400 12.5px/1.35 Inter,sans-serif}
+.mm-a:hover,.mm-a:focus-visible{background:rgba(198,255,61,.09)}.mm-a:hover .mm-i,.mm-a:focus-visible .mm-i{color:var(--lime);background:rgba(198,255,61,.12)}
+.mm-a:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+@keyframes mmf{from{opacity:0}}@keyframes mms{from{opacity:0;transform:translateY(-8px)}}
+@media(max-width:1100px){.mm-p{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.mm-scrim,.mm-p{animation:none}.mm-cv{transition:none}}
 .dr-a.dr-d{height:auto;min-height:52px;padding-block:6px}
 .dr-t{display:flex;flex-direction:column;flex:1;min-width:0}
 .dr-t small{font:400 12px Inter,sans-serif;color:var(--mute);line-height:1.3}

@@ -157,10 +157,13 @@ html[data-theme=light] .social a:hover {
     }
 }
 html[data-theme=light] .dr-scrim {
-    background: #fafafbcc
+    background: #ffffffa0
 }
 html[data-theme=light] .dr {
     box-shadow: -24px 0 60px #00000022
+}
+html[data-theme=light] .dr-gh {
+    color: #4a7500
 }
 html[data-theme=light] .dr-a.cur .dr-i {
     color: #4a7500
@@ -343,6 +346,27 @@ html[data-theme=light] .ct-chip.ok {
     color: #4a7500
 }
 html[data-theme=light] .ct-chip.chk {
+    color: #4a7500
+}
+html[data-theme=light] .mm-b:hover {
+    border-color: #0000002e
+}
+html[data-theme=light] .mm-scrim {
+    background: #ffffffa0
+}
+html[data-theme=light] .mm-p {
+    box-shadow: 0 30px 80px #0000002b
+}
+html[data-theme=light] .mm-x {
+    background: #0000000c
+}
+html[data-theme=light] .mm-h {
+    color: #4a7500
+}
+html[data-theme=light] .mm-i {
+    background: #0000000c
+}
+html[data-theme=light] .mm-a:hover .mm-i,html[data-theme=light] .mm-a:focus-visible .mm-i {
     color: #4a7500
 }
 /* app/app/mobile.css */
