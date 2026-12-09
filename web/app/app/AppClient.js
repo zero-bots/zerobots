@@ -284,7 +284,10 @@ export default function AppClient({ stats }) {
   useEffect(() => {
     if (!addr || !me?.hasAgentId || flow || done) return;
     let stop = false;
-    api(`/api/combo?address=${addr}&quick=1`).then((r) => { if (!stop) setCombo(r.steps); }).catch(() => {});
+    // quick list first, then the full one: it adds the points claims for partner transactions found on BNB Chain,
+    // so those claims ride along in the next Daily Hub / combo copy instead of a separate "Get my points" message
+    api(`/api/combo?address=${addr}&quick=1`).then((r) => { if (!stop) setCombo(r.steps); }).catch(() => {})
+      .then(() => api(`/api/combo?address=${addr}`)).then((r) => { if (!stop && r?.steps) setCombo(r.steps); }).catch(() => {});
     return () => { stop = true; };
   }, [addr, me?.hasAgentId, me?.points, me?.hasPass, me?.checkIn?.checkedInToday, flow, done]);
   // Auto-detect partner transactions (no hash pasting): every 20s while a quest or the Explorer is open.

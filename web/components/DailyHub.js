@@ -171,7 +171,7 @@ export default function DailyHub({ steps = [], say, addr }) {
           <label>
             <input type="checkbox" checked disabled aria-label="ZeroBots steps, always included" />
             <span className="hub-ic" aria-hidden="true">ZB</span>
-            <span className="hub-t"><b>Your ZeroBots steps today</b><small className="dim">{steps.length ? <><span data-no-i18n>{steps.length}</span> <span>{steps.length === 1 ? "step" : "steps"}</span></> : <span>All done today ✓</span>}</small></span>
+            <span className="hub-t"><b>Your ZeroBots steps today</b>{steps.some((s) => /verified transaction/.test(s.summary || "")) && <small className="dim">Includes points for partner actions we found. Points are recorded on-chain by a separate ZeroBots transaction you confirm.</small>}<small className="dim">{steps.length ? <><span data-no-i18n>{steps.length}</span> <span>{steps.length === 1 ? "step" : "steps"}</span></> : <span>All done today ✓</span>}</small></span>
           </label>
         </li>
       </ul>
