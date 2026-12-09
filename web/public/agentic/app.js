@@ -100,3 +100,26 @@ if (typeof document !== "undefined") {
     }
   });
 }
+
+// The 1-2-3 steps: "Try the demo wallet", "Connect your AI" (opens the runtime's settings) and the sample prompts
+// (fill the chat box; the visitor still presses Send).
+const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
+document.addEventListener?.("click", (e) => {
+  const el = e.target.closest?.("[data-demo], [data-open-settings], [data-prompt]");
+  if (!el) return;
+  if (el.matches("[data-demo]")) {
+    document.getElementById("wallet-input").value = DEMO;
+    document.getElementById("wallet-form").requestSubmit();
+  } else if (el.matches("[data-open-settings]")) {
+    const box = document.querySelector("#agent-app .ns-settings");
+    if (box) box.open = true;
+    (box || document.getElementById("ask")).scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("ns-key")?.focus({ preventScroll: true });
+  } else {
+    const input = document.getElementById("ns-input");
+    if (!input) return;
+    input.value = el.dataset.prompt;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  }
+});

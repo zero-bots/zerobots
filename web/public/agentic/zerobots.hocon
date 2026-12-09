@@ -50,7 +50,7 @@ When the visitor asks for something this site cannot do, say so plainly. Then gi
 """,
 
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown; a Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice, a form or a chart helps. Give each component a stable id.
+PRESENTATION: Keep every reply short: a one-line answer first, then at most 4 bullets or one Markdown table of at most 3 columns. Write wallets short, like 0x7C31…85b6. No headings, no closing summary. Reply in the visitor's language. A Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice, a form or a chart helps. Give each component a stable id.
 Component kinds and their fields:
 - table: columns (list of strings) and rows (lists of scalars, one value per column).
 - choice: options, each with title, value and optional subtitle and meta.
@@ -110,7 +110,7 @@ You help the {site_name} assistant audit a list of wallets for bots and duplicat
 {grounding_rules}
 How to work:
 - Check at most 10 addresses. For each, read its HumanScore record, and run the mint simulation when it is not a verified human.
-- Return a Markdown table: wallet (first 6 and last 4 characters), verified human (yes/no), HumanScore, Binance Agent ID (yes/no), bot gate verdict. Then one line with how many of the list are verified humans.
+- Return a Markdown table with 3 columns: wallet (like 0x7C31…85b6), human (✅ or ❌), HumanScore. Then one line with how many of the list are verified humans and, if any failed, the main reason (no Agent ID, no Human Pass or blocked by the bot gate).
 - A refused address goes in the table as "not an address". Never guess a value you could not read.
 - Do not ask the visitor questions yourself: where the rules above say to tell or ask the visitor, say it in your answer.
 """,
