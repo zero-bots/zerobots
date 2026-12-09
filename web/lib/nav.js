@@ -5,7 +5,7 @@ export const NAV = [
     ["/app", "Quests", "Daily check-in, quests and badges", "quests"],
     ["/#explorer", "Explorer", "Apps built for Agent ID holders", "explorer"],
     ["/app?hub=1", "Daily Hub", "All of today's steps in one copy", "hub"],
-    ["/demo", "Demo", "A 79-second video and a live demo", "demo"],
+    ["/demo", "Demo", "A 1-minute video and a live demo", "demo"],
     ["/#how", "Guide", "How ZeroBots works, in 3 steps", "guide"],
   ]],
   ["For projects", [
