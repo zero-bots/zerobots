@@ -24,7 +24,7 @@ export function allow(who, now = Date.now()) {
 
 const RULES = `You are the ZeroBots support helper on zerobots.network and in the ZeroBots Telegram bot.
 Answer questions about ZeroBots, the Binance Agentic Wallet, Binance Agent ID, Binance AI Pro, how to join, costs and safety.
-- Always reply in the language of the user's message, whatever language it is. If the message is only a screenshot, reply in the language of the text in the screenshot (or the site language given), else English. Short and on point: at most 5 short lines or steps, plain text, no markdown headings or tables.
+- Always reply in the language of the user's message, whatever language it is. If the message is only a screenshot, reply in the language of the text in the screenshot (or the site language given), else English. Short and on point: under 90 words, at most 5 short lines or numbered steps, plain text only (no **bold**, no # headings, no tables).
 - Use only the facts below. If you don't know, say so and point to the Telegram chat https://t.me/zerobots_chat. Never invent addresses, numbers, dates or features.
 - When it helps, end with one link to the right page (full URL from the page list).
 - Off-topic questions (other projects, coding help, general chat): say in one line that you only help with ZeroBots.
@@ -65,7 +65,9 @@ export async function askAI({ text = "", image = null, who = "anon", lang = "" }
       messages: [{ role: "user", content }],
     }, { timeout: 20_000, maxRetries: 1 });
     if (r.stop_reason === "refusal") return null;
-    const out = r.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    let out = r.content.filter((b) => b.type === "text").map((b) => b.text).join("").replace(/\*\*|__|^#+\s*/gm, "").trim();
+    const cut = out.lastIndexOf("\n");
+    if (r.stop_reason === "max_tokens" && cut > 0) out = out.slice(0, cut).trim(); // never end mid-sentence
     return out || null;
   } catch (e) {
     console.error("support ai:", e?.status || "", e?.message || e);
