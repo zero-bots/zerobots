@@ -192,6 +192,7 @@ export default function AppClient({ stats }) {
   const [picker, setPicker] = useState(null);
   const onConnectRef = useRef(null);
   const [found, setFound] = useState({});
+  const [proofOpen, setProofOpen] = useState({}); // paste fields stay open once opened
   const [reply, setReply] = useState("");
   const [combo, setCombo] = useState(null); // today's ready steps (quick: without the partner-log search)
   const [now, setNow] = useState(() => Date.now());
@@ -293,8 +294,11 @@ export default function AppClient({ stats }) {
     const run = () => api(`/api/attest/auto?address=${addr}${quest != null ? `&campaign=${quest}` : ""}`)
       .then((r) => { if (!stop && r.found) setFound((f) => { const n = { ...f }; r.found.forEach((x) => { n[`${x.campaignId}-${x.taskId}`] = x; }); return n; }); })
       .catch(() => {});
-    run(); const id = setInterval(run, 20000);
-    return () => { stop = true; clearInterval(id); };
+    // every 10 s, and at once when the player comes back from the Binance app or the partner site
+    const back = () => document.visibilityState === "visible" && run();
+    run(); const id = setInterval(run, 10000);
+    document.addEventListener("visibilitychange", back); addEventListener("focus", back);
+    return () => { stop = true; clearInterval(id); document.removeEventListener("visibilitychange", back); removeEventListener("focus", back); };
   }, [watching, addr, quest]);
 
   const isMe = account && addr && account.toLowerCase() === addr.toLowerCase();
@@ -676,14 +680,17 @@ export default function AppClient({ stats }) {
       {found[`${c.id}-${t.id}`] && !t.done && <div className="found" style={{ width: "100%" }}>Found your {pt?.name || "partner"} transaction on BNB Chain ✓</div>}
       {pt && !t.done && !found[`${c.id}-${t.id}`] && (
         <div className="tacts">
-          <a className="pill" href={pt.url} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Open {pt.name} ↗</a>
+          <a className="pill" href={pt.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }} onClick={pwa ? ask(pt.url, pt.name) : undefined}>Open {pt.name} ↗</a>
           {STEP_SLUGS.includes(pt.slug) ? <button className="pill" onClick={() => copyPartner(pt)}>Copy for my AI</button> : pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for my AI</button>}
         </div>)}
       {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
-        // We look for the tx in the wallet's history first (found[] above); pasting is the fallback, checked as soon as it is valid.
-        <details className="tproof"><summary>Can&apos;t find it? Paste tx</summary>
-          <QuickField pick={pickTx} onValid={(v) => verifyProof(c, t, v)} placeholder="Tx hash 0x…" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
-        </details>)}
+        // We look for the tx on BNB Chain every 10 s (found[] above); pasting is the fallback, checked as soon as it is valid. Once opened it stays open.
+        <div className="tproof">
+          <p className="tchk" role="status"><span className="tchk-d" aria-hidden="true" />Checking your wallet on BNB Chain…</p>
+          {proofOpen[`${c.id}-${t.id}`]
+            ? <QuickField focus pick={pickTx} onValid={(v) => verifyProof(c, t, v)} placeholder="Tx hash or BscScan link" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
+            : <button type="button" className="tproof-o" onClick={() => setProofOpen((o) => ({ ...o, [`${c.id}-${t.id}`]: true }))}>Can&apos;t find it? Paste tx</button>}
+        </div>)}
     </div>
   ); };
 

@@ -91,6 +91,38 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   await p.getByRole("button", { name: /Wallet browser/ }).first().click({ timeout: 4000 }).catch(() => {});
   ok(dev, "Connect wallet opens a sheet", await p.waitForSelector("[role=dialog], .sheet", { timeout: 6000 }).then(() => true).catch(() => false));
   await p.context().close();
+  // partner quests (demo wallet): tile always opens the in-app quest page, also after "Open X ↗"; paste field stays open; real cost on pills
+  const q = await (async () => { const ctx = await browsers[eng].newContext({ ...opt, colorScheme: theme }); await ctx.addInitScript(() => { localStorage.setItem("zb.lang", "en"); localStorage.setItem("zb.onb", "1"); }); if (pwa) await ctx.addInitScript(PWA_INIT); const pg = await ctx.newPage(); await pg.goto(`${BASE}/app?demo=1${pwa ? "&source=pwa" : ""}`, { waitUntil: "networkidle" }); return pg; })();
+  try {
+    await q.locator(".tb", { hasText: "Quests" }).first().click({ timeout: 8000 }).catch(() => q.getByRole("button", { name: /Quests/ }).first().click({ timeout: 4000 }));
+    await q.waitForSelector(".qcard", { timeout: 15000 });
+    const pc = q.locator(".qcard", { hasText: "PancakeSwap" }).first();
+    ok(dev, "Quest pill: PancakeSwap shows its BNB cost", /0\.0005 BNB \+ gas/.test(await pc.textContent()), (await pc.textContent()).replace(/\s+/g, " ").slice(0, 80));
+    const ok2 = await q.locator(".qcard", { hasText: "Parley" }).first().textContent();
+    ok(dev, "Quest pill: Parley says gas only", /gas only/.test(ok2));
+    await pc.click(); await q.waitForTimeout(1200);
+    ok(dev, "Quest tile opens the in-app quest page", /zerobots|localhost/.test(q.url()) && await vis(q, q.getByText("PancakeSwap: first swap").first()));
+    const open = q.getByRole("link", { name: /Open PancakeSwap/ }).first();
+    if (await vis(q, open)) {
+      const pop = q.context().waitForEvent("page", { timeout: 5000 }).catch(() => null);
+      await open.click();
+      if (pwa) { const sheet = await q.waitForSelector("[role=dialog]", { timeout: 4000 }).then(() => true).catch(() => false); ok(dev, "Home Screen app: Open PancakeSwap asks first", sheet); await q.getByRole("button", { name: "Cancel" }).first().click({ timeout: 3000 }).catch(() => {}); }
+      const pg2 = await pop; if (pg2) await pg2.close();
+      ok(dev, "Open PancakeSwap keeps the app page", /zerobots|localhost/.test(q.url()));
+      await q.locator(".nav button, .nav a").first().click({ timeout: 4000 }).catch(() => {}); await q.waitForTimeout(800);
+      await q.locator(".tb", { hasText: "Quests" }).first().click({ timeout: 4000 }).catch(() => {});
+      await q.locator(".qcard", { hasText: "PancakeSwap" }).first().click({ timeout: 6000 }).catch(() => {}); await q.waitForTimeout(1000);
+      ok(dev, "After Open ↗, the tile still opens the in-app quest page", /zerobots|localhost/.test(q.url()) && await vis(q, q.getByText("PancakeSwap: first swap").first()));
+    } else ok(dev, "Open PancakeSwap button (quest not done yet)", true, "quest already done for the demo wallet: skipped");
+    const po = q.getByRole("button", { name: /Can't find it\? Paste tx/ }).first();
+    if (await vis(q, po)) {
+      ok(dev, "Checking your wallet status shown", await vis(q, q.getByText(/Checking your wallet/).first()));
+      await po.click(); const f = q.getByRole("textbox", { name: "Transaction hash or BscScan link" }).first();
+      await f.click({ timeout: 3000 }).catch(() => {}); await f.fill("https://bscscan.com/tx/0x12", { timeout: 3000 }).catch(() => {}); await q.waitForTimeout(500);
+      ok(dev, "Paste field stays open after tapping it", await vis(q, f));
+    } else ok(dev, "Paste fallback", true, "not shown for this demo state");
+  } catch (e) { ok(dev, "partner quest checks ran", false, e.message.slice(0, 80)); }
+  await q.context().close();
   // works: a valid wallet address signs in by itself
   const p2 = await open();
   await p2.getByRole("textbox", { name: "Wallet address" }).first().fill("0x000000000000000000000000000000000000dEaD", { timeout: 4000 }).catch(() => {});

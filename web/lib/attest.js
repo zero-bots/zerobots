@@ -73,6 +73,10 @@ const SPAN = 10_000n, MAX_WINDOWS = 12; // publicnode caps eth_getLogs at 10k bl
 const TRANSFER = keccak256(toHex("Transfer(address,address,uint256)"));
 // High-volume contracts are filtered by topic (Transfer to the user); the rest are scanned whole and matched on any topic.
 const TOPIC_FILTER = { "0xA07c5b74C9B40447a954e1466938b865b6BBea36": (u) => [TRANSFER, null, u] };
+// Contracts that emit no events of their own (PancakeSwap Router v2): look for the token the swap sent to the user instead;
+// attestTx still checks that the tx itself called the router. shortcut: USDT/USDC outputs only (what the quest asks for).
+const ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
+const LOG_SOURCES = { [ROUTER]: ["0x55d398326f99059fF775485246999027B3197955", "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"].map((address) => ({ address, topics: (u) => [TRANSFER, null, u] })) };
 
 // Finds candidate tx hashes the wallet sent to `target` since `startTime`, from the target's own event logs.
 // All windows go out at once; how many is estimated from the block time instead of reading old blocks.
@@ -81,12 +85,13 @@ export async function findTxs(user, target, startTime) {
   const latest = await logs.getBlock();
   const perBlock = 0.75; // BSC block time in seconds (shortcut: estimate; a few extra blocks at the edge are harmless, attestTx re-checks the time)
   const need = Math.ceil((Number(latest.timestamp) - startTime) / perBlock / Number(SPAN)) + 1;
-  const filt = TOPIC_FILTER[target];
-  const res = await Promise.all(Array.from({ length: Math.max(1, Math.min(MAX_WINDOWS, need)) }, (_, x) => {
-    const toBlock = latest.number - SPAN * BigInt(x), fromBlock = toBlock - SPAN + 1n;
-    return logs.request({ method: "eth_getLogs", params: [{ address: target, fromBlock: toHex(fromBlock), toBlock: toHex(toBlock), ...(filt ? { topics: filt(u) } : {}) }] }).catch((e) => { console.error("getLogs", target, x, e.shortMessage || e.message); return []; });
-  }));
-  return [...new Set(res.flat().filter((l) => l.topics.slice(1).some((t) => t.toLowerCase() === u)).map((l) => l.transactionHash))];
+  const sources = LOG_SOURCES[target] || [{ address: target, topics: TOPIC_FILTER[target] }];
+  const windows = Array.from({ length: Math.max(1, Math.min(MAX_WINDOWS, need)) }, (_, x) => latest.number - SPAN * BigInt(x));
+  const res = await Promise.all(sources.flatMap((s) => windows.map((toBlock, x) =>
+    logs.request({ method: "eth_getLogs", params: [{ address: s.address, fromBlock: toHex(toBlock - SPAN + 1n), toBlock: toHex(toBlock), ...(s.topics ? { topics: s.topics(u) } : {}) }] }).catch((e) => { console.error("getLogs", s.address, x, e.shortMessage || e.message); return []; }))));
+  // the wallet is an indexed topic, or (events that do not index it) a word of the event data
+  const inData = user.slice(2).toLowerCase();
+  return [...new Set(res.flat().filter((l) => l.topics.slice(1).some((t) => t.toLowerCase() === u) || (l.data || "").toLowerCase().includes(inData)).map((l) => l.transactionHash))];
 }
 
 // Auto-detect: for each pending partner task, find the wallet's tx in the partner's logs and attest the first that passes every check.

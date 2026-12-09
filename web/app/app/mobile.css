@@ -701,3 +701,12 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 .zm .sgl .sgr-r{min-height:60px}
 .zm .sgl .sgr-b{padding:0 16px 16px}
 .zm .sgn-note{margin:0;text-align:center;font-size:13px;line-height:1.45;color:var(--mute)}
+/* Partner task: live "checking" line, paste field that stays open once opened (2026-12-09) */
+.zm .tproof{display:block}
+.zm .tchk{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.zm .tchk-d{width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none;animation:tchk 1.4s ease-in-out infinite}
+@keyframes tchk{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.zm .tchk-d{animation:none}}
+.zm .tproof-o{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.zm .tproof-o:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
+.zm .tproof .qf{margin-top:6px}

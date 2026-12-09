@@ -34,4 +34,6 @@ export const PARTNERS = [
 // Partners whose quest message is built on the server with the exact call (lib/partnerSteps.js VERIFIED, /api/partner-step).
 export const STEP_SLUGS = ["lordhold", "souk", "showofhands", "parley", "yellowslot", "pancakeswap", "venus", "wicket"];
 
+// BNB the quest action itself sends (besides gas), shown on the quest pills instead of "gas only".
+export const COST = { pancakeswap: "0.0005 BNB", venus: "0.0005 BNB", lordhold: "~0.0002 BNB" };
 export const partnerByTarget = (a) => PARTNERS.find((p) => p.target && a && p.target.toLowerCase() === a.toLowerCase());
