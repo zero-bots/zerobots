@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Effort from "../../components/Effort";
 import Term from "../../components/Term";
 import { AiErrorLink } from "../../components/Helper";
@@ -33,7 +33,11 @@ const Notes = ({ text = ALL, className = "" }) => <details className={`znotes ${
 import Tile from "../../components/Tile";
 import { partnerByTarget, STEP_SLUGS } from "../../lib/partners";
 import { connect, sendTx, aiPrompt, short, getProvider, walletList, chosenWallet } from "../../lib/wallet";
+import { NAV } from "../../lib/nav";
 import "./mobile.css";
+// App menu: every page from lib/nav.js. Site pages open with ?in=app (back bar to the app); plain files and /agentic as they are.
+const inApp = (h) => (/\.(md|txt)$|^\/agentic/.test(h) ? h : h.replace(/(#.*)?$/, (m) => `${h.includes("?") ? "&" : "?"}in=app${m}`));
+const NAV_IC = { "/app?hub=1": "flag", "/create": "plus", "/agents": "bot", "/agents#embed": "code", "/judges": "award", "/contracts": "code", "/humans": "user", "/agentic": "globe", "/skill.md": "bot", "/llms.txt": "book", "/status": "globe", "/security": "award" };
 
 const api = (p, opt) => fetch(p, opt).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "BNB Chain is busy. Try again in a moment."); return j; });
 const FAQ = [
@@ -660,11 +664,7 @@ export default function AppClient({ stats }) {
       <p className="dr-h">Explore</p>
       <Row ic="flag" onClick={() => { close(); setQuest(null); setTab("quests"); window.scrollTo(0, 0); }}>Quests</Row>
       <Row ic="compass" onClick={() => { close(); setQuest(null); setTab("explorer"); window.scrollTo(0, 0); }}>Explorer</Row>
-      <Row ic="plus" href="/create?in=app">Create a campaign</Row>
-      <Row ic="bot" href="/agents?in=app">For agents</Row>
-      <Row ic="award" href="/judges?in=app">For judges</Row>
-      <Row ic="code" href="/contracts?in=app">Contracts</Row>
-      <Row ic="book" href="/?in=app#how">Guide</Row>
+      {NAV.map(([g, links], i) => <Fragment key={g}>{i > 0 && <p className="dr-h">{g}</p>}{links.filter(([h]) => h !== "/app" && h !== "/#explorer").map(([h, t]) => <Row key={h} ic={NAV_IC[h] || "book"} href={inApp(h)}>{t}</Row>)}</Fragment>)}
       <p className="dr-h">Support</p>
       <Row ic="help" onClick={() => { close(); setTimeout(() => dispatchEvent(new Event("zb:helper")), 250); }}>Help &amp; support</Row>
       <Row ic="chat" href="https://t.me/zerobots_chat" ext>Telegram community</Row>

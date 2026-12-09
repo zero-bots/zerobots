@@ -341,7 +341,7 @@ footer.ft .wrap{display:block}
 .ft-brand{display:flex;flex-direction:column;gap:14px;align-items:flex-start;min-width:0}
 .ft-brand p{font-size:14px;line-height:1.5;max-width:30ch;margin:0}
 .ft-ctl{display:flex;gap:8px;align-items:center}
-.ft-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.ft-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
 .ft-col summary{list-style:none;display:flex;align-items:center;justify-content:space-between;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);padding:4px 0 10px;cursor:default}
 .ft-col summary::-webkit-details-marker{display:none}
 .ft-col summary svg{display:none}
@@ -790,3 +790,22 @@ html[data-theme=light] .rb-t .rb-w{fill:#0B0E11}html[data-theme=light] .rb-t .rb
 
 /* 6 social icons: on very small phones drop the "Follow" word so the hero row stays one line (2026-12-10) */
 @media(max-width:380px){.hsocial>.dim{display:none}}
+
+/* Every page, grouped (lib/nav.js): header "More" panel and phone-menu descriptions (2026-12-10) */
+.mm{position:relative;display:flex}
+.mm-b{all:unset;display:inline-flex;align-items:center;gap:4px;padding:12px 2px;cursor:pointer;white-space:nowrap;color:inherit}
+.mm-b:hover,.mm-b[aria-expanded=true]{color:var(--ink)}
+.mm-b:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:4px}
+.mm-b[aria-expanded=true] svg{transform:rotate(180deg)}
+.mm-p{position:absolute;top:calc(100% + 8px);right:-160px;display:grid;grid-template-columns:repeat(4,200px);gap:18px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px #0008;z-index:30}
+.mm-h{display:block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:0 10px 6px}
+.mm-a{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;text-decoration:none;white-space:normal}
+.mm-a b{color:var(--ink);font-weight:600;font-size:14px}
+.mm-a small{color:var(--mute);font-size:12px;font-weight:400;line-height:1.35}
+.mm-a:hover,.mm-a:focus-visible{background:#ffffff0a;outline:none}.mm-a:hover b{color:var(--lime)}
+html[data-theme=light] .mm-a:hover,html[data-theme=light] .mm-a:focus-visible{background:#0000000a}
+html[data-theme=light] .mm-a:hover b{color:#4d7c00}
+@media(max-width:1180px){.mm-p{grid-template-columns:repeat(2,220px);right:-60px}}
+.dr-a.dr-d{height:auto;min-height:52px;padding-block:6px}
+.dr-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.dr-t small{font:400 12px Inter,sans-serif;color:var(--mute);line-height:1.3}

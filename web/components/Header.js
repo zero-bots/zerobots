@@ -4,6 +4,7 @@ import ThemeToggle from "./ThemeToggle";
 import MobileMenu from "./MobileMenu";
 import LangPicker from "./Lang";
 import HelpButton from "./HelpButton";
+import MoreMenu from "./MoreMenu";
 
 export default function Header({ solid = false }) {
   return (
@@ -16,8 +17,8 @@ export default function Header({ solid = false }) {
           <Link href="/#explorer">Explorer</Link>
           <Link href="/create">For projects</Link>
           <Link href="/judges">For judges</Link>
-          <Link href="/contracts">Contracts</Link>
           <Link href="/agents">For agents</Link>
+          <MoreMenu />
         </nav>
         <LangPicker className="hlp" />
         <ThemeToggle className="htgl" icon />

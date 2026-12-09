@@ -4,16 +4,15 @@ import Social, { SOCIAL } from "./Social";
 import LangPicker from "./Lang";
 import ThemeToggle from "./ThemeToggle";
 import FootCols from "./FootCols";
+import { NAV } from "../lib/nav";
 
 const GH = "https://github.com/zero-bots/zerobots";
 const COLS = [
-  ["Product", [["/app", "App"], ["/app#quests", "Quests"], ["/#explorer", "Explorer"], ["/app?hub=1", "Daily Hub"], ["/humans", "Real Humans Board"], ["/demo", "Demo"]]],
-  ["For projects", [["/create", "Create campaign"], ["/contracts", "Contracts"], ["/agents#embed", "Embed"], ["/judges", "For judges"], ["/status", "Status"], ["/security", "Security"]]],
-  ["Developers", [["/agents", "For agents"], ["/skill.md", "skill.md"], ["/openapi.json", "API (OpenAPI)"], [GH, "GitHub"], [`${GH}/blob/main/docs/PERMISSIONS.md`, "Permissions"]]],
+  ...NAV.map(([g, links]) => [g, [...links.map(([h, t]) => [h, t]), ...(g === "For developers & AI" ? [["/openapi.json", "API (OpenAPI)"], [GH, "GitHub"], [`${GH}/blob/main/docs/PERMISSIONS.md`, "Permissions"]] : [])]]),
   ["Community", SOCIAL.map((s) => [s.href, { x: "X", tg: "Telegram channel", chat: "Telegram chat", yt: "YouTube", dc: "Discord", gh: "GitHub" }[s.k]])],
 ];
 
-// 4 link columns + brand block (logo, tagline, language, theme). Columns fold into accordions on phones (FootCols).
+// 5 link columns (every page, from lib/nav.js) + brand block (logo, tagline, language, theme). Columns fold into accordions on phones (FootCols).
 export default function Footer() {
   return (
     <footer className="ft"><div className="wrap">
