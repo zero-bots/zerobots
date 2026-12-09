@@ -5,9 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ZeroBots on the open agentic web: is this wallet a real person?</title>
     <meta name="description" content="An open agentic website: any person or any agent can ask ZeroBots whether a BNB Chain wallet belongs to a verified human, straight from public on-chain data.">
-    <meta name="theme-color" content="#0A0C0F">
+    <meta name="theme-color" content="#0B0E11">
+    <script>try{var t=localStorage.getItem("zb.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;var c=t==="light"?"#F6F7F9":"#0B0E11";document.querySelector('meta[name="theme-color"]').setAttribute("content",c)}catch(e){}</script>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/json" title="Agent manifest" href="/agentic/agent-manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="/agentic/assistant.css">
     <link rel="stylesheet" href="/agentic/page.css">
     <script type="module" src="/agentic/app.js"></script>
@@ -15,71 +19,74 @@
   </head>
   <body>
     <a class="skip" href="#ask">Skip to the assistant</a>
-    <header class="top">
-      <a class="brand" href="/" aria-label="ZeroBots home"><img src="/logo.svg" alt="ZeroBots" width="150" height="24"></a>
-      <nav aria-label="Links">
-        <a href="/app">Play</a>
-        <a href="/agents">For agents</a>
-        <a href="https://zero-bots.github.io/fair-drop/">Demo: Fair Drop</a>
-        <a href="#builders">Developers</a>
-      </nav>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="ZeroBots home"><img class="logo-d" src="/logo.svg" alt="ZeroBots" width="140" height="22"><img class="logo-l" src="/logo-light.svg" alt="ZeroBots" width="140" height="22"></a>
+        <nav aria-label="Links">
+          <a href="/agents">For agents</a>
+          <a href="https://zero-bots.github.io/fair-drop/">Fair Drop demo</a>
+          <a href="#builders">Developers</a>
+        </nav>
+        <button type="button" class="thb" id="theme-toggle" aria-pressed="false" aria-label="Light theme" title="Switch theme"><svg class="thb-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="thb-moon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></button>
+        <a class="btn sm" href="/app">Open app</a>
+      </div>
     </header>
 
-    <main>
+    <main class="wrap">
       <section class="hero">
-        <p class="kicker">Open agentic web · BNB Chain mainnet</p>
+        <span class="tag"><i></i> Open agentic web · BNB Chain</span>
         <h1>Is this wallet a <span class="l">real person</span>?</h1>
-        <p class="sub">Bots farm airdrops, quests and votes. ZeroBots counts one player per Binance Agent ID and keeps a public HumanScore on-chain. Ask here, or let any agent website ask for you.</p>
+        <p class="sub">One Binance Agent ID, one player. Ask ZeroBots, or let any agent website ask for you.</p>
         <ol class="steps" aria-label="How it works">
-          <li><a href="#wallet-panel"><b>1</b><span><strong>Check a wallet</strong>Free. No key, no sign-in.</span></a></li>
-          <li><button type="button" data-open-settings><b>2</b><span><strong>Connect your AI</strong>Your key stays in this browser.</span></button></li>
-          <li><a href="#ask"><b>3</b><span><strong>Ask or audit a list</strong>One wallet or a whole airdrop.</span></a></li>
+          <li><a class="bx" href="#wallet-panel"><span class="num">1</span><h3>Check a wallet</h3><p>Free. No key, no sign-in.</p></a></li>
+          <li><button type="button" class="bx" data-open-settings><span class="num">2</span><h3>Connect your AI</h3><p>Your key stays in this browser.</p></button></li>
+          <li><a class="bx" href="#ask"><span class="num">3</span><h3>Ask or audit a list</h3><p>One wallet or a whole airdrop.</p></a></li>
         </ol>
       </section>
 
       <div class="grid">
-        <section id="wallet-panel" class="card" aria-labelledby="wallet-heading">
-          <h2 id="wallet-heading"><span class="n">1</span> Check a wallet</h2>
-          <p class="mute">Reads the HumanScore contract and tries the Human Pass mint as a simulation. Nothing is signed or sent.</p>
+        <section id="wallet-panel" class="bx panel" aria-labelledby="wallet-heading">
+          <h2 id="wallet-heading">Check a wallet</h2>
+          <p class="mute small">Reads the chain. Nothing is signed or sent.</p>
           <form id="wallet-form" novalidate>
-            <label for="wallet-input">Wallet address</label>
-            <input id="wallet-input" name="address" autocomplete="off" spellcheck="false" maxlength="64" placeholder="0x…" required>
+            <label for="wallet-input" class="sr-only">Wallet address</label>
+            <input id="wallet-input" name="address" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste a wallet: 0x…" required>
             <div class="row">
               <button type="submit" class="btn">Check</button>
-              <button type="button" class="btn ghost" data-demo>Try the demo wallet</button>
+              <button type="button" class="btn ghost" data-demo>Demo wallet</button>
             </div>
             <p id="wallet-error" role="status" class="err"></p>
           </form>
           <div id="w-card" hidden>
-            <div class="w-head"><span id="w-badge" class="badge"></span><code id="w-address"></code></div>
-            <div class="score"><span class="mute">HumanScore</span> <b id="w-score"></b></div>
-            <meter id="w-meter" min="0" max="100" low="40" high="70" optimum="100" value="0" aria-label="HumanScore"></meter>
-            <dl>
-              <dt>Binance Agent ID</dt><dd id="w-agent"></dd>
-              <dt>Human Pass</dt><dd id="w-pass"></dd>
-              <dt>Check-in streak</dt><dd id="w-streak"></dd>
-              <dt>Quest points</dt><dd id="w-points"></dd>
-              <dt>Bot gate</dt><dd id="w-gate"></dd>
+            <div class="w-head"><span id="w-badge" class="badge"></span><b id="w-score" class="score"></b></div>
+            <meter id="w-meter" min="0" max="100" low="40" high="70" optimum="100" value="0" aria-label="HumanScore out of 100"></meter>
+            <code id="w-address" class="addr"></code>
+            <dl class="pvc">
+              <div><dt>Binance Agent ID</dt><dd id="w-agent"></dd></div>
+              <div><dt>Human Pass</dt><dd id="w-pass"></dd></div>
+              <div><dt>Check-in streak</dt><dd id="w-streak"></dd></div>
+              <div><dt>Quest points</dt><dd id="w-points"></dd></div>
+              <div class="gate"><dt>Bot gate</dt><dd id="w-gate"></dd></div>
             </dl>
-            <a id="w-profile" href="/">Open the public profile →</a>
+            <a id="w-profile" class="link" href="/">Public profile →</a>
           </div>
         </section>
 
-        <section id="ask" class="assistant card" aria-labelledby="assistant-heading">
+        <section id="ask" class="bx panel assistant" aria-labelledby="assistant-heading">
           <div class="ask-head">
-            <h2 id="assistant-heading"><span class="n">3</span> Ask ZeroBots</h2>
+            <h2 id="assistant-heading">Ask ZeroBots</h2>
             <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the wallet check.</p>
           </div>
           <div class="chips" aria-label="Try one">
             <button type="button" data-prompt="Is 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6 a verified human?">Is this wallet human?</button>
             <button type="button" data-prompt="Check these airdrop wallets and tell me which are real people: 0x7C31435E13391D793452a5F2ddeaFCf01aE885b6, 0x000000000000000000000000000000000000dEaD, 0x0000000000000000000000000000000000000001">Audit an airdrop list</button>
             <button type="button" data-prompt="Which quests are live right now and how many points are they worth?">Live quests</button>
-            <button type="button" data-prompt="What is ZeroBots and how do I join?">How do I join?</button>
+            <button type="button" data-prompt="What is ZeroBots and how do I join?">How to join</button>
           </div>
           <div id="agent-app">
             <div data-ns-slot="header"></div>
-            <div class="connect" id="connect">
-              <p class="connect-title"><span class="n">2</span> Connect your AI: pick a provider, paste its API key, then <b>Save and start</b>.</p>
+            <div class="connect">
+              <p class="connect-title">Pick a provider, paste its API key, then <b>Save and start</b>.</p>
               <div data-ns-slot="settings"></div>
             </div>
             <div class="assistant-panels">
@@ -87,26 +94,28 @@
               <div data-ns-slot="agents"></div>
             </div>
           </div>
-          <p class="assistant-note">Your messages and the public data the assistant reads go to the AI provider you choose. Your key stays in this browser and is never sent to ZeroBots. AI answers can be wrong: the wallet card shows the chain data itself.</p>
+          <p class="note">Your messages and the public data it reads go to the AI provider you pick. Your key is never sent to ZeroBots. AI can be wrong; the wallet card is the chain data.</p>
         </section>
       </div>
 
       <section id="builders" class="builders" aria-labelledby="builders-heading">
-        <h2 id="builders-heading">Call ZeroBots from your agent website</h2>
-        <p class="mute">ZeroBots follows the <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic web</a> spec. Add one line to your agent's tools, and your visitors' assistant can ask ZeroBots before it pays a reward. The network runs in your visitor's browser, on their model and key, after they agree on a consent card.</p>
-        <pre><code>"tools": ["https://zerobots.network/agentic/zerobots"]</code></pre>
+        <h2 id="builders-heading" class="sh">Plug ZeroBots into <span class="l">your agent</span></h2>
+        <p class="sub">One line in your agent's tools. Your visitors' assistant asks ZeroBots before it pays a reward, after they agree.</p>
+        <pre class="code"><code>"tools": [<b>"https://zerobots.network/agentic/zerobots"</b>]</code></pre>
         <div class="tiles">
-          <div class="tile"><h3>Shared reads</h3><p>Public chain data only: <code>check_wallet_human</code>, <code>try_bot_mint</code>, <code>list_live_quests</code>, <code>get_site_status</code>, <code>get_zerobots_facts</code>.</p></div>
-          <div class="tile"><h3>Public files</h3><p><a href="/agentic/agent-manifest.json">agent-manifest.json</a> · <a href="/agentic/zerobots.network.json">zerobots.network.json</a> · <a href="/agentic/zerobots.hocon">zerobots.hocon</a> · <a href="/agentic/links.json">links.json</a></p></div>
-          <div class="tile"><h3>Plain HTTP</h3><p>The same data: <a href="/api/human/0x7C31435E13391D793452a5F2ddeaFCf01aE885b6">/api/human/{address}</a> (<a href="/openapi.json">OpenAPI</a>).</p></div>
-          <div class="tile"><h3>See it work</h3><p><a href="https://zero-bots.github.io/fair-drop/">Fair Drop</a>: an airdrop page on another site whose agent asks ZeroBots who is human.</p></div>
+          <div class="bx"><h3>Shared reads</h3><p>HumanScore, bot-gate test, live quests, status, facts. Public chain data only.</p></div>
+          <div class="bx"><h3>Public files</h3><p><a href="/agentic/agent-manifest.json">manifest</a> · <a href="/agentic/zerobots.network.json">network</a> · <a href="/agentic/zerobots.hocon">hocon</a> · <a href="/agentic/links.json">links</a></p></div>
+          <div class="bx"><h3>Plain HTTP</h3><p><a href="/api/human/0x7C31435E13391D793452a5F2ddeaFCf01aE885b6">/api/human/{address}</a> · <a href="/openapi.json">OpenAPI</a></p></div>
+          <div class="bx"><h3>See it work</h3><p><a href="https://zero-bots.github.io/fair-drop/">Fair Drop</a>: an airdrop on another site that asks ZeroBots who is human.</p></div>
         </div>
       </section>
     </main>
 
-    <footer class="foot mute">
-      <p>Points and badges are not tokens and have no cash value. Nothing here is financial advice.</p>
-      <p><a href="https://github.com/zero-bots/zerobots">Source (MIT)</a> · <a href="/contracts">Verified contracts</a> · <a href="mailto:contact@zerobots.network">contact@zerobots.network</a></p>
+    <footer>
+      <div class="wrap">
+        <span>Points and badges are not tokens and have no cash value. Not financial advice.</span>
+        <span><a href="https://github.com/zero-bots/zerobots">Source (MIT)</a> · <a href="/contracts">Contracts</a> · <a href="mailto:contact@zerobots.network">contact@zerobots.network</a></span>
+      </div>
     </footer>
   </body>
 </html>

@@ -123,3 +123,15 @@ document.addEventListener?.("click", (e) => {
     input.focus();
   }
 });
+
+// Theme switch, same as the main site: a tap flips light/dark and is remembered in zb.theme (the <head> script applies it before paint).
+const themeBtn = document.getElementById?.("theme-toggle");
+const showTheme = () => { const on = document.documentElement?.dataset?.theme === "light"; themeBtn?.classList?.toggle("on", on); themeBtn?.setAttribute("aria-pressed", String(on)); };
+showTheme();
+themeBtn?.addEventListener("click", () => {
+  const n = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = n;
+  try { localStorage.setItem("zb.theme", n); } catch {}
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", n === "light" ? "#F6F7F9" : "#0B0E11"));
+  showTheme();
+});
