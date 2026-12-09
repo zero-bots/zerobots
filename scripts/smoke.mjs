@@ -24,7 +24,7 @@ async function check(name, path, test, init) {
 }
 const post = (b) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
 
-for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/og-home-v2.png", "/app/opengraph-image", "/logo.svg", "/contracts", "/demo", "/create", "/c/0", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
+for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/og-home-v2.png", "/app/opengraph-image", "/logo.svg", "/contracts", "/demo", "/create", "/security", "/status", "/humans", "/c/0", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
   await check(`page ${p}`, p, (r) => r.ok || `status ${r.status}`);
 await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
 await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score === "number" && j.isHuman === true || JSON.stringify(j).slice(0, 120));
@@ -55,6 +55,10 @@ await check("login by tx", "/api/login/tx", (r, j) => (r.ok && j.address === DEM
 await check("login by tx bad", "/api/login/tx", (r) => r.status === 400 || `status ${r.status}`, post({ txHash: "nope" }));
 await check("contracts page", "/contracts", (r, j) => (r.ok && String(j).includes("0x2D85b9baCEc167f6799250d5E146070470e8C831") && String(j).includes("0x1249c58b")) || `status ${r.status}`);
 await check("tx names contract", "/api/tx?action=mint", (r, j) => (r.ok && /HumanPass/.test(j.trust?.[0]) && /0x1249c58b/.test(j.trust?.[1])) || JSON.stringify(j).slice(0, 120));
+// public review (17-20 Dec): the judges' links must keep working
+await check("judges #new section", "/judges", (r, j) => (r.ok && String(j).includes('id="new"')) || `status ${r.status}`);
+await check("demo video", "/demo.mp4", (r) => (r.ok && r.headers.get("content-type") === "video/mp4" && Number(r.headers.get("content-length")) > 10e6) || `status ${r.status} ${r.headers.get("content-type")} ${r.headers.get("content-length")}`, { method: "HEAD" });
+await check("demo page plays demo.mp4", "/demo", (r, j) => (r.ok && /src="\/demo\.mp4/.test(String(j))) || `status ${r.status}`);
 await check("security headers", "/", (r) => r.headers.get("x-content-type-options") === "nosniff" && !!r.headers.get("content-security-policy") || "missing headers");
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
