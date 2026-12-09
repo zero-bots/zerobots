@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { QuickField, ChevronRow } from "./QuickPaste";
+import { QuickField } from "./QuickPaste";
 import WherePaste from "./WherePaste";
 import { copy as copyClip } from "../lib/copy";
 
@@ -101,20 +101,6 @@ const pickLink = (s) => (parseLoginLink(s) ? s : null);
 const BAD_LINK = "That is not a sign-in link. Paste the whole link your AI sent (zerobots.network/app?login=…)";
 const LinkPaste = ({ onLink, placeholder = "Sign-in link" }) => <QuickField pick={pickLink} onValid={(s) => onLink(parseLoginLink(s))} placeholder={placeholder} label="Sign-in link from your AI" bad={BAD_LINK} />;
 
-const AiIcon = () => <span style={{ fontSize: 20 }}>🤖</span>;
-// Compact row for the phone list: copy the message, then paste the link the AI sends back.
-export function AiLinkRow({ onLink, say }) {
-  const [n, setN] = useNonce();
-  const [copied, copy] = useCopy(say, setN);
-  return (
-    <ChevronRow icon={<AiIcon />} title="Sign-in link from my AI" hint="Binance AI Pro sends you a link">
-      <button type="button" className="btn sm" style={{ marginTop: 0 }} onClick={() => copy(simplePrompt, n)} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI Pro" : "1. Copy message for Binance AI Pro"}</button>
-      <WherePaste compact />
-      <LinkPaste onLink={onLink} placeholder="2. Paste the sign-in link" />
-    </ChevronRow>
-  );
-}
-
 export function AiSignInCard({ onLink, say, easiest = true }) {
   const [n, setN] = useNonce();
   const [copied, copy] = useCopy(say, setN);
@@ -128,7 +114,7 @@ export function AiSignInCard({ onLink, say, easiest = true }) {
       </ol>
       <WherePaste compact />
       <button type="button" className="btn sm" onClick={() => copy(simplePrompt, n)} disabled={!n} aria-live="polite">{copied ? "Copied ✓ Now paste it in Binance AI Pro" : "Copy for Binance AI Pro"}</button>
-      <LinkPaste onLink={onLink} />
+      <LinkPaste onLink={onLink} placeholder="Then paste the sign-in link here" />
       <p className="dim xs" style={{ marginTop: 10 }}>View-only sign-in: no QR, no pairing, no keys. The link works for 30 minutes. Every action is still approved by you in the Binance app.</p>
     </div>
   );

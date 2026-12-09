@@ -12,7 +12,7 @@ import ProfileCard from "../../components/ProfileCard";
 import ShareScreen from "../../components/ShareScreen";
 import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
-import { AiSignInCard, AiLinkRow, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
+import { AiSignInCard, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
 import { QrSignInCard } from "../../components/QrAddress";
 import DailyHub from "../../components/DailyHub";
 import NewToday from "../../components/NewToday";
@@ -453,14 +453,13 @@ export default function AppClient({ stats }) {
   const ic = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
   const signInCards = (<div className="sgn">
           <div className="sgn-h in"><h2>Sign in</h2><p>One time. Your Agent ID wallet address is all we need.</p></div>
-          {phone ? <QrSignInCard primary onAddress={signInAddr} say={say} /> : <AiSignInCard onLink={signInLink} say={say} />}
+          {phone ? <><QrSignInCard primary onAddress={signInAddr} say={say} /><AiSignInCard onLink={signInLink} say={say} easiest={false} /></> : <AiSignInCard onLink={signInLink} say={say} />}
           <details className="others in">
             <summary>Other ways to sign in</summary>
             <div className="othersb">
           {!phone && <QrSignInCard onAddress={signInAddr} say={say} />}
-          <PasteRow openRef={openAddr} icon={ic(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>)} title="Paste wallet address" hint="Agentic Wallet → Receive" pick={pickAddr} onValid={signInAddr} placeholder="Wallet address 0x…" label="Wallet address" bad="That is not a wallet address (0x + 40 characters)" />
-          <PasteRow icon={ic(<><path d="M7 4v16M17 4v16M4 9h16M4 15h16" /></>)} title="Transaction hash" hint="Any tx from your Agentic Wallet" pick={pickTx} onValid={signInTx} placeholder="Tx hash 0x…" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
-          {phone && <AiLinkRow onLink={signInLink} say={say} />}
+          <PasteRow openRef={openAddr} icon={ic(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>)} title="Wallet address" hint="Agentic Wallet → Receive" pick={pickAddr} onValid={signInAddr} placeholder="Paste your wallet address 0x…" always label="Wallet address" bad="That is not a wallet address (0x + 40 characters)" />
+          <PasteRow icon={ic(<><path d="M7 4v16M17 4v16M4 9h16M4 15h16" /></>)} title="Transaction hash" hint="We read the sender on BNB Chain" pick={pickTx} onValid={signInTx} placeholder="Paste a tx hash from your Agentic Wallet" always label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
           <ChevronRow icon={ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>)} title="Wallet that opens websites" hint="MetaMask or Binance Wallet app" onClick={() => onConnect()} />
             </div>
           </details>
@@ -505,7 +504,7 @@ export default function AppClient({ stats }) {
               <li><i>2</i><span><b>Turn on Developer Mode</b><small>Binance app, Agentic Wallet, Settings, Developer Mode. Keep about 0.001 BNB for gas.</small></span></li>
               <li><i>3</i><span><b>Sign in, then play</b><small>Each day, copy one message to Binance AI Pro and approve each step in the Binance app.</small></span></li>
             </ol>
-            {stats && <div className="stats"><div><b>{stats.passes}</b><span>Human Passes</span></div><div><b>{stats.checkIns}</b><span>Check-ins</span></div><div><b>{stats.blocked}</b><span>Bots blocked</span></div></div>}
+            {stats && [stats.passes, stats.checkIns, stats.blocked].every(Number.isFinite) && <div className="stats"><div><b>{stats.passes}</b><span>Human Passes</span></div><div><b>{stats.checkIns}</b><span>Check-ins</span></div><div><b>{stats.blocked}</b><span>Bots blocked</span></div></div>}
           </div>
         </div>
         <div className="scroll onb-r">

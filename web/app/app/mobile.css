@@ -676,3 +676,5 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 .zm .tproof[open]>summary{margin-bottom:6px}
 .zm .tproof .qf .inp{height:44px;font-size:14px}
 .zm .tacts .pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:8px 10px} /* "Open LORDHOLD ↗" on one line at 320px */
+
+.zm .sgr.al .sgr-hd{cursor:default;padding-bottom:6px;min-height:56px}

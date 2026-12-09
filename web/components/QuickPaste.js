@@ -45,8 +45,9 @@ export function QuickField({ pick, onValid, placeholder, label, bad, init = "", 
   );
 }
 
-export function PasteRow({ icon, title, hint, pick, onValid, placeholder, label, bad, openRef }) {
-  const [open, setOpen] = useState(false);
+// always: the field is shown from the start under the title (no Paste pill), so it is clear what goes in it.
+export function PasteRow({ icon, title, hint, pick, onValid, placeholder, label, bad, openRef, always = false }) {
+  const [open, setOpen] = useState(always);
   const [init, setInit] = useState("");
   if (openRef) openRef.current = () => setOpen(true);
   const quick = async () => {
@@ -56,15 +57,15 @@ export function PasteRow({ icon, title, hint, pick, onValid, placeholder, label,
     setInit(s); setOpen(true);
   };
   return (
-    <div className={`sgr${open ? " on" : ""}`}>
+    <div className={`sgr${open ? " on" : ""}${always ? " al" : ""}`}>
       <div className="sgr-r">
-        <button type="button" className="sgr-hd" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <button type="button" className="sgr-hd" onClick={() => !always && setOpen(!open)} aria-expanded={always ? undefined : open}>
           <span className="sgr-ic" aria-hidden="true">{icon}</span>
           <span className="sgr-t"><b>{title}</b><small>{hint}</small></span>
         </button>
-        {!open && <button type="button" className="sgr-pb" onClick={quick}><ClipIcon s={14} /> Paste</button>}
+        {!open && !always && <button type="button" className="sgr-pb" onClick={quick}><ClipIcon s={14} /> Paste</button>}
       </div>
-      {open && <div className="sgr-b"><QuickField key={init} init={init} focus pick={pick} onValid={onValid} placeholder={placeholder} label={label} bad={bad} /></div>}
+      {open && <div className="sgr-b"><QuickField key={init} init={init} focus={!always || !!init} pick={pick} onValid={onValid} placeholder={placeholder} label={label} bad={bad} /></div>}
     </div>
   );
 }
