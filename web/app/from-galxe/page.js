@@ -37,7 +37,7 @@ export default function FromGalxe() {
         <div className="links">
           {PICK.map(([id, t], i) => <a key={id} className={`btn sm${i ? " ghost" : ""}`} href={`/create?template=${id}`}>{t}</a>)}
         </div>
-        <p className="dim xs" style={{ marginTop: 10 }}>New creators are approved by the team before the quest goes live.</p>
+        <p className="dim xs" style={{ marginTop: 10 }}>New creators are approved by ZeroBots before the quest goes live.</p>
       </main>
       <Footer />
     </>);

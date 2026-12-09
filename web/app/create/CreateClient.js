@@ -486,7 +486,7 @@ export default function CreateClient() {
             </div>
             {!me && <button type="button" className="linkb xs" onClick={check}>Already a creator? Connect wallet</button>}
             {me && allowed === false && info?.hasAgentId === false && <p className="xs" style={{ color: "var(--coral)" }}>Only wallets that hold a Binance Agent ID can ask to run a campaign, so every creator is a real, accountable person. {short(me)} has none yet.</p>}
-            {me && allowed === false && info?.hasAgentId !== false && <p className="xs mute">{short(me)} is not a creator yet. Send the request: the ZeroBots team reviews it and approves your wallet on-chain (setCreator), then you send.</p>}
+            {me && allowed === false && info?.hasAgentId !== false && <p className="xs mute">{short(me)} is not a creator yet. Send the request: ZeroBots reviews it and approves your wallet on-chain (setCreator), then you send.</p>}
             {msg && <p className="cr-msg" role="status">{msg}</p>}
             <p className="dim xs">To: QuestRegistry <code>{short(ADDR.registry)}</code> · Value 0 · Gas only. {id != null && `Your campaign page: zerobots.network/c/${id}`}</p>
             <WherePaste compact />

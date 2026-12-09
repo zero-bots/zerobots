@@ -117,7 +117,7 @@ export async function callback(cq, api, now = Date.now() / 1000) {
   const cur = statusOf(x.labels), card = { chat_id: msg.chat.id, message_id: msg.message_id };
   if (d.act === "a") {
     await setStatus(x, "approved");
-    await comment(x.n, "✅ Approved by the ZeroBots team. The owner now enables your wallet on BNB Chain (one transaction). You will get a note here when it is done.");
+    await comment(x.n, "✅ Approved by ZeroBots. The owner now enables your wallet on BNB Chain (one transaction). You will get a note here when it is done.");
     await api("deleteMessage", card);
     const how = x.wallet ? `✅ Approved. On-chain step on the PC: double-click "ZeroBots approve queue.cmd" (Desktop\\ZeroBots), or run:\n${approveCmd(x.wallet)}` : "✅ Approved, but the request has no wallet: ask them to add it on the GitHub issue.";
     await post(api, cfg, "approved", cardText(x, how), [undoRow(x.n, cur, now)]);
@@ -131,7 +131,7 @@ export async function callback(cq, api, now = Date.now() / 1000) {
   }
   if (d.act === "r") {
     await setStatus(x, "rejected");
-    await comment(x.n, "Thank you for applying. The ZeroBots team did not approve this campaign this time.");
+    await comment(x.n, "Thank you for applying. ZeroBots did not approve this campaign this time.");
     await gh(`/issues/${x.n}`, "PATCH", { state: "closed", state_reason: "not_planned" });
     await api("editMessageText", { ...card, text: cardText(x, "❌ Rejected"), link_preview_options: { is_disabled: true }, reply_markup: { inline_keyboard: [undoRow(x.n, cur, now)] } });
     return ans("Rejected");
@@ -157,7 +157,7 @@ export async function reply(m, api, now = Date.now() / 1000) {
   const { x } = await issue(Number(k[1]));
   const cur = statusOf(x.labels);
   await setStatus(x, "changes-requested");
-  await comment(x.n, `✏️ The ZeroBots team asks for a change: ${reason}\n\nPlease edit this issue (or reply here) and we will look again.`);
+  await comment(x.n, `✏️ ZeroBots asks for a change: ${reason}\n\nPlease edit this issue (or reply here) and we will look again.`);
   for (const id of [Number(k[2]), m.reply_to_message.message_id, m.message_id]) await api("deleteMessage", { chat_id: m.chat.id, message_id: id });
   await post(api, cfg, "changes", cardText(x, `✏️ Asked for changes: ${reason}`), [...reviewRows(x.n), undoRow(x.n, cur, now)]);
   return true;

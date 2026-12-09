@@ -134,7 +134,7 @@ export default async function Home() {
         <p className="sub sr">One Agent ID, one player: your quest reaches real people, not bot farms.</p>
         <ol className="hiw sr">
           <li><i>1</i><b>Fill in your campaign</b><span className="mute">Send a request, or connect a creator wallet that is already approved.</span></li>
-          <li><i>2</i><b>The ZeroBots team reviews it</b><span className="mute">We check it and approve your wallet on-chain.</span></li>
+          <li><i>2</i><b>ZeroBots reviews it</b><span className="mute">We check it and approve your wallet on-chain.</span></li>
           <li><i>3</i><b>You publish</b><span className="mute">It shows up on ZeroBots by itself and players can start right away.</span></li>
         </ol>
         <div className="lp-ban sr"><b>Building for the hackathon? Need real Agent ID users?</b><span className="mute">Open a free campaign pointing at your contract. Your campaign page shows the proof: unique Agent ID players, blocked bots, completions per task.</span></div>

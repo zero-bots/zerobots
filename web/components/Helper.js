@@ -65,7 +65,7 @@ export default function Helper() {
             <p className="hl-bubble">{err ? "Paste what your AI said (or add a screenshot of it). I’ll show the fix." : "What went wrong? Tap one, type it, or add a screenshot."}</p>
             {hits && (hits.length
               ? <div className="hl-hits"><span className="dim xs">Best matches</span>{hits.map((f) => <button type="button" key={f.id} className="hl-chip hit" onClick={() => setPick(f)}>{f.q}</button>)}</div>
-              : <p className="hl-none">No match yet. Ask the team in Telegram, they reply fast.</p>)}
+              : <p className="hl-none">No match yet. Ask in the ZeroBots Telegram, we reply fast.</p>)}
             <div className="hl-chips">{FAQ.map((f) => <button type="button" key={f.id} className="hl-chip" onClick={() => setPick(f)}>{f.q}</button>)}</div>
           </>)}
           {busy && <p className="hl-busy" role="status">{busy}</p>}
