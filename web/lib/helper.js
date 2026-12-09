@@ -1,6 +1,10 @@
 // ZeroBots Helper: the common problems and their fixes. English is the source; the page translator shows them in
 // the site language. `kw` are lower-case words matched against what the user typed (or the text read from a screenshot).
 export const FAQ = [
+  { id: "credits", q: "Insufficient Credits in Binance AI Pro",
+    kw: ["insufficient credits", "credits", "not enough credits", "credit", "quota"],
+    steps: ["That is Binance's AI quota, not ZeroBots. Each AI reply uses some of your Binance AI Pro credits.", "Steps already done are saved on-chain.", "Later, when your credits are back, copy again: the done steps are skipped."],
+    links: [["/app?hub=1", "Open Daily Hub"]] },
   { id: "wrongchat", q: "AI says it can't access my Agentic Wallet",
     kw: ["can't access", "cannot access", "don't have access", "no access", "agentic wallet", "not able to", "unable to access", "không thể truy cập", "无法访问"],
     steps: ["You are in the regular Binance AI chat. It cannot use your wallet.", "Open Binance AI Pro instead (Binance app → AI Pro), then paste the same message there.", "AI Pro must be linked to your Agentic Wallet."],

@@ -26,6 +26,7 @@ export function hubMessage(zbSteps = [], partners = [], addr = "", part = null) 
     `First: baw wallet settings --json (Developer Mode on) and baw wallet tx-lock --binanceChainId 56 --json (UNLOCKED). If not, tell me what to do and stop.`,
     `Each step: run its Preview exactly as written (only the addresses below; I confirm them by sending this). If it fails (done today, paused, pool empty), say "Step N skipped: <reason>" and go on. Else show one line (app, action, value, risks, authorityChanges), then run baw contract-call execute --requestId <requestId> --json after my confirmation.`,
     `Confirmation: one per step, never bundled. A confirmation card is my confirmation: do not also ask in text. No card: ask only "Execute step N: <action> (value 0, no approval)? yes/no". Ask nothing else between steps.`,
+    `Keep it short to save my AI credits: one line per step, no summaries, no extra questions.`,
     `Stop if a preview shows value above 0, a token approval or authorityChanges, at the first failed execute, or if BNB for gas runs short (say how much to add).`,
     `No card after execute? Tell me to type 'retry N' (check tx-lock, fresh preview, confirm again) or 'skip N'. 'continue from step N' or 'continue Daily Hub' resumes with a fresh preview.`,
     `Steps marked (other app) are not run by ZeroBots: value 0, no approval (our checks: ${SITE}/daily-hub.json).`,

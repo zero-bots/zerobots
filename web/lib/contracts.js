@@ -80,7 +80,7 @@ export function stepsMessage(all) {
       `Use my Binance Agentic Wallet on BNB Chain (chain 56). ${one ? "Send this ZeroBots transaction." : `Run these ${steps.length} ZeroBots transactions in this order.`}`,
       `First: baw wallet settings --json (Developer Mode on) and baw wallet tx-lock --binanceChainId 56 --json (UNLOCKED). If not, tell me what to do and stop.`,
       `Stop if any preview shows value above 0, a token approval or authorityChanges. Use only the To addresses below; I confirm them by sending this.`,
-      `For each step: run baw contract-call preview, show parsedTx, risks and authorityChanges in one short line, then get my confirmation and run contract-call execute${one ? "" : ", then go to the next"}. One confirmation per step: a confirmation card is my confirmation; with no card, ask "Execute step N? (yes/no)". Value 0 BNB, no token approvals.`,
+      `For each step: run baw contract-call preview, show parsedTx, risks and authorityChanges in one short line, then get my confirmation and run contract-call execute${one ? "" : ", then go to the next"}. One confirmation per step: a confirmation card is my confirmation; with no card, ask "Execute step N? (yes/no)". Value 0 BNB, no token approvals. Keep it short to save my AI credits: one line per step, no summaries, no extra questions.`,
       ``,
       ...steps.map((s, i) => `Step ${i + 1} — ${noShort(s.line || s.summary)}\n   To: ${s.to}\n   Data: ${s.data}`),
       ``,

@@ -714,3 +714,8 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 /* Daily Hub sheet: refresh button stays clear of the corner close button (2026-12-09) */
 .zm .hub .hub-top{padding-right:48px;min-height:44px}
 .zm .hub .hub-rf{width:44px;height:44px}
+/* "Do it with Binance AI Pro" on desktop: cards sit in the middle of the screen, not pinned under the header (2026-12-09) */
+@media(min-width:900px){
+  .zm .flowc{min-height:100dvh;display:flex;flex-direction:column}
+  .zm .flowc>.flowg{margin-block:auto;padding-top:40px;padding-bottom:72px;width:100%}
+}

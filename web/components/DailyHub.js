@@ -216,6 +216,7 @@ export default function DailyHub({ steps = [], say, addr }) {
       {n > 0 && batch.length > 0 && <p className="dim xs c" style={{ marginTop: 6 }}><span data-no-i18n>{message.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")}</span> <span>characters</span></p>}
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
       <AiErrorLink />
+      <p className="dim xs" style={{ marginTop: 8 }}>Binance AI Pro says Insufficient Credits? That's Binance's AI quota, not ZeroBots. Steps already done are saved on-chain; later, copy again and the done ones are skipped.</p>
       <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
     </Sheet>}
   </>);
