@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="/agentic/assistant.css?v=4">
-    <link rel="stylesheet" href="/agentic/page.css?v=4">
+    <link rel="stylesheet" href="/agentic/page.css?v=5">
     <script type="module" src="/agentic/app.js"></script>
     <script type="module" src="/agentic/site.js"></script>
   </head>
@@ -34,11 +34,11 @@
 
     <main class="wrap">
       <section class="hero">
-        <span class="tag"><i></i> Open agentic web · BNB Chain</span>
-        <h1>Is this wallet a <span class="l">real person</span>?</h1>
-        <p class="sub">One Binance Agent ID, one player. Check any wallet here, or ask the assistant below.</p>
+        <span class="tag ld" style="--d:.05s"><i></i> Open agentic web · BNB Chain</span>
+        <h1 class="ld" style="--d:.15s">Is this wallet a <span class="l">real person</span>?</h1>
+        <p class="sub ld" style="--d:.3s">One Binance Agent ID, one player. Check any wallet here, or ask the assistant below.</p>
 
-        <div id="wallet-panel" class="check">
+        <div id="wallet-panel" class="check ld" style="--d:.42s">
           <form id="wallet-form" novalidate>
             <label for="wallet-input" class="sr-only">Wallet address</label>
             <div class="field">
@@ -67,7 +67,7 @@
         </div>
       </section>
 
-      <section class="sec">
+      <section class="sec sr">
         <div id="ask" class="bx assistant" aria-labelledby="assistant-heading">
           <div class="ask-head">
             <h2 id="assistant-heading">Ask ZeroBots</h2>
@@ -95,14 +95,14 @@
       </section>
 
       <section id="builders" class="builders" aria-labelledby="builders-heading">
-        <h2 id="builders-heading" class="sh">Plug ZeroBots into <span class="l">your agent</span></h2>
+        <h2 id="builders-heading" class="sh sr">Plug ZeroBots into <span class="l">your agent</span></h2>
         <p class="sub">One line in your agent's tools. Your visitors' assistant asks ZeroBots before it pays a reward, after they agree.</p>
         <pre class="code"><code>"tools": [<b>"https://zerobots.network/agentic/zerobots"</b>]</code></pre>
-        <div class="tiles">
-          <div class="bx"><h3>Shared reads</h3><p>HumanScore, bot-gate test, live quests, status, facts. Public chain data only.</p></div>
-          <div class="bx"><h3>Public files</h3><p><a href="/agentic/agent-manifest.json">manifest</a> · <a href="/agentic/zerobots.network.json">network</a> · <a href="/agentic/zerobots.hocon">hocon</a> · <a href="/agentic/links.json">links</a></p></div>
-          <div class="bx"><h3>Plain HTTP</h3><p><a href="/api/human/0x7C31435E13391D793452a5F2ddeaFCf01aE885b6">/api/human/{address}</a> · <a href="/openapi.json">OpenAPI</a></p></div>
-          <div class="bx"><h3>See it work</h3><p><a href="https://zero-bots.github.io/fair-drop/">Fair Drop</a>: an airdrop on another site that asks ZeroBots who is human.</p></div>
+        <div class="tiles sr">
+          <div class="bx lift"><h3>Shared reads</h3><p>HumanScore, bot-gate test, live quests, status, facts. Public chain data only.</p></div>
+          <div class="bx lift"><h3>Public files</h3><p><a href="/agentic/agent-manifest.json">manifest</a> · <a href="/agentic/zerobots.network.json">network</a> · <a href="/agentic/zerobots.hocon">hocon</a> · <a href="/agentic/links.json">links</a></p></div>
+          <div class="bx lift"><h3>Plain HTTP</h3><p><a href="/api/human/0x7C31435E13391D793452a5F2ddeaFCf01aE885b6">/api/human/{address}</a> · <a href="/openapi.json">OpenAPI</a></p></div>
+          <div class="bx lift"><h3>See it work</h3><p><a href="https://zero-bots.github.io/fair-drop/">Fair Drop</a>: an airdrop on another site that asks ZeroBots who is human.</p></div>
         </div>
       </section>
     </main>
