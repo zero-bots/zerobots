@@ -792,10 +792,9 @@ html[data-theme=light] .rb-t .rb-w{fill:#0B0E11}html[data-theme=light] .rb-t .rb
 @media(max-width:380px){.hsocial>.dim{display:none}}
 
 /* Every page, grouped (lib/nav.js): header "More" panel and phone-menu descriptions (2026-12-10) */
-.mm-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 11px;border-radius:999px;border:1px solid var(--line);cursor:pointer;white-space:nowrap;color:inherit;font-weight:600;transition:background .15s,border-color .15s,color .15s}
-.mm-b:hover{color:var(--ink);border-color:#ffffff33}
-.mm-b.on{color:#0B0D10;background:var(--lime);border-color:var(--lime)}
-.mm-b:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.mm-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;padding:12px 2px;cursor:pointer;white-space:nowrap;color:inherit;font:inherit}
+.mm-b:hover,.mm-b.on{color:#fff}
+.mm-b:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:4px}
 .mm-cv{transition:transform .2s}.mm-b.on .mm-cv{transform:rotate(180deg)}
 .mm-root{position:fixed;inset:0;z-index:90}
 .mm-scrim{position:absolute;inset:0;background:#000000a0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:mmf .18s ease-out}

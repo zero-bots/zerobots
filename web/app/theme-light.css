@@ -348,8 +348,8 @@ html[data-theme=light] .ct-chip.ok {
 html[data-theme=light] .ct-chip.chk {
     color: #4a7500
 }
-html[data-theme=light] .mm-b:hover {
-    border-color: #0000002e
+html[data-theme=light] .mm-b:hover,html[data-theme=light] .mm-b.on {
+    color: #000000
 }
 html[data-theme=light] .mm-scrim {
     background: #ffffffa0
