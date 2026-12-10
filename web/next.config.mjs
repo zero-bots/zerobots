@@ -13,6 +13,10 @@ export default {
   async rewrites() {
     return [{ source: "/agentic", destination: "/agentic/index.html" }, { source: "/agentic/", destination: "/agentic/index.html" }];
   },
+  async redirects() {
+    // The agent network's address (used in other sites' "tools") is not a page; send people who open it to the page.
+    return [{ source: "/agentic/zerobots", destination: "/agentic", permanent: false }];
+  },
   async headers() {
     const cors = { key: "access-control-allow-origin", value: "*" };
     return [
