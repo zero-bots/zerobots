@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { copy } from "../lib/copy";
 import { useOverlay } from "../lib/overlay";
 import "./installApp.css";
+import IosA2hs from "./IosA2hs";
 
 // "Install app" for the ZeroBots PWA.
 // prompt  : Chrome / Edge / Android with beforeinstallprompt -> the browser's own install dialog
@@ -164,6 +165,7 @@ export function InstallGuide({ kind, onClose, compact = false }) {
   const [copied, setCopied] = useState(false);
   const br = iosBrowser();
   useOverlay(true, onClose); // Esc, Back button, scroll lock
+  if (kind === "ios") return <IosA2hs onClose={onClose} />;
   const link = "https://zerobots.network/app";
   return (
     <div className={`ia-bg${compact ? " ia-c" : ""}`} onClick={(e) => e.target === e.currentTarget && onClose()}>

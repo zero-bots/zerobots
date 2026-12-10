@@ -1,0 +1,22 @@
+/* iPhone Add to Home Screen guide (IosA2hs.js): white card in light and dark mode, lime brand accents */
+.a2-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:#1f2329b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:a2f .2s ease-out}
+.a2{box-sizing:border-box;width:382px;background:#fff;color:#14171C;border-radius:24px;padding:22px 24px 24px;box-shadow:0 30px 80px #0006;font-family:Inter,sans-serif;animation:a2u .25s cubic-bezier(.2,.8,.2,1)}
+.a2-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.a2-hd b{font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.01em;padding-top:2px}
+.a2-x{all:unset;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#E9EBEE;color:#14171C;cursor:pointer}
+.a2-x:focus-visible{outline:2px solid #6FA000;outline-offset:2px}
+.a2-sub{margin:8px 0 10px;font-size:16px;line-height:1.4;color:#6B7280}
+.a2-art{display:block;width:100%;height:auto;overflow:visible}
+.a2-s{margin-top:12px;border:1.5px solid #9BCB1F;border-radius:18px;padding:16px 20px 18px}
+.a2-s p{margin:0 0 12px;font-size:17px;line-height:1.35;color:#14171C}
+.a2-s b{color:#5A8F00;font-weight:700}
+.a2-n{font:italic 800 22px/1 'Space Grotesk',sans-serif;color:#6FA000;margin-right:8px}
+.a2-dim{color:#6B7280;font-size:13px}
+.a2-pulse{transform-box:fill-box;transform-origin:center;animation:a2p 1.6s ease-in-out infinite}
+.a2-hand{animation:a2t 1.6s ease-in-out infinite}
+@keyframes a2p{50%{transform:scale(1.15);opacity:.08}}
+@keyframes a2t{50%{translate:-2px -3px}}
+@keyframes a2f{from{opacity:0}}@keyframes a2u{from{opacity:0;translate:0 10px}}
+@media(prefers-reduced-motion:reduce){.a2-bg,.a2,.a2-pulse,.a2-hand{animation:none}}
+html:has(.a2-bg) .hl-fab{display:none}
+.a2-art.a2-ph{overflow:hidden}.a2:focus{outline:none}
