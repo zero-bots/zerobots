@@ -10,8 +10,7 @@
 .a2-s{margin-top:12px;border:1.5px solid #9BCB1F;border-radius:18px;padding:16px 20px 18px}
 .a2-s p{margin:0 0 12px;font-size:17px;line-height:1.35;color:#14171C}
 .a2-s b{color:#5A8F00;font-weight:700}
-.a2-n{font:italic 800 22px/1 'Space Grotesk',sans-serif;color:#6FA000;margin-right:8px}
-.a2-dim{color:#6B7280;font-size:13px}
+.a2-n{font:700 22px/1 'Space Grotesk',sans-serif;color:#6FA000;margin-right:8px}
 .a2-pulse{transform-box:fill-box;transform-origin:center;animation:a2p 1.6s ease-in-out infinite}
 .a2-hand{animation:a2t 1.6s ease-in-out infinite}
 @keyframes a2p{50%{transform:scale(1.15);opacity:.08}}

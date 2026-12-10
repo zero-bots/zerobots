@@ -1,0 +1,12 @@
+const pw = await import(process.env.PW);
+const OUT = "C:/Users/khanhuet/Desktop/ZeroBots/zerobots/docs/qa/round6/a2hs-v3/";
+const b = await pw.webkit.launch();
+const c = await b.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+await c.addInitScript(() => localStorage.setItem("zb.lang", "en"));
+const p = await c.newPage(); await p.goto(process.argv[2] + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(1600);
+await p.evaluate(() => document.querySelectorAll(".a2-pulse,.a2-hand").forEach((e) => (e.style.animation = "none")));
+await p.locator(".a2-ph").screenshot({ path: OUT + "zoom-phone.png" });
+const pic = p.locator(".a2-pic").first(), bb = await pic.boundingBox();
+await p.screenshot({ path: OUT + "zoom-hand.png", clip: { x: bb.x + bb.width * 0.36, y: bb.y + bb.height * 0.2, width: bb.width * 0.36, height: bb.height * 1.25 } });
+console.log(await p.evaluate(async () => { await document.fonts.ready; const f = (sel) => { const e = document.querySelector(sel), s = getComputedStyle(e); return `${s.fontFamily} ${s.fontWeight} ${s.fontStyle}`; }; return { title: f(".a2-hd b"), num: f(".a2-n"), body: f(".a2-s p"), sg700: document.fonts.check("700 22px 'Space Grotesk'"), inter600: document.fonts.check("600 7px Inter"), inter400: document.fonts.check("17px Inter") }; }));
+await b.close();
