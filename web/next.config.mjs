@@ -14,8 +14,8 @@ export default {
     return [{ source: "/agentic", destination: "/agentic/index.html" }, { source: "/agentic/", destination: "/agentic/index.html" }];
   },
   async redirects() {
-    // The agent network's address (used in other sites' "tools") is not a page; send people who open it to the page.
-    return [{ source: "/agentic/zerobots", destination: "/agentic", permanent: false }];
+    // The network's address (other sites' "tools" ref) is not a file; the runtime only fetches /agentic/agent-manifest.json, so people who open it get the network JSON.
+    return [{ source: "/agentic/zerobots", destination: "/agentic/zerobots.network.json", permanent: true }];
   },
   async headers() {
     const cors = { key: "access-control-allow-origin", value: "*" };
@@ -23,7 +23,7 @@ export default {
       // Other agent sites load /agentic/bridge/ in a hidden frame (open agentic web spec), so it skips the frame-blocking pair.
       { source: "/:path((?!agentic/bridge/).*)", headers: security },
       { source: "/agentic/bridge/:file*", headers: security.filter((h) => h.key !== "X-Frame-Options" && h.key !== "Content-Security-Policy") },
-      { source: "/agentic/:file(agent-manifest.json|zerobots.network.json|zerobots.hocon|links.json|agent-mcp.json)", headers: [cors] },
+      { source: "/agentic/:file(agent-manifest.json|zerobots.network.json|zerobots.hocon|links.json|agent-mcp.json|zerobots)", headers: [cors] },
       { source: "/agentic/.well-known/:file*", headers: [cors] },
       { source: "/agentic/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }] },
       { source: "/:file(skill.md|llms.txt)", headers: [cors, { key: "content-type", value: "text/plain; charset=utf-8" }] },
