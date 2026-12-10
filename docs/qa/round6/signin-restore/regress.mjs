@@ -140,6 +140,22 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   for (const slug of ["lordhold", "souk", "showofhands", "parley", "pancakeswap", "venus", "wicket", "yellowslot"]) {
     const j = await get(`/api/partner-step?slug=${slug}&from=${W}`); ok("api", `Partner copy fits: ${slug}`, !j.message || j.message.length <= 4000, `${(j.message || j.error || "").length} chars`);
   } }
+// Install guide: iPhone shows it on arrival and fits one screen; after ✕ the menu's Install still opens it.
+// Android shows nothing on arrival; the menu's Install opens the Android guide (no install prompt in automation).
+for (const [dev, eng, opt] of [["iphoneSE", "webkit", devices["iPhone SE"]], ["iphone13", "webkit", devices["iPhone 13"]], ["android412", "chromium", android(412, 915)]]) {
+  const ctx = await browsers[eng].newContext(opt); await ctx.addInitScript(() => localStorage.setItem("zb.lang", "en"));
+  const pg = await ctx.newPage(); await pg.goto(`${BASE}/`, { waitUntil: "networkidle" }); await pg.waitForTimeout(1500);
+  const ios = eng === "webkit";
+  if (ios) {
+    const r = await pg.locator(".a2").boundingBox().catch(() => null);
+    ok(dev, "Install guide opens on arrival and fits one screen", !!r && r.y >= 0 && r.y + r.height <= opt.viewport.height, r ? `${Math.round(r.y)}-${Math.round(r.y + r.height)} of ${opt.viewport.height}` : "not shown");
+    await pg.locator(".a2-x").click().catch(() => {}); await pg.waitForTimeout(300);
+  } else ok(dev, "No install popup on arrival", !(await pg.locator(".a2, .ia-card").count()));
+  await pg.locator("button[aria-label*='enu']").first().click().catch(() => {}); await pg.waitForTimeout(500);
+  await pg.locator(".dr-inst").click().catch(() => {}); await pg.waitForTimeout(600);
+  ok(dev, ios ? "Menu Install after ✕ opens the iPhone guide" : "Menu Install opens the Android guide", ios ? await pg.locator(".a2").count() > 0 : await pg.locator(".ia-card").count() > 0);
+  await ctx.close();
+}
 await Promise.all(Object.values(browsers).map((b) => b.close()));
 console.log(passes.map((s) => "ok   " + s).join("\n"));
 console.log(fails.map((s) => "FAIL " + s).join("\n"));

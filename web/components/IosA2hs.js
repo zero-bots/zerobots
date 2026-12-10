@@ -6,31 +6,26 @@ import "./iosA2hs.css";
 // with drawings of Safari's bar and share list. Designed at 382 px wide; scaled down as a whole so it fits small iPhones.
 const G = "#5A8F00", LIME = "#C6FF3D", INK = "#14171C";
 
-function Hand({ x, y, s = 1 }) { // pointing hand with shading and a lime sleeve, fingertip at (x, y)
-  return (
-    <g className="a2-hand" transform={`translate(${x} ${y}) rotate(-24) scale(${s})`}>
-      <defs>
-        <radialGradient id="a2-skin" cx=".3" cy=".25" r=".9"><stop offset="0" stopColor="#FFE3D0" /><stop offset=".5" stopColor="#F4C2A1" /><stop offset="1" stopColor="#D9946E" /></radialGradient>
-        <linearGradient id="a2-fing" x1="0" x2="1"><stop offset="0" stopColor="#F9D3BA" /><stop offset=".45" stopColor="#FFE6D6" /><stop offset="1" stopColor="#DFA07B" /></linearGradient>
-        <linearGradient id="a2-slv" x1="0" x2="1"><stop offset="0" stopColor="#B6EC2C" /><stop offset=".5" stopColor="#D4FF66" /><stop offset="1" stopColor="#9BCB1F" /></linearGradient>
-      </defs>
-      <ellipse cx="9" cy="80" rx="22" ry="5" fill="#0000001c" />
-      <path d="M-13 52c-5-6-8-12-5-15 3-3 7-1 10 3l2 3V6c0-4 3-7 6-7s6 3 6 7v24c1-3 4-4 6-4 3 0 5 2 5 5 1-2 3-3 5-3 3 0 5 3 5 6 1-1 3-2 4-2 3 0 5 3 5 6v13c0 13-8 22-20 22H2c-7 0-12-3-15-8z" fill="url(#a2-skin)" stroke="#BF7A56" strokeWidth=".9" strokeLinejoin="round" />
-      <path d="M-6 6c0-4 3-7 6-7s6 3 6 7v26H-6z" fill="url(#a2-fing)" />
-      <path d="M-3.6 3.2c.4-2 1.8-3.1 3.6-3.1s3.2 1.1 3.6 3.1c.3 2-1.3 3.4-3.6 3.4s-3.9-1.4-3.6-3.4z" fill="#FFF3EA" stroke="#E2AE90" strokeWidth=".5" />
-      <path d="M-3 19c2 1 4 1 6 0M-3 22c2 1 4 1 6 0" stroke="#C98864" strokeWidth=".7" strokeLinecap="round" fill="none" />
-      <path d="M6 30v8M17 31v7M27 34v6" stroke="#C98864" strokeWidth=".8" strokeLinecap="round" />
-      <path d="M-8 43c3 3 7 4 11 3" stroke="#C98864" strokeWidth=".8" strokeLinecap="round" fill="none" />
-      <path d="M-11 60l-3 6c0 5 6 9 14 9h12c8 0 14-4 16-9l1-4z" fill="url(#a2-slv)" stroke="#7FA51A" strokeWidth=".8" />
-      <path d="M-13 63c8 3 22 4 39 0" stroke="#0A0C0F" strokeWidth="3" fill="none" />
-    </g>
-  );
-}
-const Target = ({ cx, cy, children }) => (<>
-  <circle className="a2-pulse" cx={cx} cy={cy} r="38" fill={LIME} opacity=".28" />
-  <circle cx={cx} cy={cy} r="31" fill="#fff" stroke={LIME} strokeWidth="3" />
-  {children}
-</>);
+// Pointing hand, one SVG: finger, folded fingers, thumb and wrist flowing straight into the lime cuff (same axis).
+// Drawn pointing up with the fingertip at (0, 1); CSS turns it about that point so the tip lands on the target's centre.
+const Hand = () => (
+  <svg className="a2-hand" viewBox="-20 -2 58 84" width="30" height="43" aria-hidden="true">
+    <defs>
+      <linearGradient id="a2-skin" x1="0" x2="1"><stop offset="0" stopColor="#F6C7A6" /><stop offset=".4" stopColor="#FFE0CB" /><stop offset="1" stopColor="#D8946D" /></linearGradient>
+      <linearGradient id="a2-cuff" x1="0" x2="1"><stop offset="0" stopColor="#A9DD22" /><stop offset=".45" stopColor="#D6FF6B" /><stop offset="1" stopColor="#8DBB17" /></linearGradient>
+    </defs>
+    <path d="M-6 6c0-4 3-7 6-7s6 3 6 7v24c1-3 4-4 6-4 3 0 5 2 5 5 1-2 3-3 5-3 3 0 5 3 5 6 1-1 3-2 4-2 3 0 5 3 5 6v12c0 8-3 12-7 15H-10c-2-3-3-8-3-14-5-6-8-12-5-15 3-3 7-1 10 3l2 3z" fill="url(#a2-skin)" stroke="#BE7853" strokeWidth="1" strokeLinejoin="round" />
+    <path d="M-3.4 3.4c.4-2 1.7-3 3.4-3s3 1 3.4 3c.3 1.9-1.2 3.2-3.4 3.2s-3.7-1.3-3.4-3.2z" fill="#FFF1E7" stroke="#E0AA8A" strokeWidth=".5" />
+    <path d="M-3 18.5c2 1 4 1 6 0M-3 21.5c2 1 4 1 6 0M6 30.5v7M17 31.5v6.5M27 34.5v5.5M-7.5 43.5c3 3 7 4 11 3" stroke="#C4825E" strokeWidth=".8" strokeLinecap="round" fill="none" />
+    <rect x="-12" y="63" width="42" height="18" rx="4" fill="url(#a2-cuff)" stroke="#7FA51A" strokeWidth=".8" />
+    <rect x="-12" y="63" width="42" height="3.5" rx="1.5" fill="#0A0C0F" />
+  </svg>
+);
+// The circled button a step points at, with the hand tapping its centre.
+const Target = ({ children }) => <span className="a2-tgt">{children}<Hand /></span>;
+const Ico = ({ d, w = 20, sw = 1.9 }) => <svg width={w} height={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const SHARE = "M12 3v12M8 7l4-4 4 4M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16";
+const PLUS = "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.5v7M8.5 12h7";
 
 function Phone() {
   const col = [22, 50, 78, 106], row = [40, 72];
@@ -41,8 +36,8 @@ function Phone() {
     <svg viewBox="0 0 334 124" className="a2-art a2-ph" aria-hidden="true">
       <defs>
         <linearGradient id="a2-metal" x1="0" x2="1"><stop offset="0" stopColor="#A9BF5A" /><stop offset=".45" stopColor="#EEF6CF" /><stop offset="1" stopColor="#97AD4C" /></linearGradient>
-        <linearGradient id="a2-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#EAF8C9" /><stop offset=".6" stopColor="#CDEBDD" /><stop offset="1" stopColor="#B9DDF0" /></linearGradient>
-        <linearGradient id="a2-beam" x1="0" x2="1"><stop offset="0" stopColor={LIME} stopOpacity=".75" /><stop offset="1" stopColor={LIME} stopOpacity=".12" /></linearGradient>
+        <linearGradient id="a2-wall" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#F1FBD9" /><stop offset=".5" stopColor="#D9F2E4" /><stop offset="1" stopColor="#C4E4F3" /></linearGradient>
+        <linearGradient id="a2-beam" x1="0" x2="1"><stop offset="0" stopColor={LIME} stopOpacity=".65" /><stop offset=".7" stopColor={LIME} stopOpacity=".18" /><stop offset="1" stopColor={LIME} stopOpacity=".05" /></linearGradient>
         <radialGradient id="a2-glow"><stop offset="0" stopColor={LIME} stopOpacity=".55" /><stop offset="1" stopColor={LIME} stopOpacity="0" /></radialGradient>
         <linearGradient id="a2-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" /></linearGradient>
         <linearGradient id="a2-cam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E5E7EB" /><stop offset="1" stopColor="#9CA3AF" /></linearGradient>
@@ -51,8 +46,9 @@ function Phone() {
         <clipPath id="a2-big"><rect x="244" y="22" width="77" height="77" rx="18" /></clipPath>
       </defs>
       <rect x="7.5" y="36" width="3" height="12" rx="1.5" fill="#97AD4C" /><rect x="7.5" y="54" width="3" height="18" rx="1.5" fill="#97AD4C" /><rect x="137.5" y="44" width="3" height="24" rx="1.5" fill="#97AD4C" />
-      <rect x="10" y="6" width="128" height="160" rx="26" fill="url(#a2-metal)" />
-      <rect x="13" y="9" width="122" height="154" rx="23" fill="#0A0C0F" />
+      <rect x="10.5" y="6.5" width="127" height="159" rx="25.5" fill="url(#a2-metal)" />
+      <rect x="11.2" y="7.2" width="125.6" height="157.6" rx="24.8" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".7" />
+      <rect x="12.6" y="8.6" width="122.8" height="154.8" rx="23.4" fill="#0A0C0F" />
       <g clipPath="url(#a2-scr)">
         <rect x="15" y="11" width="118" height="150" fill="url(#a2-wall)" />
         <text x="35" y="23" fill="#111" fontSize="6.6" fontWeight="600" textAnchor="middle" fontFamily="Inter,sans-serif">9:41</text>
@@ -72,7 +68,7 @@ function Phone() {
         <image href="/icons/icon-192.png" x="106" y="72" width="22" height="22" clipPath="url(#a2-zi)" />
         <rect x="104.8" y="70.8" width="24.4" height="24.4" rx="6.5" fill="none" stroke={LIME} strokeWidth="1.6" />
       </g>
-      <polygon points="133,74 246,26 246,95 133,92" fill="url(#a2-beam)" opacity=".7" />
+      <polygon points="133,74 246,30 246,91 133,92" fill="url(#a2-beam)" opacity=".7" />
       <rect x="0" y="84" width="150" height="42" fill="url(#a2-fade)" />
       <circle className="a2-pulse" cx="282.5" cy="60.5" r="56" fill="url(#a2-glow)" />
       <rect x="244" y="22" width="77" height="77" rx="18" fill="#0A0C0F" />
@@ -82,44 +78,31 @@ function Phone() {
   );
 }
 
-function SafariArt() {
-  return (
-    <svg viewBox="0 0 294 92" className="a2-art a2-pic" aria-hidden="true">
-      <rect width="294" height="92" rx="14" fill="#F2F3F5" />
-      <rect x="12" y="10" width="270" height="30" rx="10" fill="#fff" />
-      <text x="25" y="30" fill={INK} fontSize="12" fontWeight="700" fontFamily="Inter,sans-serif">AA</text>
-      <g fill="none" stroke="#14171C" strokeWidth="1.2"><path d="M100.2 22.6v-1.8a2.3 2.3 0 0 1 4.6 0v1.8" /></g><rect x="98.8" y="22.4" width="7.4" height="6.2" rx="1.4" fill="#14171C" />
-      <text x="111" y="30" fill={INK} fontSize="12" fontFamily="Inter,sans-serif">zerobots.network</text>
-      <path d="M266 19.5a6 6 0 1 1-4.3 1.8M261.2 16.5v4.6h4.6" fill="none" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
-      <g fill="none" stroke={G} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M34 58l-6 6 6 6" /><path d="M76 58l6 6-6 6" opacity=".4" />
-        <path d="M208 57h9a3 3 0 0 1 3 3v12l-7.5-4-7.5 4V60a3 3 0 0 1 3-3z" />
-        <rect x="252" y="58" width="13" height="13" rx="3" /><path d="M256 55h11a2 2 0 0 1 2 2v11" />
-      </g>
-      <Target cx={147} cy={64}>
-        <g transform="translate(135 49)" fill="none" stroke={G} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v16M6 8l6-6 6 6" /><path d="M7 13H4.5a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 4.5 28h15a1.5 1.5 0 0 0 1.5-1.5v-12a1.5 1.5 0 0 0-1.5-1.5H17" /></g>
-      </Target>
-      <Hand x={158} y={73} s={0.5} />
-    </svg>
-  );
-}
+// iOS Safari's bottom bar, drawn in HTML so the text uses the site's Inter and lines up exactly.
+const SafariArt = () => (
+  <div className="a2-pic" aria-hidden="true">
+    <div className="a2-url">
+      <span className="a2-aa">AA</span>
+      <span className="a2-dom"><svg width="9" height="11" viewBox="0 0 9 11"><path d="M2.2 4.6V3.3a2.3 2.3 0 0 1 4.6 0v1.3" fill="none" stroke="currentColor" strokeWidth="1.3" /><rect x=".5" y="4.4" width="8" height="6.1" rx="1.5" fill="currentColor" /></svg>zerobots.network</span>
+      <Ico w={15} d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" />
+    </div>
+    <div className="a2-tb">
+      <Ico d="M15 5l-7 7 7 7" /><span className="a2-off"><Ico d="M9 5l7 7-7 7" /></span>
+      <Target><Ico w={22} sw={2} d={SHARE} /></Target>
+      <Ico d="M7 4h10a2 2 0 0 1 2 2v15l-7-4-7 4V6a2 2 0 0 1 2-2z" /><Ico d="M8 8h11v11H8zM5 15V6a1 1 0 0 1 1-1h9" />
+    </div>
+  </div>
+);
 
-function ShareArt() {
-  return (
-    <svg viewBox="0 0 294 92" className="a2-art a2-pic" aria-hidden="true">
-      <rect width="294" height="92" rx="14" fill="#F2F3F5" />
-      <rect x="12" y="10" width="270" height="72" rx="12" fill="#fff" />
-      <text x="26" y="34" fill={INK} fontSize="12.5" fontFamily="Inter,sans-serif">Find on Page</text>
-      <g fill="none" stroke="#8E8E93" strokeWidth="1.5" strokeLinecap="round"><circle cx="262" cy="28" r="5.5" /><path d="M266 32l4 4" /></g>
-      <path d="M26 46h244" stroke="#E5E7EB" />
-      <text x="26" y="68" fill={INK} fontSize="12.5" fontWeight="700" fontFamily="Inter,sans-serif">Add to Home Screen</text>
-      <Target cx={248} cy={63}>
-        <g fill="none" stroke={G} strokeWidth="2.4" strokeLinecap="round"><rect x="237" y="52" width="22" height="22" rx="5.5" /><path d="M248 57.5v11M242.5 63h11" /></g>
-      </Target>
-      <Hand x={258} y={72} s={0.5} />
-    </svg>
-  );
-}
+// iOS share list with the Add to Home Screen row.
+const ShareArt = () => (
+  <div className="a2-pic" aria-hidden="true">
+    <div className="a2-list">
+      <div className="a2-row"><span>Find on Page</span><Ico w={18} d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20" /></div>
+      <div className="a2-row a2-on"><span>Add to Home Screen</span><Target><Ico w={22} sw={2} d={PLUS} /></Target></div>
+    </div>
+  </div>
+);
 
 const ios = () => (typeof navigator === "undefined" ? "safari" : /CriOS/.test(navigator.userAgent) ? "chrome" : /FxiOS/.test(navigator.userAgent) ? "firefox" : "safari");
 

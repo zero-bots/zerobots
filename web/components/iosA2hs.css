@@ -1,21 +1,37 @@
 /* iPhone Add to Home Screen guide (IosA2hs.js): white card in light and dark mode, lime brand accents */
 .a2-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:#1f2329b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:a2f .2s ease-out}
-.a2{box-sizing:border-box;width:382px;background:#fff;color:#14171C;border-radius:24px;padding:22px 24px 24px;box-shadow:0 30px 80px #0006;font-family:Inter,sans-serif;animation:a2u .25s cubic-bezier(.2,.8,.2,1)}
+.a2{box-sizing:border-box;width:382px;background:#fff;color:#14171C;border-radius:24px;padding:22px 24px 24px;box-shadow:0 24px 64px #0000004d,0 2px 6px #0000001a;font-family:Inter,sans-serif;animation:a2u .25s cubic-bezier(.2,.8,.2,1)}
 .a2-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .a2-hd b{font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.01em;padding-top:2px}
 .a2-x{all:unset;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#E9EBEE;color:#14171C;cursor:pointer}
 .a2-x:focus-visible{outline:2px solid #6FA000;outline-offset:2px}
 .a2-sub{margin:8px 0 10px;font-size:16px;line-height:1.4;color:#6B7280}
 .a2-art{display:block;width:100%;height:auto;overflow:visible}
-.a2-s{margin-top:12px;border:1.5px solid #9BCB1F;border-radius:18px;padding:16px 20px 18px}
-.a2-s p{margin:0 0 12px;font-size:17px;line-height:1.35;color:#14171C}
+.a2-s{margin-top:12px;border:1.5px solid #9BCB1F;border-radius:18px;padding:16px 16px 16px}
+.a2-s p{margin:0 0 12px;padding:0 4px;font-size:17px;line-height:1.35;color:#14171C}
 .a2-s b{color:#5A8F00;font-weight:700}
 .a2-n{font:700 22px/1 'Space Grotesk',sans-serif;color:#6FA000;margin-right:8px}
-.a2-pulse{transform-box:fill-box;transform-origin:center;animation:a2p 1.6s ease-in-out infinite}
-.a2-hand{animation:a2t 1.6s ease-in-out infinite}
-@keyframes a2p{50%{transform:scale(1.15);opacity:.08}}
-@keyframes a2t{50%{translate:-2px -3px}}
 @keyframes a2f{from{opacity:0}}@keyframes a2u{from{opacity:0;translate:0 10px}}
-@media(prefers-reduced-motion:reduce){.a2-bg,.a2,.a2-pulse,.a2-hand{animation:none}}
 html:has(.a2-bg) .hl-fab{display:none}
 .a2-art.a2-ph{overflow:hidden}.a2:focus{outline:none}
+.a2 svg text{font-family:Inter,sans-serif}
+/* step drawings (HTML, Inter): Safari bar and share list in iOS greys */
+.a2-pic{background:#F2F2F7;border-radius:14px;padding:10px 10px 8px;font-family:Inter,sans-serif;color:#14171C}
+.a2-url{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:#fff;border-radius:10px;font-size:13px;line-height:1}
+.a2-aa{font-weight:600;font-size:12.5px;letter-spacing:-.02em}
+.a2-dom{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:400}
+.a2-dom svg{flex:none;margin-top:-1px}
+.a2-tb{display:flex;align-items:center;justify-content:space-between;height:46px;margin-top:8px;padding:0 10px;color:#5A8F00}
+.a2-tb>svg,.a2-off{display:flex}.a2-off{opacity:.35}
+.a2-list{background:#fff;border-radius:10px;padding:0 6px 0 14px}
+.a2-row{display:flex;align-items:center;justify-content:space-between;height:40px;font-size:13.5px;color:#14171C}
+.a2-row>svg{color:#8E8E93;margin-right:8px}
+.a2-row+.a2-row{border-top:1px solid #E5E5EA}
+.a2-on{height:50px}.a2-on>span:first-child{font-weight:600}
+.a2-tgt{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:#5A8F00;box-shadow:0 0 0 2px #C6FF3D,0 0 0 8px #C6FF3D40,0 3px 10px #0000001f;animation:a2p 1.8s ease-in-out infinite}
+.a2-hand{position:absolute;left:calc(50% - 10.3px);top:calc(50% - 1.5px);transform-origin:10.3px 1.5px;rotate:-24deg;filter:drop-shadow(0 2px 2px #0000002e);animation:a2t 1.8s ease-in-out infinite}
+.a2-pulse{transform-box:fill-box;transform-origin:center;animation:a2p2 1.8s ease-in-out infinite}
+@keyframes a2p{50%{box-shadow:0 0 0 2px #C6FF3D,0 0 0 11px #C6FF3D1a,0 3px 10px #0000001f}}
+@keyframes a2p2{50%{opacity:.6}}
+@keyframes a2t{50%{translate:1px 2px}}
+@media(prefers-reduced-motion:reduce){.a2-bg,.a2,.a2-pulse,.a2-hand,.a2-tgt{animation:none}}
