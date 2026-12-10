@@ -1024,6 +1024,9 @@ html[data-theme=light] .ia-sh b {
 html[data-theme=light] .ia-note {
     color: #474d57
 }
+html[data-theme=light] .ia-dim {
+    color: #474d57
+}
 /* manual */
 html[data-theme=light] .btn.w{color:#fff}
 html[data-theme=light] .btn.w:hover{background:#1B2029}
