@@ -2,7 +2,7 @@
 // The visitor needs no key; the agent runtime stays in the browser and only the model call comes here.
 // Refusals are plain text: the runtime shows them as they are, and the visitor can still add their own key in ⚙.
 import Anthropic from "@anthropic-ai/sdk";
-import { ORIGINS, allow, toClaude, toSse } from "../../../../lib/agentic-llm";
+import { ORIGINS, allow, toClaude, toSse } from "../../../../../lib/agentic-llm";
 
 export const maxDuration = 30;
 const cors = (o) => (ORIGINS.includes(o) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" } : {});
