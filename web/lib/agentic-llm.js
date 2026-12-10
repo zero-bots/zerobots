@@ -4,7 +4,7 @@
 
 export const MODEL = "claude-haiku-5-5";
 export const MAX_TOKENS = 600;
-export const ORIGINS = ["https://zerobots.network", "https://www.zerobots.network", "https://zero-bots.github.io"];
+export const ORIGINS = ["https://zerobots.network", "https://www.zerobots.network", "https://zero-bots.github.io", "https://fairdrop.zerobots.network"];
 // Both hocon files (zerobots.hocon, fair_drop.hocon) put this line in every agent's instructions.
 const MARKER = "Facts come only from website_* tool results";
 
