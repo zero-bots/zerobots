@@ -1,6 +1,6 @@
 /* iPhone Add to Home Screen guide (IosA2hs.js): white card in light and dark mode, lime brand accents */
 .a2-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:#1f2329b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:a2f .2s ease-out}
-.a2{box-sizing:border-box;width:382px;background:#fff;color:#14171C;border-radius:24px;padding:22px 24px 24px;box-shadow:0 24px 64px #0000004d,0 2px 6px #0000001a;font-family:Inter,sans-serif;animation:a2u .25s cubic-bezier(.2,.8,.2,1)}
+.a2{box-sizing:border-box;width:calc(100vw - 24px);background:#fff;color:#14171C;border-radius:24px;padding:22px 24px 24px;box-shadow:0 24px 64px #0000004d,0 2px 6px #0000001a;font-family:Inter,sans-serif;animation:a2u .25s cubic-bezier(.2,.8,.2,1)}
 .a2-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .a2-hd b{font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.01em;padding-top:2px}
 .a2-x{all:unset;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#E9EBEE;color:#14171C;cursor:pointer}
@@ -20,7 +20,8 @@ html:has(.a2-bg) .hl-fab{display:none}
 .a2-url{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:#fff;border-radius:10px;font-size:13px;line-height:1}
 .a2-aa{font-weight:600;font-size:12.5px;letter-spacing:-.02em}
 .a2-dom{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:400}
-.a2-dom svg{flex:none;margin-top:-1px}
+.a2-dom svg{flex:none;display:block;position:relative;top:var(--lk,0px)}
+.a2-dom{line-height:1}
 .a2-tb{display:flex;align-items:center;justify-content:space-between;height:46px;margin-top:8px;padding:0 10px;color:#5A8F00}
 .a2-tb>svg,.a2-off{display:flex}.a2-off{opacity:.35}
 .a2-list{background:#fff;border-radius:10px;padding:0 6px 0 14px}
@@ -34,4 +35,22 @@ html:has(.a2-bg) .hl-fab{display:none}
 @keyframes a2p{50%{box-shadow:0 0 0 2px #C6FF3D,0 0 0 11px #C6FF3D1a,0 3px 10px #0000001f}}
 @keyframes a2p2{50%{opacity:.6}}
 @keyframes a2t{50%{translate:1px 2px}}
-@media(prefers-reduced-motion:reduce){.a2-bg,.a2,.a2-pulse,.a2-hand,.a2-tgt{animation:none}}
+@media(prefers-reduced-motion:reduce){.a2-bg,.a2,.a2-pulse,.a2-hand,.a2-tgt{animation:none}}/* shorter screens: tighten type and spacing instead of shrinking the whole card (iPhone SE Safari is about 550 px tall) */
+@media(max-height:720px){
+  .a2{padding:18px 18px 18px;border-radius:22px}
+  .a2-hd b{font-size:23px}.a2-x{width:32px;height:32px}
+  .a2-sub{font-size:14.5px;margin:6px 0 6px}
+  .a2-ph{max-height:104px}
+  .a2-s{margin-top:10px;padding:12px 12px 12px}.a2-s p{font-size:15.5px;margin-bottom:10px}.a2-n{font-size:20px}
+  .a2-pic{padding:8px 8px 6px}.a2-url{height:30px}.a2-tb{height:42px;margin-top:6px}
+  .a2-row{height:36px}.a2-on{height:46px}
+}
+@media(max-height:600px){
+  .a2{padding:14px 14px 14px}
+  .a2-hd b{font-size:21px}
+  .a2-sub{font-size:13.5px;line-height:1.35}
+  .a2-ph{max-height:86px}
+  .a2-s{margin-top:8px;padding:10px 10px 10px}.a2-s p{font-size:14.5px;margin-bottom:8px}.a2-n{font-size:18px}
+  .a2-url{height:28px;font-size:12.5px}.a2-tb{height:40px;margin-top:4px}.a2-tgt{width:40px;height:40px}
+  .a2-row{height:32px;font-size:13px}.a2-on{height:42px}
+}

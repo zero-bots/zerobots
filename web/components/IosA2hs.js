@@ -83,7 +83,7 @@ const SafariArt = () => (
   <div className="a2-pic" aria-hidden="true">
     <div className="a2-url">
       <span className="a2-aa">AA</span>
-      <span className="a2-dom"><svg width="9" height="11" viewBox="0 0 9 11"><path d="M2.2 4.6V3.3a2.3 2.3 0 0 1 4.6 0v1.3" fill="none" stroke="currentColor" strokeWidth="1.3" /><rect x=".5" y="4.4" width="8" height="6.1" rx="1.5" fill="currentColor" /></svg>zerobots.network</span>
+      <span className="a2-dom"><svg width="7.8" height="9.5" viewBox="0 0 9 11"><path d="M2.2 4.6V3.3a2.3 2.3 0 0 1 4.6 0v1.3" fill="none" stroke="currentColor" strokeWidth="1.3" /><rect x=".5" y="4.4" width="8" height="6.1" rx="1.5" fill="currentColor" /></svg>zerobots.network</span>
       <Ico w={15} d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" />
     </div>
     <div className="a2-tb">
@@ -110,7 +110,7 @@ export default function IosA2hs({ onClose }) {
   const card = useRef(null), x = useRef(null);
   const [fit, setFit] = useState({ k: 1, h: 0 });
   useEffect(() => {
-    const fit = () => { const c = card.current; if (!c) return; setFit({ k: Math.min(1, (innerWidth - 24) / c.offsetWidth, (innerHeight - 24) / c.offsetHeight), h: c.offsetHeight }); };
+    const fit = () => { const c = card.current; if (!c) return; setFit({ k: Math.min(1, (innerHeight - 20) / c.offsetHeight), h: c.offsetHeight }); };
     fit(); addEventListener("resize", fit);
     const t = setTimeout(() => card.current?.focus({ preventScroll: true }), 50);
     return () => { removeEventListener("resize", fit); clearTimeout(t); };
