@@ -48,14 +48,14 @@ const L = "#C6FF3D", INK = "#F2F4F7", BAR = "#1B2029", DIM = "#8B94A1";
 
 function Hand({ x, y }) { // a pointing hand, fingertip at (x, y)
   return (
-    <g transform={`translate(${x} ${y}) rotate(-18)`} stroke="#0B0E11" strokeWidth="1.6" fill={INK}>
+    <g className="ia-hand" transform={`translate(${x} ${y}) rotate(-18)`} stroke="#0B0E11" strokeWidth="1.6" fill={INK}>
       <rect x="-5" y="0" width="10" height="24" rx="5" />
       <rect x="-13" y="16" width="30" height="24" rx="10" />
       <path d="M-6 24v-2M1 24v-2M8 24v-2" stroke="#0B0E11" strokeLinecap="round" />
     </g>
   );
 }
-const Ring = ({ cx, cy, r = 18 }) => <><circle cx={cx} cy={cy} r={r + 6} fill={L} opacity=".14" /><circle cx={cx} cy={cy} r={r} fill="none" stroke={L} strokeWidth="2.6" /></>;
+const Ring = ({ cx, cy, r = 18 }) => <><circle className="ia-pulse" cx={cx} cy={cy} r={r + 6} fill={L} opacity=".14" /><circle cx={cx} cy={cy} r={r} fill="none" stroke={L} strokeWidth="2.6" /></>;
 const ShareGlyph = ({ x, y, c = "#7dd3fc" }) => (
   <g transform={`translate(${x - 9} ${y - 11})`} fill="none" stroke={c} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     <path d="M9 1v13M4.5 5.5 9 1l4.5 4.5" /><path d="M5 9H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2" />
@@ -157,12 +157,16 @@ function Step({ n, children, art }) {
   );
 }
 
-export function InstallGuide({ kind, onClose }) {
+// Which iPhone browser: Chrome (CriOS) and Firefox (FxiOS) keep Share in the address bar; Safari in the bottom bar.
+const iosBrowser = () => (typeof navigator === "undefined" ? "safari" : /CriOS/.test(navigator.userAgent) ? "chrome" : /FxiOS/.test(navigator.userAgent) ? "firefox" : "safari");
+
+export function InstallGuide({ kind, onClose, compact = false }) {
   const [copied, setCopied] = useState(false);
+  const br = iosBrowser();
   useOverlay(true, onClose); // Esc, Back button, scroll lock
   const link = "https://zerobots.network/app";
   return (
-    <div className="ia-bg" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`ia-bg${compact ? " ia-c" : ""}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="ia-card" role="dialog" aria-modal="true" aria-labelledby="ia-t">
         <button type="button" className="ia-x" aria-label="Close" onClick={onClose}>✕</button>
         {kind === "inapp" ? (<>
@@ -173,17 +177,17 @@ export function InstallGuide({ kind, onClose }) {
           <button type="button" className="ia-copy" onClick={() => { copy(link).then((y) => y && setCopied(true)); }}>{copied ? "Link copied ✓" : "Copy link"}</button>
           <p className="ia-note ia-link">{link}</p>
         </>) : (<>
-          <b id="ia-t" className="ia-title">Add to Home Screen</b>
-          <p className="ia-sub">To install the app, add this website to your home screen.</p>
+          <b id="ia-t" className="ia-title">{compact ? "Add ZeroBots to your Home Screen" : "Add to Home Screen"}</b>
+          <p className="ia-sub">{compact ? "One tap to your daily check-in, like a real app." : "To install the app, add this website to your home screen."}</p>
           <HeroArt />
           {kind === "android" ? (<>
             <Step n="01" art={<ChromeBar />}>In Chrome, tap the <b>⋮ menu</b> at the top right</Step>
             <Step n="02" art={<ChromeMenu />}>Choose <b>Install app</b> or <b>Add to Home screen</b></Step>
           </>) : (<>
-            <p className="ia-note">Do it on this page (<b>zerobots.network/app</b>) so the icon opens straight into the app.</p>
-            <Step n="01" art={<SafariBar />}>In your Safari browser menu, tap the <b>Share icon</b></Step>
-            <Step n="02" art={<ShareSheet />}>Choose <b>Add to Home Screen</b> in the options</Step>
-            <p className="ia-note">On iPhone the Home Screen app keeps its own storage, so it asks for your wallet address once more the first time. After that it remembers it.</p>
+            {!compact && <p className="ia-note">Do it on this page (<b>zerobots.network/app</b>) so the icon opens straight into the app.</p>}
+            <Step n="01" art={<SafariBar />}>{br === "safari" ? <>Tap the <b>Share icon</b> in the bottom bar <span className="ia-dim">(Brave: tap ••• then Share)</span></> : <>Tap the <b>Share icon</b> in the address bar</>}</Step>
+            <Step n="02" art={<ShareSheet />}>Choose <b>Add to Home Screen</b>, then tap <b>Add</b></Step>
+            {!compact && <p className="ia-note">On iPhone the Home Screen app keeps its own storage, so it asks for your wallet address once more the first time. After that it remembers it.</p>}
           </>)}
         </>)}
       </div>
@@ -238,4 +242,27 @@ export function InstallBanner() {
     </div>
     {open && <InstallGuide kind={kind} onClose={() => setOpen(false)} />}
   </>);
+}
+
+// iPhone / iPad in a browser: the Add to Home Screen guide opens by itself on the first page of a visit (once per
+// browser session; ✕ hides it for 3 days). Never in the installed app, on Android or desktop, in in-app browsers,
+// for crawlers, or over a popup that is already open.
+const BOT = /bot|crawl|spider|slurp|preview|lighthouse|headless/i;
+export function IosInstallPrompt() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const p = platform();
+    if (!p.ios || p.standalone || p.inapp || BOT.test(navigator.userAgent)) return;
+    try {
+      if (sessionStorage.getItem("zb.a2hsShown") || Date.now() - +(localStorage.getItem("zb.a2hsHide") || 0) < 3 * 864e5) return;
+    } catch { return; }
+    const t = setTimeout(() => {
+      if (document.body.style.position === "fixed") return; // a popup is already open (useOverlay locks the page)
+      sessionStorage.setItem("zb.a2hsShown", "1"); localStorage.setItem("zb.installAuto", "1"); // /app's own banner stays quiet
+      setOpen(true);
+    }, 900);
+    return () => clearTimeout(t);
+  }, []);
+  if (!open) return null;
+  return <InstallGuide kind="ios" compact onClose={() => { try { localStorage.setItem("zb.a2hsHide", String(Date.now())); } catch {} setOpen(false); }} />;
 }

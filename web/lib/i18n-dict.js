@@ -792,6 +792,8 @@ const D = {"\"Use our app\" tasks count only a real transaction from the player'
 "Watch the 1-minute demo":["观看 1 分钟演示", "Ver la demo de 1 minuto", "1 मिनट का डेमो देखें", "شاهد العرض (دقيقة واحدة)", "Voir la démo d'une minute", "Xem demo 1 phút"],
 "Watch the 1-minute video":["观看 1 分钟视频", "Ver el video de 1 minuto", "1 मिनट का वीडियो देखें", "شاهد الفيديو (دقيقة واحدة)", "Voir la vidéo d'une minute", "Xem video 1 phút"],
 "1 minute":["1 分钟", "1 minuto", "1 मिनट", "دقيقة واحدة", "1 minute", "1 phút"],
+"Add ZeroBots to your Home Screen":["将 ZeroBots 添加到主屏幕", "Añade ZeroBots a tu pantalla de inicio", "ZeroBots को होम स्क्रीन पर जोड़ें", "أضف ZeroBots إلى الشاشة الرئيسية", "Ajoutez ZeroBots à votre écran d'accueil", "Thêm ZeroBots vào màn hình chính"],
+"One tap to your daily check-in, like a real app.":["一点即可每日签到，就像真正的应用。", "Un toque para tu check-in diario, como una app real.", "एक टैप में रोज़ का चेक-इन, असली ऐप की तरह।", "نقرة واحدة لتسجيل حضورك اليومي، مثل تطبيق حقيقي.", "Un geste pour votre check-in quotidien, comme une vraie app.", "Một chạm để điểm danh mỗi ngày, như một ứng dụng thật."],
 "Copy steps":["复制步骤", "Copiar pasos", "चरण कॉपी करें", "انسخ الخطوات", "Copier les étapes", "Copy bước"],
 "only":["（仅此）", "solo", "केवल", "فقط", "seulement", "thôi"],
 "Copy again (only what is left)":["再次复制（只含剩余的）", "Copiar de nuevo (solo lo pendiente)", "फिर से कॉपी करें (सिर्फ़ बाकी वाले)", "انسخ مجددًا (المتبقي فقط)", "Copier à nouveau (seulement ce qui reste)", "Copy lại (chỉ phần còn lại)"],

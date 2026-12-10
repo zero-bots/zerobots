@@ -6,6 +6,7 @@ import { LANG_SCRIPT } from "../lib/i18n";
 import { PWA_SCRIPT } from "../lib/pwa";
 import { LangInit } from "../components/Lang";
 import Helper from "../components/Helper";
+import { IosInstallPrompt } from "../components/InstallApp";
 import InAppBar from "../components/InAppBar";
 import { INAPP_SCRIPT } from "../lib/inapp";
 
@@ -41,7 +42,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(FONTS)};document.head.appendChild(l)})()` }} />
         <noscript><link rel="stylesheet" href={FONTS} /></noscript>
       </head>
-      <body><InAppBar />{children}<Helper /><LangInit /></body>
+      <body><InAppBar />{children}<Helper /><IosInstallPrompt /><LangInit /></body>
     </html>
   );
 }

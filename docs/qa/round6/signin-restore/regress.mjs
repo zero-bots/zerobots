@@ -28,7 +28,7 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   // a fresh context per check: signing in is remembered on the device
   const open = async () => {
     const ctx = await browsers[eng].newContext({ ...opt, colorScheme: theme, ...(eng === "chromium" ? { permissions: ["clipboard-read", "clipboard-write"] } : {}) });
-    await ctx.addInitScript(() => localStorage.setItem("zb.lang", "en"));
+    await ctx.addInitScript(() => { localStorage.setItem("zb.lang", "en"); sessionStorage.setItem("zb.a2hsShown", "1"); }); // the iPhone Add to Home Screen popup is tested in docs/qa/round6/a2hs
     if (pwa) await ctx.addInitScript(PWA_INIT);
     const p = await ctx.newPage();
     await p.goto(url, { waitUntil: "networkidle" });
@@ -92,7 +92,7 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   ok(dev, "Connect wallet opens a sheet", await p.waitForSelector("[role=dialog], .sheet", { timeout: 6000 }).then(() => true).catch(() => false));
   await p.context().close();
   // partner quests (demo wallet): tile always opens the in-app quest page, also after "Open X ↗"; paste field stays open; real cost on pills
-  const q = await (async () => { const ctx = await browsers[eng].newContext({ ...opt, colorScheme: theme }); await ctx.addInitScript(() => { localStorage.setItem("zb.lang", "en"); localStorage.setItem("zb.onb", "1"); }); if (pwa) await ctx.addInitScript(PWA_INIT); const pg = await ctx.newPage(); await pg.goto(`${BASE}/app?demo=1${pwa ? "&source=pwa" : ""}`, { waitUntil: "networkidle" }); return pg; })();
+  const q = await (async () => { const ctx = await browsers[eng].newContext({ ...opt, colorScheme: theme }); await ctx.addInitScript(() => { localStorage.setItem("zb.lang", "en"); localStorage.setItem("zb.onb", "1"); sessionStorage.setItem("zb.a2hsShown", "1"); }); if (pwa) await ctx.addInitScript(PWA_INIT); const pg = await ctx.newPage(); await pg.goto(`${BASE}/app?demo=1${pwa ? "&source=pwa" : ""}`, { waitUntil: "networkidle" }); return pg; })();
   try {
     await q.locator(".tb", { hasText: "Quests" }).first().click({ timeout: 8000 }).catch(() => q.getByRole("button", { name: /Quests/ }).first().click({ timeout: 4000 }));
     await q.waitForSelector(".qcard", { timeout: 15000 });

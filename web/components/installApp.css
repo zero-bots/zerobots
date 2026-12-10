@@ -18,3 +18,29 @@
 .ia-note{margin:0;font-size:12px;color:#8B94A1;text-align:center;line-height:1.45}
 .ia-link{word-break:break-all}
 .ia-copy{all:unset;cursor:pointer;text-align:center;font-weight:700;font-size:15px;color:#0B0E11;background:#C6FF3D;border-radius:14px;padding:13px}
+/* motion: soft pulse on the circled icon, a small tap of the hand */
+.ia-pulse{transform-box:fill-box;transform-origin:center;animation:ia-p 1.6s ease-in-out infinite}
+.ia-hand{animation:ia-tap 1.6s ease-in-out infinite}
+@keyframes ia-p{50%{transform:scale(1.25);opacity:.05}}
+@keyframes ia-tap{50%{translate:-2px -4px}}
+@media(prefers-reduced-motion:reduce){.ia-pulse,.ia-hand{animation:none}}
+.ia-dim{color:#8B94A1;font-size:12.5px}
+/* compact: the automatic iPhone guide fits one screen (iPhone SE Safari is 375 x 548) */
+.ia-c{place-items:center;padding:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ia-c .ia-card{gap:9px;padding:18px 14px 14px;max-height:calc(100dvh - 24px)}
+.ia-c .ia-title{font-size:19px}
+.ia-c .ia-sub{font-size:13px}
+.ia-c .ia-art{max-height:78px;width:auto;margin:0 auto}
+.ia-c .ia-card>.ia-art{max-height:70px}
+.ia-c .ia-step{padding:10px 10px 8px;gap:6px}
+.ia-c .ia-n{font-size:26px}
+.ia-c .ia-sh p{font-size:13.5px}
+/* light mode */
+html[data-theme=light] .ia-bg{background:#0f172a8c}
+html[data-theme=light] .ia-card{background:#fff;border-color:#e4e8ed;color:#060809;box-shadow:0 30px 80px #0f172a40}
+html[data-theme=light] .ia-step{background:#f6f7f9;border-color:#e4e8ed}
+html[data-theme=light] .ia-step:first-of-type{border-color:#6fa300}
+html[data-theme=light] .ia-n,html[data-theme=light] .ia-sh b{color:#4a7500}
+html[data-theme=light] .ia-sub,html[data-theme=light] .ia-note,html[data-theme=light] .ia-dim{color:#525962}
+html[data-theme=light] .ia-x{background:#f2f4f6;border-color:#e4e8ed;color:#525962}
+html:has(.ia-bg) .hl-fab{display:none}

@@ -33,7 +33,6 @@ export default function MobileMenu() {
     <Drawer open={open} onClose={close}
       top={<Link href="/" onClick={close} aria-label="ZeroBots home"><Logo height={20} className="zlogo" /></Link>}
       foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
-      <Link href="/app" className="btn dr-cta" onClick={close}>Open the app</Link>
       <InstallButton className="dr-a dr-inst" label="Install the app on this phone" />
       {NAV.map(([g, links]) => (
         <div key={g} className="dr-g">
