@@ -10,7 +10,7 @@ export default async function Login({ searchParams }) {
   return (
     <main className="bl">
       <form className="bl-card" data-lib={lib ? "1" : "0"} method="post" action="/brand/api/login">
-        <img src="/logo.svg" alt="ZeroBots" height="22" className="bl-logo lg-d" /><img src="/logo-light.svg" alt="" height="22" className="bl-logo lg-l" />
+        <img src="/logo.svg" alt="ZeroBots" height="26.7" className="bl-logo lg-d" /><img src="/logo-light.svg" alt="" height="26.7" className="bl-logo lg-l" />
         <h1>Private</h1>
         <label htmlFor="bl-p">Password</label>
         <input id="bl-p" name="password" type="password" autoComplete="current-password" required autoFocus maxLength={200} />

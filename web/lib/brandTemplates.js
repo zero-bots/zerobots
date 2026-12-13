@@ -14,14 +14,14 @@ export const LAYOUTS = {
 const T = (k, t, s, b, img, cap, n) => ({ k, t, s, b, img, cap, n });
 export const TEMPLATES = {
   zerobots: [
-    T("intro", "Zero bots. Real players.", "On-chain quests where only Binance Agent ID holders count.", "", "zerobots/cover/hero.webp", "Zero bots. Real players.\nOn-chain quests on BNB Chain where one Agent ID = one player.\n→ zerobots.network"),
+    T("intro", "Zero bots. Real players.", "On-chain quests where only Binance Agent ID holders count.", "", "zerobots/cover/og-image_1200x630.webp", "Zero bots. Real players.\nOn-chain quests on BNB Chain where one Agent ID = one player.\n→ zerobots.network"),
     T("steps", "How ZeroBots works", "", ["Sign in with your Agent ID wallet", "Do quests on BNB Chain", "Only verified humans earn the rewards"], "", "How ZeroBots works:\n1. Sign in with your Agent ID wallet\n2. Do quests on BNB Chain\n3. Only verified humans count\n→ zerobots.network"),
     T("problem", "Bots farm every airdrop", "", ["One wallet costs nothing. A thousand cost almost nothing more.", "ZeroBots counts one Binance Agent ID as one player, checked on-chain."], "", "Bots farm every airdrop. ZeroBots counts one Agent ID as one player, checked on-chain.\n→ zerobots.network"),
     T("feature", "HumanScore for every dApp", "Any BNB Chain project can ask: is this wallet a real person?", "", "zerobots/post/08_humanscore.webp", "HumanScore: any BNB Chain dApp can check if a wallet is a real person.\n→ zerobots.network/agents"),
     T("showcase", "Quests that only humans can finish", "Check in, prove you are human, earn your badge.", "", "zerobots/post/12_quests_new_home.webp", "Quests that only humans can finish.\n→ zerobots.network/app"),
     T("stat", "verified humans so far", "One Agent ID = one player.", "", "", "[N] verified humans on ZeroBots so far.\n→ zerobots.network/humans", "[N]"),
     T("cta", "Prove you are human", "Sign in with your Agent ID and start your first quest.", "zerobots.network/app", "", "Prove you are human in under a minute.\n→ zerobots.network/app"),
-    T("video", "ZeroBots in 1 minute", "Anti-bot quests with Binance Agent ID", "", "zerobots/cover/hero.webp", "ZeroBots in 1 minute: anti-bot quests with Binance Agent ID on BNB Chain.\n→ youtu.be/H5Eq6ElnZio"),
+    T("video", "ZeroBots in 1 minute", "Anti-bot quests with Binance Agent ID", "", "zerobots/cover/og-image_1200x630.webp", "ZeroBots in 1 minute: anti-bot quests with Binance Agent ID on BNB Chain.\n→ youtu.be/H5Eq6ElnZio"),
   ],
   vouchbook: [
     T("intro", "Vouchbook", "A human web of trust on Gno.land. Bots are cheap; humans who vouch for each other are not.", "", "vouchbook/cover/cover.webp", "Vouchbook: a human web of trust on Gno.land.\nBots are cheap; humans who vouch for each other are not.\n→ vouchbook.zerobots.network"),
@@ -86,7 +86,7 @@ export const TEMPLATES = {
     T("video", "Is this wallet a real person?", "Open agentic web demo", "", "agentic/screen/oaw_41.webp", "Watch the demo.\n→ youtu.be/w8AVEyglHnk"),
   ],
   "alpha-radar": [
-    T("intro", "Alpha Radar", "Binance Alpha screener.", "", "alpha-radar/cover/og-alpha-1200x630.webp", "Alpha Radar: a Binance Alpha screener.\n→ alpha.zerobots.network"),
+    T("intro", "Alpha Radar", "Binance Alpha screener.", "", "alpha-radar/cover/og-image_1200x630.webp", "Alpha Radar: a Binance Alpha screener.\n→ alpha.zerobots.network"),
     T("steps", "How the score works", "", ["Every coin on Binance Alpha and Futures", "Checked against 20 criteria", "A public formula picks the Top 5"], "", "Alpha Radar:\n1. Alpha + Futures coins\n2. 20 criteria\n3. Top 5 by a public formula\n→ alpha.zerobots.network"),
     T("feature", "Live prices", "Binance Futures WebSocket, with a 10 s fallback.", "", "alpha-radar/post/x-post-1600x900.webp", "Live prices on every Alpha coin.\n→ alpha.zerobots.network"),
     T("stat", "criteria per coin", "Core 10 + Strict 10.", "", "", "Every coin scored on 20 criteria. Research only, not financial advice.\n→ alpha.zerobots.network", "20"),

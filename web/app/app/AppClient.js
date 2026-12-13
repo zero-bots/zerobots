@@ -75,7 +75,7 @@ function Ring({ value, size = 110, stroke = 10, font = 30 }) {
   );
 }
 
-const Brand = ({ size = 23 }) => (
+const Brand = ({ size = 26.7 }) => (
   <Link href="/" className="row" style={{ gap: 12, alignItems: "center", textDecoration: "none", justifyContent: "flex-start", minHeight: 44 }} aria-label="ZeroBots home" onClick={(e) => { if (installed()) { e.preventDefault(); scrollTo(0, 0); } }}>
     <Logo height={size} /></Link>);
 

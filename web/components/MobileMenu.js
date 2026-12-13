@@ -31,7 +31,7 @@ export default function MobileMenu() {
       <span className="mmb-l" aria-hidden="true"><i /><i /><i /></span>
     </button>
     <Drawer open={open} onClose={close}
-      top={<Link href="/" onClick={close} aria-label="ZeroBots home"><Logo height={20} className="zlogo" /></Link>}
+      top={<Link href="/" onClick={close} aria-label="ZeroBots home"><Logo height={22.25} className="zlogo" /></Link>}
       foot={<><div className="dr-row"><span>Light mode</span><ThemeToggle /></div><div className="dr-row"><span>Language</span><LangPicker up /></div><Social className="dr-soc" size={18} /></>}>
       <InstallButton className="dr-a dr-inst" label="Install the app on this phone" />
       {NAV.map(([g, links]) => (

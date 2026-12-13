@@ -198,7 +198,7 @@ html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
   .mmb:active{transform:scale(.94)}
   header .cta{margin-left:auto;height:36px;padding:0 16px;font-size:14px}
 }
-@media(max-width:480px){.cta-l{display:none}.cta-s{display:inline}#hd .zlogo{height:20px!important}}
+@media(max-width:480px){.cta-l{display:none}.cta-s{display:inline}#hd .zlogo{height:22.25px!important}}
 /* mobile drawer (components/MobileMenu.js) */
 .mmb-l{position:relative;width:18px;height:14px;display:block}
 .mmb-l i{position:absolute;left:0;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
@@ -640,7 +640,7 @@ html[data-theme=light] .more-t{color:#4A7A00}
 }
 /* very narrow phones or big text (360px at 130% = 277px): task title above its points; header fits help + menu */
 @media(max-width:360px){.ct-h{flex-direction:column;align-items:flex-start;gap:2px}}
-@media(max-width:320px){#hd .zlogo{height:14px!important;width:auto}#hd .cta{padding:0 10px}#hd .wrap{gap:4px;width:calc(100% - 24px)}}
+@media(max-width:320px){#hd .zlogo{height:17.8px!important;width:auto}#hd .cta{padding:0 10px}#hd .wrap{gap:4px;width:calc(100% - 24px)}}
 /* Explorer cards (home): "xcard", not "pcard" (that name belongs to the profile card and its CSS restyled these after visiting /app).
    Fixed layout: logo, name on one line, category on its own line, button pinned to the bottom; cards in a row share one height. */
 .xcard{min-width:0}

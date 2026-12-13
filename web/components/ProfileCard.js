@@ -1,4 +1,5 @@
 // Collectible profile card (Pass tab and /u/0x…): every number comes from BNB Chain; the frame gets rarer as HumanScore grows.
+import Logo from "./Logo";
 import { rankOf, levelOf, avatarOf, TIER, short } from "../lib/rank";
 import "./profileCard.css";
 
@@ -28,7 +29,7 @@ export default function ProfileCard({ p, badges = null }) {
   return (
     <div className={`pcard t-${rank.tier}`} style={{ "--pa": t.a, "--pb": t.b }}>
       <span className="pc-shine" aria-hidden="true" />
-      <div className="pc-top"><span className="pc-brand">ZEROBOTS</span><span className="pc-tier">{t.label} · Lv {lv}</span></div>
+      <div className="pc-top"><Logo height={14} className="pc-brand" /><span className="pc-tier">{t.label} · Lv {lv}</span></div>
       <div className="pc-id">
         <Avatar address={p.address} />
         <div className="pc-who">

@@ -11,7 +11,7 @@ html[data-theme=light] .pcard{background:linear-gradient(160deg,#ffffff,#f3f5ef 
 @keyframes pcshine{0%,30%{transform:translateX(-60%)}70%,100%{transform:translateX(60%)}}
 @media(prefers-reduced-motion:reduce){.pcard.t-holo,.pc-shine{animation:none!important}}
 .pc-top{display:flex;justify-content:space-between;align-items:center;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--mute)}
-.pc-brand{font-family:Silkscreen,monospace;letter-spacing:.08em}
+.pc-brand{display:block}
 .pc-tier{color:var(--pa);border:1px solid color-mix(in srgb,var(--pa) 45%,transparent);border-radius:99px;padding:3px 9px;letter-spacing:.06em}
 html[data-theme=light] .pc-tier{color:var(--pb)}
 .pc-id{display:flex;align-items:center;gap:14px;margin:16px 0 14px}

@@ -9,12 +9,12 @@ export function RobotSvg({ height }) {
     </svg>
   );
 }
-// Same rects as public/logo.svg (the brand-kit block file), drawn inline because next/og cannot load an <img> from the site.
+// Same rects as public/logo.svg (final pixel logo), drawn inline because next/og cannot load an <img> from the site.
 export function OgLogo({ size }) { return <LogoSvg height={size} />; }
 export const GRID = "linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px)";
 
 import { LogoSvg } from "./logo";
-// Social cards in the website's own fonts (Space Grotesk headlines, Inter body, Silkscreen wordmark), 1200x630.
+// Social cards in the website's own fonts (Space Grotesk headlines, Inter body, pixel logo from lib/logoWord.js), 1200x630.
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";

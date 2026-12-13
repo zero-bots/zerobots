@@ -1,7 +1,7 @@
 // Private /brand hub: one entry per project. Links were checked (HTTP 200) on 2026-12-13. Descriptions come from each README.
 // Launch Desk's demo video is left out on purpose: that YouTube channel shows a personal name.
 export const PROJECTS = [
-  { id: "zerobots", name: "ZeroBots", accent: "#C6FF3D", mark: "zerobots/logo/zerobots-mark_on-dark.png",
+  { id: "zerobots", name: "ZeroBots", accent: "#C6FF3D", mark: "zerobots/logo/zerobots-icon_dark.svg",
     tag: "Zero bots. Real players.",
     desc: "On-chain quests where only Binance Agent ID holders count, and HumanScore for every BNB Chain dApp.",
     links: [["Live", "https://zerobots.network"], ["GitHub", "https://github.com/zero-bots/zerobots"], ["Video", "https://youtu.be/H5Eq6ElnZio"]] },
@@ -29,15 +29,15 @@ export const PROJECTS = [
     tag: "An airdrop that asks the ZeroBots agent network who is human.",
     desc: "A demo open agentic website: its assistant calls the ZeroBots agent network as a partner after a consent card, then marks each wallet on the claim list.",
     links: [["Live", "https://fairdrop.zerobots.network"], ["GitHub", "https://github.com/zero-bots/fair-drop"]] },
-  { id: "agentic", name: "Open Agentic Web demo", accent: "#C6FF3D", mark: "zerobots/logo/zerobots-mark_on-dark.png",
+  { id: "agentic", name: "Open Agentic Web demo", accent: "#C6FF3D", mark: "zerobots/logo/zerobots-icon_dark.svg",
     tag: "Is this wallet a real person?",
     desc: "The ZeroBots agent network as an open agentic website: other sites call it to check HumanScore and bot-gate results from public BNB Chain data.",
     links: [["Live", "https://zerobots.network/agentic"], ["Video", "https://youtu.be/w8AVEyglHnk"]] },
-  { id: "alpha-radar", name: "Alpha Radar", accent: "#C6FF3D", mark: "alpha-radar/avatar/icon-512.png",
+  { id: "alpha-radar", name: "Alpha Radar", accent: "#C6FF3D", mark: "alpha-radar/logo/alpha-radar-icon-vuong_nen-toi.svg",
     tag: "Binance Alpha screener.",
     desc: "Scores every coin on both Binance Alpha and Binance Futures against 20 criteria, with live prices, a Top 5 by a public formula, pump history and charts. Research only, not financial advice.",
     links: [["Live", "https://alpha.zerobots.network"], ["GitHub", "https://github.com/zero-bots/alpha-scanner"], ["Telegram bot", "https://t.me/ZeroBotsAlphaBot"]] },
 ];
 export const GROUPS = { logo: "Logos & marks", avatar: "Avatars", cover: "Covers & social previews", post: "Post images", screen: "Screenshots", video: "Video thumbnails", bot: "Bot", stickers: "Stickers", text: "Texts" };
-export const SWATCHES = [["Background", "#0A0C0F"], ["Card", "#0E1116"], ["Border", "#1E242D"], ["Text", "#F2F4F7"], ["Lime", "#C6FF3D"], ["Coral", "#FF6B5A"]];
-export const FONTS = [["Inter", "Body and UI", "Inter"], ["Space Grotesk", "Headings and numbers", "'Space Grotesk'"], ["JetBrains Mono", "Addresses and labels", "'JetBrains Mono'"], ["Silkscreen", "Pixel wordmark and stamps", "Silkscreen"]];
+export const SWATCHES = [["Black", "#0B0E11"], ["White", "#F2F4F7"], ["Lime", "#C6FF3D"], ["Dark lime", "#6FA300"], ["Grey text", "#8A93A0"], ["Light background", "#F4F5F7"]]; // brand guide 2026-12-13
+export const FONTS = [["Inter", "Body and UI", "Inter"], ["Space Grotesk", "Headings and numbers", "'Space Grotesk'"], ["JetBrains Mono", "Addresses and labels", "'JetBrains Mono'"], ["Silkscreen", "Pixel labels like ZEROBOTS.NETWORK (the logo letters are drawn, no font needed)", "Silkscreen"]];

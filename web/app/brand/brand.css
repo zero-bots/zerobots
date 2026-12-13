@@ -1,7 +1,7 @@
 /* Private brand hub + its login. Same tokens as the site (globals.css). */
 .bh{max-width:1180px;margin:0 auto;padding:20px 20px 60px;font-family:Inter,sans-serif}
 .bh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
-.bh-top img{height:22px;width:auto}
+.bh-top img{height:26.7px;width:auto}
 .bh-priv{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
 .bh h1{font:700 clamp(30px,5vw,44px)/1.05 'Space Grotesk',sans-serif;margin:8px 0 8px;letter-spacing:-.02em}
 .bh-sub{color:var(--mute);max-width:680px;margin:0 0 16px}
@@ -55,7 +55,7 @@ html:has(.bh) .hl-fab{display:none}
 /* login */
 .bl{min-height:100dvh;display:grid;place-items:center;padding:20px;font-family:Inter,sans-serif}
 .bl-card{width:min(360px,100%);display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
-.bl-logo{height:22px;width:auto;margin-bottom:6px}.bl h1{font:700 26px 'Space Grotesk';margin:0 0 6px}
+.bl-logo{height:26.7px;width:auto;margin-bottom:6px}.bl h1{font:700 26px 'Space Grotesk';margin:0 0 6px}
 .bl label{font:500 12px 'JetBrains Mono',monospace;color:var(--mute)}
 .bl input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:16px Inter}
 .bl button{height:44px;border-radius:12px;border:0;background:#C6FF3D;color:#0A0C0F;font:600 15px Inter;cursor:pointer}
@@ -102,3 +102,6 @@ html:has(.bl) .hl-fab{display:none}
 .bp-foot{margin-top:28px}.bp-own{color:inherit;opacity:.7}
 .bp .bh-thumb{background-color:#0A0C0F;border:1px solid var(--line);border-radius:12px;overflow:hidden}.bp .bh-thumb.lt{background-color:#F2F4F7}
 .bp-proj .bh-ph{display:flex;gap:12px;align-items:center;flex-wrap:nowrap}.bp-proj .bh-ph>div{min-width:0;flex:1}.bp-proj .bh-mark{flex:none;width:48px;height:48px}
+.bp .bh-thumb.bg-light,.bp .bh-thumb.bg-nen-sang{background-color:#F4F5F7}.bp .bh-thumb.bg-on-lime{background-color:#C6FF3D}.bp .bh-thumb.bg-white{background-color:#3A4250}.bp .bh-thumb.bg-black{background-color:#D5D9E0}
+.bp-it .bh-thumb img{max-width:78%;max-height:70%}
+.bp-it figcaption{flex-wrap:wrap;align-items:flex-start;line-height:1.3}.bp-it figcaption>span:first-child{flex:1 1 100%}.bp-grid.sm .bp-it figcaption{font-size:12px}

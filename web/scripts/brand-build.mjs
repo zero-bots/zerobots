@@ -15,9 +15,9 @@ const files = (dir, re = IMG, skip = /^$/) => existsSync(dir) ? readdirSync(dir)
 
 // [project, group, [source files]]
 const PLAN = [
-  ["zerobots", "logo", [...files(`${K}/ZeroBots/logo`), "public/logo.svg", "public/logo-light.svg", "app/icon.svg", "public/ai-bot.svg", "public/icons/icon-512.png"]],
+  ["zerobots", "logo", [...files("public/logo"), "app/icon.svg", "public/ai-bot.svg", "public/icons/icon-512.png"]], // final logo (scripts/logo-final.mjs)
   ["zerobots", "avatar", files(`${K}/ZeroBots/avatar`)],
-  ["zerobots", "cover", [...files(`${K}/ZeroBots/cover`), ...files(R("zero-bots/assets"), /(banner|hero|social-preview)\.png$/), "public/og-home-v2.png"]],
+  ["zerobots", "cover", [...files(`${K}/ZeroBots/cover`), "public/og-home-v2.png"]], // new covers only (old ones show the old logo)
   ["zerobots", "post", [...files(`${APP}/anh-bai-dang`), ...files(R("zero-bots/assets"), /^card-app\.png$/)]],
   ["zerobots", "video", files(`${APP}/youtube-thumb`, /^(H5Eq6ElnZio|TPhwquJFEVI|w8AVEyglHnk)\.png$/)],
   ["zerobots", "bot", files(`${K}/ZeroBots/bot`)],
@@ -44,9 +44,9 @@ const PLAN = [
   ["fair-drop", "screen", [R("fair-drop/.github/screenshot.png")]],
   ["agentic", "cover", [R("zero-bots/assets/card-agentic.png"), `${ZB}/5 Fair Drop - Agentic (thi Cognizant)/oaw_thumbnail.png`, `${ZB}/5 Fair Drop - Agentic (thi Cognizant)/thumb_3x2.png`]],
   ["agentic", "screen", files(`${ZB}/5 Fair Drop - Agentic (thi Cognizant)`, /^(oaw_\d+|shot_\d+)\.png$/)],
-  ["alpha-radar", "logo", files(`${K}/Alpha Radar/logo`, IMG, /^zb-/)],
+  ["alpha-radar", "logo", ["nen-toi", "nen-sang", "nen-lime", "trang", "den"].flatMap((bg) => files(`${K}/LOGO-CHINH-THUC/AlphaRadar/${bg}`))],
   ["alpha-radar", "avatar", files(`${K}/Alpha Radar/avatar`)],
-  ["alpha-radar", "cover", [...files(`${K}/Alpha Radar/cover`), ...files(`${K}/Alpha Radar/anh-ghim-og-fb`, /^og-/)]],
+  ["alpha-radar", "cover", files(`${K}/Alpha Radar/cover`)], // new covers only
   ["alpha-radar", "post", [...files(`${K}/Alpha Radar/anh-ghim-og-fb`, IMG, /^og-/), ...files(`${K}/Alpha Radar/anh-airdrop`)]],
   ["alpha-radar", "bot", files(`${K}/Alpha Radar/bot`)],
 ];

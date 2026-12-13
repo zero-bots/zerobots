@@ -13,26 +13,28 @@ import "./brand.css";
 export const metadata = { title: "Brand kit · ZeroBots", description: "Official ZeroBots logos, colours, fonts and covers, and the projects built by the ZeroBots developer.", alternates: { canonical: "/brand" } };
 export const dynamic = "force-dynamic"; // shows "Open studio" to the signed-in owner
 const K = (f) => `/brand-kit/${f}`;
-const NAMES = { "logo.svg": "Logo, for dark backgrounds", "logo-light.svg": "Logo, for light backgrounds", "zerobots-mark_on-dark.svg": "Mark, on dark", "zerobots-mark_on-light.svg": "Mark, on light", "zerobots-mark_on-dark.png": "Mark, PNG", "icon-512.png": "App icon", "ai-bot.svg": "AI bot button", "avatar-dark_500.png": "Avatar, dark", "avatar-lime_500.png": "Avatar, lime", "og-home-v2.webp": "Link preview 1200×630", "x-header_1500x500.webp": "X header", "github-banner_1280x400.webp": "GitHub banner", "telegram-banner_1500x500.webp": "Telegram banner" };
+const BGN = { dark: "dark backgrounds", light: "light backgrounds", "on-lime": "lime backgrounds", white: "photos and dark colours", black: "photos and light colours" };
+const NAMES = { "icon-512.png": "App icon", "ai-bot.svg": "AI bot button", "avatar-dark_500.png": "Avatar, dark", "avatar-lime_500.png": "Avatar, lime", "og-home-v2.webp": "Link preview 1200×630", "x-header_1500x500.webp": "X header", "github-banner_1280x400.webp": "GitHub banner", "telegram-banner_1500x500.webp": "Telegram banner", "social-preview_1280x640.webp": "GitHub social preview", "facebook-cover_1640x856.webp": "Facebook cover" };
+const label = (name) => { const m = name.match(/^zerobots-(logo|icon)_([a-z-]+)\.svg$/); return m ? `${m[1] === "logo" ? "Logo" : "Robot"}, for ${BGN[m[2]]}` : NAMES[name]; };
+const bgOf = (name) => (name.match(/_(light|on-lime|white|black|nen-sang)\./) || [])[1] || "";
 const ext = (f) => f.split(".").pop().toUpperCase();
-const light = (f) => /light/.test(f);
 
 function Tile({ x, label, sm }) {
   const name = x.f.split("/").pop();
   return (
     <figure className="bp-it">
-      <button type="button" className={`bh-thumb ${sm ? "bp-sm" : ""} ${light(name) ? "lt" : ""}`} data-zoom={K(x.f)} aria-label={`Open ${label || name}`}>
+      <button type="button" className={`bh-thumb ${sm ? "bp-sm" : ""} bg-${bgOf(name)}`} data-zoom={K(x.f)} aria-label={`Open ${label || name}`}>
         <img src={K(x.f)} alt="" loading="lazy" decoding="async" width={x.w || 200} height={x.h || 200} />
       </button>
       <figcaption><span>{label || name}</span>
         <span className="bh-dl">{ext(name) === "WEBP" ? <button type="button" data-png={K(x.f)} data-name={name.replace(/\.webp$/, ".png")}>PNG</button> : null}
-          <a href={K(x.f)} download={name}>{ext(name)}</a></span></figcaption>
+          <a href={K(x.f)} download={name}>{ext(name)}</a>{x.png && <a href={K(x.png)} download={x.png.split("/").pop()}>PNG</a>}</span></figcaption>
     </figure>);
 }
 
 export default async function BrandKit() {
   const owner = await tokenOk((await cookies()).get(COOKIE)?.value);
-  const Z = IDX.zerobots, zmark = Z.logo.find((x) => x.f.endsWith("mark_on-dark.svg"));
+  const Z = IDX.zerobots, zmark = Z.logo.find((x) => x.f.endsWith("icon_dark.svg"));
   const subs = PROJECTS.filter((p) => p.id !== "zerobots");
   return (
     <>
@@ -44,11 +46,13 @@ export default async function BrandKit() {
         <nav className="bh-nav bp-nav" aria-label="On this page"><a href="#logos">Logos</a><a href="#colours">Colours &amp; fonts</a><a href="#covers">Avatars &amp; covers</a><a href="#projects">Projects</a></nav>
 
         <h2 className="h2" id="logos">Logos</h2>
-        <div className="bp-grid sm">{Z.logo.map((x) => <Tile key={x.f} x={x} label={NAMES[x.f.split("/").pop()]} sm />)}</div>
+        <div className="bp-grid">{Z.logo.filter((x) => x.f.includes("-logo_")).map((x) => <Tile key={x.f} x={x} label={label(x.f.split("/").pop())} />)}</div>
+        <div className="bp-grid sm">{Z.logo.filter((x) => !x.f.includes("-logo_")).map((x) => <Tile key={x.f} x={x} label={label(x.f.split("/").pop())} sm />)}</div>
         <ul className="mute bp-rules">
-          <li>Use the logo as it is: no new colours, outlines, shadows or stretching.</li>
-          <li>Leave space around it at least as wide as the mark&apos;s head.</li>
-          <li>On dark backgrounds use the white logo; on light backgrounds use the dark one.</li>
+          <li>Pick the version for the background: white + lime on dark, black + dark lime on light, all black on lime, all white or all black on photos.</li>
+          <li>Use the files as they are: no new colours, outlines, shadows or stretching. The letters are drawn as pixels, so no font is needed.</li>
+          <li>Proportions: robot height 40, capital height 17.5, gap 14. ZEROBOTS sits on the centre of the robot&apos;s head (antenna not counted).</li>
+          <li>Leave clear space around the logo at least as wide as the robot&apos;s head.</li>
           <li>Write the name as <b>ZeroBots</b> in text. Please don&apos;t suggest that ZeroBots endorses your product.</li>
         </ul>
 
@@ -58,8 +62,8 @@ export default async function BrandKit() {
         <div className="bh-fonts">{FONTS.map(([n, use, ff]) => <div key={n} className="bh-font"><span style={{ fontFamily: ff }}>Zero bots. Real players.</span><b>{n}</b><small>{use}</small></div>)}</div>
 
         <h2 className="h2" id="covers">Avatars &amp; covers</h2>
-        <div className="bp-grid sm">{Z.avatar.map((x) => <Tile key={x.f} x={x} label={NAMES[x.f.split("/").pop()]} sm />)}</div>
-        <div className="bp-grid">{Z.cover.map((x) => <Tile key={x.f} x={x} label={NAMES[x.f.split("/").pop()]} />)}</div>
+        <div className="bp-grid sm">{Z.avatar.map((x) => <Tile key={x.f} x={x} label={label(x.f.split("/").pop())} sm />)}</div>
+        <div className="bp-grid">{Z.cover.map((x) => <Tile key={x.f} x={x} label={label(x.f.split("/").pop())} />)}</div>
 
         <h2 className="h2" id="projects">Projects by the ZeroBots developer</h2>
         <p className="mute">Each one was built for a separate contest. They are independent of each other and of the organisers.</p>
