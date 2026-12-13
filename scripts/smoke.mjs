@@ -24,7 +24,7 @@ async function check(name, path, test, init) {
 }
 const post = (b) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
 
-for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/og-home-v2.png", "/app/opengraph-image", "/logo.svg", "/contracts", "/demo", "/create", "/security", "/status", "/humans", "/c/0", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
+for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/og-home-v2.png", "/app/opengraph-image", "/logo/zerobots-logo_dark.svg", "/contracts", "/demo", "/create", "/security", "/status", "/humans", "/c/0", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
   await check(`page ${p}`, p, (r) => r.ok || `status ${r.status}`);
 await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
 // public brand kit at /brand; the owner's studio (page, files, zip) is hidden without the cookie; the password form is open
