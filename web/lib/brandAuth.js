@@ -2,7 +2,9 @@
 // whole /brand tree is a 404 for everyone (fail closed). Cookie = "<expiry hex>.<HMAC-SHA256>", key derived from the password,
 // so changing the password signs everyone out. Web Crypto only: the same code runs in the middleware (edge) and in routes.
 const enc = new TextEncoder();
-const pw = () => process.env.BRAND_PASSWORD || "";
+// trim + NFC on both sides: a value pasted into Vercel with a trailing space/newline, or typed on another keyboard, still matches
+export const norm = (s) => String(s || "").normalize("NFC").trim();
+const pw = () => norm(process.env.BRAND_PASSWORD);
 export const COOKIE = "zb_brand", DAYS = 30;
 export const brandOn = () => pw().length > 0;
 const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
@@ -19,4 +21,4 @@ export async function tokenOk(t, now = Date.now()) {
   return exp * 1000 > now && same(m, await mac("t|" + exp));
 }
 // compares HMACs (same length) instead of the raw strings, so timing says nothing about the password
-export async function passOk(input) { return brandOn() && typeof input === "string" && input.length <= 200 && same(await mac("p|" + input), await mac("p|" + pw())); }
+export async function passOk(input) { return brandOn() && typeof input === "string" && input.length <= 200 && same(await mac("p|" + norm(input)), await mac("p|" + pw())); }

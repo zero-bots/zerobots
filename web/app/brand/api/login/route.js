@@ -2,15 +2,19 @@ import { NextResponse } from "next/server";
 import { passOk, makeToken, COOKIE, DAYS, brandOn } from "../../../../lib/brandAuth";
 import { limited } from "../../../../lib/ratelimit";
 
-// POST form {password} -> cookie + /brand/studio, or back to the form with a generic error. 5 tries per 15 minutes per IP.
+// POST form {password} -> cookie + /brand/studio, or back to the form with a reason code: 1 = wrong password,
+// wait = 10 wrong tries in 15 minutes (per IP; right passwords are not counted), form = unreadable form. The server log
+// gets the reason only, never the value or its length.
+const WIN = 15 * 60_000, MAX = 10;
 export async function POST(req) {
-  const back = (e) => NextResponse.redirect(new URL(`/brand/login?e=${e}`, req.url), 303);
-  if (!brandOn()) return new NextResponse("Not found", { status: 404 });
-  if (limited(req, "brand-login", 5, 15 * 60_000)) return back("wait");
+  const back = (e) => { console.warn("brand login failed:", e); return NextResponse.redirect(new URL(`/brand/login?e=${e}`, req.url), 303); };
+  if (!brandOn()) { console.warn("brand login failed: not configured"); return new NextResponse("Not found", { status: 404 }); }
+  if (limited(req, "brand-login-fail", MAX, WIN, false)) return back("wait");
   let pass = "";
-  try { pass = String((await req.formData()).get("password") || ""); } catch { return back("1"); }
-  if (!(await passOk(pass))) return back("1");
+  try { pass = String((await req.formData()).get("password") || ""); } catch { return back("form"); }
+  if (!(await passOk(pass))) { limited(req, "brand-login-fail", MAX, WIN); return back("1"); }
   const res = NextResponse.redirect(new URL("/brand/studio", req.url), 303);
-  res.cookies.set(COOKIE, await makeToken(), { httpOnly: true, secure: true, sameSite: "strict", path: "/brand", maxAge: DAYS * 86400 });
+  // Lax (not Strict): a link to /brand/studio opened from a chat app or email still carries the cookie; it is only read on GET.
+  res.cookies.set(COOKIE, await makeToken(), { httpOnly: true, secure: true, sameSite: "lax", path: "/brand", maxAge: DAYS * 86400 });
   return res;
 }

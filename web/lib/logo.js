@@ -1,5 +1,5 @@
 // The one ZeroBots logo (final, owner pick 2026-12-13): pixel robot + thin pixel wordmark.
-// Same rects as web/public/logo.svg, as inline SVG for next/og images (which cannot load /logo.svg).
+// Same rects as web/public/logo/zerobots-logo_dark.svg, as inline SVG for next/og images (which cannot load /logo/zerobots-logo_dark.svg).
 import { LOGO_RECTS, LOGO_VIEWBOX } from "./logoWord";
 const [, , VW, VH] = LOGO_VIEWBOX.split(" ").map(Number);
 export const LOGO_RATIO = VW / VH;

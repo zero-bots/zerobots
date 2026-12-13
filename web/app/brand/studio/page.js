@@ -25,7 +25,7 @@ export default async function Brand() {
   return (
     <main className="bh">
       <div className="bh-top">
-        <a href="/" aria-label="ZeroBots home"><img src="/logo.svg" alt="ZeroBots" height="26.7" className="lg-d" /><img src="/logo-light.svg" alt="" height="26.7" className="lg-l" /></a>
+        <a href="/" aria-label="ZeroBots home"><img src="/logo/zerobots-logo_dark.svg" alt="ZeroBots" height="26.7" className="lg-d" /><img src="/logo/zerobots-logo_light.svg" alt="" height="26.7" className="lg-l" /></a>
         <span className="bh-priv">Private · only you can open this page · <a href="/brand">Public kit</a></span>
       </div>
       <h1>Brand studio</h1>
