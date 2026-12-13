@@ -61,3 +61,44 @@ html:has(.bh) .hl-fab{display:none}
 .bl button{height:44px;border-radius:12px;border:0;background:#C6FF3D;color:#0A0C0F;font:600 15px Inter;cursor:pointer}
 .bl-err{color:#FF6B5A;margin:0;font-size:13.5px}
 html:has(.bl) .hl-fab{display:none}
+/* post studio */
+.st .bh-sub{margin-top:6px}
+.st-p button,.st-t button,.st-sz button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:500 13.5px Inter;cursor:pointer}
+.st-p button.on,.st-t button.on,.st-sz button.on{border-color:#C6FF3D;background:#C6FF3D1f}
+.st-p{position:static;padding:4px 0}
+.st-t{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+.st-t button{display:grid;text-align:left;border-radius:12px;max-width:200px}.st-t b{font:500 10.5px 'JetBrains Mono',monospace;color:var(--mute);text-transform:uppercase}.st-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-tip{font-size:12.5px;color:var(--mute);margin:4px 0 12px}
+.st-w{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+.st-f{display:grid;gap:10px}
+.st-f label{display:grid;gap:4px;font:500 11.5px 'JetBrains Mono',monospace;color:var(--mute)}
+.st-f input:not([type=checkbox]):not([type=file]):not([type=color]),.st-f textarea,.st-f select,.st-notes{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font:15px/1.4 Inter;resize:vertical}
+.st-f input[type=color]{width:56px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:2px}
+.st-r{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.st-r>label:first-child{flex:1 1 140px}
+.st-up,.st-imp{position:relative;cursor:pointer}.st-up input,.st-imp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.st-up{display:inline-flex!important;align-items:center;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)!important;font:500 13px Inter!important}
+.st-ck{display:inline-flex!important;align-items:center;gap:6px;min-height:38px}
+.st-v{position:sticky;top:60px;display:grid;gap:10px}
+.st-sz{display:flex;gap:6px;flex-wrap:wrap}
+.st-c{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0A0C0F}
+.st-c.story{max-height:70vh;width:auto;max-width:100%;justify-self:center}.st-c.sq{max-height:70vh;width:auto;max-width:100%;justify-self:center}
+.st-go{background:#C6FF3D;color:#0A0C0F;border-color:#C6FF3D;font-weight:600}
+.st-notes{margin-top:4px}
+@media(max-width:860px){.st-w{grid-template-columns:minmax(0,1fr)}.st-v{position:static;order:-1}}
+/* public brand kit (/brand) */
+.bp .bp-nav{position:static;margin:8px 0 4px}
+.bp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:12px 0}
+.bp-grid.sm{grid-template-columns:repeat(auto-fill,minmax(min(130px,40vw),1fr))}
+.bp-it{margin:0;display:grid;gap:6px}
+.bp-it .bh-thumb{aspect-ratio:16/9}.bp-it .bh-thumb.bp-sm{aspect-ratio:1}
+.bp-it figcaption{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.bp-rules{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.bp-projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;margin-top:12px}
+.bp-proj{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start;background:var(--card,transparent)}
+.bp-proj h3{margin:0;font-size:18px}.bp-proj .bh-label{margin:0}
+.bp-desc{margin:0;font-size:14.5px;line-height:1.5}
+.bp-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bp-shots .bh-thumb{aspect-ratio:16/10}
+.bp-owner{display:inline-flex}
+.bp-foot{margin-top:28px}.bp-own{color:inherit;opacity:.7}
+.bp .bh-thumb{background-color:#0A0C0F;border:1px solid var(--line);border-radius:12px;overflow:hidden}.bp .bh-thumb.lt{background-color:#F2F4F7}
+.bp-proj .bh-ph{display:flex;gap:12px;align-items:center;flex-wrap:nowrap}.bp-proj .bh-ph>div{min-width:0;flex:1}.bp-proj .bh-mark{flex:none;width:48px;height:48px}

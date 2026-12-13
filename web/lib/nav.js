@@ -12,6 +12,7 @@ export const NAV = [
     ["/create", "Create campaign", "Quests only verified humans can finish", "create"],
     ["/from-galxe", "From Galxe", "Bring a Galxe campaign over", "galxe"],
     ["/agents#embed", "Embed", "The human check on your own site", "embed"],
+    ["/brand", "Brand kit", "Logos, colours and projects by the ZeroBots developer", "brand"],
   ]],
   ["Proof & trust", [
     ["/judges", "For judges", "What to try and what to check", "judges"],

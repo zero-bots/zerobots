@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cookies } from "next/headers";
-import { tokenOk, COOKIE } from "../../../../lib/brandAuth";
-import { ROOT } from "../../lib";
+import { tokenOk, COOKIE } from "../../../../../lib/brandAuth";
+import { ROOT } from "../../../lib";
 
 // Serves one file of the private library (web/brand-assets, not in git). The middleware already checked the cookie; checked again here.
 export const runtime = "nodejs";

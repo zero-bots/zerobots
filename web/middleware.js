@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { brandOn, tokenOk, COOKIE } from "./lib/brandAuth";
 
-// Only the private /brand hub goes through here: pages, API and every asset file under it.
-export const config = { matcher: ["/brand", "/brand/:path*"] };
+// /brand itself is the PUBLIC brand kit (its files live in /brand-kit/, outside this matcher). Everything else under /brand
+// is the owner's private studio: sign-in form and login API are open, every other page, file and zip needs the cookie.
+// No BRAND_PASSWORD set = the private part does not exist (404), the public page still works.
+export const config = { matcher: ["/brand/:path+"] };
 const HIDE = { "x-robots-tag": "noindex, nofollow", "cache-control": "private, no-store" };
 export async function middleware(req) {
   if (!brandOn()) return new NextResponse("Not found", { status: 404, headers: HIDE });

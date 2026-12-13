@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cookies } from "next/headers";
-import { tokenOk, COOKIE } from "../../../../lib/brandAuth";
-import { zipStore } from "../../../../lib/zipStore";
-import { manifest, ROOT } from "../../lib";
+import { tokenOk, COOKIE } from "../../../../../lib/brandAuth";
+import { zipStore } from "../../../../../lib/zipStore";
+import { manifest, ROOT } from "../../../lib";
 
 // "Download all" for one project: every original file (no previews) in one zip, folders by group.
 export const runtime = "nodejs";
