@@ -156,6 +156,22 @@ for (const [dev, eng, opt] of [["iphoneSE", "webkit", devices["iPhone SE"]], ["i
   ok(dev, ios ? "Menu Install after ✕ opens the iPhone guide" : "Menu Install opens the Android guide", ios ? await pg.locator(".a2").count() > 0 : await pg.locator(".ia-card").count() > 0);
   await ctx.close();
 }
+// Private /brand hub: 404 without the cookie (page and an asset). With BRAND_TEST_PASS (a local test password the server was
+// started with) it signs in through the form and checks the library on every device: renders, no sideways scroll.
+for (const u of ["/brand", "/brand/f/zerobots/logo/logo.svg"]) ok("brand", `${u} without cookie is 404`, (await fetch(BASE + u)).status === 404);
+if (process.env.BRAND_TEST_PASS) {
+  const r = await fetch(`${BASE}/brand/api/login`, { method: "POST", body: new URLSearchParams({ password: process.env.BRAND_TEST_PASS }), redirect: "manual" });
+  const tok = (r.headers.get("set-cookie") || "").match(/zb_brand=([^;]+)/)?.[1];
+  ok("brand", "Password form signs in (HttpOnly cookie)", !!tok && /HttpOnly/i.test(r.headers.get("set-cookie")));
+  if (tok) for (const [dev, eng, opt, pwa] of DEVICES) {
+    const ctx = await browsers[eng].newContext(opt); await ctx.addCookies([{ name: "zb_brand", value: tok, url: BASE, httpOnly: true }]);
+    if (pwa) await ctx.addInitScript(PWA_INIT);
+    const pg = await ctx.newPage(); await pg.goto(`${BASE}/brand`, { waitUntil: "domcontentloaded" }); await pg.waitForTimeout(800);
+    const v = await pg.evaluate(() => ({ h: !!document.querySelector(".bh h1"), side: document.documentElement.scrollWidth > innerWidth + 1, path: location.pathname }));
+    ok(dev, "Brand hub renders, stays on /brand, no sideways scroll", v.h && !v.side && v.path === "/brand", JSON.stringify(v));
+    await ctx.close();
+  }
+} else console.log("note: BRAND_TEST_PASS not set, signed-in /brand checks skipped");
 await Promise.all(Object.values(browsers).map((b) => b.close()));
 console.log(passes.map((s) => "ok   " + s).join("\n"));
 console.log(fails.map((s) => "FAIL " + s).join("\n"));

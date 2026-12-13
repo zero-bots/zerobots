@@ -34,3 +34,7 @@ web/.next/
 web/.env.local
 web/next-env.d.ts
 docs/qa/audit-release/
+
+# private /brand library: never in git (public repo); copied into the deploy folder at deploy time
+web/brand-assets/
+docs/qa/round6/brand/private/

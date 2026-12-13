@@ -254,7 +254,7 @@ export function IosInstallPrompt() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const p = platform();
-    if (!p.ios || p.standalone || p.inapp || BOT.test(navigator.userAgent)) return;
+    if (!p.ios || p.standalone || p.inapp || BOT.test(navigator.userAgent) || location.pathname.startsWith("/brand")) return;
     try {
       if (sessionStorage.getItem("zb.a2hsShown") || Date.now() - +(localStorage.getItem("zb.a2hsHide") || 0) < 3 * 864e5) return;
     } catch { return; }

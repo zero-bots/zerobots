@@ -1,0 +1,43 @@
+// Private /brand hub: one entry per project. Links were checked (HTTP 200) on 2026-12-13. Descriptions come from each README.
+// Launch Desk's demo video is left out on purpose: that YouTube channel shows a personal name.
+export const PROJECTS = [
+  { id: "zerobots", name: "ZeroBots", accent: "#C6FF3D", mark: "zerobots/logo/zerobots-mark_on-dark.png",
+    tag: "Zero bots. Real players.",
+    desc: "On-chain quests where only Binance Agent ID holders count, and HumanScore for every BNB Chain dApp.",
+    links: [["Live", "https://zerobots.network"], ["GitHub", "https://github.com/zero-bots/zerobots"], ["Video", "https://youtu.be/H5Eq6ElnZio"]] },
+  { id: "vouchbook", name: "Vouchbook", accent: "#C6FF3D", mark: "vouchbook/logo/logo-b.png",
+    tag: "Bots are cheap; humans who vouch for each other are not.",
+    desc: "A human web of trust on Gno.land. Each address has 3 vouches to give; you are trusted when 2 trusted people vouch for you, so a ring of new accounts never becomes trusted.",
+    links: [["Live", "https://vouchbook.zerobots.network"], ["GitHub", "https://github.com/zero-bots/vouchbook"], ["Video", "https://youtu.be/ASIN4c9AICI"]] },
+  { id: "token-scout", name: "Token Scout", accent: "#C6FF3D", mark: "token-scout/logo/mark.svg",
+    tag: "Is this Solana token safe to touch?",
+    desc: "Paste a token mint or ticker: an agent gathers CoinGecko market and onchain data, reads the mint account on Solana, applies fixed risk rules and writes a memo where every number links to its source.",
+    links: [["Live", "https://scout.zerobots.network"], ["GitHub", "https://github.com/zero-bots/token-scout"], ["Video", "https://youtu.be/84gb_l0JV_s"]] },
+  { id: "swap-receipt", name: "Swap Receipt", accent: "#C6FF3D", mark: "swap-receipt/logo/mark.svg",
+    tag: "What did your Solana swaps really cost?",
+    desc: "Paste a wallet and get a receipt for every recent swap: price vs the market that minute, fees and Jito tips, and whether a bot sandwiched you. Web app, Telegram bot and a free JSON API.",
+    links: [["Live", "https://receipt.zerobots.network"], ["GitHub", "https://github.com/zero-bots/swap-receipt"], ["Video", "https://youtu.be/HcfPpwu4pns"]] },
+  { id: "spam-sentry", name: "Spam Sentry", accent: "#C6FF3D", mark: "spam-sentry/logo/mark.svg",
+    tag: "Bot-spam triage for GitHub issues and PRs.",
+    desc: "Reads the newest issues and pull requests of a repo, scores each with signals a person can check, and an OpenMinion agent writes a short note. Read-only: a maintainer decides.",
+    links: [["Live", "https://sentry.zerobots.network"], ["GitHub", "https://github.com/zero-bots/spam-sentry"]] },
+  { id: "launch-desk", name: "Launch Desk", accent: "#C6FF3D", mark: null,
+    tag: "A Rovo agent for marketing launches.",
+    desc: "Turns a campaign brief into a dated Jira launch plan, checks launch readiness and posts status updates to Jira or Confluence (Atlassian Forge app).",
+    links: [["GitHub", "https://github.com/zero-bots/launch-desk"], ["Privacy", "https://zerobots.network/launch-desk/privacy.html"]] },
+  { id: "fair-drop", name: "Fair Drop", accent: "#C6FF3D", mark: "fair-drop/logo/ai-bot.svg",
+    tag: "An airdrop that asks the ZeroBots agent network who is human.",
+    desc: "A demo open agentic website: its assistant calls the ZeroBots agent network as a partner after a consent card, then marks each wallet on the claim list.",
+    links: [["Live", "https://fairdrop.zerobots.network"], ["GitHub", "https://github.com/zero-bots/fair-drop"]] },
+  { id: "agentic", name: "Open Agentic Web demo", accent: "#C6FF3D", mark: "zerobots/logo/zerobots-mark_on-dark.png",
+    tag: "Is this wallet a real person?",
+    desc: "The ZeroBots agent network as an open agentic website: other sites call it to check HumanScore and bot-gate results from public BNB Chain data.",
+    links: [["Live", "https://zerobots.network/agentic"], ["Video", "https://youtu.be/w8AVEyglHnk"]] },
+  { id: "alpha-radar", name: "Alpha Radar", accent: "#C6FF3D", mark: "alpha-radar/avatar/icon-512.png",
+    tag: "Binance Alpha screener.",
+    desc: "Scores every coin on both Binance Alpha and Binance Futures against 20 criteria, with live prices, a Top 5 by a public formula, pump history and charts. Research only, not financial advice.",
+    links: [["Live", "https://alpha.zerobots.network"], ["GitHub", "https://github.com/zero-bots/alpha-scanner"], ["Telegram bot", "https://t.me/ZeroBotsAlphaBot"]] },
+];
+export const GROUPS = { logo: "Logos & marks", avatar: "Avatars", cover: "Covers & social previews", post: "Post images", screen: "Screenshots", video: "Video thumbnails", bot: "Bot", stickers: "Stickers", text: "Texts" };
+export const SWATCHES = [["Background", "#0A0C0F"], ["Card", "#0E1116"], ["Border", "#1E242D"], ["Text", "#F2F4F7"], ["Lime", "#C6FF3D"], ["Coral", "#FF6B5A"]];
+export const FONTS = [["Inter", "Body and UI", "Inter"], ["Space Grotesk", "Headings and numbers", "'Space Grotesk'"], ["JetBrains Mono", "Addresses and labels", "'JetBrains Mono'"], ["Silkscreen", "Pixel wordmark and stamps", "Silkscreen"]];

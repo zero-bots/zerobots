@@ -9,7 +9,7 @@ const security = [
 export default {
   poweredByHeader: false,
   env: { BUILD_AT: new Date().toISOString() }, // "Last deploy" on /status
-  outputFileTracingIncludes: { "/api/card": ["./lib/fonts/**"], "/github-preview": ["./lib/fonts/**"] }, // fonts are read at request time
+  outputFileTracingIncludes: { "/api/card": ["./lib/fonts/**"], "/github-preview": ["./lib/fonts/**"], "/brand": ["./brand-assets/**"], "/brand/login": ["./brand-assets/manifest.json"], "/brand/f/[...p]": ["./brand-assets/**"], "/brand/zip/[proj]": ["./brand-assets/**"] }, // fonts are read at request time
   async rewrites() {
     return [{ source: "/agentic", destination: "/agentic/index.html" }, { source: "/agentic/", destination: "/agentic/index.html" }];
   },

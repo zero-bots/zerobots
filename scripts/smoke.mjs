@@ -27,6 +27,9 @@ const post = (b) => ({ method: "POST", headers: { "content-type": "application/j
 for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/agent.json", "/robots.txt", "/sitemap.xml", "/og-home-v2.png", "/app/opengraph-image", "/logo.svg", "/contracts", "/demo", "/create", "/security", "/status", "/humans", "/c/0", `/u/${DEMO}`, `/api/card?address=${DEMO}`, `/api/card?address=${DEMO}&f=story`])
   await check(`page ${p}`, p, (r) => r.ok || `status ${r.status}`);
 await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
+// private brand hub: hidden without the owner's cookie (page, files, zip); the password form is the only open page
+for (const p of ["/brand", "/brand/f/zerobots/logo/logo.svg", "/brand/zip/zerobots"]) await check(`private ${p} (404)`, p, (r) => r.status === 404 || `status ${r.status}`);
+await check("brand login form", "/brand/login", (r, j) => (r.ok && /name="password"/.test(String(j)) && r.headers.get("x-robots-tag")?.includes("noindex")) || `status ${r.status}`);
 await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score === "number" && j.isHuman === true || JSON.stringify(j).slice(0, 120));
 await check("human bot", `/api/human/${BOT}`, (r, j) => r.ok && j.isHuman === false && j.score === 0 || JSON.stringify(j).slice(0, 120));
 await check("human bad", "/api/human/nope", (r) => r.status === 400 || `status ${r.status}`);

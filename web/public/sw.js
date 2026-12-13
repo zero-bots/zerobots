@@ -15,6 +15,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !fonts) return;
+  if (url.pathname.startsWith("/brand")) return; // private hub: straight to the network, never cached
   if (url.pathname.startsWith("/api/")) { // live chain data: never served stale unless offline
     e.respondWith(fetch(req).catch(() => caches.match(req).then((r) => r || new Response(JSON.stringify({ error: "You're offline" }), { status: 503, headers: { "content-type": "application/json" } }))));
     return;
