@@ -88,10 +88,10 @@ export const TEMPLATES = {
   "alpha-radar": [
     T("intro", "Alpha Radar", "Binance Alpha screener.", "", "alpha-radar/cover/og-image_1200x630.webp", "Alpha Radar: a Binance Alpha screener.\n→ alpha.zerobots.network"),
     T("steps", "How the score works", "", ["Every coin on Binance Alpha and Futures", "Checked against 20 criteria", "A public formula picks the Top 5"], "", "Alpha Radar:\n1. Alpha + Futures coins\n2. 20 criteria\n3. Top 5 by a public formula\n→ alpha.zerobots.network"),
-    T("feature", "Live prices", "Binance Futures WebSocket, with a 10 s fallback.", "", "alpha-radar/post/x-post-1600x900.webp", "Live prices on every Alpha coin.\n→ alpha.zerobots.network"),
+    T("feature", "Live prices", "Binance Futures WebSocket, with a 10 s fallback.", "", "alpha-radar/cover/social-preview_1280x640.webp", "Live prices on every Alpha coin.\n→ alpha.zerobots.network"),
     T("stat", "criteria per coin", "Core 10 + Strict 10.", "", "", "Every coin scored on 20 criteria. Research only, not financial advice.\n→ alpha.zerobots.network", "20"),
     T("showcase", "Airdrops and TGEs", "Every Binance Alpha airdrop and TGE token in one list.", "", "alpha-radar/post/drop-new-en.png", "Every Binance Alpha airdrop and TGE token in one list.\n→ alpha.zerobots.network"),
     T("problem", "Too many coins to watch", "", ["Hundreds of Alpha coins, prices moving every second.", "Alpha Radar scores them all with one public formula."], "", "Hundreds of Alpha coins. One public formula.\n→ alpha.zerobots.network"),
-    T("cta", "Top 5 on Telegram", "/top5 and /coin SYMBOL", "t.me/ZeroBotsAlphaBot", "alpha-radar/bot/bot-description-640x360.png", "Get the Top 5 on Telegram: /top5\n→ t.me/ZeroBotsAlphaBot"),
+    T("cta", "Top 5 on Telegram", "/top5 and /coin SYMBOL", "t.me/ZeroBotsAlphaBot", "alpha-radar/bot/bot-description_640x360.png", "Get the Top 5 on Telegram: /top5\n→ t.me/ZeroBotsAlphaBot"),
   ],
 };

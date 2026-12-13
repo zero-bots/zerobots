@@ -45,7 +45,7 @@ const PLAN = [
   ["agentic", "cover", [R("zero-bots/assets/card-agentic.png"), `${ZB}/5 Fair Drop - Agentic (thi Cognizant)/oaw_thumbnail.png`, `${ZB}/5 Fair Drop - Agentic (thi Cognizant)/thumb_3x2.png`]],
   ["agentic", "screen", files(`${ZB}/5 Fair Drop - Agentic (thi Cognizant)`, /^(oaw_\d+|shot_\d+)\.png$/)],
   ["alpha-radar", "logo", ["nen-toi", "nen-sang", "nen-lime", "trang", "den"].flatMap((bg) => files(`${K}/LOGO-CHINH-THUC/AlphaRadar/${bg}`))],
-  ["alpha-radar", "avatar", files(`${K}/Alpha Radar/avatar`)],
+  ["alpha-radar", "avatar", files(`${K}/Alpha Radar/avatar`, IMG, /^(avatar-v3|bot-avatar|x-avatar)/)], // skip: old radar-with-robot logo
   ["alpha-radar", "cover", files(`${K}/Alpha Radar/cover`)], // new covers only
   ["alpha-radar", "post", [...files(`${K}/Alpha Radar/anh-ghim-og-fb`, IMG, /^og-/), ...files(`${K}/Alpha Radar/anh-airdrop`)]],
   ["alpha-radar", "bot", files(`${K}/Alpha Radar/bot`)],
