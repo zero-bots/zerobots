@@ -7,7 +7,7 @@ import { join } from "node:path";
 delete process.env.BRAND_PASSWORD;
 const A = await import("../lib/brandAuth.js");
 assert.equal(A.brandOn(), false); assert.equal(await A.passOk(""), false); assert.equal(await A.tokenOk("1.ab"), false);
-process.env.BRAND_PASSWORD = "short"; assert.equal(A.brandOn(), false);
+process.env.BRAND_PASSWORD = ""; assert.equal(A.brandOn(), false);
 process.env.BRAND_PASSWORD = "local-test-only-pass";
 assert.equal(await A.passOk("local-test-only-pass"), true); assert.equal(await A.passOk("local-test-only-pas"), false);
 const t = await A.makeToken(); assert.equal(await A.tokenOk(t), true);

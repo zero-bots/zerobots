@@ -1,10 +1,10 @@
-// Private /brand hub gate. Password = Vercel env BRAND_PASSWORD (set by the owner; never logged). Missing or short -> the
+// Private /brand hub gate. Password = Vercel env BRAND_PASSWORD (set by the owner; never logged). Missing or empty -> the
 // whole /brand tree is a 404 for everyone (fail closed). Cookie = "<expiry hex>.<HMAC-SHA256>", key derived from the password,
 // so changing the password signs everyone out. Web Crypto only: the same code runs in the middleware (edge) and in routes.
 const enc = new TextEncoder();
 const pw = () => process.env.BRAND_PASSWORD || "";
 export const COOKIE = "zb_brand", DAYS = 30;
-export const brandOn = () => pw().length >= 8;
+export const brandOn = () => pw().length > 0;
 const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
 async function mac(s) {
   const raw = await crypto.subtle.digest("SHA-256", enc.encode("zb-brand-v1:" + pw()));
