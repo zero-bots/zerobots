@@ -29,7 +29,7 @@ for (const p of ["/", "/app", "/agents", "/judges", "/skill.md", "/llms.txt", "/
 await check("404 page", "/no-such-page", (r) => r.status === 404 || `status ${r.status}`);
 // public brand kit at /brand; the owner's studio (page, files, zip) is hidden without the cookie; the password form is open
 await check("public brand kit", "/brand", (r, j) => (r.ok && /Brand kit/.test(String(j)) && !String(j).includes("/brand/studio/f/")) || `status ${r.status}`);
-await check("brand kit file", "/brand-kit/zerobots/logo/logo.svg", (r) => r.ok || `status ${r.status}`);
+await check("brand kit file", "/brand-kit/zerobots/logo/zerobots-logo_dark.svg", (r) => r.ok || `status ${r.status}`);
 for (const p of ["/brand/studio", "/brand/studio/f/zerobots/logo/logo.svg", "/brand/studio/zip/zerobots", "/brand/f/zerobots/logo/logo.svg"]) await check(`private ${p} (404)`, p, (r) => r.status === 404 || `status ${r.status}`);
 await check("brand login form", "/brand/login", (r, j) => (r.ok && /name="password"/.test(String(j)) && r.headers.get("x-robots-tag")?.includes("noindex")) || `status ${r.status}`);
 await check("human demo", `/api/human/${DEMO}`, (r, j) => r.ok && typeof j.score === "number" && j.isHuman === true || JSON.stringify(j).slice(0, 120));
