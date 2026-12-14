@@ -1,16 +1,16 @@
 name: uptime
-# Every page and API of the live site every 10 minutes (read-only smoke test). /status shows the latest runs.
-# GitHub may start scheduled runs a few minutes late; the full smoke workflow (every 3 h + after each push) also alerts Ops.
+# Light check of the live site every 30 minutes: home page + /api/status only (cheap on Vercel CPU).
+# The full smoke workflow (every 3 h + after each push) still checks every page and API and alerts Ops.
 on:
-  schedule: [{ cron: "*/10 * * * *" }]
+  schedule: [{ cron: "*/30 * * * *" }]
   workflow_dispatch:
 jobs:
   routes:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-        with: { sparse-checkout: scripts/smoke.mjs, sparse-checkout-cone-mode: false }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: node scripts/smoke.mjs https://zerobots.network
+      - run: |
+          for p in / /api/status; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 "https://zerobots.network$p")
+            echo "$p $code"; [ "$code" = 200 ] || exit 1
+          done
