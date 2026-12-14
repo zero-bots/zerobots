@@ -166,7 +166,7 @@ for (const S of SURFACES) {
     await page.locator('[aria-label="Open menu"]').first().click(); await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}installed-menu.png` });
     const rows = await page.locator(".dr-body .dr-a").allInnerTexts();
-    for (const label of rows.map((x) => x.split(/\n/)[0].trim()).filter((x) => x && !/Open website|Telegram|Log out|Install/.test(x))) {
+    for (const label of rows.map((x) => x.split(/\n/)[0].trim()).filter((x) => x && !/Open website|Telegram|Log out|Install|Agentic web|skill\.md|llms\.txt/.test(x))) {
       await page.goto(BASE + "/app?demo=1", { waitUntil: "load" }); await page.waitForTimeout(1200);
       await page.locator('[aria-label="Open menu"]').first().click(); await page.waitForTimeout(400);
       await page.locator(".dr-body .dr-a", { hasText: label }).first().click();
@@ -189,7 +189,7 @@ for (const S of SURFACES) {
     await page.locator(".iab-b").click(); await page.waitForTimeout(2000);
     if (!(await page.evaluate(() => location.pathname.startsWith("/app")))) fail(S.id, `in-app Back went to ${page.url()}`); else console.log("  ✓ in-app Back goes to /app");
     // outside links ask first ("Open in your browser?") and never navigate the app window
-    for (const label of ["Telegram community", "Open website"]) {
+    for (const label of ["Telegram community", "Open website", "Agentic web", "skill.md", "llms.txt"]) {
       await page.goto(BASE + "/app?demo=1", { waitUntil: "load" }); await page.waitForTimeout(1200);
       await page.locator('[aria-label="Open menu"]').first().click(); await page.waitForTimeout(400);
       await page.locator(".dr-body .dr-a", { hasText: label }).first().click(); await page.waitForTimeout(800);
