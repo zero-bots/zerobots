@@ -62,7 +62,7 @@ export async function GET(req) {
   const story = q.get("f") === "story" || q.get("format") === "story";
   if (!isAddress(a)) return json({ error: "need address" }, 400);
   if (!configured()) return json({ error: "contracts not configured yet" }, 503);
-  const [p, sg, inter] = await Promise.all([getProfile(a, { own: ownOk(a, q.get("own")) }), font("SpaceGrotesk-Bold.ttf"), font("Inter-Medium.ttf")]);
+  const [p, sg, sgm] = await Promise.all([getProfile(a, { own: ownOk(a, q.get("own")) }), font("SpaceGrotesk-Bold.ttf"), font("SpaceGrotesk-Medium.ttf")]);
   const rank = rankOf({ score: p.score, hasPass: p.hasPass, longest: p.longest, badges: p.badges.length }), lv = levelOf(p.points);
   // tier preview for design checks only, never on the live site (a shared card must show the real tier)
   const tierKey = process.env.VERCEL_ENV !== "production" && METAL[q.get("tier")] ? q.get("tier") : rank.tier;
@@ -118,7 +118,7 @@ export async function GET(req) {
     </div>);
 
   const img = new ImageResponse(
-    <div style={{ display: "flex", width: "100%", height: "100%", padding: pad, fontFamily: "Inter", background: "radial-gradient(circle at 80% 0%, #1d2a10, #07090B 70%)" }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", padding: pad, fontFamily: "Space Grotesk", fontWeight: 500, background: "radial-gradient(circle at 80% 0%, #1d2a10, #07090B 70%)" }}>
       <div style={{ display: "flex", position: "relative", width: CW, height: CH, borderRadius: story ? 44 : 32, background: m.plate, border: `2px solid ${m.edge}`, boxShadow: "0 30px 80px rgba(0,0,0,.6)", overflow: "hidden" }}>
         {/* brushed metal: fine horizontal lines */}
         <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: CW, height: CH, backgroundImage: "repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0px, rgba(255,255,255,.07) 1px, rgba(0,0,0,.03) 1px, rgba(0,0,0,.03) 3px)" }} />
@@ -127,7 +127,7 @@ export async function GET(req) {
         <div style={{ display: "flex", position: "absolute", top: 0, left: 0 }}>{body}</div>
       </div>
     </div>,
-    { width: W, height: H, fonts: [{ name: "Space Grotesk", data: sg, weight: 700 }, { name: "Inter", data: inter, weight: 500 }] },
+    { width: W, height: H, fonts: [{ name: "Space Grotesk", data: sg, weight: 700 }, { name: "Space Grotesk", data: sgm, weight: 500 }] },
   );
   img.headers.set("cache-control", "public, max-age=300, s-maxage=300, stale-while-revalidate=86400"); // the app warms it before Share is tapped
   return img;
