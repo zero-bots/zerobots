@@ -1,25 +1,25 @@
 # ZeroBots: luật bắt buộc cho AI
-> Chủ dự án (Kevin) bổ sung file này dần. Đọc bản mới nhất trước khi làm. Luật ở đây ưu tiên hơn thói quen mặc định của AI.
-> Đọc trước mọi việc: `decisions.md` (quyết định hiện hành, mới nhất thắng) và `docs/features.json` (tính năng đã duyệt). Nếu 2 file này chưa có: báo Kevin và đề xuất tạo.
+> Chủ dự án bổ sung file này dần. Đọc bản mới nhất trước khi làm. Luật ở đây ưu tiên hơn thói quen mặc định của AI.
+> Đọc trước mọi việc: `decisions.md` (quyết định hiện hành, mới nhất thắng) và `docs/features.json` (tính năng đã duyệt). Nếu 2 file này chưa có: báo chủ dự án và đề xuất tạo.
 
 ZeroBots (https://zerobots.network) là lớp chống bot cho BNB Chain: quest trên chuỗi, chỉ ví có Binance Agent ID mới được tính ("One Agent ID, one player"). Có Human Pass (soulbound), điểm danh, chiến dịch dự án tự tạo, Ecosystem Quest, HumanScore cho dApp khác gọi, tab cho dev/agent. Chạy trên **BNB Chain MAINNET (chainId 56)**, hợp đồng đã verify. Dự án riêng, không liên quan Agentic Starter, DogStarter, DogScreener. BNB Alpha Radar là sản phẩm khác (repo/thư mục `alpha`), không trộn code.
 
 ## A. 12 luật vàng
 1. `main` = bản đang live. Thay đổi qua nhánh ngắn + PR nhỏ. Không để commit local quá 24 giờ.
-2. **Repo CÔNG KHAI** (github.com/zero-bots/zerobots): không bao giờ commit `.env`, khoá, địa chỉ IP, file trong `web/brand-assets/`, thông tin cá nhân. Push chỉ khi Kevin nói "push".
+2. **Repo CÔNG KHAI** (github.com/zero-bots/zerobots): không bao giờ commit `.env`, khoá, địa chỉ IP, file trong `web/brand-assets/`, thông tin cá nhân. Push chỉ khi chủ dự án nói "push".
 3. Không bỏ, ẩn, thu nhỏ, đổi tên tính năng trong `docs/features.json` khi chưa đổi trạng thái trong file đó và nêu tên trong tin báo. Tìm trong file này trước khi đề xuất ý tưởng mới.
 4. Quyết định (điểm, thang HumanScore, giới hạn chiến dịch, logo…) lấy từ `decisions.md`, không lấy từ trí nhớ hay chat cũ. Đổi ý thì sửa dòng cũ.
 5. Trước khi nói "xong": chạy `scripts/qa-matrix.mjs` (+ test ở mục 10), ghi rõ test nào, kết quả, ảnh site thật.
-6. Web production chỉ deploy qua `bash scripts/release.sh` khi Kevin gõ "ok deploy web". Hợp đồng mainnet chỉ khi Kevin gõ "OK deploy mainnet". Lỗi sau deploy: rollback theo `docs/ROLLBACK.md` trước, sửa sau.
+6. Web production chỉ deploy qua `bash scripts/release.sh` khi chủ dự án gõ "ok deploy web". Hợp đồng mainnet chỉ khi chủ dự án gõ "OK deploy mainnet". Lỗi sau deploy: rollback theo `docs/ROLLBACK.md` trước, sửa sau.
 7. Mọi nút phải chạy thật; mọi lỗi hiện thông báo dễ hiểu. Không có gì "chết im lặng".
 8. Mọi con số hiển thị (người thật, ví bị chặn, HumanScore, số ví Agent ID…) lấy từ chuỗi/API thật. Cùng một số phải giống nhau ở mọi trang và API. KHÔNG bịa số, không số mẫu gắn nhãn live.
 9. Mỗi đợt tối đa 3 việc lớn; ý tưởng mới vào `docs/backlog.md`. Tính năng mới ẩn sau cờ, bật dần.
-10. Thay đổi hàng loạt: làm thử 1 trang, Kevin duyệt, rồi mới làm cả site.
+10. Thay đổi hàng loạt: làm thử 1 trang, chủ dự án duyệt, rồi mới làm cả site.
 11. Thay đổi giao diện lớn: gửi ảnh mockup chụp từ bản chạy thật (390 và 1440, tối đa 3 phương án) trước khi build. Logo/nhân vật: KHÔNG vẽ mới bằng code; chỉ dùng file chính thức.
 12. Việc >15 phút: đăng checklist, báo 1 dòng mỗi 20–30 phút; tin báo mở đầu "Xong" / "Đang chạy (bước x/y)" / "Kẹt, cần bạn làm…".
 
-## 0. Làm việc với Kevin
-- Trả lời TIẾNG VIỆT, lời thường, ngắn, kèm ảnh PNG (Kevin hay xem trên điện thoại). Kevin không phải lập trình viên.
+## 0. Làm việc với chủ dự án
+- Trả lời TIẾNG VIỆT, lời thường, ngắn, kèm ảnh PNG (chủ dự án hay xem trên điện thoại). Chủ dự án không phải lập trình viên.
 - Sản phẩm (chữ giao diện, code, comment, docs, commit) bằng TIẾNG ANH.
 - Một tin nhiều góp ý: làm HẾT từng ý, trả lời đúng thứ tự, ý nào chưa làm thì nói lý do.
 - Mục tiêu web: gọn, sạch, nhanh, dễ hiểu cho người mới và giám khảo; cảm giác công nghệ/robot, tối, điểm nhấn lime.
@@ -105,7 +105,7 @@ Tối, công nghệ, pixel robot, nhấn lime. Mặc định theme TỐI (`html[
 ## 9. An toàn
 - Không đọc, in, sửa, commit `.env`, `.env.*`, private key, seed phrase, khoá signer, token bot. Không dán bí mật vào chat, không chụp màn hình chúng.
 - Hợp đồng không upgradeable, dùng `Ownable2Step`: mọi thay đổi quyền owner/signer/minter phải hỏi trước và cập nhật `docs/PERMISSIONS.md` + `/security`.
-- Hỏi trước khi deploy mainnet, tiêu BNB, hoặc việc không đảo ngược được. Không gõ mật khẩu hộ Kevin.
+- Hỏi trước khi deploy mainnet, tiêu BNB, hoặc việc không đảo ngược được. Không gõ mật khẩu hộ chủ dự án.
 - Bên thứ ba (Binance, BscScan, Vercel, Neon…) lỗi phía họ 2 lần: dừng, soạn tin gửi support.
 
 ## 10. Quy trình mỗi lần sửa + test bắt buộc
@@ -120,14 +120,14 @@ Tối, công nghệ, pixel robot, nhấn lime. Mặc định theme TỐI (`html[
 | API / indexer | `node scripts/smoke.mjs` phải "all checks passed"; số trên web = số API = số trên chuỗi |
 4. Báo cáo tiếng Việt: Xong/Đang chạy/Kẹt; đã sửa gì, giao diện nào, đã đồng bộ gì, test nào + kết quả, ảnh trước/sau.
 
-## 11. Luật bổ sung (Kevin thêm dần)
+## 11. Luật bổ sung (chủ dự án thêm dần)
 - Không bao giờ gợi ý Secure Auto Sign; prompt/hướng dẫn không được bỏ qua bước xác nhận từng giao dịch. (giữ từ quy tắc cũ)
 - Daily Hub: mỗi tin tối đa 5 bước và 4.000 ký tự; chỉ dùng địa chỉ 0x đầy đủ. (giữ từ quy tắc cũ)
 - Trang công khai viết "the ZeroBots developer", không bao giờ "team"; liên hệ contact@zerobots.network. Không ghi tên thật, email cá nhân, tên Agent ID của chủ dự án. (giữ từ quy tắc cũ)
 - Tên Agent ID của người khác ẩn trên trang công khai (/humans, /u, bảng xếp hạng); /app chỉ hiện tên của địa chỉ đang xem. (giữ từ quy tắc cũ)
 - Không dùng tài sản thương hiệu của bên khác hay nhạc game thật. Ứng dụng khác gọi là "ecosystem", không gọi "partner". (giữ từ quy tắc cũ)
 - Không có chương trình thưởng BNB; chiến dịch tặng gas 0,001 BNB tạm dừng tới khi chấm giải xong. (giữ từ quy tắc cũ)
-- Không viết lại lịch sử git, không force-push. Chỉ push bằng tài khoản GitHub `zero-bots`; không dính tới agenticstarter hay Dogstarter. (giữ từ quy tắc cũ)
+- Không viết lại lịch sử git, không force-push. Chỉ push bằng tài khoản GitHub `zero-bots`; không dùng tài khoản GitHub nào khác. (giữ từ quy tắc cũ)
 - QA trước mọi deploy: WebKit thật (iPhone 13, iPhone SE, PWA standalone) + `docs/qa/round6/signin-restore/regress.mjs` (hiện 227 kiểm tra) + `node scripts/smoke.mjs` (có kiểm tra cho giám khảo). (giữ từ quy tắc cũ)
 - Mọi lần deploy phải kèm `web/brand-assets` (không có thì /brand/studio trống). Gom deploy lại (Vercel miễn phí, tự xoá bản quá 7 ngày). (giữ từ quy tắc cũ)
 - /brand công khai chỉ để xem; /brand/studio luôn sau BRAND_PASSWORD. (giữ từ quy tắc cũ)
