@@ -91,8 +91,8 @@ function SafariBar() {
   return (
     <svg viewBox="0 0 300 140" className="ia-art" aria-hidden="true">
       <rect x="8" y="6" width="284" height="38" rx="13" fill={BAR} />
-      <text x="24" y="30" fill={INK} fontSize="13" fontWeight="600" fontFamily="Inter,sans-serif">AA</text>
-      <text x="150" y="30" fill={INK} fontSize="13" textAnchor="middle" fontFamily="Inter,sans-serif">🔒 zerobots.network</text>
+      <text x="24" y="30" fill={INK} fontSize="13" fontWeight="600" fontFamily="Space Grotesk,sans-serif">AA</text>
+      <text x="150" y="30" fill={INK} fontSize="13" textAnchor="middle" fontFamily="Space Grotesk,sans-serif">🔒 zerobots.network</text>
       <path d="M268 19a7 7 0 1 1-5 2M263 16v5h5" fill="none" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />
       <g fill="none" stroke={DIM} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M34 76l-7 7 7 7" /><path d="M86 76l7 7-7 7" />
@@ -110,10 +110,10 @@ function ShareSheet() {
   return (
     <svg viewBox="0 0 300 138" className="ia-art" aria-hidden="true">
       <rect x="8" y="6" width="284" height="44" rx="12" fill={BAR} />
-      <text x="24" y="33" fill={INK} fontSize="13.5" fontFamily="Inter,sans-serif">Find on Page</text>
+      <text x="24" y="33" fill={INK} fontSize="13.5" fontFamily="Space Grotesk,sans-serif">Find on Page</text>
       <g fill="none" stroke={DIM} strokeWidth="1.8"><circle cx="266" cy="26" r="7" /><path d="M271 31l5 5" strokeLinecap="round" /></g>
       <rect x="8" y="58" width="284" height="44" rx="12" fill={BAR} stroke={L} strokeOpacity=".5" />
-      <text x="24" y="85" fill={INK} fontSize="13.5" fontWeight="600" fontFamily="Inter,sans-serif">Add to Home Screen</text>
+      <text x="24" y="85" fill={INK} fontSize="13.5" fontWeight="600" fontFamily="Space Grotesk,sans-serif">Add to Home Screen</text>
       <Ring cx={266} cy={80} r={16} />
       <g fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round"><rect x="258" y="72" width="16" height="16" rx="4" /><path d="M266 76v8M262 80h8" /></g>
       <Hand x={276} y={92} />
@@ -126,7 +126,7 @@ function ChromeBar() {
     <svg viewBox="0 0 300 94" className="ia-art" aria-hidden="true">
       <rect x="8" y="12" width="284" height="44" rx="22" fill={BAR} />
       <g fill="none" stroke={DIM} strokeWidth="1.8"><path d="M26 28v-3a4 4 0 0 1 8 0v3" /><rect x="23" y="28" width="14" height="11" rx="2.5" /></g>
-      <text x="48" y="39" fill={INK} fontSize="13.5" fontFamily="Inter,sans-serif">zerobots.network</text>
+      <text x="48" y="39" fill={INK} fontSize="13.5" fontFamily="Space Grotesk,sans-serif">zerobots.network</text>
       <Ring cx={258} cy={34} r={16} />
       <g fill={INK}><circle cx="258" cy="26" r="2.2" /><circle cx="258" cy="34" r="2.2" /><circle cx="258" cy="42" r="2.2" /></g>
       <Hand x={268} y={46} />
@@ -138,10 +138,10 @@ function ChromeMenu() {
   return (
     <svg viewBox="0 0 300 138" className="ia-art" aria-hidden="true">
       <rect x="8" y="6" width="284" height="44" rx="12" fill={BAR} />
-      <text x="54" y="33" fill={INK} fontSize="13.5" fontFamily="Inter,sans-serif">New tab</text>
+      <text x="54" y="33" fill={INK} fontSize="13.5" fontFamily="Space Grotesk,sans-serif">New tab</text>
       <g fill="none" stroke={DIM} strokeWidth="1.8" strokeLinecap="round"><rect x="22" y="18" width="16" height="16" rx="4" /><path d="M30 22v8M26 26h8" /></g>
       <rect x="8" y="58" width="284" height="44" rx="12" fill={BAR} stroke={L} strokeOpacity=".5" />
-      <text x="54" y="85" fill={INK} fontSize="13.5" fontWeight="600" fontFamily="Inter,sans-serif">Install app / Add to Home screen</text>
+      <text x="54" y="85" fill={INK} fontSize="13.5" fontWeight="600" fontFamily="Space Grotesk,sans-serif">Install app / Add to Home screen</text>
       <Ring cx={30} cy={80} r={15} />
       <g fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="23" y="71" width="14" height="18" rx="3" /><path d="M30 76v7M27 80l3 3 3-3" /></g>
       <Hand x={40} y={92} />

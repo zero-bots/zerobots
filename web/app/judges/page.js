@@ -152,7 +152,7 @@ export default async function Judges() {
         <p className="mute" style={{ marginTop: 6 }}>Each function a player calls, with its selector: <a className="l" href="/contracts">zerobots.network/contracts</a></p>
         <div className="eps">{C.map(([n, a, d]) => (
           <div key={n} className="ep"><b>{n}</b><p className="mute">{d}</p>
-            {a && <a className="tx" style={{ display: "block", marginTop: 8, overflowWrap: "anywhere" }} href={`https://bscscan.com/address/${a}#code`} target="_blank" rel="noreferrer"><code>{a}</code></a>}</div>))}
+            {a && <a className="tx tx-addr" style={{ display: "block", marginTop: 8, overflowWrap: "anywhere" }} href={`https://bscscan.com/address/${a}#code`} target="_blank" rel="noreferrer"><code>{a}</code></a>}</div>))}
         </div>
 
         <h2 className="h2">Who is trusted with what</h2>

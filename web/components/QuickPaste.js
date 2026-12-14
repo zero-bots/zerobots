@@ -56,7 +56,7 @@ export function PasteRow({ icon, title, hint, pick, onValid, placeholder, label,
         <button type="button" className="sgr-hd" onClick={() => (open ? setOpen(false) : show())} aria-expanded={open}>
           <span className="sgr-ic" aria-hidden="true">{icon}</span>
           <span className="sgr-t"><b>{title}</b><small>{hint}</small></span>
-          <span className={`sgr-ch${open ? " up" : ""}`} aria-hidden="true">›</span>
+          <span className={`sgr-ch${open ? " up" : ""}`} aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l6 6-6 6" /></svg></span>
         </button>
       </div>
       {open && <div className="sgr-b"><QuickField focus={tapped.current} pick={pick} onValid={onValid} placeholder={placeholder} label={label} bad={bad} /></div>}
@@ -73,7 +73,7 @@ export function ChevronRow({ icon, title, hint, onClick, children }) {
         <button type="button" className="sgr-hd" onClick={onClick || (() => setOpen(!open))} aria-expanded={onClick ? undefined : open}>
           <span className="sgr-ic" aria-hidden="true">{icon}</span>
           <span className="sgr-t"><b>{title}</b><small>{hint}</small></span>
-          <span className={`sgr-ch${open ? " up" : ""}`} aria-hidden="true">›</span>
+          <span className={`sgr-ch${open ? " up" : ""}`} aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l6 6-6 6" /></svg></span>
         </button>
       </div>
       {open && <div className="sgr-b">{children}</div>}

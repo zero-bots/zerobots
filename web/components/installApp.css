@@ -1,6 +1,6 @@
 /* Install guide modal (InstallApp.js): dark card, lime accents, illustrated steps */
 .ia-bg{position:fixed;inset:0;z-index:90;background:#000b;backdrop-filter:blur(6px);display:grid;place-items:start center;padding:6vh 14px 20px;overflow-y:auto}
-.ia-card{position:relative;width:min(420px,100%);background:#11151B;border:1px solid #232A34;border-radius:26px;padding:24px 18px 20px;display:flex;flex-direction:column;gap:12px;color:#F2F4F7;font-family:Inter,system-ui,sans-serif;box-shadow:0 30px 80px #000a;animation:ia-in .25s ease-out}
+.ia-card{position:relative;width:min(420px,100%);background:#11151B;border:1px solid #232A34;border-radius:26px;padding:24px 18px 20px;display:flex;flex-direction:column;gap:12px;color:#F2F4F7;font-family:'Space Grotesk',system-ui,sans-serif;box-shadow:0 30px 80px #000a;animation:ia-in .25s ease-out}
 @keyframes ia-in{from{opacity:0;transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){.ia-card{animation:none}}
 .ia-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid #232A34;background:#0B0E11;color:#8B94A1;font-size:14px;cursor:pointer}

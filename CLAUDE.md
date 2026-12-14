@@ -80,8 +80,8 @@ Tối, công nghệ, pixel robot, nhấn lime. Mặc định theme TỐI (`html[
 | `--mute` / `--dim` | #9AA3B0 / #7C8592 | #3b424c / #525962 |
 | `--lime` (nhấn) | #C6FF3D | #6fa300 |
 | `--coral` (chặn/lỗi) | #FF6B5A | #FF6B5A |
-- Font: **Inter** (nội dung, nút), **Space Grotesk 700** (tiêu đề, số lớn), **JetBrains Mono** (nhãn nhỏ, địa chỉ ví, tx hash), **Silkscreen** (chữ pixel trong logo, nhãn kiểu pixel). Không thêm font khác.
-- Nút chính: nền lime, chữ đen, bo tròn hoàn toàn (999px), Inter 700, cao 38 (nhỏ) / 48 (lớn). Thẻ lớn bo 24px, thẻ nhỏ 14px, viền `--line`.
+- Font (Kevin duyệt 15/12/2026): **Space Grotesk** cho mọi chữ (400 nội dung, 500/600 nhãn và nút, 700 tiêu đề và số lớn; số dùng `tabular-nums`). **JetBrains Mono** CHỈ cho địa chỉ ví/hợp đồng, tx hash, code, lệnh CLI và prompt để copy (để không nhầm 0/O, I/l). **Silkscreen** cho chữ pixel. Không dùng Inter. Không thêm font khác.
+- Nút chính: nền lime, chữ đen, bo tròn hoàn toàn (999px), Space Grotesk 700, cao 38 (nhỏ) / 48 (lớn). Thẻ lớn bo 24px, thẻ nhỏ 14px, viền `--line`.
 - Logo chính: robot D2 + chữ ZEROBOTS (Silkscreen); logo phụ: robot D2 riêng. Chọn bản theo nền (nen-toi, nen-sang, nen-lime, trang, den). Chỉ dùng file chính thức; không dùng logo cũ.
 - Menu: Guide · Quests · Explorer · For projects · For judges · For agents · More · EN · Connect wallet.
 - Chỉ dùng biến ở trên; không thêm màu, bo góc, kiểu nút mới khi chưa hỏi. Sáng và tối đều phải đẹp.

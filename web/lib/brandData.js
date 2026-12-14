@@ -40,4 +40,4 @@ export const PROJECTS = [
 ];
 export const GROUPS = { logo: "Logos & marks", avatar: "Avatars", cover: "Covers & social previews", post: "Post images", screen: "Screenshots", video: "Video thumbnails", bot: "Bot", stickers: "Stickers", text: "Texts" };
 export const SWATCHES = [["Black", "#0B0E11"], ["White", "#F2F4F7"], ["Lime", "#C6FF3D"], ["Dark lime", "#6FA300"], ["Grey text", "#8A93A0"], ["Light background", "#F4F5F7"]]; // brand guide 2026-12-13
-export const FONTS = [["Inter", "Body and UI", "Inter"], ["Space Grotesk", "Headings and numbers", "'Space Grotesk'"], ["JetBrains Mono", "Addresses and labels", "'JetBrains Mono'"], ["Silkscreen", "Pixel labels like ZEROBOTS.NETWORK (the logo letters are drawn, no font needed)", "Silkscreen"]];
+export const FONTS = [["Space Grotesk", "All text: headings, body, buttons, labels and numbers", "'Space Grotesk'"], ["JetBrains Mono", "Only wallet and contract addresses, tx hashes and code", "'JetBrains Mono'"], ["Silkscreen", "Pixel labels like ZEROBOTS.NETWORK (the logo letters are drawn, no font needed)", "Silkscreen"]];

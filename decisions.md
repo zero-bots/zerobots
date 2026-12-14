@@ -37,7 +37,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-13 · Final official logo from `1 Brand-kit/LOGO-CHINH-THUC` (pixel robot D2 + pixel wordmark, 5 background versions); old logos removed from the site and the brand library. Logos are never redrawn in code.
 - 2026-12-13 · Logo files are served as `/logo/zerobots-{logo,icon}_{dark,light,on-lime,white,black}.{svg,png}`.
 - 2026-12-07 · Dark theme by default, light theme available; colours per `CLAUDE.md` section 6.
-- PENDING 2026-12-14 · Switch all text to Space Grotesk (drop Inter and JetBrains Mono). Home page trial waiting for the owner's approval; until then section 6 fonts stay (Inter, Space Grotesk, JetBrains Mono, Silkscreen).
+- 2026-12-15 · Fonts: Space Grotesk for all text (400/500/600/700, tabular numbers); JetBrains Mono only for wallet and contract addresses, tx hashes, code, CLI and copyable prompts; Silkscreen for pixel stamps; Inter is not used.
 - 2026-12-11 · iPhone browsers get the "Add to Home Screen" guide once per session (✕ hides it 3 days); Android installs from the menu only, no automatic popup.
 - 2026-12-13 · /brand is a public view-only brand kit; /brand/studio (files, zips, post editor) is owner-only behind `BRAND_PASSWORD`.
 

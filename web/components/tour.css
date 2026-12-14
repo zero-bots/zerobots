@@ -6,8 +6,8 @@
 .tr-x{all:unset;box-sizing:border-box;position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:var(--mute);background:#ffffff0a;cursor:pointer}
 [dir=rtl] .tr-x{right:auto;left:12px}
 .tr-x:hover{color:var(--ink)}.tr-x:focus-visible{outline:2px solid var(--lime)}
-.tr-k{font:600 12px/1.3 "JetBrains Mono",monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding-right:44px}
-.tr-n{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:#C6FF3D;color:#0B0E11;font:800 26px/1 Inter,sans-serif;margin:6px 0 4px}
+.tr-k{font:600 12px/1.3 'Space Grotesk',sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding-right:44px}
+.tr-n{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:#C6FF3D;color:#0B0E11;font:800 26px/1 'Space Grotesk',sans-serif;margin:6px 0 4px}
 .tr-box h2{margin:0;font-size:22px;line-height:1.25}
 .tr-box p{margin:0;font-size:15px;line-height:1.55;color:var(--mute)}
 .tr-dots{display:flex;gap:6px;margin:8px 0 4px}.tr-dots i{width:8px;height:8px;border-radius:99px;background:#2A313C}.tr-dots i.on{width:22px;background:var(--lime)}
