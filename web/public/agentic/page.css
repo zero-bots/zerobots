@@ -7,7 +7,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 body {
   background: radial-gradient(900px 600px at 85% 10%, #c6ff3d1f, transparent 60%), radial-gradient(700px 500px at 10% 60%, #c6ff3d10, transparent 60%),
     linear-gradient(#ffffff08 1px, transparent 1px) 0 0/56px 56px, linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0/56px 56px, var(--bg);
-  background-attachment: fixed; color: var(--ink); font: 16px/1.55 Inter, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  background-attachment: fixed; color: var(--ink); font: 16px/1.55 'Space Grotesk', sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased;
 }
 html[data-theme=light] body { background: radial-gradient(900px 600px at 85% 10%, #c6ff3d1f, transparent 60%), radial-gradient(700px 500px at 10% 60%, #c6ff3d10, transparent 60%), linear-gradient(#00000007 1px, transparent 1px) 0 0/56px 56px, linear-gradient(90deg, #00000007 1px, transparent 1px) 0 0/56px 56px, #f6f7f9; background-attachment: fixed; }
 h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.03em; line-height: 1.05; font-weight: 700; }
@@ -20,7 +20,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .wrap { width: min(1200px, 100% - 2 * clamp(20px, 4vw, 64px)); margin: 0 auto; }
 :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; background: #C6FF3D; color: #000; font: 700 15px Inter, sans-serif; border: 0; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; background: #C6FF3D; color: #000; font: 700 15px 'Space Grotesk', sans-serif; border: 0; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
 .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px #c6ff3d33; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
 .btn.ghost:hover { border-color: var(--lime); box-shadow: none; }
@@ -45,7 +45,7 @@ html[data-theme=light] .thb { background: #00000007; }
 .thb.on .thb-moon { opacity: 0; transform: rotate(90deg) scale(.6); }
 
 .hero { text-align: center; padding: 76px 0 0; }
-.tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--edge); border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent); font: 500 12.5px 'JetBrains Mono', monospace; color: var(--mute); }
+.tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--edge); border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent); font: 500 12.5px 'Space Grotesk',sans-serif; color: var(--mute); }
 .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
 .hero h1 { font-size: clamp(38px, 6vw, 66px); margin: 22px auto 0; max-width: 900px; }
 .sub { color: var(--mute); font-size: 18px; margin: 16px auto 0; max-width: 600px; }
@@ -64,14 +64,14 @@ html[data-theme=light] .bx { box-shadow: 0 1px 2px #0000000a, 0 8px 30px #000000
 #assistant-status { font-size: 13px; color: var(--dim); margin-left: auto; }
 .assistant:has(.ns-llmbadge) #assistant-status { display: none; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chips button { height: 36px; padding: 0 14px; background: var(--card2); color: var(--mute); border: 1px solid var(--edge); border-radius: 999px; font: 500 13.5px Inter, sans-serif; transition: border-color .15s, color .15s; }
+.chips button { height: 36px; padding: 0 14px; background: var(--card2); color: var(--mute); border: 1px solid var(--edge); border-radius: 999px; font: 500 13.5px 'Space Grotesk', sans-serif; transition: border-color .15s, color .15s; }
 .chips button:hover { border-color: var(--lime); color: var(--ink); }
 .ns-chat .chips { padding: 4px 2px 18px; }
 .ns-chat:has(.ns-msg.user) .chips { display: none; }
 .note { font-size: 12.5px; color: var(--dim); margin-top: 10px; }
 
 #agent-app {
-  --ns-font: Inter, sans-serif; --ns-bg: transparent; --ns-fg: var(--ink); --ns-primary: #4a6d00; --ns-accent: #4a6d00;
+  --ns-font: 'Space Grotesk', sans-serif; --ns-bg: transparent; --ns-fg: var(--ink); --ns-primary: #4a6d00; --ns-accent: #4a6d00;
   --ns-border: var(--edge); --ns-panelbg: var(--card); --ns-msgbg: var(--card2); --ns-muted: var(--mute);
   position: static; margin-top: 22px; color: var(--ink);
 }
@@ -82,7 +82,7 @@ html[data-theme=light] #agent-app { --ns-primary: #3d5a00; --ns-accent: #3d5a00;
 #agent-app .ns-title, #agent-app .ns-breadcrumb, #agent-app .ns-devtoggle, #agent-app .ns-action-status { display: none !important; }
 #agent-app .ns-llmbadge { font-size: 0; padding: 0; border: 0; background: none; display: flex; align-items: center; gap: 8px; margin: 0; }
 #agent-app .ns-llmbadge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #22c55e26; }
-#agent-app .ns-llmbadge::after { content: "AI connected"; font: 500 13px/1 Inter, sans-serif; color: var(--mute); }
+#agent-app .ns-llmbadge::after { content: "AI connected"; font: 500 13px/1 'Space Grotesk', sans-serif; color: var(--mute); }
 #agent-app .ns-llmbadge.error::before { background: var(--coral); box-shadow: 0 0 0 3px #ff6b5a26; }
 #agent-app .ns-llmbadge.error::after { content: "Connect AI"; }
 #agent-app .ns-llmbadge.mock::after { content: "Demo model"; }
@@ -126,7 +126,7 @@ html[data-theme=light] #agent-app { --ns-primary: #3d5a00; --ns-accent: #3d5a00;
 #agent-app .ns-agents { border: 0 !important; background: none !important; padding: 14px 0 0; border-radius: 0; gap: 0; }
 #agent-app .ns-agents h3, #agent-app .ns-agents .ns-status:empty { display: none; }
 #agent-app #ns-anodes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-#agent-app #ns-anodes::before { content: "Agents"; font: 500 11.5px 'JetBrains Mono', monospace; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
+#agent-app #ns-anodes::before { content: "Agents"; font: 500 11.5px 'Space Grotesk',sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
 #agent-app .ns-anode { flex: none; border: 0 !important; background: none !important; padding: 0; gap: 6px; box-shadow: none !important; margin: 0; }
 #agent-app .ns-anode .ns-aicon { font-size: 0; width: 18px; height: 18px; background: var(--bot) center/contain no-repeat; }
 #agent-app .ns-anode .ns-aname { font-size: 13px; font-weight: 500; color: var(--mute); }

@@ -51,13 +51,13 @@ function Phone() {
       <rect x="12.6" y="8.6" width="122.8" height="154.8" rx="23.4" fill="#0A0C0F" />
       <g clipPath="url(#a2-scr)">
         <rect x="15" y="11" width="118" height="150" fill="url(#a2-wall)" />
-        <text x="35" y="23" fill="#111" fontSize="6.6" fontWeight="600" textAnchor="middle" fontFamily="Inter,sans-serif">9:41</text>
+        <text x="35" y="23" fill="#111" fontSize="6.6" fontWeight="600" textAnchor="middle" fontFamily="Space Grotesk,sans-serif">9:41</text>
         <rect x="56" y="14.5" width="36" height="11" rx="5.5" fill="#000" />
         <g fill="#111"><rect x="99" y="20.6" width="1.4" height="1.8" rx=".35" /><rect x="101" y="19.6" width="1.4" height="2.8" rx=".35" /><rect x="103" y="18.6" width="1.4" height="3.8" rx=".35" /><rect x="105" y="17.6" width="1.4" height="4.8" rx=".35" /></g>
         <path d="M107.9 19.1a4 4 0 0 1 5.4 0M109.1 20.4a2.3 2.3 0 0 1 3 0" fill="none" stroke="#111" strokeWidth=".9" strokeLinecap="round" /><circle cx="110.6" cy="21.7" r=".65" fill="#111" />
         <rect x="115.5" y="17.6" width="10.5" height="5" rx="1.4" fill="none" stroke="#111" strokeOpacity=".45" strokeWidth=".6" /><rect x="116.3" y="18.4" width="8" height="3.4" rx=".8" fill="#111" /><rect x="126.3" y="19.2" width=".8" height="1.8" rx=".4" fill="#111" fillOpacity=".45" />
         {icon(0, "#34C759", <><rect x="4" y="7" width="9.5" height="8" rx="2" fill="#fff" /><path d="M14.5 9.5l4-2.5v8l-4-2.5z" fill="#fff" /></>)}
-        {icon(1, "#fff", <><text x="11" y="7" fill="#FF3B30" fontSize="4.6" fontWeight="700" textAnchor="middle" fontFamily="Inter,sans-serif">MON</text><text x="11" y="18" fill="#111" fontSize="11" fontWeight="500" textAnchor="middle" fontFamily="Inter,sans-serif">6</text></>)}
+        {icon(1, "#fff", <><text x="11" y="7" fill="#FF3B30" fontSize="4.6" fontWeight="700" textAnchor="middle" fontFamily="Space Grotesk,sans-serif">MON</text><text x="11" y="18" fill="#111" fontSize="11" fontWeight="500" textAnchor="middle" fontFamily="Space Grotesk,sans-serif">6</text></>)}
         {icon(2, "#fff", <g transform="translate(11 11)">{["#FF9500", "#FFCC00", "#34C759", "#5AC8FA", "#AF52DE", "#FF2D55"].map((c, k) => <ellipse key={k} cx="0" cy="-4.4" rx="2.6" ry="4.4" fill={c} opacity=".85" transform={`rotate(${k * 60})`} />)}</g>)}
         {icon(3, "url(#a2-cam)", <><rect x="4" y="7" width="14" height="10" rx="2.5" fill="#3A3A3C" /><circle cx="11" cy="12" r="3.2" fill="#8E8E93" stroke="#1C1C1E" strokeWidth="1" /><rect x="7" y="5.5" width="4" height="2" rx="1" fill="#3A3A3C" /></>)}
         {icon(4, "#E8F5DD", <><path d="M0 15L22 7" stroke="#F7C948" strokeWidth="3" /><path d="M8 0v22" stroke="#fff" strokeWidth="2.4" /><circle cx="14" cy="9" r="3.4" fill="#0A84FF" stroke="#fff" strokeWidth="1.2" /></>, { clipPath: undefined })}
@@ -78,7 +78,7 @@ function Phone() {
   );
 }
 
-// iOS Safari's bottom bar, drawn in HTML so the text uses the site's Inter and lines up exactly.
+// iOS Safari's bottom bar, drawn in HTML so the text uses the site's 'Space Grotesk' and lines up exactly.
 const SafariArt = () => (
   <div className="a2-pic" aria-hidden="true">
     <div className="a2-url">

@@ -5,7 +5,6 @@ Search this file and `docs/features.json` before proposing something new. At mos
 
 ## Paused
 - paused · Gas starter: 0.001 BNB once per Agent ID wallet so new players can pay their first tx (proposal 31). Paused until judging ends; no BNB reward program.
-- paused · Font switch to Space Grotesk site-wide (drop Inter and JetBrains Mono): home page trial waiting for owner approval (14 Dec).
 - paused · Binance Web3 / dApp listing application: draft only (proposal 32).
 
 ## Contracts (new versioned contracts only; V1 stays)

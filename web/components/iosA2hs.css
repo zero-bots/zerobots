@@ -1,6 +1,6 @@
 /* iPhone Add to Home Screen guide (IosA2hs.js): white card in light and dark mode, lime brand accents */
 .a2-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;background:#1f2329b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:a2f .2s ease-out}
-.a2{box-sizing:border-box;width:calc(100vw - 24px);background:#fff;color:#14171C;border-radius:24px;padding:22px 24px 24px;box-shadow:0 24px 64px #0000004d,0 2px 6px #0000001a;font-family:Inter,sans-serif;animation:a2u .25s cubic-bezier(.2,.8,.2,1)}
+.a2{box-sizing:border-box;width:calc(100vw - 24px);background:#fff;color:#14171C;border-radius:24px;padding:22px 24px 24px;box-shadow:0 24px 64px #0000004d,0 2px 6px #0000001a;font-family:'Space Grotesk',sans-serif;animation:a2u .25s cubic-bezier(.2,.8,.2,1)}
 .a2-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .a2-hd b{font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.01em;padding-top:2px}
 .a2-x{all:unset;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#E9EBEE;color:#14171C;cursor:pointer}
@@ -14,9 +14,9 @@
 @keyframes a2f{from{opacity:0}}@keyframes a2u{from{opacity:0;translate:0 10px}}
 html:has(.a2-bg) .hl-fab{display:none}
 .a2-art.a2-ph{overflow:hidden}.a2:focus{outline:none}
-.a2 svg text{font-family:Inter,sans-serif}
-/* step drawings (HTML, Inter): Safari bar and share list in iOS greys */
-.a2-pic{background:#F2F2F7;border-radius:14px;padding:10px 10px 8px;font-family:Inter,sans-serif;color:#14171C}
+.a2 svg text{font-family:'Space Grotesk',sans-serif}
+/* step drawings (HTML, 'Space Grotesk'): Safari bar and share list in iOS greys */
+.a2-pic{background:#F2F2F7;border-radius:14px;padding:10px 10px 8px;font-family:'Space Grotesk',sans-serif;color:#14171C}
 .a2-url{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:#fff;border-radius:10px;font-size:13px;line-height:1}
 .a2-aa{font-weight:600;font-size:12.5px;letter-spacing:-.02em}
 .a2-dom{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:400}

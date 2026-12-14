@@ -23,7 +23,7 @@ export const metadata = {
 };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0B0E11", viewportFit: "cover" }; // the head theme script switches theme-color to #F6F7F9 for the light theme
 
-const FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Silkscreen:wght@700&family=JetBrains+Mono:wght@400;500&display=swap";
+const FONTS = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Silkscreen:wght@700&family=JetBrains+Mono:wght@400;500&display=swap";
 
 export default function RootLayout({ children }) {
   return (

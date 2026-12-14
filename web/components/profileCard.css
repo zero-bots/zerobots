@@ -10,7 +10,7 @@ html[data-theme=light] .pcard{background:linear-gradient(160deg,#ffffff,#f3f5ef 
 .t-gold .pc-shine,.t-holo .pc-shine{opacity:1;animation:pcshine 4.5s ease-in-out infinite}
 @keyframes pcshine{0%,30%{transform:translateX(-60%)}70%,100%{transform:translateX(60%)}}
 @media(prefers-reduced-motion:reduce){.pcard.t-holo,.pc-shine{animation:none!important}}
-.pc-top{display:flex;justify-content:space-between;align-items:center;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--mute)}
+.pc-top{display:flex;justify-content:space-between;align-items:center;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.12em;color:var(--mute)}
 .pc-brand{display:block}
 .pc-tier{color:var(--pa);border:1px solid color-mix(in srgb,var(--pa) 45%,transparent);border-radius:99px;padding:3px 9px;letter-spacing:.06em}
 html[data-theme=light] .pc-tier{color:var(--pb)}
@@ -20,7 +20,7 @@ html[data-theme=light] .pc-av{background:radial-gradient(circle at 50% 40%,#2631
 .pc-who{display:flex;flex-direction:column;min-width:0;flex:1}
 .pc-name{font:700 22px/1.15 'Space Grotesk',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-ok{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;background:#C6FF3D;color:#0B0E11;font-size:11px;vertical-align:2px}
-.pc-rank{font:700 13px Inter,sans-serif;color:var(--pa);margin-top:3px}
+.pc-rank{font:700 13px 'Space Grotesk',sans-serif;color:var(--pa);margin-top:3px}
 html[data-theme=light] .pc-rank{color:var(--pb)}
 .pc-addr{font:12px 'JetBrains Mono',monospace;color:var(--dim);margin-top:2px}
 .pc-ring{flex:none;color:var(--ink)}
@@ -32,5 +32,5 @@ html[data-theme=light] .pc-stats{border-color:#0000000f}
 .pc-fl{font-size:15px}
 .pc-badges{display:flex;gap:6px;flex-wrap:wrap;min-height:40px;align-items:center;padding:10px 0 6px}
 .pc-none{font-size:12px;color:var(--dim)}
-.pc-foot{display:flex;justify-content:space-between;gap:8px;font:11px 'JetBrains Mono',monospace;color:var(--dim)}
+.pc-foot{display:flex;justify-content:space-between;gap:8px;font:11px 'Space Grotesk',sans-serif;color:var(--dim)}
 .pcard,.zm .pcard{display:block;text-align:left;align-items:initial}

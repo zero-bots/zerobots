@@ -7,7 +7,7 @@ import { TEMPLATES, LAYOUTS } from "../../lib/brandTemplates";
 // Export / Import JSON moves them to another device. Uploaded pictures are used right away but not saved (too big).
 const SIZES = { x: [1600, 900, "X 1600×900"], sq: [1080, 1080, "Square 1080"], story: [1080, 1920, "Story 1080×1920"] };
 const KEY = "zb.brandStudio.v1", F = (f) => `/brand/studio/f/${f}`;
-const SG = "'Space Grotesk', sans-serif", IN = "Inter, sans-serif", MO = "'JetBrains Mono', monospace";
+const SG = "'Space Grotesk', sans-serif", IN = SG, MO = "'JetBrains Mono', monospace";
 const imgCache = new Map();
 const load = (src) => !src ? Promise.resolve(null) : imgCache.get(src) || imgCache.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; })).get(src);
 const asList = (b, n) => { const a = Array.isArray(b) ? b : String(b || "").split("\n"); return Array.from({ length: n }, (_, i) => a[i] || ""); };
