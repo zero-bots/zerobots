@@ -34,7 +34,8 @@ export default async function Security() {
 
         <h2 className="h2" id="verified">Source code and metadata</h2>
         <p className="mute">All {OFFICIAL.length} contracts are verified on BscScan and match exactly on Sourcify: {OFFICIAL.map((x, i) => <span key={x.name}>{i ? ", " : ""}<a className="l" href={`https://repo.sourcify.dev/56/${x.address}`} target="_blank" rel="noreferrer">{x.name}</a></span>)}.</p>
-        <p className="mute" style={{ marginTop: 8 }}>The name and picture of each Human Pass and badge come from zerobots.network (<code>/api/pass/&lt;id&gt;</code>, <code>/api/badge/&lt;id&gt;</code>). The owner can change that link (setBaseURI, setURI) and there is no function to lock it. It changes only the picture and text, never who holds a pass, scores or points.</p>
+        <p className="mute" style={{ marginTop: 8 }}>The name and picture of each Human Pass and badge come from zerobots.network (<code>/api/pass/&lt;id&gt;</code>, <code>/api/badge/&lt;id&gt;</code>). The owner can change that link (setBaseURI, setURI) and there is no function to lock it. Changing it changes only the picture and text, never who holds a pass, scores or points.</p>
+        <p className="mute" style={{ marginTop: 8 }}>The owner is one wallet (no multisig, no timelock). Its full list of powers is in the table above: the two metadata links, the Agent ID gate for new mints (setVerifier), the badge minter (setMinter), who may create quests (setCreator), the proof signer (setAttestationSigner) and hiding a quest (hideCampaign). It cannot move, burn or revoke a pass or badge, touch anyone&apos;s funds, pause or upgrade a contract, or edit points already earned. CheckIn, HumanScore, ZBTestToken and AgentIdVerifier have no owner.</p>
 
         <h2 className="h2">Check yourself before you sign</h2>
         <ol className="mute chk">
