@@ -142,6 +142,7 @@ export function VerifyWalletCard({ addr, verified, onLink, say }) {
     <div className="card in aisign" style={{ display: "block" }}>
       <b>Verify my wallet <span className="dim xs">(experimental, optional)</span></b>
       <p className="mute s" style={{ marginTop: 4 }}>Ask your AI to sign a free message (no transaction, no gas) to show &quot;Verified ✓&quot;. You can play without it.</p>
+      <p className="mute s" style={{ marginTop: 4 }}>Once verified, your .ai name shows in the app and on your share card. Others still see only your short address.</p>
       <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => copy((x) => verifyPrompt(x, addr), n)} disabled={!n}>{copied ? "Copied ✓ Now paste it to your AI" : "Copy the verify message"}</button>
       <LinkPaste onLink={onLink} placeholder="Signed link" />
     </div>

@@ -180,6 +180,10 @@ for (const [dev, eng, opt] of [["iphoneSE", "webkit", devices["iPhone SE"]], ["i
 // /brand is the PUBLIC brand kit (every device: renders, no sideways scroll, no studio button for visitors). The private
 // studio (/brand/studio, its files and zips) is 404 without the cookie. With BRAND_TEST_PASS (a local test password the server
 // was started with) it signs in through the form and checks the studio on every device: renders, no sideways scroll.
+{ // a share card never prints the brand as a person's name: without the owner token the demo wallet's card shows its short address
+  const r = await fetch(BASE + "/api/card?address=0x7C31435E13391D793452a5F2ddeaFCf01aE885b6");
+  ok("cards", "share card without owner token renders (name = short address)", r.ok && r.headers.get("content-type") === "image/png");
+}
 { // installed app picks up a new release (owner 2026-12-17): /api/version answers this deploy's build, uncached; no pixel-robot avatar left in /app
   const r = await fetch(BASE + "/api/version"), v = await r.json().catch(() => ({}));
   ok("release", "/api/version gives the build, never cached", r.ok && typeof v.build === "string" && /no-store/.test(r.headers.get("cache-control") || ""));

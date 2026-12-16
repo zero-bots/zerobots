@@ -50,7 +50,8 @@ export async function GET(req) {
   const story = q.get("f") === "story" || q.get("format") === "story";
   if (!isAddress(a)) return json({ error: "need address" }, 400);
   if (!configured()) return json({ error: "contracts not configured yet" }, 503);
-  const [p, sg, sgm] = await Promise.all([getProfile(a, { own: ownOk(a, q.get("own")) }), font("SpaceGrotesk-Bold.ttf"), font("SpaceGrotesk-Medium.ttf")]);
+  const own = ownOk(a, q.get("own"));
+  const [p, sg, sgm] = await Promise.all([getProfile(a, { own }), font("SpaceGrotesk-Bold.ttf"), font("SpaceGrotesk-Medium.ttf")]);
   const rank = rankOf({ score: p.score, hasPass: p.hasPass, longest: p.longest, badges: p.badges.length }), lv = levelOf(p.points);
   // tier preview for design checks only, never on the live site (a shared card must show the real tier)
   const tierKey = process.env.VERCEL_ENV !== "production" && RIM[q.get("tier")] ? q.get("tier") : rank.tier;
@@ -58,7 +59,7 @@ export async function GET(req) {
   const W = story ? 1080 : 1200, H = story ? 1350 : 630;
   const pad = story ? 46 : 26, CW = W - pad * 2, CH = H - pad * 2, RW = story ? 8 : 6, FW = CW - RW * 2, FH = CH - 8 - RW * 2; // FW x FH: the card face inside the rim
   const engr = m.light ? "0 1px 0 rgba(255,255,255,.55)" : "0 1px 0 rgba(0,0,0,.6)";
-  const name = p.name || short(p.address);
+  const name = (own && p.name) || short(p.address); // only the verified owner sees a name; never the brand as a person's name (owner 2026-12-17)
   const serial = p.hasPass ? `HUMAN #${String(p.passId).padStart(4, "0")}` : "PLAYER";
   const line = m.light ? "rgba(0,0,0,.18)" : "rgba(255,255,255,.1)";
   // one slim stats row: value over label, thin dividers, no boxes
