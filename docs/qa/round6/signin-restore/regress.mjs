@@ -180,6 +180,12 @@ for (const [dev, eng, opt] of [["iphoneSE", "webkit", devices["iPhone SE"]], ["i
 // /brand is the PUBLIC brand kit (every device: renders, no sideways scroll, no studio button for visitors). The private
 // studio (/brand/studio, its files and zips) is 404 without the cookie. With BRAND_TEST_PASS (a local test password the server
 // was started with) it signs in through the form and checks the studio on every device: renders, no sideways scroll.
+{ // K1 cards (owner 2026-12-16): the Human Pass picture per token, and the share card in every tier (tier preview works outside production only)
+  const png = async (u) => { const r = await fetch(BASE + u); return r.ok && r.headers.get("content-type") === "image/png"; };
+  ok("cards", "Human Pass #1 picture is a PNG", await png("/api/pass/1/image"));
+  ok("cards", "missing Human Pass picture is 404", (await fetch(BASE + "/api/pass/999999999/image")).status === 404);
+  for (const t of ["bronze", "silver", "gold", "holo"]) for (const f of ["", "&f=story"]) ok("cards", `share card ${t}${f ? " story" : ""} renders`, await png(`/api/card?address=0x7C31435E13391D793452a5F2ddeaFCf01aE885b6&tier=${t}${f}`));
+}
 for (const u of ["/brand/studio", "/brand/studio/f/zerobots/logo/zerobots-logo_dark.svg", "/brand/studio/zip/zerobots", "/brand/f/zerobots/logo/logo.svg"]) ok("brand", `${u} without cookie is 404`, (await fetch(BASE + u)).status === 404);
 { const r = await fetch(BASE + "/brand"), h = await r.text(); ok("brand", "Public /brand is 200, indexable, no private file links", r.ok && !/noindex/.test(r.headers.get("x-robots-tag") || "") && !h.includes("/brand/studio/f/") && !h.includes("Open studio"), r.status); }
 for (const [dev, eng, opt, pwa] of DEVICES) {

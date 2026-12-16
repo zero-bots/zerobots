@@ -1,7 +1,7 @@
 // GET /api/card?address=0x..(&tx=0x..)(&f=story | &format=story|x)(&own=<token>) -> the player's metal ZeroBots card as a PNG:
 // 1200x630 for X, 1080x1350 portrait for stories. Every number is read from BNB Chain.
-// Look: a brushed-metal plate per tier (bronze, silver, gold; holo = black titanium) with one soft foil sheen, a card chip
-// with the ZeroBots robot, the name, HumanScore ring, one stats row and the engraved serial "HUMAN #0001". No outside assets.
+// Look (K1, owner pick 2026-12-16): matte black card, the metal rim shows the tier (bronze, silver = graphite K1, gold; Legend = lime holo),
+// name, HumanScore ring, one stats row and the serial "HUMAN #0001". No outside assets.
 // own=<token>: owner token from a verified sign-in; only then does the card show the Agent ID name (others see the short address).
 import { ImageResponse } from "next/og";
 import { isAddress } from "viem";
@@ -11,16 +11,17 @@ import { getProfile } from "../../../lib/profile";
 import { ownOk } from "../../../lib/login";
 import { configured, json } from "../../../lib/chain";
 import { rankOf, levelOf, TIER } from "../../../lib/rank";
+import { K1Card, K1_RIM, K1_INK, K1_MUTE } from "../../../lib/k1";
 
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-// Metal per tier: plate gradient, ink (engraved text), soft ink, edge highlight, light = dark text on a bright metal.
-const METAL = {
-  bronze: { plate: "linear-gradient(135deg, #4A2C17 0%, #9A6438 22%, #E0A873 42%, #8A5530 62%, #C98A4B 80%, #5A3519 100%)", ink: "#1C0F06", soft: "#3B2210", edge: "#F3C99A", light: true },
-  silver: { plate: "linear-gradient(135deg, #7C8591 0%, #C7CED8 20%, #F5F8FB 38%, #A9B2BE 56%, #E2E7EE 74%, #8A939F 100%)", ink: "#0E1116", soft: "#3A424D", edge: "#FFFFFF", light: true },
-  gold: { plate: "linear-gradient(135deg, #7A520F 0%, #C9952B 20%, #FFE39A 40%, #B9861F 58%, #F1C75A 76%, #8A5E12 100%)", ink: "#2A1A02", soft: "#5A3D08", edge: "#FFF1C2", light: true },
-  holo: { plate: "linear-gradient(135deg, #07090B 0%, #1A1E24 26%, #2C323B 44%, #12161B 62%, #22272F 80%, #07090B 100%)", ink: "#F2F4F7", soft: "#9AA3B0", edge: "#5A636F", light: false },
+// Rim metal per tier (the face is always K1 matte black, so text is light on every tier).
+const RIM = {
+  bronze: "linear-gradient(160deg, #F3C99A 0%, #9A6438 18%, #4A2C17 50%, #8A5530 82%, #E0A873 100%)",
+  silver: K1_RIM,
+  gold: "linear-gradient(160deg, #FFF1C2 0%, #C9952B 18%, #7A520F 50%, #B9861F 82%, #FFE39A 100%)",
+  holo: "linear-gradient(160deg, #C6FF3D 0%, #5FD3E6 30%, #B57BFF 55%, #FFD15C 78%, #C6FF3D 100%)",
 };
-const FOIL = "linear-gradient(115deg, transparent 18%, rgba(198,255,61,.22) 30%, rgba(95,211,230,.22) 40%, rgba(181,123,255,.20) 50%, rgba(255,209,92,.16) 58%, transparent 70%)";
+const INK = { ink: K1_INK, soft: "#9AA3B0", light: false };
 
 function Gauge({ value, size, m }) {
   const s = size * 0.075, r = size / 2 - s, c = 2 * Math.PI * r;
@@ -34,19 +35,6 @@ function Gauge({ value, size, m }) {
         <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: size * 0.36, lineHeight: 1, color: m.ink }}>{value}</div>
         <div style={{ display: "flex", fontSize: size * 0.06, color: m.soft, marginTop: 6, letterSpacing: 1.5 }}>HUMANSCORE</div>
       </div>
-    </div>);
-}
-
-// Card chip in gold, with the ZeroBots robot etched between the contacts.
-function Chip({ w }) {
-  const h = Math.round(w * 0.76);
-  return (
-    <div style={{ display: "flex", width: w, height: h, borderRadius: w * 0.16, background: "linear-gradient(135deg, #8A6516, #F7D978 30%, #C99A2E 55%, #FFE9A6 75%, #9C7319)", border: "1px solid rgba(0,0,0,.35)" }}>
-      <svg width={w} height={h} viewBox="0 0 100 76">
-        <path d="M0 26h30M0 50h30M70 26h30M70 50h30M30 0v76M70 0v76" stroke="rgba(60,40,0,.45)" strokeWidth="2" fill="none" />
-        <rect x="34" y="16" width="32" height="44" rx="6" fill="rgba(60,40,0,.16)" stroke="rgba(60,40,0,.5)" strokeWidth="2" />
-        {[[47.5, 20], [41, 27], [47.5, 27], [54, 27], [39, 34], [56, 34], [44, 34], [51, 34], [41, 41], [54, 41], [44, 48], [47.5, 48], [51, 48]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="5" height="5" rx="1" fill="rgba(40,26,0,.75)" />)}
-      </svg>
     </div>);
 }
 
@@ -65,10 +53,10 @@ export async function GET(req) {
   const [p, sg, sgm] = await Promise.all([getProfile(a, { own: ownOk(a, q.get("own")) }), font("SpaceGrotesk-Bold.ttf"), font("SpaceGrotesk-Medium.ttf")]);
   const rank = rankOf({ score: p.score, hasPass: p.hasPass, longest: p.longest, badges: p.badges.length }), lv = levelOf(p.points);
   // tier preview for design checks only, never on the live site (a shared card must show the real tier)
-  const tierKey = process.env.VERCEL_ENV !== "production" && METAL[q.get("tier")] ? q.get("tier") : rank.tier;
-  const t = TIER[tierKey], m = METAL[tierKey] || METAL.silver;
+  const tierKey = process.env.VERCEL_ENV !== "production" && RIM[q.get("tier")] ? q.get("tier") : rank.tier;
+  const t = TIER[tierKey], m = INK, rim = RIM[tierKey] || RIM.silver;
   const W = story ? 1080 : 1200, H = story ? 1350 : 630;
-  const pad = story ? 46 : 26, CW = W - pad * 2, CH = H - pad * 2;
+  const pad = story ? 46 : 26, CW = W - pad * 2, CH = H - pad * 2, RW = story ? 8 : 6, FW = CW - RW * 2, FH = CH - 8 - RW * 2; // FW x FH: the card face inside the rim
   const engr = m.light ? "0 1px 0 rgba(255,255,255,.55)" : "0 1px 0 rgba(0,0,0,.6)";
   const name = p.name || short(p.address);
   const serial = p.hasPass ? `HUMAN #${String(p.passId).padStart(4, "0")}` : "PLAYER";
@@ -80,7 +68,8 @@ export async function GET(req) {
       <div style={{ display: "flex", fontSize: story ? 17 : 13, color: m.soft, marginTop: 8, letterSpacing: 2 }}>{l}</div></div>);
   const stats = <div style={{ display: "flex", flex: 1, gap: story ? 28 : 22 }}>{stat(p.points, "POINTS", true)}{stat(p.streak, "DAY STREAK")}{stat(p.days, "DAYS ACTIVE")}</div>;
   const pill = <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: story ? 20 : 16, color: m.ink, border: `2px solid ${m.light ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.22)"}`, borderRadius: 99, padding: story ? "6px 16px" : "4px 12px", letterSpacing: 2.5 }}>{`${t.label.toUpperCase()} · LV ${lv}`}</div>;
-  const check = p.isHuman ? <div style={{ display: "flex", width: story ? 30 : 22, height: story ? 30 : 22, borderRadius: 99, background: m.light ? "#0E1116" : "#C6FF3D", color: m.light ? "#C6FF3D" : "#0B0E11", alignItems: "center", justifyContent: "center", fontSize: story ? 18 : 13 }}>✓</div> : null;
+  const ck = story ? 30 : 22; // drawn tick: the font has no ✓ glyph (it rendered as a box)
+  const check = p.isHuman ? <div style={{ display: "flex", width: ck, height: ck, borderRadius: 99, background: "#C6FF3D", alignItems: "center", justifyContent: "center" }}><svg width={ck * 0.6} height={ck * 0.6} viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#0B0E11" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg></div> : null;
   const foot = (fs) => (
     <div style={{ display: "flex", alignItems: "center", gap: 16, paddingTop: story ? 24 : 16, borderTop: `1px solid ${line}` }}>
       <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: fs, letterSpacing: 4, color: m.ink, textShadow: engr }}>{serial}</div>
@@ -89,10 +78,9 @@ export async function GET(req) {
     </div>);
 
   const body = story ? (
-    <div style={{ display: "flex", flexDirection: "column", width: CW, height: CH, padding: "56px 60px 48px" }}>
+    <div style={{ display: "flex", flexDirection: "column", width: FW, height: FH, padding: "56px 60px 48px" }}>
       <div style={{ display: "flex", alignItems: "center" }}><LogoSvg height={40} light={m.light} /><div style={{ display: "flex", marginLeft: "auto" }}>{pill}</div></div>
-      <div style={{ display: "flex", marginTop: 72 }}><Chip w={120} /></div>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: 52 }}>
+      <div style={{ display: "flex", flexDirection: "column", marginTop: 150 }}>
         <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: name.length > 12 ? 84 : 112, letterSpacing: -3, lineHeight: 1, color: m.ink, textShadow: engr }}>{name}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "Space Grotesk", fontSize: 34, color: m.soft, marginTop: 18 }}>{check}{rank.title}</div>
       </div>
@@ -103,29 +91,24 @@ export async function GET(req) {
       <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>{foot(40)}</div>
     </div>
   ) : (
-    <div style={{ display: "flex", flexDirection: "column", width: CW, height: CH, padding: "34px 44px 28px" }}>
+    <div style={{ display: "flex", flexDirection: "column", width: FW, height: FH, padding: "34px 44px 28px" }}>
       <div style={{ display: "flex", alignItems: "center" }}><LogoSvg height={30} light={m.light} /><div style={{ display: "flex", marginLeft: "auto" }}>{pill}</div></div>
-      <div style={{ display: "flex", alignItems: "center", marginTop: 24, gap: 40 }}>
+      <div style={{ display: "flex", flex: 1, alignItems: "center", gap: 40 }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <Chip w={76} />
-          <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: name.length > 14 ? 58 : 74, letterSpacing: -2.5, lineHeight: 1, color: m.ink, textShadow: engr, marginTop: 22 }}>{name}</div>
+          <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: name.length > 14 ? 58 : 74, letterSpacing: -2.5, lineHeight: 1, color: m.ink, textShadow: engr }}>{name}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "Space Grotesk", fontSize: 24, color: m.soft, marginTop: 10 }}>{check}{rank.title}</div>
-          <div style={{ display: "flex", marginTop: 26 }}>{stats}</div>
+          <div style={{ display: "flex", marginTop: 34 }}>{stats}</div>
         </div>
         <Gauge value={p.score} size={190} m={m} />
       </div>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>{foot(26)}</div>
+      <div style={{ display: "flex", flexDirection: "column" }}>{foot(26)}</div>
     </div>);
 
   const img = new ImageResponse(
     <div style={{ display: "flex", width: "100%", height: "100%", padding: pad, fontFamily: "Space Grotesk", fontWeight: 500, background: "radial-gradient(circle at 80% 0%, #1d2a10, #07090B 70%)" }}>
-      <div style={{ display: "flex", position: "relative", width: CW, height: CH, borderRadius: story ? 44 : 32, background: m.plate, border: `2px solid ${m.edge}`, boxShadow: "0 30px 80px rgba(0,0,0,.6)", overflow: "hidden" }}>
-        {/* brushed metal: fine horizontal lines */}
-        <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: CW, height: CH, backgroundImage: "repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0px, rgba(255,255,255,.07) 1px, rgba(0,0,0,.03) 1px, rgba(0,0,0,.03) 3px)" }} />
-        {/* frozen holographic sheen */}
-        <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width: CW, height: CH, backgroundImage: FOIL, opacity: tierKey === "holo" ? 0.75 : 0.35 }} />
+      <K1Card w={CW} h={CH - 8} radius={story ? 44 : 32} rim={rim} rimW={RW} glow={story ? 900 : 620}>
         <div style={{ display: "flex", position: "absolute", top: 0, left: 0 }}>{body}</div>
-      </div>
+      </K1Card>
     </div>,
     { width: W, height: H, fonts: [{ name: "Space Grotesk", data: sg, weight: 700 }, { name: "Space Grotesk", data: sgm, weight: 500 }] },
   );
