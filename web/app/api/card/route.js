@@ -67,7 +67,7 @@ export async function GET(req) {
       <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: story ? 52 : 36, lineHeight: 1, color: m.ink, textShadow: engr }}>{String(v)}</div>
       <div style={{ display: "flex", fontSize: story ? 17 : 13, color: m.soft, marginTop: 8, letterSpacing: 2 }}>{l}</div></div>);
   const stats = <div style={{ display: "flex", flex: 1, gap: story ? 28 : 22 }}>{stat(p.points, "POINTS", true)}{stat(p.streak, "DAY STREAK")}{stat(p.days, "DAYS ACTIVE")}</div>;
-  const pill = <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: story ? 20 : 16, color: m.ink, border: `2px solid ${m.light ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.22)"}`, borderRadius: 99, padding: story ? "6px 16px" : "4px 12px", letterSpacing: 2.5 }}>{`${t.label.toUpperCase()} · LV ${lv}`}</div>;
+  const pill = <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: story ? 24 : 19, color: m.ink, border: `2px solid ${m.light ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.22)"}`, borderRadius: 99, padding: story ? "8px 20px" : "6px 15px", letterSpacing: 2.5 }}>{`${t.label.toUpperCase()} · LV ${lv}`}</div>;
   const ck = story ? 30 : 22; // drawn tick: the font has no ✓ glyph (it rendered as a box)
   const check = p.isHuman ? <div style={{ display: "flex", width: ck, height: ck, borderRadius: 99, background: "#C6FF3D", alignItems: "center", justifyContent: "center" }}><svg width={ck * 0.6} height={ck * 0.6} viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#0B0E11" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg></div> : null;
   const foot = (fs) => (
@@ -79,7 +79,7 @@ export async function GET(req) {
 
   const body = story ? (
     <div style={{ display: "flex", flexDirection: "column", width: FW, height: FH, padding: "56px 60px 48px" }}>
-      <div style={{ display: "flex", alignItems: "center" }}><LogoSvg height={40} light={m.light} /><div style={{ display: "flex", marginLeft: "auto" }}>{pill}</div></div>
+      <div style={{ display: "flex", alignItems: "center" }}><LogoSvg height={62} light={m.light} /><div style={{ display: "flex", marginLeft: "auto" }}>{pill}</div></div>
       <div style={{ display: "flex", flexDirection: "column", marginTop: 150 }}>
         <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: name.length > 12 ? 84 : 112, letterSpacing: -3, lineHeight: 1, color: m.ink, textShadow: engr }}>{name}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "Space Grotesk", fontSize: 34, color: m.soft, marginTop: 18 }}>{check}{rank.title}</div>
@@ -92,7 +92,7 @@ export async function GET(req) {
     </div>
   ) : (
     <div style={{ display: "flex", flexDirection: "column", width: FW, height: FH, padding: "34px 44px 28px" }}>
-      <div style={{ display: "flex", alignItems: "center" }}><LogoSvg height={30} light={m.light} /><div style={{ display: "flex", marginLeft: "auto" }}>{pill}</div></div>
+      <div style={{ display: "flex", alignItems: "center" }}><LogoSvg height={46} light={m.light} /><div style={{ display: "flex", marginLeft: "auto" }}>{pill}</div></div>
       <div style={{ display: "flex", flex: 1, alignItems: "center", gap: 40 }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <div style={{ display: "flex", fontFamily: "Space Grotesk", fontSize: name.length > 14 ? 58 : 74, letterSpacing: -2.5, lineHeight: 1, color: m.ink, textShadow: engr }}>{name}</div>
