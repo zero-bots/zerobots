@@ -52,6 +52,10 @@ const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
 const COLORS = ["#6EA8FF", "#F2C94C", "#B57BFF", "#2EC4B6", "#FF5C8A", "#FF8A3D", "#9CE36B", "#5FD3E6"];
 const initials = (s) => (s || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "Q";
 const COST = "Gas only, under $0.01. No tokens leave your wallet.";
+// The device's own wallet (AI sign-in link or connected wallet): only it may show its Agent ID name (owner 2026-12-16).
+const MINE = "zb.mine";
+const setMine = (a) => { try { localStorage.setItem(MINE, (a || "").toLowerCase()); } catch {} };
+const isMine = (a) => { try { return !!a && localStorage.getItem(MINE) === a.toLowerCase(); } catch { return false; } };
 const display = (me, addr) => me?.agentName || short(addr); // the Agent ID name of the address in view, else the short address
 // Default avatar: the ZeroBots robot; a small shield marks a verified Agent ID.
 const Avatar = ({ me }) => <span className="uav ubot" aria-hidden="true"><img src="/3d/robot.webp" alt="" width="34" height="34" />{me?.hasAgentId && <IdBadge />}</span>;
@@ -219,11 +223,11 @@ export default function AppClient({ stats }) {
   const load = useCallback(async (a) => {
     const tok = ownTok(a);
     const [h, q] = await Promise.all([api(`/api/human/${a}${tok ? `?own=${tok}` : ""}`), api(`/api/quests?address=${a}`)]);
-    // Owner 2026-12-08: /app greets with the on-chain Agent ID name of the address in view, however it was opened (wallet, QR,
-    // typed address, tx hash). Names are public on-chain; public pages (/humans, /u, boards) still show short addresses only.
+    // Owner 2026-12-16: the Agent ID name only for the player's own wallet (signed AI link, AI sign-in link, connected wallet);
+    // a typed address or tx hash shows the short address. Public pages (/humans, /u, boards) show short addresses only.
     // The public demo wallet shows "ZeroBots" in ?demo views (videos, screenshots), never the owner's personal name.
     if (h && !h.agentName && a.toLowerCase() === DEMO.toLowerCase() && new URLSearchParams(location.search).get("demo")) h.agentName = "ZeroBots";
-    if (h && !h.agentName && h.hasAgentId) h.agentName = await walletAgentName(getProvider(), a);
+    if (h && !h.agentName && h.hasAgentId && (tok || isMine(a))) h.agentName = await walletAgentName(getProvider(), a);
     setMe(h); setQuests(q.quests || []);
     try { localStorage.setItem(LAST + a.toLowerCase(), JSON.stringify({ h, q: q.quests || [] })); } catch {}
     return { h, q: q.quests || [] };
@@ -235,6 +239,7 @@ export default function AppClient({ stats }) {
     if (r.error) return say(r.error, true);
     localStorage.setItem("zb.verified", r.verified ? r.address : "");
     saveOwn(r.address, r.own);
+    setMine(r.byAddress ? "" : r.address);
     setAddr(r.address);
     say(r.verified ? "Signed in · Verified ✓" : r.byAddress ? "Signed in by address" : "Signed in (view-only)");
   };
@@ -243,11 +248,12 @@ export default function AppClient({ stats }) {
     try {
       const r = await api("/api/login/tx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ txHash }) });
       localStorage.setItem("zb.verified", "");
+      setMine("");
       setAddr(r.address);
       say(r.hasAgentId ? "Signed in (view-only) · Agent ID ✓" : "Signed in (view-only). This wallet has no Agent ID.", !r.hasAgentId);
     } catch (e) { say(e.message, true); }
   };
-  const signInAddr = (a) => { localStorage.setItem("zb.verified", ""); setAddr(a); };
+  const signInAddr = (a) => { localStorage.setItem("zb.verified", ""); setMine(""); setAddr(a); };
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -265,7 +271,7 @@ export default function AppClient({ stats }) {
     }
     if (eth?.request) eth.request({ method: "eth_accounts" }).then((a) => { if (a?.[0]) { setAccount(a[0]); if (!q) setAddr(a[0]); } }).catch(() => {});
   }, []);
-  useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); try { const c = JSON.parse(localStorage.getItem(LAST + addr.toLowerCase()) || "null"); if (c?.h) { setMe(c.h); setQuests(c.q || []); } } catch {} load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
+  useEffect(() => { if (addr) { localStorage.setItem("zb.addr", addr); try { const c = JSON.parse(localStorage.getItem(LAST + addr.toLowerCase()) || "null"); if (c?.h) { setMe(isMine(addr) || ownTok(addr) || addr.toLowerCase() === DEMO.toLowerCase() ? c.h : { ...c.h, agentName: "" }); setQuests(c.q || []); } } catch {} load(addr).catch(() => new Promise((ok) => setTimeout(ok, 2500)).then(() => load(addr))).catch((e) => say(e.message, true)); } }, [addr, load]);
   useEffect(() => () => clearInterval(poll.current), []);
   // Live status: back from the Binance app (tab visible / focused again) or a Daily Hub refresh -> re-read on-chain state.
   useEffect(() => {
@@ -427,7 +433,7 @@ export default function AppClient({ stats }) {
     if (!rdns && list.length > 1 && !chosenWallet()) { setSheet(null); setPicker(list); return; } // several wallets installed: let the user pick
     setPicker(null);
     if (!rdns && !getProvider()) { setSheet(null); setNoWallet(true); return; }
-    try { const a = await connect(rdns); setAccount(a); setAddr(a); } catch (e) { say(e.message, true); }
+    try { const a = await connect(rdns); setAccount(a); setMine(a); setAddr(a); } catch (e) { say(e.message, true); }
   }
 
   const Toast = toast && <div className={`toast ${toast.err ? "err" : ""}`} role="status">{toast.msg}</div>;
@@ -616,7 +622,7 @@ export default function AppClient({ stats }) {
 
   const ms = 86400000 - (now % 86400000); // to the next 00:00 UTC
   const resetIn = `${String(Math.floor(ms / 3600000)).padStart(2, "0")}:${String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0")}`;
-  function logout() { localStorage.removeItem(LAST + addr.toLowerCase()); setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); localStorage.removeItem("zb.own"); }
+  function logout() { localStorage.removeItem(LAST + addr.toLowerCase()); setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); localStorage.removeItem("zb.own"); setMine(""); }
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
   const proofTasks = allTasks.filter((t) => t.needsProof);
