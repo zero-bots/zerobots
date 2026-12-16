@@ -60,3 +60,8 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-13 · Every web deploy includes `web/brand-assets` (git-ignored); deploys are batched (Vercel free plan, deployments older than 7 days are removed, the newest 10 always kept).
 - 2026-12-15 · QA gate before a deploy = `bash scripts/release.sh`: QA matrix, audit, sign-in/brand regress and brand test, then live smoke after the deploy (`DRY_RUN=1` runs the gates only).
 - 2026-12-09 · After a bad deploy: roll back first (`docs/ROLLBACK.md`), fix after.
+
+## 16 Dec 2026: ecosystem quests need a credible project
+- Ecosystem quests are added only for projects the owner finds credible (established X account, real domain, known team), not just technically safe contracts. SYMPHONY, Ptah, PARUS and NOEL were not added.
+- All seven mainnet contracts are verified on Sourcify (exact match) as well as BscScan.
+- Human Pass and badge metadata are served by the site (/api/pass/<id>, /api/badge/<id>); the owner can change those links (setBaseURI / setURI), there is no freeze, and /security says so.

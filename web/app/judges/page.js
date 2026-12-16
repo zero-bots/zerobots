@@ -148,7 +148,7 @@ export default async function Judges() {
           <tbody>{LH.map((r) => <tr key={r.page + r.form}><td data-l="Page"><a className="l" href={r.page}>{r.page}</a></td><td data-l="Device">{r.form === "mobile" ? "Phone" : "Computer"}</td><td data-l="Performance"><b>{r.perf}</b></td><td data-l="Accessibility"><b>{r.a11y}</b></td><td data-l="Best practices">{r.bp}</td><td data-l="SEO">{r.seo}</td><td data-l="Largest paint">{r.lcp}</td></tr>)}</tbody>
         </table></div>
 
-        <h2 className="h2" id="contracts">Contracts (verified source on BscScan)</h2>
+        <h2 className="h2" id="contracts">Contracts (verified source on BscScan and Sourcify)</h2>
         <p className="mute" style={{ marginTop: 6 }}>Each function a player calls, with its selector: <a className="l" href="/contracts">zerobots.network/contracts</a></p>
         <div className="eps">{C.map(([n, a, d]) => (
           <div key={n} className="ep"><b>{n}</b><p className="mute">{d}</p>

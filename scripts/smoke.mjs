@@ -59,6 +59,9 @@ await check("login bad checksum", "/api/login/verify", (r) => r.status === 400 |
 await check("login by tx", "/api/login/tx", (r, j) => (r.ok && j.address === DEMO && j.hasAgentId === true) || JSON.stringify(j).slice(0, 120), post({ txHash: "https://bscscan.com/tx/0x29d3c8f16aeab34cf9536803e0afb10b603b6aacb4f36d0919c428473ed5c088" }));
 await check("login by tx bad", "/api/login/tx", (r) => r.status === 400 || `status ${r.status}`, post({ txHash: "nope" }));
 await check("contracts page", "/contracts", (r, j) => (r.ok && String(j).includes("0x2D85b9baCEc167f6799250d5E146070470e8C831") && String(j).includes("0x1249c58b")) || `status ${r.status}`);
+// token metadata the contracts point at (HumanPass.tokenURI, Badges.uri): wallets and BscScan read these
+await check("pass metadata", "/api/pass/1", (r, j) => (r.ok && j.name === "ZeroBots Human Pass #1" && /\/api\/card\?address=0x/.test(j.image)) || `status ${r.status}`);
+await check("badge metadata", "/api/badge/0", (r, j) => (r.ok && /^ZeroBots badge: /.test(j.name)) || `status ${r.status}`);
 await check("tx names contract", "/api/tx?action=mint", (r, j) => (r.ok && /HumanPass/.test(j.trust?.[0]) && /0x1249c58b/.test(j.trust?.[1])) || JSON.stringify(j).slice(0, 120));
 // public review (17-20 Dec): the judges' links must keep working
 await check("judges #new section", "/judges", (r, j) => (r.ok && String(j).includes('id="new"')) || `status ${r.status}`);
