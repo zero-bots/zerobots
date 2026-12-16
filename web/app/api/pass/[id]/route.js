@@ -1,23 +1,27 @@
-// GET /api/pass/<tokenId> -> ERC-721 metadata for the Human Pass (the contract's tokenURI = baseURI + tokenId).
-// Read from BNB Chain each time; the image is the holder's live metal card (/api/card), so it follows their HumanScore.
+// GET /api/pass/<tokenId> -> ERC-721 metadata for the Human Pass (HumanPass.tokenURI = baseURI + tokenId, baseURI = https://zerobots.network/api/pass/).
+// Public on-chain facts only (pass number, mint date); no wallet address or Agent ID name. Chain reads cached 5 min, responses cached at the edge.
 import { parseAbi } from "viem";
+import { unstable_cache } from "next/cache";
 import { client, ADDR, SITE, configured } from "../../../../lib/chain";
+import { meta } from "../../../../lib/nftMeta";
 
-const abi = parseAbi(["function ownerOf(uint256) view returns (address)", "function mintedAt(uint256) view returns (uint64)"]);
-const meta = (data, status = 200) => new Response(JSON.stringify(data, null, 2), { status, headers: { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": status === 200 ? "public, s-maxage=300, stale-while-revalidate=3600" : "no-store" } });
+const abi = parseAbi(["function totalMinted() view returns (uint256)", "function mintedAt(uint256) view returns (uint64)"]);
+const total = unstable_cache(async () => Number(await client.readContract({ address: ADDR.pass, abi, functionName: "totalMinted" })), ["pass-total-v1"], { revalidate: 300 });
+const mintedAt = unstable_cache(async (id) => Number(await client.readContract({ address: ADDR.pass, abi, functionName: "mintedAt", args: [BigInt(id)] })), ["pass-minted-v1"], { revalidate: 86400 });
 
 export async function GET(_req, { params }) {
   const { id } = await params;
-  if (!/^\d{1,9}$/.test(id) || id === "0") return meta({ error: "unknown pass" }, 404);
+  if (!/^[1-9]\d{0,8}$/.test(id)) return meta({ error: "unknown pass" }, 404);
   if (!configured()) return meta({ error: "not configured" }, 503);
-  const owner = await client.readContract({ address: ADDR.pass, abi, functionName: "ownerOf", args: [BigInt(id)] }).catch(() => null);
-  if (!owner) return meta({ error: "unknown pass" }, 404);
-  const minted = Number(await client.readContract({ address: ADDR.pass, abi, functionName: "mintedAt", args: [BigInt(id)] }).catch(() => 0n));
+  const n = await total().catch(() => null);
+  if (n == null) return meta({ error: "could not read BNB Chain, try again" }, 503);
+  if (Number(id) > n) return meta({ error: "unknown pass" }, 404);
+  const minted = await mintedAt(id).catch(() => 0);
   return meta({
     name: `ZeroBots Human Pass #${id}`,
-    description: "Soulbound proof that a Binance Agent ID wallet joined ZeroBots on BNB Chain. One per Agent ID, cannot be sold or moved. Points and badges are not tokens and have no cash value.",
-    image: `${SITE}/api/card?address=${owner}`,
-    external_url: `${SITE}/u/${owner}`,
-    attributes: [{ trait_type: "Soulbound", value: "Yes" }, ...(minted ? [{ trait_type: "Minted", display_type: "date", value: minted }] : [])],
+    description: "Proof that a Binance Agent ID wallet joined ZeroBots on BNB Chain. One per Agent ID. Soulbound. Not a token, no cash value.",
+    image: `${SITE}/nft/pass.png`,
+    external_url: `${SITE}/humans`,
+    attributes: [{ trait_type: "Pass number", display_type: "number", value: Number(id) }, { trait_type: "Soulbound", value: "Yes" }, ...(minted ? [{ trait_type: "Minted", display_type: "date", value: minted }] : [])],
   });
 }

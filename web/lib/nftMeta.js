@@ -1,0 +1,2 @@
+// JSON response for token metadata (/api/pass, /api/badge): open CORS for wallets and BscScan, long edge cache (keeps Vercel CPU low).
+export const meta = (data, status = 200) => new Response(JSON.stringify(data, null, 2), { status, headers: { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": status === 200 ? "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" : "public, s-maxage=60" } });

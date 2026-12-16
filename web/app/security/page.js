@@ -1,7 +1,7 @@
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { securityChecks } from "../../lib/security";
-import { GH, TRUST as P } from "../../lib/contracts";
+import { GH, TRUST as P, OFFICIAL } from "../../lib/contracts";
 import "../agents/agents.css";
 
 export const revalidate = 300;
@@ -31,6 +31,10 @@ export default async function Security() {
         <div className="tbl" tabIndex={0} role="region" aria-label="Permissions"><table className="stk"><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
           <tbody>{P.map(([a, b, d]) => <tr key={a}><td data-l="Party"><b>{a}</b></td><td data-l="Can">{b}</td><td data-l="Cannot">{d}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 10 }}>Every owner-only function and the risks, said plainly: <a className="l" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>PERMISSIONS.md</a>.</p>
+
+        <h2 className="h2" id="verified">Source code and metadata</h2>
+        <p className="mute">All {OFFICIAL.length} contracts are verified with an exact match on BscScan and on Sourcify: {OFFICIAL.map((x, i) => <span key={x.name}>{i ? ", " : ""}<a className="l" href={`https://repo.sourcify.dev/56/${x.address}`} target="_blank" rel="noreferrer">{x.name}</a></span>)}.</p>
+        <p className="mute" style={{ marginTop: 8 }}>The name and picture of each Human Pass and badge come from zerobots.network (<code>/api/pass/&lt;id&gt;</code>, <code>/api/badge/&lt;id&gt;</code>). The owner can change that link (setBaseURI, setURI) and there is no function to lock it. It changes only the picture and text, never who holds a pass, scores or points.</p>
 
         <h2 className="h2">Check yourself before you sign</h2>
         <ol className="mute chk">
