@@ -483,6 +483,9 @@ html[data-theme=light] .uav.ubot{background:#EEF1F4;border-color:#DDE2E8}
 
 /* In-app shell (components/InAppBar.js): website pages opened inside the app */
 html[data-inapp] header#hd,html[data-inapp] footer.ft{display:none}
+/* the footer carries the points rule; pages opened inside the app show it at their end instead */
+.nv-inapp{display:none}
+html[data-inapp] .nv-inapp{display:block;max-width:980px;margin:8px auto 24px;padding:0 20px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center}
 .iab{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:4px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:color-mix(in srgb,var(--bg,#0B0E11) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .iab b{font:600 17px 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iab-b{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink);flex:none}

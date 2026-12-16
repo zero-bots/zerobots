@@ -26,9 +26,11 @@ import { stepsMessage } from "../../lib/contracts";
 import { installed } from "../../lib/inapp";
 import PasteField, { pickTx, pickAddr } from "../../components/PasteField";
 import { PasteRow, ChevronRow, QuickField } from "../../components/QuickPaste";
-import { ALL, AI_DISCLAIMER, RISK } from "../../lib/legal";
+import { ALL, AI_DISCLAIMER, RISK, NO_VALUE } from "../../lib/legal";
 // Required notes as a one-line toggle, full text inside (owner 2026-12-09: the 7-line disclaimer dominated the cards).
-const Notes = ({ text = ALL, className = "" }) => <details className={`znotes ${className}`}><summary>Notes &amp; risks</summary><p>{text}</p></details>;
+// Points rule: every app view that shows points or badges ends with this line (the installed app hides the site footer).
+const NoValue = () => <p className="znv">{NO_VALUE}</p>;
+const Notes = ({ text = ALL, className = "" }) => <><NoValue /><details className={`znotes ${className}`}><summary>Notes &amp; risks</summary><p>{text}</p></details></>;
 import Tile from "../../components/Tile";
 import { partnerByTarget, STEP_SLUGS } from "../../lib/partners";
 import { connect, sendTx, aiPrompt, short, getProvider, walletList, chosenWallet } from "../../lib/wallet";
@@ -500,9 +502,9 @@ export default function AppClient({ stats }) {
     const nav = (title) => <div className="nav"><span /><span>{title}</span><span /></div>;
     const signInFirst = (what) => <div className="card in"><b>Sign in to {what}</b><p className="mute s" style={{ marginTop: 4 }}>One time on this device. No keys, nothing to install.</p><button className="btn sm" onClick={() => goTab("home")}>Sign in</button></div>;
     const qlist = quests.filter((c) => !c.unlisted).map((c, i) => <div key={c.id} onClickCapture={(e) => { e.stopPropagation(); goTab("home"); say("Sign in once to start a quest."); }}>{questCard(c, i)}</div>);
-    const body = tab === "quests" ? <>{nav("Quests")}<div className="scroll">{signInFirst("start a quest")}<div className="qgrid">{qlist}</div></div></>
-      : tab === "explorer" ? <>{nav("Explorer")}<div className="scroll">{signInFirst("earn from partner apps")}<NewToday /></div></>
-      : tab === "pass" ? <>{nav("Human Pass")}<div className="scroll"><div className="empty"><img src="/3d/card.webp" alt="" width="96" height="96" /><b>Your Human Pass lives here</b><span className="dim s">Score, streak and badges, read on-chain.</span></div>{signInFirst("see your Human Pass")}</div></>
+    const body = tab === "quests" ? <>{nav("Quests")}<div className="scroll">{signInFirst("start a quest")}<div className="qgrid">{qlist}</div><NoValue /></div></>
+      : tab === "explorer" ? <>{nav("Explorer")}<div className="scroll">{signInFirst("earn from partner apps")}<NewToday /><NoValue /></div></>
+      : tab === "pass" ? <>{nav("Human Pass")}<div className="scroll"><div className="empty"><img src="/3d/card.webp" alt="" width="96" height="96" /><b>Your Human Pass lives here</b><span className="dim s">Score, streak and badges, read on-chain.</span></div>{signInFirst("see your Human Pass")}<NoValue /></div></>
       : <><div className="nav"><Brand /><span /><LangPicker /></div><div className="scroll">{signInCards}</div></>;
     return (
       <div className="zm"><div className="col withnav">
@@ -733,6 +735,7 @@ export default function AppClient({ stats }) {
         {camp.tasks.map((t) => taskRow(t, camp))}
         {n === camp.tasks.length && camp.tasks.length > 0 && !camp.badgeClaimed && <button className="btn" onClick={() => openAction("claim", { campaignId: camp.id }, `Get the ${camp.name} badge`)}>Get my badge</button>}
         {camp.badgeClaimed && <div className="card row"><b>Badge collected</b><span className="ok">✓</span></div>}
+        <NoValue />
       </div>
     </>);
   } else if (tab === "home") {
@@ -780,6 +783,7 @@ export default function AppClient({ stats }) {
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Start today\u2019s combo"}</button>
           </div>))}
         {me.hasAgentId && <CleanWallet addr={addr} say={say} />}
+        <NoValue />
       </div>
     </>);
   } else if (tab === "quests") {
@@ -788,6 +792,7 @@ export default function AppClient({ stats }) {
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as partner apps join.</span></div>}
         <div className="qgrid">{quests.filter((c) => !c.unlisted || c.id === quest).map((c, i) => questCard(c, i))}</div>
+        <NoValue />
       </div>
     </>);
   } else if (tab === "explorer") {
@@ -806,6 +811,7 @@ export default function AppClient({ stats }) {
         ) : proofTasks.map((t) => taskRow(t, t.c))}
         {me.hasPass && proofTasks.some((t) => !t.done) && ReplyBox}
         <NewToday />
+        <NoValue />
       </div>
     </>);
   } else {

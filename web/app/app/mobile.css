@@ -646,6 +646,8 @@ html[data-theme=light] .zm .sgr-pb{background:#C6FF3D;color:#0B0E11}
 html[data-theme=light] .zm .qf-e{color:#C0392B}
 html[data-theme=light] .zm .qf .inp[aria-invalid=true]{border-color:#C0392B}
 /* "Notes & risks": required notes as a one-line toggle (AppClient Notes) */
+.zm .znv{margin:4px auto 0;max-width:520px;font-size:12px;line-height:1.5;color:var(--mute);text-align:center;text-wrap:pretty}
+.zm .znv+.znotes{margin-top:-6px}
 .zm .znotes{font-size:12px;color:var(--mute);max-width:520px;width:100%}
 .zm .znotes.c{margin:0 auto;text-align:center}
 .zm .znotes>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 6px;color:var(--mute);font-weight:500}
