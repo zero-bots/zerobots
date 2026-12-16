@@ -961,6 +961,43 @@
     "asksUnlimitedApproval": false
    },
    "reward": "none (streak, points or soulbound badge only)"
+  },
+  {
+   "id": "symphony",
+   "name": "SYMPHONY Soundcheck",
+   "what": "Daily check-in streak, soulbound badges",
+   "cadence": "once per UTC day",
+   "site": "https://symphony-opus.pages.dev",
+   "contract": "0xf29BB5C9266e4bD829be23cC9878e241fb85DD71",
+   "fn": "checkIn()",
+   "data": "0x183ff085",
+   "checks": {
+    "sourceVerified": "sourcify exact_match",
+    "payable": false,
+    "upgradeableProxy": false,
+    "movesUserFunds": false,
+    "agentIdGated": true,
+    "ownerPowers": [
+     "deployer can bind the SYMPHONY sale/market contracts once",
+     "the SYMPHONY sale contract can end the season early (markGraduated)"
+    ],
+    "notes": "Free check-in only. Season ends 1798632000 (2026-12-30 12:00 UTC), then check-ins revert. Streak badges are soulbound. The paid SymphonyPass (USDT) is not part of this step. Not a proxy; no pause; eth_estimateGas from 4 Agent ID wallets at value 0 succeeded (16 Dec 2026)."
+   },
+   "sources": [
+    "https://sourcify.dev/server/v2/contract/56/0xf29BB5C9266e4bD829be23cC9878e241fb85DD71?fields=sources,abi,proxyResolution",
+    "https://bscscan.com/address/0xf29BB5C9266e4bD829be23cC9878e241fb85DD71#code",
+    "https://symphony-opus.pages.dev/config.js"
+   ],
+   "addedAt": "2026-12-16",
+   "labels": {
+    "sourceVerified": true,
+    "pausable": false,
+    "upgradeable": false,
+    "ownerCanMint": false,
+    "blacklist": false,
+    "asksUnlimitedApproval": false
+   },
+   "reward": "none (streak and soulbound badges only)"
   }
  ]
 }

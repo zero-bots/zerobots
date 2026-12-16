@@ -27,12 +27,16 @@ export const PARTNERS = [
   { slug: "wicket", name: "Wicket", what: "Telegram verify", color: "#2EC4B6", logo: null, mono: "WK", url: "https://getwicket.vercel.app", quest: 6,
     target: "0xf455725efd0DfcD4FbBf97CD756850e2168E4A10",
     ai: "I have a Wicket room pass from a Telegram group. On BNB Chain, call enter(room, pass) on Wicket 0xf455725efd0DfcD4FbBf97CD756850e2168E4A10 with the room and pass the Wicket bot gave me, value 0. Show me the preview (parsedTx, risks, authorityChanges) and ask me \"Execute? (yes/no)\". Only execute after I reply yes." },
+  // Owner 2026-12-16: free lane only (SymphonyPass costs USDT and is not part of the quest). PublicSeat mint closes 30 Dec 12:00 UTC or at 5,000 seats.
+  { slug: "symphony", name: "SYMPHONY", what: "Free seat", color: "#E8C46A", logo: null, mono: "SY", url: "https://symphony-opus.pages.dev", quest: null, ends: "2026-12-30T12:00:00Z",
+    target: "0x05e601813D4F3d1Cb384b1c4E3489205F4C214C2",
+    ai: "On BNB Chain, call mint() on the SYMPHONY PublicSeat contract 0x05e601813D4F3d1Cb384b1c4E3489205F4C214C2 with value 0 (one free soulbound seat per Agent ID, open until 30 Dec 12:00 UTC). Free step only: skip anything that asks me to pay. Show me the preview (parsedTx, risks, authorityChanges) and ask me \"Execute? (yes/no)\". Only execute after I reply yes." },
   { slug: "spaceid", name: "SPACE ID", what: "Agent ID names", color: "#9CE36B", logo: "spaceid.webp", url: "https://space.id", quest: null },
   { slug: "agentrank", name: "AgentRank", what: "Agent ranking", color: "#C6FF3D", logo: null, mono: "AR", url: "https://x.com/search?q=AgentRank%20%22Agent%20ID%22", quest: null },
 ];
 
 // Partners whose quest message is built on the server with the exact call (lib/partnerSteps.js VERIFIED, /api/partner-step).
-export const STEP_SLUGS = ["lordhold", "souk", "showofhands", "parley", "yellowslot", "pancakeswap", "venus", "wicket"];
+export const STEP_SLUGS = ["lordhold", "souk", "showofhands", "parley", "yellowslot", "pancakeswap", "venus", "wicket", "symphony"];
 
 // BNB the quest action itself sends (besides gas), shown on the quest pills instead of "gas only".
 export const COST = { pancakeswap: "0.0005 BNB", venus: "0.0005 BNB", lordhold: "~0.0002 BNB" };

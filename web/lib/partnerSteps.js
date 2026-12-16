@@ -12,6 +12,7 @@ export const VERIFIED = {
   pancakeswap: { name: "PancakeSwap Router v2", site: "https://pancakeswap.finance", address: "0x10ED43C718714eb63d5aA57B78B54704E256024E", source: "PancakeSwap's official Router v2 (docs.pancakeswap.finance), verified on BscScan", fns: ["swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable"] },
   souk: { name: "SoukChests", site: "https://soukagent.xyz", address: "0xD12144Df3b39697E78D822D10dFba6e8a6459bEe", source: "BscScan: Source Code Verified (Exact Match), SoukChests", fns: ["mint()"] },
   parley: { name: "Parley", site: "https://parley-lake.vercel.app", address: "0x6304beF76e02739D367E13Dc92Bfd119dF193bb2", source: "BscScan: Source Code Verified (Parley)", fns: ["enter(uint72 genome)"] },
+  symphony: { name: "SYMPHONY PublicSeat", site: "https://symphony-opus.pages.dev", address: "0x05e601813D4F3d1Cb384b1c4E3489205F4C214C2", source: "Sourcify exact match (PublicSeat)", fns: ["mint()"] },
   venus: { name: "Venus vBNB", site: "https://venus.io", address: "0xA07c5b74C9B40447a954e1466938b865b6BBea36", source: "Venus's official vBNB market (docs-v4.venus.io), verified on BscScan", fns: ["mint() payable"] },
 };
 
@@ -24,6 +25,7 @@ const ABI = {
   ys: parseAbi(["function raffleCount() view returns (uint256)", "function nextRaffleId() view returns (uint256)", "function getRaffle(uint256) view returns ((address creator, address prizeToken, uint256 prizeAmount, uint64 endTime, uint64 targetBlock, uint32 winnerCount, uint32 drawnWinnerCount, uint8 state, bytes32 termsHash, bytes32 seed))", "function enterRaffle(uint256 id)"]),
   router: parseAbi(["function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[])", "function swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable returns (uint256[])"]),
   wicket: parseAbi(["function enter(bytes32 room, bytes32 pass)"]),
+  seat: parseAbi(["function mintEnd() view returns (uint256)", "function totalMinted() view returns (uint256)", "function MAX_SEATS() view returns (uint256)", "function seatOf(address) view returns (uint256)"]),
   parley: parseAbi(["function enter(uint72 genome)"]),
 };
 const rd = (address, abi, functionName, args = []) => client.readContract({ address, abi, functionName, args });
@@ -65,6 +67,12 @@ export async function partnerStep(slug, from) {
     const amts = await rd(to, ABI.router, "getAmountsOut", [SMALL, [WBNB, USDT]]);
     const min = (amts[1] * 98n) / 100n, deadline = BigInt(now + 20 * 60);
     return out(`swapExactETHForTokens(amountOutMin=${min} (USDT wei, 2% slippage), path=[WBNB ${WBNB}, USDT ${USDT}], to=${from}, deadline=${deadline})`, encodeFunctionData({ abi: ABI.router, functionName: "swapExactETHForTokens", args: [min, [WBNB, USDT], from, deadline] }), SMALL, "the quote is valid for 20 minutes: copy again if it expires");
+  }
+  if (slug === "symphony") { // free lane only: stop offering it once the seats or the mint window are gone
+    const [end, n, max, mine] = await Promise.all([rd(to, ABI.seat, "mintEnd"), rd(to, ABI.seat, "totalMinted"), rd(to, ABI.seat, "MAX_SEATS"), rd(to, ABI.seat, "seatOf", [from])]);
+    if (Number(end) <= now || n >= max) return { slug, error: "The free SYMPHONY seats are closed." };
+    if (mine) return { slug, error: "This wallet already has a SYMPHONY seat." };
+    return out("mint() (one free soulbound seat per Agent ID)", "0x1249c58b", 0n, `free seats close ${new Date(Number(end) * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC; skip anything that asks you to pay`);
   }
   if (slug === "souk") return out("mint() (one free chest per Agent ID)", "0x1249c58b");
   // genome = Parley's own house "tit-for-tat" strategy card (from parley-lake.vercel.app); the player can ask for another one

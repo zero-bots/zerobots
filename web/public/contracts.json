@@ -135,6 +135,16 @@
       "checked": "Venus's official vBNB market (docs-v4.venus.io), verified on BscScan",
       "bscscan": "https://bscscan.com/address/0xA07c5b74C9B40447a954e1466938b865b6BBea36#code",
       "note": "Another team's app, not ZeroBots. Used by a ZeroBots ecosystem quest."
+    },
+    "SYMPHONY PublicSeat": {
+      "address": "0x05e601813D4F3d1Cb384b1c4E3489205F4C214C2",
+      "site": "https://symphony-opus.pages.dev",
+      "functions": [
+        "mint()"
+      ],
+      "checked": "Sourcify exact match (PublicSeat)",
+      "bscscan": "https://bscscan.com/address/0x05e601813D4F3d1Cb384b1c4E3489205F4C214C2#code",
+      "note": "Another team's app, not ZeroBots. Used by a ZeroBots ecosystem quest. Free seat only; the paid SymphonyPass is not part of the quest."
     }
   }
 }
