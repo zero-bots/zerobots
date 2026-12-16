@@ -65,7 +65,7 @@ const D = {"\"Use our app\" tasks count only a real transaction from the player'
 "Connect":["连接","Conectar","कनेक्ट करें","ربط","Connecter","Kết nối"],
 "Connect wallet":["连接钱包","Conectar wallet","वॉलेट कनेक्ट करें","ربط المحفظة","Connecter le wallet","Kết nối ví"],
 "Contracts":["合约","Contratos","कॉन्ट्रैक्ट्स","العقود","Contrats","Hợp đồng"],
-"Contracts (verified source on BscScan)":["合约（源码已在 BscScan 验证）","Contratos (código verificado en BscScan)","कॉन्ट्रैक्ट्स (BscScan पर सत्यापित सोर्स)","العقود (الكود المصدري موثّق على BscScan)","Contrats (source vérifiée sur BscScan)","Hợp đồng (mã nguồn đã xác minh trên BscScan)"],
+"Contracts (verified source on BscScan and Sourcify)":["合约（源码已在 BscScan 验证）","Contratos (código verificado en BscScan)","कॉन्ट्रैक्ट्स (BscScan पर सत्यापित सोर्स)","العقود (الكود المصدري موثّق على BscScan)","Contrats (source vérifiée sur BscScan)","Hợp đồng (mã nguồn đã xác minh trên BscScan)"],
 "Copy":["复制","Copiar","कॉपी करें","نسخ","Copier","Sao chép"],
 "Copy for Binance AI Pro":["复制给 Binance AI Pro","Copiar para Binance AI Pro","Binance AI Pro के लिए कॉपी करें","نسخ لـ Binance AI Pro","Copier pour Binance AI Pro","Sao chép cho Binance AI Pro"],
 "Copy link":["复制链接","Copiar enlace","लिंक कॉपी करें","نسخ الرابط","Copier le lien","Sao chép liên kết"],

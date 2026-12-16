@@ -94,7 +94,7 @@ export function stepsMessage(all) {
 
 // Who is trusted with what (/judges, /security); full list in docs/PERMISSIONS.md.
 export const TRUST = [
-  ["Owner 0xaA27…9E6C", "Swap the Agent ID gate (setVerifier), create/hide quests, allow creators, rotate the attestation signer, change the badge minter (setMinter: a wrong minter could mint badges, checked live on /security), set metadata URIs", "Move or burn passes and badges; mint passes for others; change earned points; touch funds"],
+  ["Owner 0xaA27…9E6C", "Swap the Agent ID gate (setVerifier), create/hide quests, allow creators, rotate the attestation signer, change the badge minter (setMinter: a wrong minter could mint badges, checked live on /security), set the metadata links of the pass and badges (setBaseURI/setURI; not frozen)", "Move or burn passes and badges; mint passes for others; change earned points; touch funds"],
   ["Attestation signer 0xeCeF…15a5", "Sign proofs that a wallet sent a real tx to an ecosystem contract (CONTRACT_CALL only, 1 hour, one tx once)", "Anything else. Key leak worst case: fake ecosystem-task points/badges, no funds at risk; owner rotates it with setAttestationSigner"],
   ["ZeroBots server", "Check txs on-chain, return signed proofs and unsigned transactions", "Sign or send from users' wallets; it never asks for keys"],
   ["Users", "Mint one pass, check in, do quests, claim badges", "Transfer passes or badges; play without an Agent ID"],
