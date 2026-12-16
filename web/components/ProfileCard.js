@@ -1,14 +1,12 @@
 // Collectible profile card (Pass tab and /u/0x…): every number comes from BNB Chain; the frame gets rarer as HumanScore grows.
 import Logo from "./Logo";
-import { rankOf, levelOf, avatarOf, TIER, short } from "../lib/rank";
+import { rankOf, levelOf, TIER, short } from "../lib/rank";
+import R1Avatar from "./R1Avatar";
 import "./profileCard.css";
 
-export function Avatar({ address, size = 64 }) {
-  return (
-    <svg className="pc-av" width={size} height={size} viewBox="-1 -1 11 11" role="img" aria-label="Pixel robot made from this wallet address">
-      {avatarOf(address).map((p, i) => <rect key={i} x={p.x + 0.06} y={p.y + 0.06} width=".88" height=".88" rx=".16" fill={p.c} />)}
-    </svg>
-  );
+// R1 robot face made from the wallet address (owner pick 2026-12-16); live = the signed-in user's own card, cycling expressions.
+export function Avatar({ address, size = 64, live = false }) {
+  return <span className="pc-av" role="img" aria-label="Robot face made from this wallet address"><R1Avatar address={address} size={size} live={live} /></span>;
 }
 
 function Ring({ value, size = 84 }) {
@@ -23,7 +21,7 @@ function Ring({ value, size = 84 }) {
 }
 
 // p: { address, name, hasAgentId, score, points, streak, longest, days, passId, hasPass, badgeCount }; badges: rendered icons
-export default function ProfileCard({ p, badges = null }) {
+export default function ProfileCard({ p, badges = null, live = false }) {
   const rank = rankOf({ score: p.score, hasPass: p.hasPass, longest: p.longest, badges: p.badgeCount });
   const t = TIER[rank.tier], lv = levelOf(p.points);
   return (
@@ -31,7 +29,7 @@ export default function ProfileCard({ p, badges = null }) {
       <span className="pc-shine" aria-hidden="true" />
       <div className="pc-top"><Logo height={14} className="pc-brand" /><span className="pc-tier">{t.label} · Lv {lv}</span></div>
       <div className="pc-id">
-        <Avatar address={p.address} />
+        <Avatar address={p.address} live={live} />
         <div className="pc-who">
           <b className="pc-name">{p.name || short(p.address)}{p.hasAgentId && <span className="pc-ok" title="Holds a Binance Agent ID">✓</span>}</b>
           <span className="pc-rank">{rank.title}</span>

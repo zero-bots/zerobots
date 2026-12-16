@@ -9,6 +9,7 @@ import Logo from "../../components/Logo";
 import { TabIcon } from "../../components/tabIcons";
 import Social from "../../components/Social";
 import ProfileCard from "../../components/ProfileCard";
+import R1Avatar from "../../components/R1Avatar";
 import ShareScreen from "../../components/ShareScreen";
 import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
@@ -60,7 +61,7 @@ const setMine = (a) => { try { localStorage.setItem(MINE, (a || "").toLowerCase(
 const isMine = (a) => { try { return !!a && localStorage.getItem(MINE) === a.toLowerCase(); } catch { return false; } };
 const display = (me, addr) => me?.agentName || short(addr); // the Agent ID name of the address in view, else the short address
 // Default avatar: the ZeroBots robot; a small shield marks a verified Agent ID.
-const Avatar = ({ me }) => <span className="uav ubot" aria-hidden="true"><img src="/3d/robot.webp" alt="" width="34" height="34" />{me?.hasAgentId && <IdBadge />}</span>;
+const Avatar = ({ me, addr, live = false, size = 40 }) => <span className="uav ubot r1" aria-hidden="true"><R1Avatar address={addr} size={size} live={live} />{me?.hasAgentId && <IdBadge />}</span>; // R1 robot face per wallet (owner pick 2026-12-16); live only for the header
 const IdBadge = () => (
   <svg className="idbadge" width="18" height="18" viewBox="0 0 24 24" aria-label="Agent ID verified" role="img">
     <path d="M12 2l7.5 3v6c0 4.6-3.1 8.8-7.5 10-4.4-1.2-7.5-5.4-7.5-10V5L12 2z" fill="#C6FF3D" /><path d="M8.2 12.2l2.6 2.6 5-5.2" fill="none" stroke="#0B0E11" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -146,7 +147,7 @@ function AcctMenu({ me, addr, logout, go }) {
         <button type="button" className="spop-a" role="menuitem" onClick={() => { setOpen(false); logout(); }}><LogoutIcon />Log out</button>
       </div>}
       <button type="button" className="sacct" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}>
-        <Avatar me={me} />
+        <Avatar me={me} addr={addr} size={42} />
         <span className="sacct-t"><b>{display(me, addr)}</b><span>{me?.agentName ? <>{short(addr)}{me.hasAgentId !== false && " · Agent ID ✓"}</> : <>{me?.hasAgentId ? "Agent ID ✓ · " : ""}{me?.points ?? 0} pts</>}</span></span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 15l5-5 5 5" /></svg>
       </button>
@@ -666,7 +667,7 @@ export default function AppClient({ stats }) {
   };
   const Menu = (
     <Drawer open={menu} onClose={close} label="Menu"
-      top={<button type="button" className="msu msu-copy" onClick={copyAddr} aria-label={`Copy wallet address ${short(addr)}`}><Avatar me={me} /><span className="msu-t"><b>{display(me, addr)}</b><span className="dim xs mono">{short(addr)} <MIcon k="copy" s={13} /> · {me.points} points</span></span></button>}
+      top={<button type="button" className="msu msu-copy" onClick={copyAddr} aria-label={`Copy wallet address ${short(addr)}`}><Avatar me={me} addr={addr} /><span className="msu-t"><b>{display(me, addr)}</b><span className="dim xs mono">{short(addr)} <MIcon k="copy" s={13} /> · {me.points} points</span></span></button>}
 >
       <p className="dr-h">Account</p>
       <Row ic="user" onClick={() => { close(); setQuest(null); setTab("pass"); window.scrollTo(0, 0); }}>My ZeroBots card</Row>
@@ -745,7 +746,7 @@ export default function AppClient({ stats }) {
     const open = quests.filter((c) => (!c.unlisted || c.id === quest) && c.tasks.some((t) => !t.done) || !c.badgeClaimed);
     body = (<>
       <div className="hd uhd">
-        <Avatar me={me} />
+        <Avatar me={me} addr={addr} size={46} live />
         <div className="hiw"><div className="hi">gm, <b><a className="hname" href={`https://bscscan.com/address/${addr}`} target="_blank" rel="noopener noreferrer" title="Open this wallet on BscScan" onClick={standalone ? ask(`https://bscscan.com/address/${addr}`, "BscScan") : undefined}>{display(me, addr)}</a></b>{me.hasPass && <button type="button" className="hpass" aria-label="View my Human Pass" title="View my Human Pass" onClick={() => { setQuest(null); setTab("pass"); window.scrollTo(0, 0); }}><MIcon k="pass" s={18} /></button>}</div><div className="dim xs hsub">{me.agentName ? <><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button><span className="hok" data-no-i18n>· Agent ID ✓</span></>
           : me.hasAgentId ? <><span className="idpill">Agent ID ✓</span><Term k="agentid" icon /></> : <span style={{ color: "var(--coral)" }}>No Agent ID</span>}</div></div>
         <button className="menub helpb" aria-label="ZeroBots AI" title="ZeroBots AI" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
@@ -833,7 +834,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Human Pass</span><span aria-hidden="true" /></div>
       <div className="scroll">
-        <div className="in"><ProfileCard p={{ address: addr, name: me.agentName, hasAgentId: me.hasAgentId, score: me.score, points: me.points, streak: me.checkIn.currentStreak, longest: me.checkIn.longestStreak, days: me.checkIn.totalDays, passId: me.passId, hasPass: me.hasPass, badgeCount: badges.length }}
+        <div className="in"><ProfileCard live p={{ address: addr, name: me.agentName, hasAgentId: me.hasAgentId, score: me.score, points: me.points, streak: me.checkIn.currentStreak, longest: me.checkIn.longestStreak, days: me.checkIn.totalDays, passId: me.passId, hasPass: me.hasPass, badgeCount: badges.length }}
           badges={badges.map((c) => <span key={c.id} title={c.name}><QuestIcon c={c} size={34} /></span>)} /></div>
         <div className="row" style={{ gap: 10 }}>
           <button type="button" className="btn sm" style={{ marginTop: 0 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}><ShareIcon /> Share my card</button>
