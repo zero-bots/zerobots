@@ -46,11 +46,9 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
     ok(dev, "stats strip: no empty numbers", nums.length === 0 || nums.every((n) => /\d/.test(n)), nums.join("/") || "strip hidden");
   }
   ok(dev, "Sign in heading", await vis(p, p.getByRole("heading", { name: "Sign in" })));
-  // Scan wallet QR: opens the camera where the browser has one (the scanner also offers "Choose screenshot"), else the photo picker
-  const camApi = await p.evaluate(() => !!navigator.mediaDevices?.getUserMedia && matchMedia("(pointer: coarse)").matches);
-  ok(dev, "QR: Scan wallet QR", await vis(p, p.locator(".sgw-b", { hasText: "Scan wallet QR" })));
-  ok(dev, camApi ? "QR: Scan opens the camera" : "QR: Scan opens the photo picker", camApi ? (await p.getByRole("button", { name: /Scan wallet QR/ }).count()) > 0 : (await p.locator("label.sgw-b input[type=file]").count()) > 0);
-  ok(dev, "QR: Receive → screenshot hint", await vis(p, p.getByText(/Agentic Wallet → Receive/).first()));
+  // No QR sign-in (hackathon rule, owner 16 Dec): the sign-in screen offers no QR scan
+  ok(dev, "no QR sign-in button", (await p.getByText(/Scan wallet QR/).count()) === 0);
+  ok(dev, "Receive → copy address hint", await vis(p, p.getByText(/Agentic Wallet → Receive/).first()));
   const how = p.locator(".sgw-how > summary");
   ok(dev, "Where to paste: How? toggle", await vis(p, how));
   await how.first().click({ timeout: 4000 }).catch(() => {});

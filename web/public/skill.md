@@ -138,7 +138,6 @@ View-only sign-in for the player's device. No QR login, no wallet pairing, no se
 
 Other ways in, all view-only:
 - **Sign in with a transaction:** any tx the Agentic Wallet sent (tx hash or BscScan link). `POST /api/login/tx {txHash}` -> `{address, hasAgentId}` (the sender of the tx).
-- **Read address from QR screenshot** (easiest on phones, shown first there): Binance app → Agentic Wallet → Receive → screenshot; the app reads the public address in the QR (plain `0x…` or `ethereum:0x…@56`) on the device.
 - Paste the address, or Connect wallet.
 
 Optional "Verify my wallet" (Pass tab, advanced): sign the EIP-712 typed data from the nonce (domain `ZeroBots`, version `1`, chainId 56; `SignIn {address, nonce, expiry}`) with `baw sign-message preview --binanceChainId 56 --signType EIP712 --message '<typed data JSON>' --json`, show the user what is signed (no transaction, no gas), and after a clear yes `baw sign-message execute --requestId <requestId> --json` (if it returns `PENDING_CONFIRMATION`, the user confirms in the Binance App, then `baw sign-message result --order-id <orderId> --json`). Reply with the same link plus `&sig=0x…`. `POST /api/login/verify {address, nonce, sig?}` checks it (EOA or ERC-1271). A valid signature shows "Verified ✓". Sign-in never waits for it.

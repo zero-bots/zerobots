@@ -13,7 +13,6 @@ import ShareScreen from "../../components/ShareScreen";
 import ThemeToggle from "../../components/ThemeToggle";
 import { InstallButton, InstallBanner, useInstall, markAction } from "../../components/InstallApp";
 import { AiCopyBlock, VerifyWalletCard, parseLoginLink, verifyLogin, saveOwn, ownTok, walletAgentName } from "../../components/AiSignIn";
-import { QrSignInCard } from "../../components/QrAddress";
 import DailyHub from "../../components/DailyHub";
 import NewToday from "../../components/NewToday";
 import WherePaste from "../../components/WherePaste";
@@ -468,10 +467,8 @@ export default function AppClient({ stats }) {
   const signInCards = (<div className="sgn">
           <div className="sgn-h in"><h2>Sign in</h2><p>One time. We only need your wallet address.</p></div>
           <section className="card sgw in" aria-label="Use your Agentic Wallet">
-            <div className="sgw-hd"><span className="sgr-ic" aria-hidden="true">{ic(<><rect x="4" y="7" width="16" height="12" rx="3" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /></>)}</span><span><b>Use your Agentic Wallet</b><small>Pick one. Both take under a minute.</small></span></div>
+            <div className="sgw-hd"><span className="sgr-ic" aria-hidden="true">{ic(<><rect x="4" y="7" width="16" height="12" rx="3" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /></>)}</span><span><b>Use your Agentic Wallet</b><small>Takes under a minute.</small></span></div>
             <AiCopyBlock onLink={signInLink} say={say} />
-            <p className="sgw-or">or</p>
-            <QrSignInCard bare onAddress={signInAddr} say={say} />
           </section>
           <p className="sgn-sec">Other ways</p>
           <section className="card sgl in" aria-label="Other ways to sign in">

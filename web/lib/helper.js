@@ -39,7 +39,7 @@ export const FAQ = [
     links: [] },
   { id: "signin", q: "Can't sign in",
     kw: ["sign in", "signin", "login", "log in", "đăng nhập", "登录"],
-    steps: ["Easiest: Sign in with my AI. Copy the message, paste it in Binance AI Pro, and paste the link it gives back.", "Or scan a screenshot of your wallet's Receive QR code.", "Or paste your wallet address (view-only)."],
+    steps: ["Easiest: Sign in with my AI. Copy the message, paste it in Binance AI Pro, and paste the link it gives back.", "Or paste your wallet address (view-only), or a tx hash your wallet sent."],
     links: [["/app", "Sign in"]] },
   { id: "address", q: "Can't find my wallet address",
     kw: ["address", "0x", "where is my", "find my", "địa chỉ", "地址"],
