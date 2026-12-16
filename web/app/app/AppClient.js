@@ -87,6 +87,7 @@ const Brand = ({ size = 26.7 }) => (
     <Logo height={size} /></Link>);
 
 // Menu icons: one stroke set so every row looks the same.
+const PASS_ADDR = process.env.NEXT_PUBLIC_HUMAN_PASS || "0x2D85b9baCEc167f6799250d5E146070470e8C831"; // HumanPass on BNB Chain
 const MI = {
   copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
@@ -101,6 +102,7 @@ const MI = {
   chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
   ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  pass: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M7 10h6M7 14h4" /></>,
 };
 const MIcon = ({ k, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{MI[k]}</svg>;
 
@@ -744,7 +746,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="hd uhd">
         <Avatar me={me} />
-        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? <><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button><span className="hok" data-no-i18n>· Agent ID ✓</span></>
+        <div className="hiw"><div className="hi">gm, <b><a className="hname" href={`https://bscscan.com/address/${addr}`} target="_blank" rel="noopener noreferrer" title="Open this wallet on BscScan" onClick={standalone ? ask(`https://bscscan.com/address/${addr}`, "BscScan") : undefined}>{display(me, addr)}</a></b>{me.hasPass && <button type="button" className="hpass" aria-label="View my Human Pass" title="View my Human Pass" onClick={() => { setQuest(null); setTab("pass"); window.scrollTo(0, 0); }}><MIcon k="pass" s={18} /></button>}</div><div className="dim xs hsub">{me.agentName ? <><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button><span className="hok" data-no-i18n>· Agent ID ✓</span></>
           : me.hasAgentId ? <><span className="idpill">Agent ID ✓</span><Term k="agentid" icon /></> : <span style={{ color: "var(--coral)" }}>No Agent ID</span>}</div></div>
         <button className="menub helpb" aria-label="ZeroBots AI" title="ZeroBots AI" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
         <button className="menub" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button></div>
@@ -835,6 +837,7 @@ export default function AppClient({ stats }) {
           badges={badges.map((c) => <span key={c.id} title={c.name}><QuestIcon c={c} size={34} /></span>)} /></div>
         <div className="row" style={{ gap: 10 }}>
           <button type="button" className="btn sm" style={{ marginTop: 0 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}><ShareIcon /> Share my card</button>
+          {me.passId > 0 && <a className="btn sm ghost" style={{ marginTop: 0 }} href={`https://bscscan.com/nft/${PASS_ADDR}/${me.passId}`} target="_blank" rel="noopener noreferrer" onClick={standalone ? ask(`https://bscscan.com/nft/${PASS_ADDR}/${me.passId}`, "BscScan") : undefined}><MIcon k="ext" s={16} /> View on BscScan</a>}
           <InstallButton className="btn sm ghost pinst" /></div>
         <VerifyWalletCard addr={addr} verified={localStorage.getItem("zb.verified") === addr} onLink={signInLink} say={say} />
         <div className="card in half"><div className="row"><b>How your score is made</b><a className="dim xs" href="https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#readContract" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Public formula</a></div>

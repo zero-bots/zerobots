@@ -773,6 +773,15 @@ html[data-theme=light] .zm .qf-p {
 html[data-theme=light] .zm .qf-h {
     color: #4a7500
 }
+html[data-theme=light] .zm .hname:hover {
+    color: #4a7500
+}
+html[data-theme=light] .zm .hpass {
+    color: #4a7500
+}
+html[data-theme=light] .zm .hpass:hover {
+    background: #eff1f4
+}
 /* app/agents/agents.css */
 html[data-theme=light] .ag .term {
     border: 1px solid #e0e4ea;

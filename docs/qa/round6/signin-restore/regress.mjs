@@ -92,6 +92,15 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   // partner quests (demo wallet): tile always opens the in-app quest page, also after "Open X ↗"; paste field stays open; real cost on pills
   const q = await (async () => { const ctx = await browsers[eng].newContext({ ...opt, colorScheme: theme }); await ctx.addInitScript(() => { localStorage.setItem("zb.lang", "en"); localStorage.setItem("zb.onb", "1"); sessionStorage.setItem("zb.a2hsShown", "1"); }); if (pwa) await ctx.addInitScript(PWA_INIT); const pg = await ctx.newPage(); await pg.goto(`${BASE}/app?demo=1${pwa ? "&source=pwa" : ""}`, { waitUntil: "networkidle" }); return pg; })();
   try {
+    { // header (owner 2026-12-16): the name opens the wallet on BscScan, a card icon opens the Human Pass
+      const nm = q.locator(".uhd .hname").first(); await nm.waitFor({ timeout: 15000 }).catch(() => {});
+      ok(dev, "Header name links to the wallet on BscScan", /^https:\/\/bscscan\.com\/address\/0x[0-9a-fA-F]{40}$/.test(await nm.getAttribute("href").catch(() => "")));
+      const pb = q.getByRole("button", { name: "View my Human Pass" }).first();
+      const box = await pb.boundingBox().catch(() => null);
+      ok(dev, "Header: View my Human Pass button, 44px", !!box && box.height >= 44 && box.width >= 44, JSON.stringify(box));
+      if (box) { await pb.click(); await q.waitForTimeout(800); const bs = q.getByRole("link", { name: /View on BscScan/ }).first();
+        ok(dev, "Pass page: View on BscScan opens the NFT", /^https:\/\/bscscan\.com\/nft\/0x[0-9a-fA-F]{40}\/\d+$/.test(await bs.getAttribute("href").catch(() => ""))); }
+    }
     await q.locator(".tb", { hasText: "Quests" }).first().click({ timeout: 8000 }).catch(() => q.getByRole("button", { name: /Quests/ }).first().click({ timeout: 4000 }));
     await q.waitForSelector(".qcard", { timeout: 15000 });
     { // Quests tabs (owner 2026-12-16): Live / Completed / Ended side by side, one row, no sideways scroll
