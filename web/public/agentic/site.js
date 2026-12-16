@@ -84,7 +84,7 @@ export class AssistantMount {
 
   /**
    * Ask the visitor to confirm actions before they run. One of this page's actions listed
-   * in DIALOGS gets this page's dialog. Anything else, such as a ecosystem site's action,
+   * in DIALOGS gets this page's dialog. Anything else, such as an ecosystem site's action,
    * gets the runtime's own dialog.
    *
    * :param items: The actions waiting for confirmation, each with action, origin, effect
@@ -125,7 +125,7 @@ export class AssistantMount {
   }
 
   /**
-   * Ask the visitor, with the runtime's consent card, whether to contact a ecosystem site.
+   * Ask the visitor, with the runtime's consent card, whether to contact an ecosystem site.
    * Focus the card while it waits, then put focus back in the chat.
    *
    * :param info: What the card shows, such as the partner's label and host and the request.

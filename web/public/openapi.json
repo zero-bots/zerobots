@@ -180,7 +180,7 @@
     },
     "/api/attest": {
       "post": {
-        "summary": "Verify a ecosystem transaction (Proof-of-Action) and return a signed EIP-712 attestation",
+        "summary": "Verify an ecosystem transaction (Proof-of-Action) and return a signed EIP-712 attestation",
         "requestBody": {
           "required": true,
           "content": {

@@ -163,7 +163,7 @@ function Week({ streak, today }) {
   })}</div>;
 }
 
-// Quest icon: real ecosystem logo tile when the quest points at a ecosystem app, otherwise one of our 3D objects.
+// Quest icon: real ecosystem logo tile when the quest points at an ecosystem app, otherwise one of our 3D objects.
 function QuestIcon({ c, size = 48 }) {
   const pt = c.tasks.map((t) => partnerByTarget(t.target)).find(Boolean);
   if (pt && !/Explorer/.test(c.name)) return <Tile p={pt} size={size} />;
@@ -771,7 +771,7 @@ export default function AppClient({ stats }) {
             <span className="kick">Today&apos;s combo</span>
             <b className="ct">All done for today <span className="l">✓</span></b>
             <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Next check-in opens in <b className="l">{resetIn}</b> (00:00 UTC = 07:00 Vietnam).</p>
-            <button className="linkb" disabled={busy} onClick={openCombo}>{busy ? "Looking…" : "Did a ecosystem app today? Look for it"}</button>
+            <button className="linkb" disabled={busy} onClick={openCombo}>{busy ? "Looking…" : "Did an ecosystem app today? Look for it"}</button>
           </div>) : (
           <div className="card in combo">
             <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
