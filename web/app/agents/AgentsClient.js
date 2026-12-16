@@ -22,10 +22,10 @@ export function ApiTable({ rows }) {
   };
   return (
     <>
-      <div className="tbl api" tabIndex={0} role="region" aria-label="API endpoints"><table>
+      <div className="tbl api" tabIndex={0} role="region" aria-label="API endpoints"><table className="stk">
         <thead><tr><th>Method</th><th>Path</th><th>Returns</th><th><span className="sr">Try</span></th></tr></thead>
         <tbody>{rows.map(([m, path, what, demo]) => (
-          <tr key={path}><td><span className={`m ${m}`}>{m}</span></td><td dir="ltr"><code>{path}</code></td><td>{what}</td>
+          <tr key={path}><td data-l="Method"><span className={`m ${m}`}>{m}</span></td><td data-l="Path" dir="ltr"><code>{path}</code></td><td data-l="Returns">{what}</td>
             <td>{demo ? <button type="button" className="cp" onClick={() => run(demo)}>{out?.url === demo && out.text === "…" ? "Running…" : "Try it"}</button> : <span className="dim">POST</span>}</td></tr>))}
         </tbody>
       </table></div>

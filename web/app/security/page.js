@@ -21,15 +21,15 @@ export default async function Security() {
 
         <h2 className="h2">Live check on BNB Chain</h2>
         <p className="lead"><Dot ok={ok} /> <b>{ok ? "Every setting matches the published permissions" : "A setting does not match: do not sign anything for ZeroBots until this is explained on @zero_bots"}</b></p>
-        <div className="tbl" tabIndex={0} role="region" aria-label="On-chain settings"><table>
+        <div className="tbl" tabIndex={0} role="region" aria-label="On-chain settings"><table className="stk">
           <thead><tr><th>Setting</th><th>Expected</th><th>On chain now</th></tr></thead>
-          <tbody>{c.map((x) => <tr key={x.name}><td><Dot ok={x.ok} /> <b>{x.name}</b></td><td><code>{x.want}</code></td><td><a className="l" href={`https://bscscan.com/address/${x.address}#readContract`} target="_blank" rel="noreferrer"><code>{x.got}</code></a></td></tr>)}</tbody>
+          <tbody>{c.map((x) => <tr key={x.name}><td data-l="Setting"><Dot ok={x.ok} /> <b>{x.name}</b></td><td data-l="Expected"><code>{x.want}</code></td><td data-l="On chain now"><a className="l" href={`https://bscscan.com/address/${x.address}#readContract`} target="_blank" rel="noreferrer"><code>{x.got}</code></a></td></tr>)}</tbody>
         </table></div>
         <p className="mute xs" style={{ marginTop: 8 }}>Read every 5 minutes. Owner transfers need two steps (Ownable2Step), so a pending owner would show here first.</p>
 
         <h2 className="h2">Who can do what</h2>
-        <div className="tbl" tabIndex={0} role="region" aria-label="Permissions"><table><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
-          <tbody>{P.map(([a, b, d]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{d}</td></tr>)}</tbody></table></div>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Permissions"><table className="stk"><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
+          <tbody>{P.map(([a, b, d]) => <tr key={a}><td data-l="Party"><b>{a}</b></td><td data-l="Can">{b}</td><td data-l="Cannot">{d}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 10 }}>Every owner-only function and the risks, said plainly: <a className="l" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>PERMISSIONS.md</a>.</p>
 
         <h2 className="h2">Check yourself before you sign</h2>

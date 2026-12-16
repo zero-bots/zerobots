@@ -32,9 +32,9 @@ export default async function Status() {
         {u.lastDeploy && <p className="mute xs" style={{ marginTop: 8 }}>Last deploy <b>{t(u.lastDeploy)} UTC</b> · if a deploy breaks something, the previous one is restored in one step (<a className="l" href="https://github.com/zero-bots/zerobots/blob/main/docs/ROLLBACK.md">rollback</a>).</p>}
 
         <h2 className="h2">Contracts on BNB Chain mainnet</h2>
-        <div className="tbl" tabIndex={0} role="region" aria-label="Contracts"><table>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Contracts"><table className="stk">
           <thead><tr><th>Contract</th><th>Address</th><th>Code</th></tr></thead>
-          <tbody>{s.contracts.map((c) => <tr key={c.name}><td><b>{c.name}</b></td><td><a className="l" href={code(c.address)} target="_blank" rel="noreferrer"><code>{c.address}</code></a></td><td><Dot ok={c.ok} /> {c.ok ? "deployed" : "missing"}</td></tr>)}</tbody>
+          <tbody>{s.contracts.map((c) => <tr key={c.name}><td data-l="Contract"><b>{c.name}</b></td><td data-l="Address"><a className="l" href={code(c.address)} target="_blank" rel="noreferrer"><code>{c.address}</code></a></td><td data-l="Code"><Dot ok={c.ok} /> {c.ok ? "deployed" : "missing"}</td></tr>)}</tbody>
         </table></div>
       </main>
       <Footer />

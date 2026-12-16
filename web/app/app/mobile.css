@@ -623,7 +623,7 @@ html[data-theme=light] .zm .days span.on,html[data-theme=light] .zm .days span.o
 .zm .sgr-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#1B2029;color:var(--lime);flex:none}
 .zm .sgr-t{display:flex;flex-direction:column;min-width:0;flex:1}
 .zm .sgr-t b{font:600 15px/1.3 'Space Grotesk';color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zm .sgr-t small{font-size:12.5px;line-height:1.35;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zm .sgr-t small{font-size:12.5px;line-height:1.35;color:var(--mute);text-wrap:pretty}
 .zm .sgr-ch{color:var(--mute);display:grid;place-items:center;padding:0 6px;transition:transform .15s}.zm .sgr-ch.up{transform:rotate(90deg)}
 .zm .sgr-pb{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:99px;border:0;background:var(--lime);color:#0B0E11;font:600 13px 'Space Grotesk';cursor:pointer;position:relative}
 .zm .sgr-pb::after{content:"";position:absolute;inset:-4px}

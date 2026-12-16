@@ -101,8 +101,8 @@ export default async function Judges() {
 
         <h2 className="h2">Built on the Binance Agentic Wallet</h2>
         <p className="mute" style={{ marginTop: 6 }}>The AI uses only commands from the official <code>baw</code> skill. Every transaction is previewed and runs only after the player replies yes.</p>
-        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table><thead><tr><th>Step</th><th>baw command</th><th>Why</th></tr></thead>
-          <tbody>{BAW.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td><code>{b}</code></td><td>{c}</td></tr>)}</tbody></table></div>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table className="stk"><thead><tr><th>Step</th><th>baw command</th><th>Why</th></tr></thead>
+          <tbody>{BAW.map(([a, b, c]) => <tr key={a}><td data-l="Step"><b>{a}</b></td><td data-l="baw command"><code>{b}</code></td><td data-l="Why">{c}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 14 }}>What a ZeroBots preview looks like. Anything else (a value, an approval, an authority change) means stop:</p>
         <div className="prompt" style={{ marginTop: 8 }}><code style={{ fontSize: 12 }}>{PREVIEW}</code></div>
 
@@ -143,9 +143,9 @@ export default async function Judges() {
 
         <h2 className="h2">Speed and accessibility (Lighthouse)</h2>
         <p className="mute" style={{ marginTop: 6 }}>Real Lighthouse runs on the live site, 8 Dec 2026 (<code>scripts/lighthouse.mjs</code>). Live health of the RPC, contracts and API: <a className="l" href="/status">/status</a> · All humans: <a className="l" href="/humans">Real Humans Board</a></p>
-        <div className="tbl" tabIndex={0} role="region" aria-label="Lighthouse scores"><table>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Lighthouse scores"><table className="stk">
           <thead><tr><th>Page</th><th>Device</th><th>Performance</th><th>Accessibility</th><th>Best practices</th><th>SEO</th><th>Largest paint</th></tr></thead>
-          <tbody>{LH.map((r) => <tr key={r.page + r.form}><td><a className="l" href={r.page}>{r.page}</a></td><td>{r.form === "mobile" ? "Phone" : "Computer"}</td><td><b>{r.perf}</b></td><td><b>{r.a11y}</b></td><td>{r.bp}</td><td>{r.seo}</td><td>{r.lcp}</td></tr>)}</tbody>
+          <tbody>{LH.map((r) => <tr key={r.page + r.form}><td data-l="Page"><a className="l" href={r.page}>{r.page}</a></td><td data-l="Device">{r.form === "mobile" ? "Phone" : "Computer"}</td><td data-l="Performance"><b>{r.perf}</b></td><td data-l="Accessibility"><b>{r.a11y}</b></td><td data-l="Best practices">{r.bp}</td><td data-l="SEO">{r.seo}</td><td data-l="Largest paint">{r.lcp}</td></tr>)}</tbody>
         </table></div>
 
         <h2 className="h2" id="contracts">Contracts (verified source on BscScan)</h2>
@@ -156,8 +156,8 @@ export default async function Judges() {
         </div>
 
         <h2 className="h2">Who is trusted with what</h2>
-        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
-          <tbody>{P.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div>
+        <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table className="stk"><thead><tr><th>Party</th><th>Can</th><th>Cannot</th></tr></thead>
+          <tbody>{P.map(([a, b, c]) => <tr key={a}><td data-l="Party"><b>{a}</b></td><td data-l="Can">{b}</td><td data-l="Cannot">{c}</td></tr>)}</tbody></table></div>
         <p className="mute" style={{ marginTop: 10 }}>Every owner-only function: <a className="l" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>PERMISSIONS.md</a>. The contracts are not audited and hold no funds.</p>
 
         <h2 className="h2">Projects can run their own quest</h2>
