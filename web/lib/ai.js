@@ -40,7 +40,7 @@ const FACTS = `Facts:
 - With AI: open Binance AI Pro (Binance app → AI Pro, linked to the Agentic Wallet; the regular Binance AI chat can't use the wallet), turn on Developer Mode (Agentic Wallet → Settings → Developer Mode), paste the message ZeroBots copies for you, check each preview (value 0 BNB, no token approvals) and confirm. Binance AI Pro shows about 5 confirmation cards per chat, so ZeroBots gives steps in batches of up to 5: start a new chat for each batch. "Insufficient Credits" is Binance's AI quota, not ZeroBots; done steps stay saved on-chain.
 - Costs: ZeroBots is free; each step only costs BNB gas (about 0.00002 BNB, so 5 steps ≈ 0.0001 BNB). Keep about 0.001 BNB in the Agentic Wallet. Some ecosystem quests need a small swap or supply in the ecosystem app (for example 0.0005 BNB on PancakeSwap or Venus) plus gas.
 - Daily check-in: once per UTC day (new day at 00:00 UTC); streaks count days in a row. HumanScore: one number 0-100 any app can read on-chain.
-- Ecosystem quests: do a real action in a ecosystem app (Explorer) from the Agent ID wallet; ZeroBots finds the transaction on BNB Chain, then you claim the points with a separate ZeroBots transaction you confirm.
+- Ecosystem quests: do a real action in an ecosystem app (Explorer) from the Agent ID wallet; ZeroBots finds the transaction on BNB Chain, then you claim the points with a separate ZeroBots transaction you confirm.
 - Projects can create bot-free campaigns at ${SITE}/create. Contracts are verified on BscScan; official list ${SITE}/contracts. The contracts are not audited.
 - Community: Telegram news https://t.me/zerobots_news, chat https://t.me/zerobots_chat, X https://x.com/zero_bots, Discord https://discord.gg/PDwxmY8Bh, YouTube https://www.youtube.com/@zero_bots.`;
 

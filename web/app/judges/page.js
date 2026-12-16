@@ -42,7 +42,7 @@ const BAW = [
 // "What's new since 7 Dec" (first submission): newest first, every link opens something live.
 const NEW = [
   ["9 Dec", [
-    ["Daily Hub says why a ecosystem app can't run today (\"Already done today\", \"Needs its miner NFT first\") and lists the ready ones first", "/app?demo=1&hub=1"],
+    ["Daily Hub says why an ecosystem app can't run today (\"Already done today\", \"Needs its miner NFT first\") and lists the ready ones first", "/app?demo=1&hub=1"],
     ["The app greets players by their on-chain Agent ID name", "/app?demo=1"],
     ["First-visit 3-step tour, a \"My AI showed an error\" helper and tap-to-explain words in 7 languages", "/app?demo=1"],
     ["Time and effort on every quest (\"about 2 min · 2 tasks · gas only\")", "/c/7"],

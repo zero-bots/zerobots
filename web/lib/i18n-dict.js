@@ -84,7 +84,7 @@ const D = {"\"Use our app\" tasks count only a real transaction from the player'
 "Days active":["活跃天数","Días activo","सक्रिय दिन","أيام النشاط","Jours actifs","Ngày hoạt động"],
 "Demo":["演示","","डेमो","تجريبي","Démo",""],
 "Demo video":["演示视频","Vídeo de demostración","डेमो वीडियो","فيديو تجريبي","Vidéo de démo","Video demo"],
-"Did a ecosystem app today? Look for it":["今天用过合作应用了？让我们找找","¿Usaste hoy una app de un socio? Búscala","आज किसी पार्टनर ऐप में कुछ किया? उसे ढूँढें","استخدمت تطبيقًا شريكًا اليوم؟ ابحث عنه","Une app partenaire aujourd'hui ? Cherche-la","Hôm nay đã dùng ứng dụng đối tác chưa? Hãy tìm nó"],
+"Did an ecosystem app today? Look for it":["今天用过合作应用了？让我们找找","¿Usaste hoy una app de un socio? Búscala","आज किसी पार्टनर ऐप में कुछ किया? उसे ढूँढें","استخدمت تطبيقًا شريكًا اليوم؟ ابحث عنه","Une app partenaire aujourd'hui ? Cherche-la","Hôm nay đã dùng ứng dụng đối tác chưa? Hãy tìm nó"],
 "Do I sign in every time?":["每次都要登录吗？","¿Tengo que iniciar sesión cada vez?","क्या हर बार साइन इन करना पड़ता है?","هل أسجّل الدخول في كل مرة؟","Dois-je me connecter à chaque fois ?","Tôi có phải đăng nhập mỗi lần không?"],
 "Do my ZeroBots daily":["完成我的 ZeroBots 每日任务","Haz mi rutina diaria de ZeroBots","मेरी ZeroBots डेली करें","أنجز مهام ZeroBots اليومية","Faire mes ZeroBots du jour","Làm nhiệm vụ ZeroBots hằng ngày của tôi"],
 "Does it cost anything?":["要花钱吗？","¿Tiene algún coste?","क्या इसमें कुछ खर्च होता है?","هل له أي تكلفة؟","Est-ce que ça coûte quelque chose ?","Có mất phí không?"],
