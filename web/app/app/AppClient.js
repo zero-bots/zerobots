@@ -791,7 +791,13 @@ export default function AppClient({ stats }) {
       <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as ecosystem apps join.</span></div>}
-        <div className="qgrid">{quests.filter((c) => !c.unlisted || c.id === quest).map((c, i) => questCard(c, i))}</div>
+        {(() => { // owner 2026-12-16: open quests first; this wallet's finished ones and closed ones fold away (nothing removed)
+          const shown = quests.filter((c) => !c.unlisted || c.id === quest);
+          const isDone = (c) => c.badgeClaimed || (c.tasks.length > 0 && c.tasks.every((t) => t.done));
+          const ended = shown.filter((c) => c.active === false && !isDone(c)), done = shown.filter(isDone), open = shown.filter((c) => !isDone(c) && c.active !== false);
+          const group = (title, list) => list.length > 0 && <details className="qfold"><summary>{title} <span className="dim" data-no-i18n>({list.length})</span></summary><div className="qgrid">{list.map((c, i) => questCard(c, i))}</div></details>;
+          return <>{open.length > 0 ? <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div> : shown.length > 0 && <p className="dim s c">You did every open quest. New ones appear here.</p>}{group("Completed", done)}{group("Ended", ended)}</>;
+        })()}
         <NoValue />
       </div>
     </>);

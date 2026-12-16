@@ -132,6 +132,7 @@
 .zm a.brandlink,.zm .hd > a:first-child{display:inline-flex;align-items:center;min-height:44px}
 /* ---- app redesign: quest cards, combo, score card, sidebar user, empty + skeleton ---- */
 .zm .qgrid{display:grid;grid-template-columns:1fr;gap:12px}
+.zm .qfold{margin-top:16px}.zm .qfold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600}.zm .qfold>.qgrid{margin-top:8px}
 .zm .qcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:linear-gradient(180deg,#10141a,#0B0E12);border:1px solid #1B2029;transition:border-color .2s,transform .2s}
 .zm .qcard:hover{border-color:#3a4a1c;transform:translateY(-2px)}.zm .qcard:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .zm .qcard b{font:700 16px/1.25 'Space Grotesk',sans-serif;color:var(--ink)}
@@ -169,7 +170,7 @@
   .zm .qcard{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:center;padding:14px}
   .zm .qtop{display:contents}.zm .qtop > :first-child{grid-row:1/span 3;grid-column:1}
   .zm .qcard .st{grid-column:3;grid-row:1}.zm .qcard b{grid-column:2;grid-row:1}
-  .zm .qcard > .dim{grid-column:2/4;grid-row:2}.zm .qcard > .bar{grid-column:2/4;grid-row:3;margin:2px 0 0}
+  .zm .qcard > .dim{grid-column:2/4;grid-row:2;display:flex;flex-wrap:wrap;row-gap:2px;min-width:0}.zm .qcard > .bar{grid-column:2/4;grid-row:3;margin:2px 0 0}
 }
 @media(min-width:900px){.zm .col.withnav .hd > a:first-child{display:none!important}}
 @media(min-width:1800px){.zm .col.withnav .tabs{height:calc(100dvh / 1.1 - 48px)}}
