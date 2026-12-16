@@ -92,8 +92,31 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   // partner quests (demo wallet): tile always opens the in-app quest page, also after "Open X ↗"; paste field stays open; real cost on pills
   const q = await (async () => { const ctx = await browsers[eng].newContext({ ...opt, colorScheme: theme }); await ctx.addInitScript(() => { localStorage.setItem("zb.lang", "en"); localStorage.setItem("zb.onb", "1"); sessionStorage.setItem("zb.a2hsShown", "1"); }); if (pwa) await ctx.addInitScript(PWA_INIT); const pg = await ctx.newPage(); await pg.goto(`${BASE}/app?demo=1${pwa ? "&source=pwa" : ""}`, { waitUntil: "networkidle" }); return pg; })();
   try {
+    { // header (owner 2026-12-16): the name opens the wallet on BscScan, a card icon opens the Human Pass
+      const nm = q.locator(".uhd .hname").first(); await nm.waitFor({ timeout: 15000 }).catch(() => {});
+      ok(dev, "Header name links to the wallet on BscScan", /^https:\/\/bscscan\.com\/address\/0x[0-9a-fA-F]{40}$/.test(await nm.getAttribute("href").catch(() => "")));
+      const pb = q.getByRole("button", { name: "View my Human Pass" }).first();
+      const box = await pb.boundingBox().catch(() => null);
+      ok(dev, "Header: View my Human Pass button, 44px", !!box && box.height >= 44 && box.width >= 44, JSON.stringify(box));
+      if (box) { await pb.click(); await q.waitForTimeout(800); const bs = q.getByRole("link", { name: /View on BscScan/ }).first();
+        ok(dev, "Pass page: View on BscScan opens the NFT", /^https:\/\/bscscan\.com\/nft\/0x[0-9a-fA-F]{40}\/\d+$/.test(await bs.getAttribute("href").catch(() => ""))); }
+    }
     await q.locator(".tb", { hasText: "Quests" }).first().click({ timeout: 8000 }).catch(() => q.getByRole("button", { name: /Quests/ }).first().click({ timeout: 4000 }));
     await q.waitForSelector(".qcard", { timeout: 15000 });
+    { // Quests tabs (owner 2026-12-16): Live / Completed / Ended side by side, one row, no sideways scroll
+      const tabs = q.getByRole("tab"); const names = (await tabs.allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+      ok(dev, "Quest tabs: Live, Completed, Ended", names.length === 3 && /^Live \d+$/.test(names[0]) && /^Completed \d+$/.test(names[1]) && /^Ended \d+$/.test(names[2]), names.join(" | "));
+      const ys = await tabs.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), r.right <= innerWidth + 0.5]; }));
+      ok(dev, "Quest tabs: one row, 44px tall, inside the screen", ys.every((y) => y[0] === ys[0][0] && y[1] >= 44 && y[2]), JSON.stringify(ys));
+      ok(dev, "Quest tabs: Live selected first", (await tabs.first().getAttribute("aria-selected")) === "true");
+      await q.getByRole("tab", { name: /^Completed/ }).click(); await q.waitForTimeout(300);
+      const doneTxt = (await q.locator("[role=tabpanel]").textContent()).replace(/\s+/g, " ");
+      ok(dev, "Quest tabs: Completed shows the finished quests", /Done/.test(doneTxt) && !/PancakeSwap/.test(doneTxt), doneTxt.slice(0, 80));
+      await q.getByRole("tab", { name: /^Ended/ }).click(); await q.waitForTimeout(300);
+      ok(dev, "Quest tabs: Ended has a short empty line or cards", /No ended quests yet\.|Done|pts/.test(await q.locator("[role=tabpanel]").textContent()));
+      ok(dev, "Quest tabs: no sideways scroll", await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await q.getByRole("tab", { name: /^Live/ }).click(); await q.waitForTimeout(300);
+    }
     const pc = q.locator(".qcard", { hasText: "PancakeSwap" }).first();
     ok(dev, "Quest pill: PancakeSwap shows its BNB cost", /0\.0005 BNB \+ gas/.test(await pc.textContent()), (await pc.textContent()).replace(/\s+/g, " ").slice(0, 80));
     const ok2 = await q.locator(".qcard", { hasText: "Parley" }).first().textContent();
@@ -157,6 +180,12 @@ for (const [dev, eng, opt] of [["iphoneSE", "webkit", devices["iPhone SE"]], ["i
 // /brand is the PUBLIC brand kit (every device: renders, no sideways scroll, no studio button for visitors). The private
 // studio (/brand/studio, its files and zips) is 404 without the cookie. With BRAND_TEST_PASS (a local test password the server
 // was started with) it signs in through the form and checks the studio on every device: renders, no sideways scroll.
+{ // K1 cards (owner 2026-12-16): the Human Pass picture per token, and the share card in every tier (tier preview works outside production only)
+  const png = async (u) => { const r = await fetch(BASE + u); return r.ok && r.headers.get("content-type") === "image/png"; };
+  ok("cards", "Human Pass #1 picture is a PNG", await png("/api/pass/1/image"));
+  ok("cards", "missing Human Pass picture is 404", (await fetch(BASE + "/api/pass/999999999/image")).status === 404);
+  for (const t of ["bronze", "silver", "gold", "holo"]) for (const f of ["", "&f=story"]) ok("cards", `share card ${t}${f ? " story" : ""} renders`, await png(`/api/card?address=0x7C31435E13391D793452a5F2ddeaFCf01aE885b6&tier=${t}${f}`));
+}
 for (const u of ["/brand/studio", "/brand/studio/f/zerobots/logo/zerobots-logo_dark.svg", "/brand/studio/zip/zerobots", "/brand/f/zerobots/logo/logo.svg"]) ok("brand", `${u} without cookie is 404`, (await fetch(BASE + u)).status === 404);
 { const r = await fetch(BASE + "/brand"), h = await r.text(); ok("brand", "Public /brand is 200, indexable, no private file links", r.ok && !/noindex/.test(r.headers.get("x-robots-tag") || "") && !h.includes("/brand/studio/f/") && !h.includes("Open studio"), r.status); }
 for (const [dev, eng, opt, pwa] of DEVICES) {

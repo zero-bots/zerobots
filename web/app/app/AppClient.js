@@ -87,6 +87,7 @@ const Brand = ({ size = 26.7 }) => (
     <Logo height={size} /></Link>);
 
 // Menu icons: one stroke set so every row looks the same.
+const PASS_ADDR = process.env.NEXT_PUBLIC_HUMAN_PASS || "0x2D85b9baCEc167f6799250d5E146070470e8C831"; // HumanPass on BNB Chain
 const MI = {
   copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
@@ -101,6 +102,7 @@ const MI = {
   chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
   ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  pass: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M7 10h6M7 14h4" /></>,
 };
 const MIcon = ({ k, s = 18 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{MI[k]}</svg>;
 
@@ -187,6 +189,7 @@ export default function AppClient({ stats }) {
   }, [account, addr, me]);
   const [quests, setQuests] = useState([]);
   const [tab, setTab] = useState("home");
+  const [qtab, setQtab] = useState("live"); // Quests: Live / Completed / Ended tabs (owner 2026-12-16)
   const [quest, setQuest] = useState(null);
   useEffect(() => { document.title = `${quest != null ? "Quest" : { quests: "Quests", explorer: "Explorer", pass: "My card" }[tab] || "Play"} · ZeroBots`; }, [tab, quest]);
   const [sheet, setSheet] = useState(null);
@@ -743,7 +746,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="hd uhd">
         <Avatar me={me} />
-        <div className="hiw"><div className="hi">gm, <b>{display(me, addr)}</b></div><div className="dim xs hsub">{me.agentName ? <><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button><span className="hok" data-no-i18n>· Agent ID ✓</span></>
+        <div className="hiw"><div className="hi">gm, <b><a className="hname" href={`https://bscscan.com/address/${addr}`} target="_blank" rel="noopener noreferrer" title="Open this wallet on BscScan" onClick={standalone ? ask(`https://bscscan.com/address/${addr}`, "BscScan") : undefined}>{display(me, addr)}</a></b>{me.hasPass && <button type="button" className="hpass" aria-label="View my Human Pass" title="View my Human Pass" onClick={() => { setQuest(null); setTab("pass"); window.scrollTo(0, 0); }}><MIcon k="pass" s={18} /></button>}</div><div className="dim xs hsub">{me.agentName ? <><button type="button" className="hcopy" aria-label="Copy wallet address" title="Copy wallet address" onClick={copyAddr}>{short(addr)}</button><span className="hok" data-no-i18n>· Agent ID ✓</span></>
           : me.hasAgentId ? <><span className="idpill">Agent ID ✓</span><Term k="agentid" icon /></> : <span style={{ color: "var(--coral)" }}>No Agent ID</span>}</div></div>
         <button className="menub helpb" aria-label="ZeroBots AI" title="ZeroBots AI" onClick={() => dispatchEvent(new Event("zb:helper"))}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" /><path d="M12 17.4h.01" /></svg></button>
         <button className="menub" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button></div>
@@ -791,7 +794,19 @@ export default function AppClient({ stats }) {
       <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as ecosystem apps join.</span></div>}
-        <div className="qgrid">{quests.filter((c) => !c.unlisted || c.id === quest).map((c, i) => questCard(c, i))}</div>
+        {quests.length > 0 && (() => { // owner 2026-12-16: Live / Completed / Ended as tabs side by side, so the page stays short (nothing removed)
+          const shown = quests.filter((c) => !c.unlisted || c.id === quest);
+          const isDone = (c) => c.badgeClaimed || (c.tasks.length > 0 && c.tasks.every((t) => t.done));
+          const lists = { live: shown.filter((c) => !isDone(c) && c.active !== false), done: shown.filter(isDone), ended: shown.filter((c) => c.active === false && !isDone(c)) };
+          const empty = { live: "You did every live quest. New ones appear here.", done: "No completed quests yet.", ended: "No ended quests yet." };
+          const tabs = [["live", "Live"], ["done", "Completed"], ["ended", "Ended"]];
+          const key = (e, i) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; const n = tabs[(i + d + 3) % 3][0]; setQtab(n); document.getElementById(`qt-${n}`)?.focus(); };
+          const list = lists[qtab];
+          return <>
+            <div className="qtabs" role="tablist" aria-label="Quests">{tabs.map(([k, label], i) => <button key={k} id={`qt-${k}`} type="button" role="tab" aria-selected={qtab === k} aria-controls="qt-panel" tabIndex={qtab === k ? 0 : -1} className={`qtab${qtab === k ? " on" : ""}`} onClick={() => setQtab(k)} onKeyDown={(e) => key(e, i)}>{label} <span className="n" data-no-i18n>{lists[k].length}</span></button>)}</div>
+            <div id="qt-panel" role="tabpanel" aria-labelledby={`qt-${qtab}`}>{list.length > 0 ? <div className="qgrid">{list.map((c, i) => questCard(c, i))}</div> : <p className="dim s c qempty">{empty[qtab]}</p>}</div>
+          </>;
+        })()}
         <NoValue />
       </div>
     </>);
@@ -822,6 +837,7 @@ export default function AppClient({ stats }) {
           badges={badges.map((c) => <span key={c.id} title={c.name}><QuestIcon c={c} size={34} /></span>)} /></div>
         <div className="row" style={{ gap: 10 }}>
           <button type="button" className="btn sm" style={{ marginTop: 0 }} onClick={() => setShare({ address: addr, text: `My HumanScore on @zero_bots is ${me.score}. One Agent ID, one player.` })}><ShareIcon /> Share my card</button>
+          {me.passId > 0 && <a className="btn sm ghost" style={{ marginTop: 0 }} href={`https://bscscan.com/nft/${PASS_ADDR}/${me.passId}`} target="_blank" rel="noopener noreferrer" onClick={standalone ? ask(`https://bscscan.com/nft/${PASS_ADDR}/${me.passId}`, "BscScan") : undefined}><MIcon k="ext" s={16} /> View on BscScan</a>}
           <InstallButton className="btn sm ghost pinst" /></div>
         <VerifyWalletCard addr={addr} verified={localStorage.getItem("zb.verified") === addr} onLink={signInLink} say={say} />
         <div className="card in half"><div className="row"><b>How your score is made</b><a className="dim xs" href="https://bscscan.com/address/0x1dAD223E98580A1742020Ae0BAD2F1b310D50D5B#readContract" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Public formula</a></div>

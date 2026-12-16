@@ -60,10 +60,13 @@ await check("login by tx", "/api/login/tx", (r, j) => (r.ok && j.address === DEM
 await check("login by tx bad", "/api/login/tx", (r) => r.status === 400 || `status ${r.status}`, post({ txHash: "nope" }));
 await check("contracts page", "/contracts", (r, j) => (r.ok && String(j).includes("0x2D85b9baCEc167f6799250d5E146070470e8C831") && String(j).includes("0x1249c58b")) || `status ${r.status}`);
 // token metadata the contracts point at (HumanPass.tokenURI, Badges.uri): wallets and BscScan read these
-await check("pass metadata", "/api/pass/1", (r, j) => (r.ok && j.name === "ZeroBots Human Pass #1" && /\/nft\/pass\.png$/.test(j.image) && !/0x[0-9a-f]{40}/i.test(JSON.stringify(j))) || `status ${r.status}`);
+await check("pass metadata", "/api/pass/1", (r, j) => (r.ok && j.name === "ZeroBots Human Pass #1" && /\/api\/pass\/1\/image\?v=k1$/.test(j.image) && !/0x[0-9a-f]{40}/i.test(JSON.stringify(j))) || `status ${r.status}`);
 await check("badge metadata", "/api/badge/0", (r, j) => (r.ok && /^ZeroBots badge: /.test(j.name)) || `status ${r.status}`);
 await check("missing pass is 404", "/api/pass/999999999", (r) => r.status === 404 || `status ${r.status}`);
 await check("missing badge is 404", "/api/badge/99999", (r) => r.status === 404 || `status ${r.status}`);
+await check("pass #1 picture (K1)", "/api/pass/1/image", (r) => (r.ok && r.headers.get("content-type") === "image/png") || `status ${r.status} ${r.headers.get("content-type")}`);
+await check("missing pass picture is 404", "/api/pass/999999999/image", (r) => r.status === 404 || `status ${r.status}`);
+await check("share card renders", "/api/card?address=0x7C31435E13391D793452a5F2ddeaFCf01aE885b6", (r) => (r.ok && r.headers.get("content-type") === "image/png") || `status ${r.status} ${r.headers.get("content-type")}`);
 await check("pass picture loads", "/nft/pass.png", (r) => (r.ok && r.headers.get("content-type") === "image/png") || `status ${r.status} ${r.headers.get("content-type")}`);
 await check("badge picture loads", "/nft/badge.png", (r) => (r.ok && r.headers.get("content-type") === "image/png") || `status ${r.status} ${r.headers.get("content-type")}`);
 await check("tx names contract", "/api/tx?action=mint", (r, j) => (r.ok && /HumanPass/.test(j.trust?.[0]) && /0x1249c58b/.test(j.trust?.[1])) || JSON.stringify(j).slice(0, 120));
