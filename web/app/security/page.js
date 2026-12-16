@@ -33,7 +33,7 @@ export default async function Security() {
         <p className="mute" style={{ marginTop: 10 }}>Every owner-only function and the risks, said plainly: <a className="l" href={`${GH}/blob/main/docs/PERMISSIONS.md`}>PERMISSIONS.md</a>.</p>
 
         <h2 className="h2" id="verified">Source code and metadata</h2>
-        <p className="mute">All {OFFICIAL.length} contracts are verified with an exact match on BscScan and on Sourcify: {OFFICIAL.map((x, i) => <span key={x.name}>{i ? ", " : ""}<a className="l" href={`https://repo.sourcify.dev/56/${x.address}`} target="_blank" rel="noreferrer">{x.name}</a></span>)}.</p>
+        <p className="mute">All {OFFICIAL.length} contracts are verified on BscScan and match exactly on Sourcify: {OFFICIAL.map((x, i) => <span key={x.name}>{i ? ", " : ""}<a className="l" href={`https://repo.sourcify.dev/56/${x.address}`} target="_blank" rel="noreferrer">{x.name}</a></span>)}.</p>
         <p className="mute" style={{ marginTop: 8 }}>The name and picture of each Human Pass and badge come from zerobots.network (<code>/api/pass/&lt;id&gt;</code>, <code>/api/badge/&lt;id&gt;</code>). The owner can change that link (setBaseURI, setURI) and there is no function to lock it. It changes only the picture and text, never who holds a pass, scores or points.</p>
 
         <h2 className="h2">Check yourself before you sign</h2>
