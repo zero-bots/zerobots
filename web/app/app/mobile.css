@@ -131,11 +131,12 @@
 .zm .homelink{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 .zm a.brandlink,.zm .hd > a:first-child{display:inline-flex;align-items:center;min-height:44px}
 /* ---- app redesign: quest cards, combo, score card, sidebar user, empty + skeleton ---- */
-.zm .qgrid{display:grid;grid-template-columns:1fr;gap:12px}
-.zm .qfold{margin-top:16px}.zm .qfold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600}.zm .qfold>.qgrid{margin-top:8px}
+.zm .qgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.zm .qfold{margin-top:16px;min-width:0}.zm .qfold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600}.zm .qfold>.qgrid{margin-top:8px}
 .zm .qcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:linear-gradient(180deg,#10141a,#0B0E12);border:1px solid #1B2029;transition:border-color .2s,transform .2s}
 .zm .qcard:hover{border-color:#3a4a1c;transform:translateY(-2px)}.zm .qcard:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .zm .qcard b{font:700 16px/1.25 'Space Grotesk',sans-serif;color:var(--ink)}
+.zm .qcard > .dim{display:flex;flex-wrap:wrap;row-gap:2px;min-width:0}
 .zm .qtop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
 .zm .st{font:600 11px 'Space Grotesk',sans-serif;border-radius:99px;padding:4px 10px;border:1px solid #2A313C;color:var(--mute)}
 .zm .st.new{color:var(--lime);border-color:#3a4a1c;background:#141c0d}.zm .st.prog{color:#F2C94C;border-color:#4a3f1a;background:#1d1a0d}.zm .st.done{color:#000;background:var(--lime);border-color:var(--lime)}
@@ -154,7 +155,7 @@
 @keyframes skel{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.zm .skel,.zm .combo3d{animation:none}}
 .zm .sideuser{display:none}
-@media(min-width:640px){.zm .qgrid{grid-template-columns:1fr 1fr}}
+@media(min-width:640px){.zm .qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:900px){
   .zm .col.withnav{max-width:1360px;width:calc(100% - clamp(32px,4vw,64px));grid-template-columns:232px minmax(0,1fr);gap:clamp(24px,3vw,48px);padding-top:24px}
   .zm .col.withnav > .main{max-width:1120px}
@@ -164,7 +165,7 @@
   .zm .sideuser .sdot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
   .zm .col.withnav .hd .avatar{display:none}
 }
-@media(min-width:1200px){.zm .qgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1200px){.zm .qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .zm .ico3d img{transform:scale(1.35)}
 @media(max-width:639px){
   .zm .qcard{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:center;padding:14px}
