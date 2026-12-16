@@ -12,6 +12,8 @@ export RPC_URL="${RPC_URL:-https://bsc-rpc.publicnode.com}"
 # Throwaway sign-in values for the local server only; the deploy uses the values stored in Vercel.
 LOCAL_PASS="local-$(node -e 'console.log(require("crypto").randomBytes(9).toString("hex"))')"
 cd web
+# a server left on :3311 would serve the previous build's pages to the gates below
+for p in $(netstat -ano 2>/dev/null | grep ":3311 " | grep LISTENING | awk '{print $5}' | sort -u); do taskkill //PID $p //F >/dev/null 2>&1 || kill $p 2>/dev/null || true; done
 rm -rf .next/cache/fetch-cache
 npx next build
 (BRAND_PASSWORD="$LOCAL_PASS" LOGIN_SECRET="$LOCAL_PASS-s" npx next start -p 3311 >/dev/null 2>&1 &) ; sleep 8
