@@ -88,7 +88,7 @@ function Home() {
 }
 
 function Quests() {
-  const Q = [["Daily check-in", "Done ✓", 100], ["Partner quest", "2 / 3", 66], ["Explorer badge", "1 / 3", 33]];
+  const Q = [["Daily check-in", "Done ✓", 100], ["Ecosystem quest", "2 / 3", 66], ["Explorer badge", "1 / 3", 33]];
   return (
     <div className="hp-scene hp-quests">
       <div className="hp-title">Quests<small>Only real wallet actions count</small></div>

@@ -1,5 +1,5 @@
-// GET /api/attest/auto?address=0x..[&campaign=ID] -> finds the wallet's partner transactions by itself
-// (from the partner contracts' own event logs) and returns ready attestations, so nobody has to paste a tx hash.
+// GET /api/attest/auto?address=0x..[&campaign=ID] -> finds the wallet's ecosystem transactions by itself
+// (from the ecosystem contracts' own event logs) and returns ready attestations, so nobody has to paste a tx hash.
 import { getAddress, isAddress } from "viem";
 import { configured, json } from "../../../../lib/chain";
 import { limited } from "../../../../lib/ratelimit";

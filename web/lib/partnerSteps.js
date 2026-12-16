@@ -1,4 +1,4 @@
-// Partner quest steps built on the server, so the message for Binance AI Pro is exact: full contract address, function, calldata
+// Ecosystem quest steps built on the server, so the message for Binance AI Pro is exact: full contract address, function, calldata
 // and value. The AI's wallet CLI cannot read chain state (no read call), so anything that needs a read (open poll, open raffle,
 // swap quote, mint price) is read here. Only contracts whose source we checked are listed (VERIFIED; owner 2026-12-09).
 import { encodeFunctionData, parseAbi, formatEther } from "viem";
@@ -17,7 +17,7 @@ export const VERIFIED = {
 
 const WBNB = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c", USDT = "0x55d398326f99059fF775485246999027B3197955";
 const TFT = 12297829382473034410n;
-const SMALL = 500000000000000n; // 0.0005 BNB, the user's own, goes to the partner app
+const SMALL = 500000000000000n; // 0.0005 BNB, the user's own, goes to the ecosystem app
 const ABI = {
   lordhold: parseAbi(["function mint(uint256 qty) payable", "function quoteMint(address wallet, uint256 qty) view returns (uint256)", "function mintOpen() view returns (bool)"]),
   polls: parseAbi(["function pollCount() view returns (uint256)", "function isOpen(uint256) view returns (bool)", "function hasVoted(uint256,address) view returns (bool voted, uint8 option)", "function getPoll(uint256) view returns (bytes32 creatorVoice, address creator, uint64 createdAt, uint64 endsAt, uint32 totalVotes, string question, string[] options, uint32[] tallies)", "function vote(uint256 pollId, uint8 option)", "function createPoll(string question, string[] options, uint64 endsAt) returns (uint256)"]),

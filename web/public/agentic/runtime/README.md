@@ -23,7 +23,7 @@ filling in the booking form, run without asking. Only actions the site marks
 `irreversible`, like a booking, wait for the visitor to confirm. The AI model cannot
 change these marks.
 
-Linked sites need one more edit. When this site calls a partner site's network, that
+Linked sites need one more edit. When this site calls a ecosystem site's network, that
 network runs in this visitor's browser and on their key. In nsdeploy's runtime, the
 partner network chooses the model and how many steps it takes, so it chooses what the
 visitor pays for. With the edit, it runs on the visitor's model or, if they picked none,

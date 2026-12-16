@@ -990,7 +990,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     );
   });
 
-  // --- partner action window (a partner's write opens its own site's window) ----
+  // --- ecosystem action window (a partner's write opens its own site's window) ----
   // Asked in the chat, with the partner's name, in place of the transport's generic
   // dialog. The window opens in the visitor's click, so the browser does not block it.
   setActionWindowPrompt(({ url, origin, brand, signal }) => new Promise((resolve, reject) => {

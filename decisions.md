@@ -16,6 +16,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 ## Campaign limits
 - 2026-12-07 · Only approved creators (or the owner) can create campaigns on-chain (`QuestRegistry.onlyCreator`); the /create form sends a request that ZeroBots reviews.
 - 2026-12-07 · At most 10 tasks per campaign (`QuestRegistry.MAX_TASKS`, also capped in the /create form).
+- 2026-12-16 · Campaign limits stay as in the code (approved creators only, no cap on campaigns per creator, at most 10 tasks each); the old brief's 3 campaigns / 5 tasks per person does not apply.
 - 2026-12-07 · The owner can hide spam campaigns (`hideCampaign`); points and badges already earned stay.
 - 2026-12-07 · Task types: HOLD_NFT, HOLD_TOKEN, USE_DAPP (one real tx, attested by the indexer signer), CHECKIN_STREAK.
 
@@ -26,7 +27,8 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 
 ## Sign-in
 - 2026-12-07 · Sign-in never asks for a seed phrase, private key, API secret or pairing code; no wallet sessions stored on the server; no unlimited approvals.
-- 2026-12-08 · /app greets the wallet in view with its own Agent ID (.ai) name; public pages (/humans, /u, leaderboards) show short addresses only and never another user's name.
+- 2026-12-16 · The .ai name is shown only for the player's own signed-in wallet; any other wallet looked up in /app (typed address, tx hash) shows the short address. Public pages (/humans, /u, leaderboards) show short addresses only.
+- 2026-12-16 · No QR sign-in: the "Scan wallet QR" option is removed from /app (hackathon rule).
 - 2026-12-08 · Never look up another wallet by its .ai name.
 
 ## Daily Hub and AI prompts
@@ -37,6 +39,8 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-13 · Final official logo from `1 Brand-kit/LOGO-CHINH-THUC` (pixel robot D2 + pixel wordmark, 5 background versions); old logos removed from the site and the brand library. Logos are never redrawn in code.
 - 2026-12-13 · Logo files are served as `/logo/zerobots-{logo,icon}_{dark,light,on-lime,white,black}.{svg,png}`.
 - 2026-12-07 · Dark theme by default, light theme available; colours per `CLAUDE.md` section 6.
+- 2026-12-16 · Exception to the lime main button: the header "Connect wallet" button on the home page stays white.
+- 2026-12-16 · Section 7 of the rules applies: on phones tables become cards (no sideways scroll), every tap target at least 24px, text cut with "…" gets a More control.
 - 2026-12-15 · Fonts: Space Grotesk for all text (400/500/600/700, tabular numbers); JetBrains Mono only for wallet and contract addresses, tx hashes, code, CLI and copyable prompts; Silkscreen for pixel stamps; Inter is not used.
 - 2026-12-11 · iPhone browsers get the "Add to Home Screen" guide once per session (✕ hides it 3 days); Android installs from the menu only, no automatic popup.
 - 2026-12-13 · /brand is a public view-only brand kit; /brand/studio (files, zips, post editor) is owner-only behind `BRAND_PASSWORD`.
@@ -46,10 +50,13 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-09 · Public pages say "the ZeroBots developer", never "team"; contact is contact@zerobots.network; no personal names or emails of the owner.
 - 2026-12-09 · Own music and art only; never other brands' assets or real game music.
 - 2026-12-07 · Every page with points or badges carries: "Points and badges are not tokens and have no cash value."
+- 2026-12-16 · The installed app hides the site footer, so app pages show that line at their end too.
+- 2026-12-16 · Other apps are "ecosystem" projects, never "partner", in all site text.
 
 ## Process and deploy
 - 2026-12-14 · Push to GitHub only when the owner says "push"; only as the `zero-bots` account; no history rewrite, no force-push.
+- 2026-12-16 · The web deploys itself with `bash scripts/release.sh` once every test passes, and only from commits already pushed to main (so main always equals the live site).
 - 2026-12-14 · Big changes across the site: trial one page, owner approves, then the rest. At most 3 big items per round; new ideas go to `docs/backlog.md`.
 - 2026-12-13 · Every web deploy includes `web/brand-assets` (git-ignored); deploys are batched (Vercel free plan, deployments older than 7 days are removed, the newest 10 always kept).
-- 2026-12-13 · QA gate before a deploy: `docs/qa/round6/signin-restore/regress.mjs` (real WebKit iPhone 13, iPhone SE, PWA standalone) + `node scripts/smoke.mjs`; the release script also runs `scripts/qa-matrix.mjs` and the audit.
+- 2026-12-15 · QA gate before a deploy = `bash scripts/release.sh`: QA matrix, audit, sign-in/brand regress and brand test, then live smoke after the deploy (`DRY_RUN=1` runs the gates only).
 - 2026-12-09 · After a bad deploy: roll back first (`docs/ROLLBACK.md`), fix after.

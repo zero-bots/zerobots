@@ -1,5 +1,5 @@
 // GET /api/combo?address=0x.. -> every pending ZeroBots step for today as ONE message for Binance AI Pro:
-// mint pass (if missing) -> check-in (if not done today) -> claimable tasks (incl. auto-found partner proofs) -> badges.
+// mint pass (if missing) -> check-in (if not done today) -> claimable tasks (incl. auto-found ecosystem proofs) -> badges.
 import { getAddress, isAddress } from "viem";
 import { client, ADDR, passAbi, checkInAbi, registryAbi, erc721Abi, configured, json } from "../../../lib/chain";
 import { buildTx } from "../../../lib/tx";
@@ -44,7 +44,7 @@ export async function GET(req) {
       const ctx = { campaignName: c.name, task: t };
       if (t.taskType === 1) add({ action: "task", campaignId: id, taskId: i, ctx });                               // HOLD_PASS
       else if (t.taskType === 0 && longest >= t.amount) add({ action: "task", campaignId: id, taskId: i, ctx });  // streak reached
-      else if (t.taskType === 4 && pr) add({ action: "task", campaignId: id, taskId: i, proof: pr.proof, ctx });  // partner tx found
+      else if (t.taskType === 4 && pr) add({ action: "task", campaignId: id, taskId: i, proof: pr.proof, ctx });  // ecosystem tx found
       else left++;
     });
     if (!claimed && left === 0 && tasks.length) add({ action: "claim", campaignId: id, ctx: { campaignName: c.name } });

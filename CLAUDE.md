@@ -10,7 +10,7 @@ ZeroBots (https://zerobots.network) là lớp chống bot cho BNB Chain: quest t
 3. Không bỏ, ẩn, thu nhỏ, đổi tên tính năng trong `docs/features.json` khi chưa đổi trạng thái trong file đó và nêu tên trong tin báo. Tìm trong file này trước khi đề xuất ý tưởng mới.
 4. Quyết định (điểm, thang HumanScore, giới hạn chiến dịch, logo…) lấy từ `decisions.md`, không lấy từ trí nhớ hay chat cũ. Đổi ý thì sửa dòng cũ.
 5. Trước khi nói "xong": chạy `scripts/qa-matrix.mjs` (+ test ở mục 10), ghi rõ test nào, kết quả, ảnh site thật.
-6. Web production chỉ deploy qua `bash scripts/release.sh` khi chủ dự án gõ "ok deploy web". Hợp đồng mainnet chỉ khi chủ dự án gõ "OK deploy mainnet". Lỗi sau deploy: rollback theo `docs/ROLLBACK.md` trước, sửa sau.
+6. Web production tự deploy qua `bash scripts/release.sh` khi mọi test qua hết, và chỉ từ commit đã push lên main (main luôn giống web đang chạy). Hợp đồng mainnet chỉ khi chủ dự án gõ "OK deploy mainnet". Lỗi sau deploy: rollback theo `docs/ROLLBACK.md` trước, sửa sau.
 7. Mọi nút phải chạy thật; mọi lỗi hiện thông báo dễ hiểu. Không có gì "chết im lặng".
 8. Mọi con số hiển thị (người thật, ví bị chặn, HumanScore, số ví Agent ID…) lấy từ chuỗi/API thật. Cùng một số phải giống nhau ở mọi trang và API. KHÔNG bịa số, không số mẫu gắn nhãn live.
 9. Mỗi đợt tối đa 3 việc lớn; ý tưởng mới vào `docs/backlog.md`. Tính năng mới ẩn sau cờ, bật dần.
@@ -36,7 +36,7 @@ skills/zerobots/SKILL.md  bản sao của web/public/skill.md (npm run sync:skil
 docs/         INTEGRATE, PERMISSIONS, QA_MATRIX, ROLLBACK, AGENT_ID_VERIFICATION
 .github/workflows/  ci, ops (indexer cron), smoke, uptime
 ```
-Hạ tầng: Vercel (web + API) · Neon Postgres · indexer chạy GitHub Actions cron · domain Cloudflare.
+Hạ tầng: Vercel (web + API, gói miễn phí). Không có cơ sở dữ liệu: số liệu đọc thẳng từ hợp đồng trên BNB Chain (RPC phía máy chủ, cache ngắn); yêu cầu chiến dịch và nhật ký vận hành lưu ở GitHub Issues; GitHub Actions chạy CI, smoke và uptime.
 
 ## 2. Sửa đúng giao diện được yêu cầu
 | Giao diện | Nhận biết | Kiểm tra ở |
@@ -57,7 +57,7 @@ Hạ tầng: Vercel (web + API) · Neon Postgres · indexer chạy GitHub Action
 - Kiểm tra: 360, 375, 390, 430, 768, 1024, 1366×768, 1440, 1920×1080, 2560×1440; thêm 1920 ở Windows scale 125%/150%. Không cuộn ngang, không chữ bị cắt.
 
 ## 4. Nhanh và mượt
-- Số liệu, danh sách, bảng xếp hạng đọc từ API/Postgres do indexer ghi. KHÔNG gọi RPC lặp nhiều ví trên trình duyệt. RPC chỉ cho việc của ví người dùng (kiểm tra Agent ID của chính họ, ký, xác nhận tx).
+- Số liệu, danh sách, bảng xếp hạng đọc từ API của web (máy chủ đọc chuỗi và cache). KHÔNG gọi RPC lặp nhiều ví trên trình duyệt. RPC chỉ cho việc của ví người dùng (kiểm tra Agent ID của chính họ, ký, xác nhận tx).
 - Cache API ngắn, gom request; skeleton khi tải; rỗng có bước tiếp theo; lỗi có nút "Try again"; không hiện 0 giả khi API lỗi.
 - Video luôn có bản MP4 (WebKit không chạy chỉ .webm); ảnh WebP/AVIF lazy-load.
 - Đo `scripts/lighthouse.mjs` trước/sau; không được tụt điểm.
@@ -81,7 +81,7 @@ Tối, công nghệ, pixel robot, nhấn lime. Mặc định theme TỐI (`html[
 | `--lime` (nhấn) | #C6FF3D | #6fa300 |
 | `--coral` (chặn/lỗi) | #FF6B5A | #FF6B5A |
 - Font (chủ dự án duyệt 15/12/2026): **Space Grotesk** cho mọi chữ (400 nội dung, 500/600 nhãn và nút, 700 tiêu đề và số lớn; số dùng `tabular-nums`). **JetBrains Mono** CHỈ cho địa chỉ ví/hợp đồng, tx hash, code, lệnh CLI và prompt để copy (để không nhầm 0/O, I/l). **Silkscreen** cho chữ pixel. Không dùng Inter. Không thêm font khác.
-- Nút chính: nền lime, chữ đen, bo tròn hoàn toàn (999px), Space Grotesk 700, cao 38 (nhỏ) / 48 (lớn). Thẻ lớn bo 24px, thẻ nhỏ 14px, viền `--line`.
+- Nút chính: nền lime, chữ đen, bo tròn hoàn toàn (999px), Space Grotesk 700, cao 38 (nhỏ) / 48 (lớn). Ngoại lệ: nút "Connect wallet" trên header trang chủ giữ màu trắng (chủ dự án chốt 16/12). Thẻ lớn bo 24px, thẻ nhỏ 14px, viền `--line`.
 - Logo chính: robot D2 + chữ ZEROBOTS (Silkscreen); logo phụ: robot D2 riêng. Chọn bản theo nền (nen-toi, nen-sang, nen-lime, trang, den). Chỉ dùng file chính thức; không dùng logo cũ.
 - Menu: Guide · Quests · Explorer · For projects · For judges · For agents · More · EN · Connect wallet.
 - Chỉ dùng biến ở trên; không thêm màu, bo góc, kiểu nút mới khi chưa hỏi. Sáng và tối đều phải đẹp.

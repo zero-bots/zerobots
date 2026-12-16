@@ -415,3 +415,5 @@ html[data-theme=light] .adm-s{color:#9a5b00}html[data-theme=light] .adm-s.approv
 /* iPhone QA 2026-12-09: judges tabs wrap on phones instead of being cut at the edge; 44px tap targets */
 .jbar a{min-height:44px}
 @media(max-width:640px){.jbar{flex-wrap:wrap;overflow:visible}}
+/* phones: the API table is stacked cards (table.stk), so it needs no width of its own */
+@media(max-width:600px){.ag .tbl.api table.stk{min-width:0}.ag .tbl.api table.stk td{text-align:left}.ag .tbl.api table.stk td:nth-child(2) code{white-space:normal}}

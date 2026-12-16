@@ -14,6 +14,8 @@ Search this file and `docs/features.json` before proposing something new. At mos
 - idea · Exact function check for USE_DAPP tasks (today any real tx to the target counts).
 
 ## Product
+- idea · Owner admin page: the owner edits everything on the site himself, including the list of projects and their order/position. Research only; revisit after the BNB Hackathon results (owner 16 Dec).
+- idea · Feature switches: one config file that turns each new feature on or off (approved 16 Dec, next round; today features switch by server settings only).
 - idea · Human-only trading competition with an ecosystem DEX, prizes sent by the DEX, re-checkable draw (proposal 34; needs legal wording review).
 - idea · Automatic list of new Agent ID apps for "New today" (today a curated `public/daily-hub.json`).
 - idea · Social task verification (X/Telegram) beyond the current bonus-only Telegram check.

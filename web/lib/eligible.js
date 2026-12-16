@@ -21,7 +21,7 @@ export const REASONS = {
   AlreadyCheckedIn: "Already checked in today. The next check-in opens at 00:00 UTC.",
   AlreadyCompleted: "Done ✓ This task is already completed.",
   RequirementNotMet: "The task's requirement is not met yet.",
-  NeedsAttestation: "This task counts a real transaction in a partner app. Do it there, then get the proof from POST /api/attest.",
+  NeedsAttestation: "This task counts a real transaction in a ecosystem app. Do it there, then get the proof from POST /api/attest.",
   InvalidAttestation: "The proof does not match this wallet or task. Get a new one from POST /api/attest.",
   AttestationExpired: "The proof is older than 1 hour. Get a new one from POST /api/attest.",
   TxAlreadyUsed: "That transaction was already used for a task. Each tx counts once.",

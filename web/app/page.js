@@ -83,7 +83,7 @@ export default async function Home() {
           <div className="bx sr" style={{ position: "relative" }}><img className="bx3d" src="/3d/flame.webp" alt="" width="84" height="84" /><h3>Daily check-in</h3><p>One tap a day keeps your streak.</p><div className="days">{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div></div>
           <div className="bx wide sr" id="explorer" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div><h3>Hackathon Explorer</h3><p>Try apps other teams built for Agent ID holders. Only real transactions count.</p></div>
-            <div className="mq" aria-label="Partner apps">
+            <div className="mq" aria-label="Ecosystem apps">
               {[PARTNERS.slice(0, 5), PARTNERS.slice(5)].map((row, r) => (
                 <div key={r} className={`mq-row${r ? " rev" : ""}`}>
                   {[...row, ...row, ...row, ...row].map((p, i) => (
@@ -91,7 +91,7 @@ export default async function Home() {
                 </div>))}
             </div>
             <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-              <span className="dim" style={{ fontSize: 14 }}>{new Set(PARTNERS.map((p) => p.quest).filter((q) => q != null)).size} partner quests live</span>
+              <span className="dim" style={{ fontSize: 14 }}>{new Set(PARTNERS.map((p) => p.quest).filter((q) => q != null)).size} ecosystem quests live</span>
               <Link href="/app?quest=1" className="btn sm">Open quest</Link>
             </div>
           </div>
@@ -125,7 +125,7 @@ export default async function Home() {
 
       <section id="perks" style={{ paddingTop: 40 }}><div className="wrap">
         <h2 className="sh sr" style={{ maxWidth: 760, marginInline: "auto" }}>HumanScore Perks</h2>
-        <p className="sub sr">Partners can reward verified humans by HumanScore, read on-chain. Slots open for partners now.</p>
+        <p className="sub sr">Ecosystem apps can reward verified humans by HumanScore, read on-chain. Slots are open now.</p>
         <div className="sr" style={{ marginTop: 26 }}><Perks /></div>
       </div></section>
 

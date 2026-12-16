@@ -1,4 +1,4 @@
-// GET /api/partner-step?slug=showofhands&from=0x… -> the exact partner quest call (lib/partnerSteps) + the message for Binance AI Pro
+// GET /api/partner-step?slug=showofhands&from=0x… -> the exact ecosystem quest call (lib/partnerSteps) + the message for Binance AI Pro
 import { partnerStep } from "../../../lib/partnerSteps";
 import { partnerMessage } from "../../../lib/hub";
 import { json } from "../../../lib/chain";
@@ -12,5 +12,5 @@ export async function GET(req) {
     const st = await partnerStep(slug, from);
     if (st.error) return json(st, 409);
     return json({ ...st, message: partnerMessage(st, from) });
-  } catch (e) { return json({ slug, error: "Could not read the partner contract on BNB Chain. Try again." }, 502); }
+  } catch (e) { return json({ slug, error: "Could not read the ecosystem contract on BNB Chain. Try again." }, 502); }
 }

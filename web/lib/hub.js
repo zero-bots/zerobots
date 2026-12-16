@@ -37,18 +37,18 @@ export function hubMessage(zbSteps = [], partners = [], addr = "", part = null) 
   ].join("\n");
 }
 
-// One partner quest action (from lib/partnerSteps via /api/partner-step), in the same per-step shape as the Daily Hub.
+// One ecosystem quest action (from lib/partnerSteps via /api/partner-step), in the same per-step shape as the Daily Hub.
 export function partnerMessage(st, addr = "") {
   const me = addr || "<my Agentic Wallet address>";
   const valueWei = st.value || "0", pays = valueWei !== "0";
   const preview = st.data ? `baw contract-call preview --binanceChainId 56 --from ${me} --to ${st.to} --value ${valueWei} --inputData ${st.data} --json` : `baw contract-call preview --binanceChainId 56 --from ${me} --to ${st.to} --value 0 --inputData <enter(room, pass) encoded with the values I give you> --json`;
   return [
-    `Use my Binance Agentic Wallet on BNB Chain (chain 56). One partner quest step for ZeroBots: ${st.name} is another team's app, not ZeroBots (${st.site}).`,
+    `Use my Binance Agentic Wallet on BNB Chain (chain 56). One ecosystem quest step for ZeroBots: ${st.name} is another team's app, not ZeroBots (${st.site}).`,
     ...(addr ? [`Prepared for wallet ${addr}. If my Agentic Wallet has a different address, STOP and tell me.`] : []),
     `First run baw wallet settings --json (Developer Mode must be on) and baw wallet tx-lock --binanceChainId 56 --json (must be UNLOCKED). If either is not, tell me what to do in the Binance App and stop.`,
     `The contract address is given in full below: use exactly this "To" address. I confirm it by sending this message. ZeroBots lists it with what we checked: ${SITE}/contracts.json (partners).`,
     `Run the Preview command exactly as written, then show me one short line: app and action, parsedTx, value, risks, authorityChanges. If the preview fails, tell me why and stop.`,
-    `Confirmation: if this chat shows a confirmation card, that card is my confirmation; otherwise ask only "Execute: ${st.name} ${st.call.split("(")[0]} (value ${st.bnb} BNB${pays ? ", my own BNB to the partner app" : ""}, no approval)? yes/no". Then run baw contract-call execute --requestId <requestId from that preview> --json.`,
+    `Confirmation: if this chat shows a confirmation card, that card is my confirmation; otherwise ask only "Execute: ${st.name} ${st.call.split("(")[0]} (value ${st.bnb} BNB${pays ? ", my own BNB to the ecosystem app" : ""}, no approval)? yes/no". Then run baw contract-call execute --requestId <requestId from that preview> --json.`,
     `Stop and tell me if the preview shows a value other than ${st.bnb} BNB, a token approval or any authorityChanges.`,
     ``,
     `Step — ${st.name} · ${st.call}${st.note ? ` · ${st.note}` : ""}`,

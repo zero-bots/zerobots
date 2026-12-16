@@ -28,7 +28,7 @@ const ENDPOINTS = [
   ["GET", "/api/combo?address={address}", "Every pending step for today, in order, plus a ready message", `/api/combo?address=${DEMO}`],
   ["GET", "/api/quests?address={address}", "Quests and tasks with done flags", `/api/quests?address=${DEMO}`],
   ["GET", "/api/tx?action=checkin&from={address}", "A baw preview for the daily check-in", `/api/tx?action=checkin&from=${DEMO}`],
-  ["GET", "/api/attest/auto?address={address}", "Partner transactions found on-chain, ready to claim", `/api/attest/auto?address=${DEMO}&campaign=1`],
+  ["GET", "/api/attest/auto?address={address}", "Ecosystem transactions found on-chain, ready to claim", `/api/attest/auto?address=${DEMO}&campaign=1`],
   ["POST", "/api/attest", "Verify one txHash, or many with { address, txHashes }", null],
   ["GET", "/api/login/nonce", "Signed 30-minute code + EIP-712 typed data for Sign in with my AI", "/api/login/nonce"],
   ["POST", "/api/login/tx", "Sign in with a transaction: { txHash } -> the sender address and whether it holds an Agent ID", null],
@@ -62,9 +62,9 @@ function Table({ rows }) {
   const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
   const [head, , ...body] = rows;
   return (
-    <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table>
+    <div className="tbl" tabIndex={0} role="region" aria-label="Table"><table className="stk">
       <thead><tr>{cells(head).map((c, i) => <th key={i}><Inline text={c} /></th>)}</tr></thead>
-      <tbody>{body.map((r, i) => <tr key={i}>{cells(r).map((c, j) => <td key={j}><Inline text={c} /></td>)}</tr>)}</tbody>
+      <tbody>{body.map((r, i) => <tr key={i}>{cells(r).map((c, j) => <td key={j} data-l={(cells(head)[j] || "").replace(/[`*]/g, "")}><Inline text={c} /></td>)}</tr>)}</tbody>
     </table></div>
   );
 }
@@ -107,7 +107,7 @@ function Block({ id, intro, children }) {
 function Code({ text, prompt = "$" }) {
   return <div className="codeb"><div className="cbar"><span>{prompt === ">" ? "prompt" : "shell"}</span><CopyBtn text={text} /></div><pre dir="ltr"><code><span className="l">{prompt}</span> {text}</code></pre></div>;
 }
-const FILES = [["skill.md", "/skill.md", "The skill your agent reads"], ["llms.txt", "/llms.txt", "Short index for LLMs"], ["agent.json", "/agent.json", "Agent manifest"], ["openapi.json", "/openapi.json", "OpenAPI 3 spec"], ["contracts.json", "/contracts.json", "Official contract list"], ["daily-hub.json", "/daily-hub.json", "Partner app checks"]];
+const FILES = [["skill.md", "/skill.md", "The skill your agent reads"], ["llms.txt", "/llms.txt", "Short index for LLMs"], ["agent.json", "/agent.json", "Agent manifest"], ["openapi.json", "/openapi.json", "OpenAPI 3 spec"], ["contracts.json", "/contracts.json", "Official contract list"], ["daily-hub.json", "/daily-hub.json", "Ecosystem app checks"]];
 const FileIc = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>;
 
 export default function Agents() {

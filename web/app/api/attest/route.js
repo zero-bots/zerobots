@@ -26,7 +26,7 @@ export async function POST(req) {
       try {
         const tx = await client.getTransaction({ hash: h });
         const t = tx.to && pending.find((p) => p.target === getAddress(tx.to));
-        if (!t) return { txHash: h, error: "not a pending ZeroBots partner task" };
+        if (!t) return { txHash: h, error: "not a pending ZeroBots ecosystem task" };
         return { txHash: h, ...(await attestTx(user, t.campaignId, t.taskId, h)) };
       } catch (e) { return { txHash: h, error: e instanceof Refusal ? e.message : "could not read this transaction" }; }
     }));

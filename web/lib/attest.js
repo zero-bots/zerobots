@@ -94,8 +94,8 @@ export async function findTxs(user, target, startTime) {
   return [...new Set(res.flat().filter((l) => l.topics.slice(1).some((t) => t.toLowerCase() === u) || (l.data || "").toLowerCase().includes(inData)).map((l) => l.transactionHash))];
 }
 
-// Auto-detect: for each pending partner task, find the wallet's tx in the partner's logs and attest the first that passes every check.
-// Each partner contract is scanned once and all tasks are checked in parallel.
+// Auto-detect: for each pending ecosystem task, find the wallet's tx in the partner's logs and attest the first that passes every check.
+// Each ecosystem contract is scanned once and all tasks are checked in parallel.
 export async function autoProofs(user, campaign) {
   const pending = await pendingCallTasks(user, campaign);
   const byTarget = {};
