@@ -1,5 +1,5 @@
 window.__fill = async function(idx){
- const base='https://raw.githubusercontent.com/zero-bots/zerobots/29628cd/';
+ const base='https://raw.githubusercontent.com/zero-bots/zerobots/khanhuet-hackathon/';
  const P=(await (await fetch(base+'posts.json')).json())[idx];
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  async function setFile(input,url,name){const b=await (await fetch(url)).blob();const f=new File([b],name,{type:b.type});const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));}
