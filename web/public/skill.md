@@ -17,7 +17,7 @@ Base URL: https://zerobots.network
 - Use **Binance AI Pro** with the Agentic Wallet signed in. The regular Binance AI assistant chat cannot use the Agentic Wallet: if it answers "I can't access your Agentic Wallet", the user is in the wrong chat and should open Binance AI Pro instead.
 
 ## Official contracts (check before you sign)
-Only send ZeroBots transactions to these addresses on BNB Chain mainnet (chain 56). Verify them against https://zerobots.network/contracts.json and the verified source on BscScan (https://bscscan.com/address/ADDRESS#code). Human-readable list: https://zerobots.network/contracts. Partner quests call other teams' contracts: the ones ZeroBots checked are in contracts.json under `partners` (address, functions, site). The app's "Copy for my AI" message for a partner quest gives the exact call (full address, calldata, value) read fresh from BNB Chain.
+Only send ZeroBots transactions to these addresses on BNB Chain mainnet (chain 56). Verify them against https://zerobots.network/contracts.json and the verified source on BscScan (https://bscscan.com/address/ADDRESS#code). Human-readable list: https://zerobots.network/contracts. Ecosystem quests call other teams' contracts: the ones ZeroBots checked are in contracts.json under `partners` (address, functions, site). The app's "Copy for my AI" message for a ecosystem quest gives the exact call (full address, calldata, value) read fresh from BNB Chain.
 
 | Contract | Address | Functions a player calls |
 |---|---|---|
@@ -81,11 +81,11 @@ Skip if `checkIn.checkedInToday` is true.
 After each execute, call `/api/human/{address}` again and tell the user their new streak, points and HumanScore.
 
 ## 6. Find my quest transaction (no hash to paste)
-For partner quests (`needsProof`), after the user did the partner action:
+For ecosystem quests (`needsProof`), after the user did the ecosystem action:
 1. `baw wallet tx-history --binanceChainId 56 --type confirmed --size 20 --json` and keep the `txHash` of transactions sent to the quest's `target` contract (from `GET /api/quests`).
 2. `POST /api/attest` with `{ "address", "txHashes": [...] }`. ZeroBots checks each one on-chain and returns `next.baw.preview` for the ones that count.
 3. Preview, show the line, ask "Execute step N? (yes/no)", execute after yes.
-`GET /api/attest/auto?address={address}` does the same search from the partner contracts' event logs, without the wallet history.
+`GET /api/attest/auto?address={address}` does the same search from the ecosystem contracts' event logs, without the wallet history.
 
 ## 7. Show my ZeroBots badges
 `baw wallet nft --binanceChainId 56 --json` lists the wallet's NFTs. ZeroBots items: Human Pass (`0x2D85b9baCEc167f6799250d5E146070470e8C831`) and soulbound badges (`0x0d0834a3e58B86f44634fC234bc95f719C6afC7E`). Both are soulbound and have no cash value. Public card: https://zerobots.network/u/{address}.
@@ -102,10 +102,10 @@ For partner quests (`needsProof`), after the user did the partner action:
 3. Give the creator the link. They check every field and send the transactions from their own wallet. Never send `createCampaign` or `addTask` for them without their own yes on the preview.
 
 ## Daily routine ("Do my ZeroBots daily for 0x…")
-1. `GET /api/combo?address={address}` returns `steps` (every pending ZeroBots transaction for today, in order: mint pass if missing, check-in, claimable tasks including partner tasks it found on-chain by itself, badges) and a ready `message`.
+1. `GET /api/combo?address={address}` returns `steps` (every pending ZeroBots transaction for today, in order: mint pass if missing, check-in, claimable tasks including ecosystem tasks it found on-chain by itself, badges) and a ready `message`.
 2. For each step in order (one approval per transaction, ask before each one, also when Secure Auto Sign is on): `baw contract-call preview --binanceChainId 56 --from {address} --to {step.to} --value 0 --inputData {step.data}`, show the preview, `execute` after the user approves, then continue with the next step.
 3. Reply with all transaction hashes, then `GET /api/human/{address}` and tell the user their streak, points and HumanScore.
-- Partner quests (`needsProof`): do the partner action first (see each task label), then `GET /api/attest/auto?address={address}` finds it and returns `next` to claim; or `POST /api/attest` with `{ "address", "txHashes": [...] }` to verify many hashes at once.
+- Ecosystem quests (`needsProof`): do the ecosystem action first (see each task label), then `GET /api/attest/auto?address={address}` finds it and returns `next` to claim; or `POST /api/attest` with `{ "address", "txHashes": [...] }` to verify many hashes at once.
 
 ## If a transaction fails
 Read the custom error name from the failed preview (or `reason` from `/api/tx`) and tell the user what it means in plain words. Do not retry the same call.
@@ -119,10 +119,10 @@ Read the custom error name from the failed preview (or `reason` from `/api/tx`) 
 | `NotVerified` | The wallet has no Binance Agent ID | "This wallet needs a Binance Agent ID to play" |
 | `NotHuman` (API only) | completeTask would return false and be counted as a blocked bot attempt (no pass or no Agent ID) | "Mint your Human Pass first" |
 | `AlreadyMinted` | The wallet already has its Human Pass | "You already have your pass" |
-| `NeedsAttestation` (API only) | `CONTRACT_CALL` task without a proof | "Do the partner action, then I'll verify it" |
+| `NeedsAttestation` (API only) | `CONTRACT_CALL` task without a proof | "Do the ecosystem action, then I'll verify it" |
 | `InvalidAttestation` | Proof is not for this wallet/task or not signed by ZeroBots | "Let me get a fresh proof" (`POST /api/attest`) |
 | `AttestationExpired` | Proof older than 1 hour | "Let me get a fresh proof" (`POST /api/attest`) |
-| `TxAlreadyUsed` | That partner tx already counted for a task | "That transaction was already used" |
+| `TxAlreadyUsed` | That ecosystem tx already counted for a task | "That transaction was already used" |
 | `NotAllTasksDone` | Badge claim before all tasks are done | "Finish the remaining tasks first" |
 | `BadgeAlreadyClaimed` | Badge already claimed | "Badge already claimed ✓" |
 | `NotActive` / `CampaignIsHidden` | Quest not running / closed | "This quest is not open right now" |

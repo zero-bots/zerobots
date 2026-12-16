@@ -13,7 +13,7 @@ const fn = (sig, about) => ({ sig, selector: toFunctionSelector(`function ${sig}
 export const FN = {
   mint: { contract: "HumanPass", ...fn("mint()", "Mints your free soulbound Human Pass. No arguments, value 0, no token approval. If the wallet has no Agent ID, no pass is minted and the attempt is counted as blocked.") },
   checkin: { contract: "CheckIn", ...fn("checkIn()", "Records today's on-chain check-in. No arguments, value 0, no token approval.") },
-  task: { contract: "QuestRegistry", ...fn("completeTask(uint256,uint256,bytes)", "Claims the points of one quest task (campaignId, taskId, proof). The proof is a ZeroBots attestation for partner tasks, empty otherwise. Value 0, no token approval.") },
+  task: { contract: "QuestRegistry", ...fn("completeTask(uint256,uint256,bytes)", "Claims the points of one quest task (campaignId, taskId, proof). The proof is a ZeroBots attestation for ecosystem tasks, empty otherwise. Value 0, no token approval.") },
   claim: { contract: "QuestRegistry", ...fn("claimBadge(uint256)", "Mints the soulbound badge of a finished quest (campaignId). Value 0, no token approval.") },
   zbclaim: { contract: "ZBTestToken", ...fn("claim()", "Claims 1000 ZBTEST once (test token, no value, not for sale). Reverts unless HumanScore.isHuman(your wallet). Value 0, no token approval.") },
 };
@@ -21,7 +21,7 @@ export const FN = {
 export const OFFICIAL = [
   { name: "HumanPass", address: ADDR.pass, what: "Soulbound Human Pass. Only a wallet that holds a Binance Agent ID can mint one.", calls: ["mint"], file: "HumanPass.sol" },
   { name: "CheckIn", address: ADDR.checkIn, what: "Daily on-chain check-in and streaks. Re-checks the Agent ID every time.", calls: ["checkin"], file: "CheckIn.sol" },
-  { name: "QuestRegistry", address: ADDR.registry, what: "Quests, tasks and points. Partner tasks need proof that your wallet really sent the transaction.", calls: ["task", "claim"], file: "QuestRegistry.sol" },
+  { name: "QuestRegistry", address: ADDR.registry, what: "Quests, tasks and points. Ecosystem tasks need proof that your wallet really sent the transaction.", calls: ["task", "claim"], file: "QuestRegistry.sol" },
   { name: "Badges", address: ADDR.badges, what: "Soulbound ERC-1155 badges. Only QuestRegistry can mint them; you never call it directly.", calls: [], file: "Badges.sol" },
   { name: "HumanScore", address: ADDR.score, what: "Public read-only score: isHuman(address) and scoreOf(address) for any dApp. The formula is an on-chain constant.", calls: [], file: "HumanScore.sol" },
   { name: "ZBTestToken", address: "0x98cb7011a1F363DC34F6310a76775De712f3965E", what: "ZBTEST test token: no value, not for sale, no owner. claim() gives 1000 once, only to a wallet HumanScore calls human. A demo of a dApp using our isHuman gate.", calls: ["zbclaim"], file: "ZBTestToken.sol" },
@@ -95,7 +95,7 @@ export function stepsMessage(all) {
 // Who is trusted with what (/judges, /security); full list in docs/PERMISSIONS.md.
 export const TRUST = [
   ["Owner 0xaA27…9E6C", "Swap the Agent ID gate (setVerifier), create/hide quests, allow creators, rotate the attestation signer, change the badge minter (setMinter: a wrong minter could mint badges, checked live on /security), set metadata URIs", "Move or burn passes and badges; mint passes for others; change earned points; touch funds"],
-  ["Attestation signer 0xeCeF…15a5", "Sign proofs that a wallet sent a real tx to a partner contract (CONTRACT_CALL only, 1 hour, one tx once)", "Anything else. Key leak worst case: fake partner-task points/badges, no funds at risk; owner rotates it with setAttestationSigner"],
+  ["Attestation signer 0xeCeF…15a5", "Sign proofs that a wallet sent a real tx to a ecosystem contract (CONTRACT_CALL only, 1 hour, one tx once)", "Anything else. Key leak worst case: fake partner-task points/badges, no funds at risk; owner rotates it with setAttestationSigner"],
   ["ZeroBots server", "Check txs on-chain, return signed proofs and unsigned transactions", "Sign or send from users' wallets; it never asks for keys"],
   ["Users", "Mint one pass, check in, do quests, claim badges", "Transfer passes or badges; play without an Agent ID"],
 ];

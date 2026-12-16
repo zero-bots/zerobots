@@ -163,7 +163,7 @@ function Week({ streak, today }) {
   })}</div>;
 }
 
-// Quest icon: real partner logo tile when the quest points at a partner app, otherwise one of our 3D objects.
+// Quest icon: real ecosystem logo tile when the quest points at a ecosystem app, otherwise one of our 3D objects.
 function QuestIcon({ c, size = 48 }) {
   const pt = c.tasks.map((t) => partnerByTarget(t.target)).find(Boolean);
   if (pt && !/Explorer/.test(c.name)) return <Tile p={pt} size={size} />;
@@ -297,13 +297,13 @@ export default function AppClient({ stats }) {
   useEffect(() => {
     if (!addr || !me?.hasAgentId || flow || done) return;
     let stop = false;
-    // quick list first, then the full one: it adds the points claims for partner transactions found on BNB Chain,
+    // quick list first, then the full one: it adds the points claims for ecosystem transactions found on BNB Chain,
     // so those claims ride along in the next Daily Hub / combo copy instead of a separate "Get my points" message
     api(`/api/combo?address=${addr}&quick=1`).then((r) => { if (!stop) setCombo(r.steps); }).catch(() => {})
       .then(() => api(`/api/combo?address=${addr}`)).then((r) => { if (!stop && r?.steps) setCombo(r.steps); }).catch(() => {});
     return () => { stop = true; };
   }, [addr, me?.hasAgentId, me?.points, me?.hasPass, me?.checkIn?.checkedInToday, flow, done]);
-  // Auto-detect partner transactions (no hash pasting): every 20s while a quest or the Explorer is open.
+  // Auto-detect ecosystem transactions (no hash pasting): every 20s while a quest or the Explorer is open.
   const watching = me?.hasPass && (quest != null || tab === "explorer") && !flow && !done;
   useEffect(() => {
     if (!watching) return;
@@ -311,7 +311,7 @@ export default function AppClient({ stats }) {
     const run = () => api(`/api/attest/auto?address=${addr}${quest != null ? `&campaign=${quest}` : ""}`)
       .then((r) => { if (!stop && r.found) setFound((f) => { const n = { ...f }; r.found.forEach((x) => { n[`${x.campaignId}-${x.taskId}`] = x; }); return n; }); })
       .catch(() => {});
-    // every 10 s, and at once when the player comes back from the Binance app or the partner site
+    // every 10 s, and at once when the player comes back from the Binance app or the ecosystem site
     const back = () => document.visibilityState === "visible" && run();
     run(); const id = setInterval(run, 10000);
     document.addEventListener("visibilitychange", back); addEventListener("focus", back);
@@ -399,7 +399,7 @@ export default function AppClient({ stats }) {
     } catch (e) { if (ready) setFlow((cur) => cur && { ...cur, scanning: false }); else say(e.message, true); } finally { setBusy(false); }
   }
 
-  // Paste the AI's whole reply: every 0x…64 hash in it is checked against the wallet's pending partner tasks at once.
+  // Paste the AI's whole reply: every 0x…64 hash in it is checked against the wallet's pending ecosystem tasks at once.
   async function verifyReply(text = reply) {
     const hashes = [...new Set(text.match(/0x[0-9a-fA-F]{64}/g) || [])];
     if (!hashes.length) return say("No transaction hash found in that text.", true);
@@ -408,14 +408,14 @@ export default function AppClient({ stats }) {
       const r = await api("/api/attest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: addr, txHashes: hashes }) });
       const ok = r.results.filter((x) => x.ok);
       setReply("");
-      if (!ok.length) { load(addr).catch(() => {}); return say(`Checked ${hashes.length} hash(es). No unclaimed partner task in them (ZeroBots check-ins count by themselves).`); }
+      if (!ok.length) { load(addr).catch(() => {}); return say(`Checked ${hashes.length} hash(es). No unclaimed ecosystem task in them (ZeroBots check-ins count by themselves).`); }
       const steps = ok.map((x) => x.next);
       const f = { tx: steps[0], title: `Claim ${ok.length} verified task${ok.length > 1 ? "s" : ""}`, kind: "ai", message: comboMessage(steps), steps };
       setFlow(f); startWatch(f);
     } catch (e) { say(e.message, true); } finally { setBusy(false); }
   }
 
-  // Partner quest message with the exact call, read fresh on the server. ClipboardItem takes the fetch as a promise, so iOS keeps
+  // Ecosystem quest message with the exact call, read fresh on the server. ClipboardItem takes the fetch as a promise, so iOS keeps
   // the tap gesture; browsers without it fetch first, then copy.
   async function copyPartner(pt) {
     const get = () => fetch(`/api/partner-step?slug=${pt.slug}&from=${addr}`, { cache: "no-store" }).then((r) => r.json()).then((j) => { if (!j.message) throw new Error(j.error || "Try again"); return j.message; });
@@ -445,7 +445,7 @@ export default function AppClient({ stats }) {
   const ReplyBox = (
     <div className="card in">
       <b>Paste Binance AI Pro&apos;s reply</b>
-      <p className="dim xs">Partner app done? Paste the whole reply here. We find every transaction hash in it and verify them all at once.</p>
+      <p className="dim xs">Ecosystem app done? Paste the whole reply here. We find every transaction hash in it and verify them all at once.</p>
       {ReplyInner}
     </div>);
 
@@ -503,7 +503,7 @@ export default function AppClient({ stats }) {
     const signInFirst = (what) => <div className="card in"><b>Sign in to {what}</b><p className="mute s" style={{ marginTop: 4 }}>One time on this device. No keys, nothing to install.</p><button className="btn sm" onClick={() => goTab("home")}>Sign in</button></div>;
     const qlist = quests.filter((c) => !c.unlisted).map((c, i) => <div key={c.id} onClickCapture={(e) => { e.stopPropagation(); goTab("home"); say("Sign in once to start a quest."); }}>{questCard(c, i)}</div>);
     const body = tab === "quests" ? <>{nav("Quests")}<div className="scroll">{signInFirst("start a quest")}<div className="qgrid">{qlist}</div><NoValue /></div></>
-      : tab === "explorer" ? <>{nav("Explorer")}<div className="scroll">{signInFirst("earn from partner apps")}<NewToday /><NoValue /></div></>
+      : tab === "explorer" ? <>{nav("Explorer")}<div className="scroll">{signInFirst("earn from ecosystem apps")}<NewToday /><NoValue /></div></>
       : tab === "pass" ? <>{nav("Human Pass")}<div className="scroll"><div className="empty"><img src="/3d/card.webp" alt="" width="96" height="96" /><b>Your Human Pass lives here</b><span className="dim s">Score, streak and badges, read on-chain.</span></div>{signInFirst("see your Human Pass")}<NoValue /></div></>
       : <><div className="nav"><Brand /><span /><LangPicker /></div><div className="scroll">{signInCards}</div></>;
     return (
@@ -604,7 +604,7 @@ export default function AppClient({ stats }) {
                 {n > 4 && <div><span>And</span><b>{n - 4} more</b></div>}
                 <div><span>Cost</span><b>gas only</b></div><div><span>Your tokens</span><b className="l">None leave your wallet</b></div>
               </div>
-              {flow.scanning && <p className="dim xs" style={{ marginTop: 10 }}>Looking for partner transactions on BNB Chain… found ones are added here.</p>}
+              {flow.scanning && <p className="dim xs" style={{ marginTop: 10 }}>Looking for ecosystem transactions on BNB Chain… found ones are added here.</p>}
               <div className="wait live"><span className="spin" />Waiting… we detect it automatically</div>
               <details className="fold"><summary>Already done? Paste the AI reply or tx hash</summary>{ReplyInner}</details>
               <Notes text={`${AI_DISCLAIMER} ${RISK}`} />
@@ -688,7 +688,7 @@ export default function AppClient({ stats }) {
         <button className="pill" style={{ borderColor: "var(--lime)" }} onClick={() => setSheet({ tx: found[`${c.id}-${t.id}`].next, title: `Get points: ${t.label}`, mode: isMe ? "wallet" : "ai" })}>Get my points</button> : null) :
         t.eligible === false ? <span className="pill xs notyet" title={t.detail}>{t.detail}</span> :
         <button className="pill" onClick={() => openAction("task", { campaignId: c.id, taskId: t.id }, t.label)}>Get my points</button>}
-      {found[`${c.id}-${t.id}`] && !t.done && <div className="found" style={{ width: "100%" }}>Found your {pt?.name || "partner"} transaction on BNB Chain ✓</div>}
+      {found[`${c.id}-${t.id}`] && !t.done && <div className="found" style={{ width: "100%" }}>Found your {pt?.name || "ecosystem app"} transaction on BNB Chain ✓</div>}
       {pt && !t.done && !found[`${c.id}-${t.id}`] && (
         <div className="tacts">
           <a className="pill" href={pt.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }} onClick={pwa ? ask(pt.url, pt.name) : undefined}>Open {pt.name} ↗</a>
@@ -771,15 +771,15 @@ export default function AppClient({ stats }) {
             <span className="kick">Today&apos;s combo</span>
             <b className="ct">All done for today <span className="l">✓</span></b>
             <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Next check-in opens in <b className="l">{resetIn}</b> (00:00 UTC = 07:00 Vietnam).</p>
-            <button className="linkb" disabled={busy} onClick={openCombo}>{busy ? "Looking…" : "Did a partner app today? Look for it"}</button>
+            <button className="linkb" disabled={busy} onClick={openCombo}>{busy ? "Looking…" : "Did a ecosystem app today? Look for it"}</button>
           </div>) : (
           <div className="card in combo">
             <img className="combo3d" src="/3d/coin.webp" alt="" width="96" height="96" />
             <span className="kick">Recommended · fastest way</span>
             <b className="ct">Today&apos;s combo{combo ? ` · ${combo.length} step${combo.length > 1 ? "s" : ""} ready` : ""}</b>
             {combo ? <div className="chips cchips">{combo.slice(0, 4).map((x, i) => <span key={i} className="ch">{x.summary.replace(/^Complete quest \d+, task \d+: /, "")}</span>)}{combo.length > 4 && <span className="ch">+{combo.length - 4} more</span>}</div>
-              : <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Everything you can do today in one message: check-in, ready claims and partner tasks we found.</p>}
-            <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Partner tasks we find are added too.</p>
+              : <p className="mute s" style={{ marginTop: 4, maxWidth: "34em" }}>Everything you can do today in one message: check-in, ready claims and ecosystem tasks we found.</p>}
+            <p className="dim xs" style={{ marginTop: 8 }}>Copy once, paste in Binance AI Pro, approve each step. Ecosystem tasks we find are added too.</p>
             <button className="btn" disabled={busy} onClick={openCombo}>{busy ? "Checking BNB Chain…" : "Start today\u2019s combo"}</button>
           </div>))}
         {me.hasAgentId && <CleanWallet addr={addr} say={say} />}
@@ -790,7 +790,7 @@ export default function AppClient({ stats }) {
     body = (<>
       <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
-        {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as partner apps join.</span></div>}
+        {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as ecosystem apps join.</span></div>}
         <div className="qgrid">{quests.filter((c) => !c.unlisted || c.id === quest).map((c, i) => questCard(c, i))}</div>
         <NoValue />
       </div>
@@ -804,10 +804,10 @@ export default function AppClient({ stats }) {
       <div className="scroll">
         <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
           <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
-          <ol className="dim xs xsteps"><li>Do the action in the partner app (or copy the message for Binance AI Pro).</li><li>We find it on BNB Chain, or paste the tx hash.</li><li>Get your points. Finish all 3 Explorer tasks for the badge.</li></ol>
+          <ol className="dim xs xsteps"><li>Do the action in the ecosystem app (or copy the message for Binance AI Pro).</li><li>We find it on BNB Chain, or paste the tx hash.</li><li>Get your points. Finish all 3 Explorer tasks for the badge.</li></ol>
           {ex && n === goal && !ex.badgeClaimed && <button className="btn sm" onClick={() => openAction("claim", { campaignId: ex.id }, "Get the Hackathon Explorer badge")}>Get my Explorer badge</button>}</div>
         {proofTasks.length === 0 ? (
-          <div className="card in"><b>Partner apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>
+          <div className="card in"><b>Ecosystem apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>
         ) : proofTasks.map((t) => taskRow(t, t.c))}
         {me.hasPass && proofTasks.some((t) => !t.done) && ReplyBox}
         <NewToday />

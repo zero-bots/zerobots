@@ -8,7 +8,7 @@ export const TERMS = {
   agentid: ["Agent ID", "A Binance Agent ID is a free ID on BNB Chain for your Agentic Wallet. It can't be sent or sold, so one Agent ID is one real player."],
   pass: ["Human Pass", "Your free ZeroBots pass, kept in your wallet. Only a wallet with an Agent ID can get one. It opens check-ins and quests."],
   score: ["HumanScore", "A 0–100 score on BNB Chain from your Agent ID, pass, check-in streak, badges and real app use. Any app can read it to keep bots out."],
-  hub: ["Daily Hub", "One message that does today's check-ins in many partner apps on BNB Chain. Your AI asks you before each step."],
+  hub: ["Daily Hub", "One message that does today's check-ins in many ecosystem apps on BNB Chain. Your AI asks you before each step."],
   soulbound: ["Soulbound", "Soulbound means it stays in your wallet for good: nobody can sell it or send it to another wallet."],
 };
 

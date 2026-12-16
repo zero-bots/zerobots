@@ -27,7 +27,7 @@ export const PROJECTS = [
     links: [["GitHub", "https://github.com/zero-bots/launch-desk"], ["Privacy", "https://zerobots.network/launch-desk/privacy.html"]] },
   { id: "fair-drop", name: "Fair Drop", accent: "#C6FF3D", mark: "fair-drop/logo/ai-bot.svg",
     tag: "An airdrop that asks the ZeroBots agent network who is human.",
-    desc: "A demo open agentic website: its assistant calls the ZeroBots agent network as a partner after a consent card, then marks each wallet on the claim list.",
+    desc: "A demo open agentic website: its assistant calls the ZeroBots agent network as an ecosystem app after a consent card, then marks each wallet on the claim list.",
     links: [["Live", "https://fairdrop.zerobots.network"], ["GitHub", "https://github.com/zero-bots/fair-drop"]] },
   { id: "agentic", name: "Open Agentic Web demo", accent: "#C6FF3D", mark: "zerobots/logo/zerobots-icon_dark.svg",
     tag: "Is this wallet a real person?",

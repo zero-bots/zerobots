@@ -1,5 +1,5 @@
 {
-  "about": "HumanScore Perks: partners can offer something to players above a HumanScore (0-100, read on-chain from HumanScore.scoreOf). No partner perks are live yet; every slot below is a placeholder. Points, badges and perks are not tokens and have no cash value.",
+  "about": "HumanScore Perks: partners can offer something to players above a HumanScore (0-100, read on-chain from HumanScore.scoreOf). No ecosystem perks are live yet; every slot below is a placeholder. Points, badges and perks are not tokens and have no cash value.",
   "offer": "https://github.com/zero-bots/zerobots/issues/new?labels=perk&title=Perk%20offer%3A%20&body=Project%3A%0AWebsite%2FX%3A%0APerk%20(what%20players%20get)%3A%0AMinimum%20HumanScore%20(0-100)%3A%0AHow%20many%20%2F%20until%20when%3A%0AContact%3A",
   "perks": [
     { "id": "slot-30", "minScore": 30, "title": "Your perk here", "partner": null, "what": "Early access, allowlist spot or a free mint for verified humans", "status": "soon" },

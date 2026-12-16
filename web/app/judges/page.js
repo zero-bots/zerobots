@@ -33,7 +33,7 @@ const BAW = [
   ["Agent ID check", "baw wallet agent-id --json", "Only Agent ID holders play; the AI checks the player's own wallet"],
   ["Ready to sign", "baw wallet settings --json · baw wallet tx-lock --binanceChainId 56 --json", "Developer Mode on, quota left, no pending or locked transaction"],
   ["Every transaction", "baw contract-call preview → execute", "Preview first (value 0, no approvals), then \"Execute step N? (yes/no)\""],
-  ["Find my quest tx", "baw wallet tx-history --binanceChainId 56 --json", "No hash to paste: the AI finds the partner tx, ZeroBots checks it on-chain"],
+  ["Find my quest tx", "baw wallet tx-history --binanceChainId 56 --json", "No hash to paste: the AI finds the ecosystem tx, ZeroBots checks it on-chain"],
   ["My badges", "baw wallet nft --binanceChainId 56 --json", "Shows the Human Pass and soulbound badges"],
   ["Clean wallet", "baw approvals list · detail · revoke", "Review old token approvals; revoke only after the player says yes"],
   ["Verify (optional)", "baw sign-message preview → execute (EIP-712)", "Free signature, no transaction, shows Verified ✓"],
@@ -42,7 +42,7 @@ const BAW = [
 // "What's new since 7 Dec" (first submission): newest first, every link opens something live.
 const NEW = [
   ["9 Dec", [
-    ["Daily Hub says why a partner app can't run today (\"Already done today\", \"Needs its miner NFT first\") and lists the ready ones first", "/app?demo=1&hub=1"],
+    ["Daily Hub says why a ecosystem app can't run today (\"Already done today\", \"Needs its miner NFT first\") and lists the ready ones first", "/app?demo=1&hub=1"],
     ["The app greets players by their on-chain Agent ID name", "/app?demo=1"],
     ["First-visit 3-step tour, a \"My AI showed an error\" helper and tap-to-explain words in 7 languages", "/app?demo=1"],
     ["Time and effort on every quest (\"about 2 min · 2 tasks · gas only\")", "/c/7"],
@@ -52,7 +52,7 @@ const NEW = [
     ["Campaign pages with Proof of real users, a leaderboard and a CSV export", "/c/7"],
     ["Projects build their own quest in 4 steps", "/create"],
     ["Season 0: First 100 humans (badge only) and the ZBTEST token that only verified humans can claim", "/contracts"],
-    ["Daily Hub: partner apps' daily check-ins with a gas pre-check", "/app?demo=1&hub=1"],
+    ["Daily Hub: ecosystem apps' daily check-ins with a gas pre-check", "/app?demo=1&hub=1"],
     ["Real Humans Board, live status page and Lighthouse scores", "/humans"],
     ["Telegram bot that checks a player joined a group, and opens the app as a Mini App", "https://t.me/zero_bots_bot"],
     ["OnlyHuman kit: one modifier for any contract to accept only verified humans", `${GH}/blob/main/contracts/kit/OnlyHuman.sol`],

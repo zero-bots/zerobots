@@ -81,7 +81,7 @@ export default function DailyHub({ steps = [], say, addr }) {
   useEffect(() => { save(load(addr).on); }, [addr]); // eslint-disable-line react-hooks/exhaustive-deps -- also records `known`
   const sel = on || [];
   const toggle = (id) => save(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
-  const notReady = (p) => { const r = chk?.apps?.[p.id]?.reason; return r && /0x[0-9a-f]{12}/i.test(r) ? "The partner contract refused this call today" : r; };
+  const notReady = (p) => { const r = chk?.apps?.[p.id]?.reason; return r && /0x[0-9a-f]{12}/i.test(r) ? "The ecosystem contract refused this call today" : r; };
   const isDone = (p) => DONE.test(notReady(p) || "");
   const doneN = hub.partners.filter(isDone).length;
   const picked = hub.partners.filter((p) => sel.includes(p.id) && !notReady(p));
@@ -171,13 +171,13 @@ export default function DailyHub({ steps = [], say, addr }) {
           <label>
             <input type="checkbox" checked disabled aria-label="ZeroBots steps, always included" />
             <span className="hub-ic" aria-hidden="true">ZB</span>
-            <span className="hub-t"><b>Your ZeroBots steps today</b>{steps.some((s) => /verified transaction/.test(s.summary || "")) && <small className="dim">Includes points for partner actions we found. Points are recorded on-chain by a separate ZeroBots transaction you confirm.</small>}<small className="dim">{steps.length ? <><span data-no-i18n>{steps.length}</span> <span>{steps.length === 1 ? "step" : "steps"}</span></> : <span>All done today ✓</span>}</small></span>
+            <span className="hub-t"><b>Your ZeroBots steps today</b>{steps.some((s) => /verified transaction/.test(s.summary || "")) && <small className="dim">Includes points for ecosystem actions we found. Points are recorded on-chain by a separate ZeroBots transaction you confirm.</small>}<small className="dim">{steps.length ? <><span data-no-i18n>{steps.length}</span> <span>{steps.length === 1 ? "step" : "steps"}</span></> : <span>All done today ✓</span>}</small></span>
           </label>
         </li>
       </ul>
 
       <div className="hub-g">
-        <span className="hub-gh">Partner apps</span>
+        <span className="hub-gh">Ecosystem apps</span>
         <span className="hub-ga">
           {ready.length ? <>
             <button type="button" className="l xs hub-sa" onClick={() => save([...new Set([...sel, ...ready])])} disabled={readyOn === ready.length}>Select all</button>
@@ -217,7 +217,7 @@ export default function DailyHub({ steps = [], say, addr }) {
       <details className="fold" ref={fold}><summary>Show message</summary><div className="msg">{message}</div></details>
       <AiErrorLink />
       <p className="dim xs" style={{ marginTop: 8 }}>Binance AI Pro says Insufficient Credits? That's Binance's AI quota, not ZeroBots. Steps already done are saved on-chain; later, copy again and the done ones are skipped.</p>
-      <p className="dim xs" style={{ marginTop: 10 }}>Partner apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
+      <p className="dim xs" style={{ marginTop: 10 }}>Ecosystem apps are run by other teams, not ZeroBots, and are not endorsed. We read their verified code: value 0, no token approval, not upgradeable (<a className="l" href="/daily-hub.json" target="_blank">our checks</a>). Each step still needs your own confirmation. Their rewards are theirs and may run out.</p>
     </Sheet>}
   </>);
 }

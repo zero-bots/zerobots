@@ -39,8 +39,8 @@ export default function Contracts() {
           <p className="xs" style={{ marginTop: 8 }}><a className="l" href={`https://bscscan.com/address/${ADDR.agentId}`} target="_blank" rel="noreferrer">BscScan ↗</a></p>
         </div>
 
-        <h2 className="h2">Partner quest contracts (other teams)</h2>
-        <p className="mute">Not ZeroBots contracts: other teams&apos; apps used by partner quests. We checked each one&apos;s verified source. ZeroBots only reads them and never holds your funds there. Also in <a className="l" href="/contracts.json">/contracts.json</a> under <code>partners</code>.</p>
+        <h2 className="h2">Ecosystem quest contracts (other teams)</h2>
+        <p className="mute">Not ZeroBots contracts: other teams&apos; apps used by ecosystem quests. We checked each one&apos;s verified source. ZeroBots only reads them and never holds your funds there. Also in <a className="l" href="/contracts.json">/contracts.json</a> under <code>partners</code>.</p>
         {Object.values(VERIFIED).map((v) => (
           <div key={v.address} className="card" style={{ marginTop: 12 }}>
             <b>{v.name}</b> <a className="l xs" href={v.site} target="_blank" rel="noreferrer">{v.site.replace(/^https:\/\//, "")} ↗</a>

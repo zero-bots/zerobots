@@ -148,7 +148,7 @@
     },
     "/api/attest/auto": {
       "get": {
-        "summary": "Find the wallet's partner transactions on-chain and return ready attestations",
+        "summary": "Find the wallet's ecosystem transactions on-chain and return ready attestations",
         "description": "Looks back about 24 hours. Rate limited.",
         "parameters": [
           {
@@ -180,7 +180,7 @@
     },
     "/api/attest": {
       "post": {
-        "summary": "Verify a partner transaction (Proof-of-Action) and return a signed EIP-712 attestation",
+        "summary": "Verify a ecosystem transaction (Proof-of-Action) and return a signed EIP-712 attestation",
         "requestBody": {
           "required": true,
           "content": {
