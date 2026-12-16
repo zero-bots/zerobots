@@ -65,3 +65,6 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - Ecosystem quests are added only for projects the owner finds credible (established X account, real domain, known team), not just technically safe contracts. SYMPHONY, Ptah, PARUS and NOEL were not added.
 - All seven mainnet contracts are verified on Sourcify (exact match) as well as BscScan.
 - Human Pass and badge metadata are served by the site (/api/pass/<id>, /api/badge/<id>); the owner can change those links (setBaseURI / setURI), there is no freeze, and /security says so.
+
+## 16 Dec 2026: R1 robot-face avatar
+- The avatar is the R1 robot face made from the wallet address (owner pick), replacing the 9x9 pixel robot. Only the signed-in user's own robot (header, Pass card) changes expression; lists, share cards and NFT pictures stay still.

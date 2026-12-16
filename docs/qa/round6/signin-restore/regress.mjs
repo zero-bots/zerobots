@@ -180,6 +180,12 @@ for (const [dev, eng, opt] of [["iphoneSE", "webkit", devices["iPhone SE"]], ["i
 // /brand is the PUBLIC brand kit (every device: renders, no sideways scroll, no studio button for visitors). The private
 // studio (/brand/studio, its files and zips) is 404 without the cookie. With BRAND_TEST_PASS (a local test password the server
 // was started with) it signs in through the form and checks the studio on every device: renders, no sideways scroll.
+{ // R1 robot-face avatar (owner 2026-12-16): drawn on the board for every wallet, same robot on every load
+  const page = async () => (await (await fetch(BASE + "/humans")).text());
+  const a = await page(), faces = (a.match(/class="pc-av"/g) || []).length;
+  ok("avatar", "Real Humans Board draws an R1 face per row", faces > 0 && /viewBox="0 0 120 120"/.test(a));
+  ok("avatar", "the same wallet gets the same robot", a.match(/<svg[^>]*viewBox="0 0 120 120"[\s\S]*?<\/svg>/)?.[0] === (await page()).match(/<svg[^>]*viewBox="0 0 120 120"[\s\S]*?<\/svg>/)?.[0]);
+}
 { // K1 cards (owner 2026-12-16): the Human Pass picture per token, and the share card in every tier (tier preview works outside production only)
   const png = async (u) => { const r = await fetch(BASE + u); return r.ok && r.headers.get("content-type") === "image/png"; };
   ok("cards", "Human Pass #1 picture is a PNG", await png("/api/pass/1/image"));

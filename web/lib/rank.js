@@ -1,5 +1,5 @@
 // Show-off profile card data, all from on-chain numbers: rank title + rarity frame from HumanScore/streak/badges,
-// level from points, and a pixel robot avatar that is unique per address (deterministic, no storage).
+// level from points, and an R1 robot face that is unique per address (deterministic, no storage).
 
 // Rank: tier sets the frame (bronze -> silver -> gold -> lime holo). Thresholds use the same numbers the contracts expose.
 export function rankOf({ score = 0, hasPass = false, longest = 0, badges = 0 }) {
@@ -19,24 +19,15 @@ export const TIER = {
   holo: { a: "#C6FF3D", b: "#5FD3E6", label: "Holo" },
 };
 
-const PAL = ["#C6FF3D", "#9CE36B", "#7CFFB2", "#E6FF6B", "#5FD3E6", "#B5F06A"];
-// 9x9 pixel robot from the address digits: antenna, eyes, mouth, ears and colour vary. -> [{ x, y, c }]
-export function avatarOf(address) {
-  const h = String(address).toLowerCase().replace(/^0x/, "").padEnd(40, "0");
-  const n = (i) => parseInt(h[i], 16);
-  const col = PAL[n(5) % PAL.length], eye = n(7) % 2 ? "#F2F4F7" : col, px = [];
-  const put = (x, y, c = col) => px.push({ x, y, c });
-  for (let x = 1; x <= 7; x++) { put(x, 2); put(x, 8); }
-  for (let y = 3; y <= 7; y++) { put(1, y); put(7, y); }
-  const ant = n(9) % 3;
-  if (ant === 0) { put(4, 1); put(4, 0, eye); } else if (ant === 1) { put(2, 1); put(6, 1); } else { put(3, 1); put(5, 1); put(4, 0, eye); }
-  const eyes = n(11) % 3;
-  if (eyes === 0) { put(3, 4, eye); put(5, 4, eye); } else if (eyes === 1) { put(2, 4, eye); put(3, 4, eye); put(5, 4, eye); put(6, 4, eye); } else for (let x = 2; x <= 6; x++) put(x, 4, eye);
-  const mouth = n(13) % 3;
-  if (mouth === 0) { put(3, 6); put(4, 6); put(5, 6); } else if (mouth === 1) { put(3, 6); put(5, 6); put(4, 7); } else put(4, 6);
-  if (n(15) % 2) { put(0, 5); put(8, 5); }
-  return px;
+// R1 robot face (owner pick 2026-12-16), unique per address, no storage. Identity: disc tint, antenna, ears, head shape; eyes + mouth = expression.
+// shortcut: bytes come straight from the address (already a keccak hash, evenly spread) instead of a sha256 of it.
+export const R1_TINT = ["#1B2029", "#222A35", "#161A20"];
+export function r1Parts(address) {
+  const h = String(address || "").toLowerCase().replace(/^0x/, "").padEnd(40, "0"), b = (i) => parseInt(h.slice(i * 2, i * 2 + 2), 16) || 0;
+  return { eye: b(1) % 4, mouth: b(2) % 4, ant: b(3) % 3, ear: b(4) % 3, head: b(5) % 3, tint: R1_TINT[b(6) % 3] };
 }
+// the 6 faces the signed-in user's own robot cycles through: [eye, mouth]
+export const R1_CYCLE = [[0, 0], [0, 1], [1, 2], [2, 1], [3, 1], [1, 3]];
 
 // Real Humans Board order: HumanScore, then longest streak, then older pass; equal scores share a rank.
 export const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
