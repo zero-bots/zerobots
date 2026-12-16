@@ -290,6 +290,12 @@ export default function AppClient({ stats }) {
   const { standalone } = useInstall();
   // PWA: the service worker (public/sw.js) keeps the app shell offline; registered from /app only.
   useEffect(() => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}); }, []);
+  // New release while the app sat open (iOS keeps an installed app in memory): reload when the user comes back to it.
+  useEffect(() => {
+    const check = () => { if (document.visibilityState === "visible") fetch("/api/version", { cache: "no-store" }).then((r) => r.json()).then((v) => { if (v.build && process.env.BUILD_AT && v.build !== process.env.BUILD_AT) location.reload(); }).catch(() => {}); };
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, []);
   // Done popup: Esc closes it and returns to Home (same as the ✕ and a backdrop click).
   useEffect(() => {
     if (!done) return;
