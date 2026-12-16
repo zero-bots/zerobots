@@ -480,9 +480,9 @@ export default function AppClient({ stats }) {
           </section>
           <p className="sgn-sec">Other ways</p>
           <section className="card sgl in" aria-label="Other ways to sign in">
-            <PasteRow defOpen openRef={openAddr} icon={ic(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>)} title="Wallet address" hint="Agentic Wallet → Receive → copy" pick={pickAddr} onValid={signInAddr} placeholder="Paste your wallet address 0x…" label="Wallet address" bad="That is not a wallet address (0x + 40 characters)" />
-            <PasteRow defOpen icon={ic(<><path d="M7 4v16M17 4v16M4 9h16M4 15h16" /></>)} title="Transaction hash" hint="Any tx your Agentic Wallet sent" pick={pickTx} onValid={signInTx} placeholder="Paste a tx hash 0x…" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
-            <ChevronRow icon={ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>)} title="Wallet browser" hint="MetaMask or Binance Wallet app" onClick={() => onConnect()} />
+            <PasteRow defOpen openRef={openAddr} icon={ic(<><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>)} title="Wallet address" hint="Agentic Wallet → Receive" pick={pickAddr} onValid={signInAddr} placeholder="Paste your wallet address 0x…" label="Wallet address" bad="That is not a wallet address (0x + 40 characters)" />
+            <PasteRow defOpen icon={ic(<><path d="M7 4v16M17 4v16M4 9h16M4 15h16" /></>)} title="Transaction hash" hint="Any tx your wallet sent" pick={pickTx} onValid={signInTx} placeholder="Paste a tx hash 0x…" label="Transaction hash or BscScan link" bad="That is not a tx hash (0x + 64 characters)" />
+            <ChevronRow icon={ic(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>)} title="Wallet browser" hint="MetaMask or Binance app" onClick={() => onConnect()} />
             <ChevronRow icon={ic(<path d="M8 5l11 7-11 7z" />)} title="Just looking" hint="Open the live demo" onClick={() => setAddr(DEMO)} />
           </section>
           <p className="sgn-note">View-only sign-in. No keys, no pairing. You approve every action in the Binance app.</p>
