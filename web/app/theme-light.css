@@ -554,6 +554,15 @@ html[data-theme=light] .zm .faq details {
 html[data-theme=light] .zm .faq summary::after {
     color: #4a7500
 }
+html[data-theme=light] .zm .qtab {
+    background: #eff1f4;
+    border: 1px solid #e0e4ea
+}
+html[data-theme=light] .zm .qtab.on {
+    background: #ecf0e9;
+    border-color: #e5eadf;
+    color: #4a7500
+}
 html[data-theme=light] .zm .qcard {
     background: linear-gradient(180deg,#f0f2f5,#f5f6f8);
     border: 1px solid #e7e9ef

@@ -187,6 +187,7 @@ export default function AppClient({ stats }) {
   }, [account, addr, me]);
   const [quests, setQuests] = useState([]);
   const [tab, setTab] = useState("home");
+  const [qtab, setQtab] = useState("live"); // Quests: Live / Completed / Ended tabs (owner 2026-12-16)
   const [quest, setQuest] = useState(null);
   useEffect(() => { document.title = `${quest != null ? "Quest" : { quests: "Quests", explorer: "Explorer", pass: "My card" }[tab] || "Play"} · ZeroBots`; }, [tab, quest]);
   const [sheet, setSheet] = useState(null);
@@ -791,12 +792,18 @@ export default function AppClient({ stats }) {
       <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Quests</span><span /></div>
       <div className="scroll">
         {quests.length === 0 && <div className="empty"><img src="/3d/medal.webp" alt="" width="96" height="96" /><b>No live quests yet</b><span className="dim s">New quests appear here as ecosystem apps join.</span></div>}
-        {(() => { // owner 2026-12-16: open quests first; this wallet's finished ones and closed ones fold away (nothing removed)
+        {quests.length > 0 && (() => { // owner 2026-12-16: Live / Completed / Ended as tabs side by side, so the page stays short (nothing removed)
           const shown = quests.filter((c) => !c.unlisted || c.id === quest);
           const isDone = (c) => c.badgeClaimed || (c.tasks.length > 0 && c.tasks.every((t) => t.done));
-          const ended = shown.filter((c) => c.active === false && !isDone(c)), done = shown.filter(isDone), open = shown.filter((c) => !isDone(c) && c.active !== false);
-          const group = (title, list) => list.length > 0 && <details className="qfold"><summary>{title} <span className="dim" data-no-i18n>({list.length})</span></summary><div className="qgrid">{list.map((c, i) => questCard(c, i))}</div></details>;
-          return <>{open.length > 0 ? <div className="qgrid">{open.map((c, i) => questCard(c, i))}</div> : shown.length > 0 && <p className="dim s c">You did every open quest. New ones appear here.</p>}{group("Completed", done)}{group("Ended", ended)}</>;
+          const lists = { live: shown.filter((c) => !isDone(c) && c.active !== false), done: shown.filter(isDone), ended: shown.filter((c) => c.active === false && !isDone(c)) };
+          const empty = { live: "You did every live quest. New ones appear here.", done: "No completed quests yet.", ended: "No ended quests yet." };
+          const tabs = [["live", "Live"], ["done", "Completed"], ["ended", "Ended"]];
+          const key = (e, i) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; const n = tabs[(i + d + 3) % 3][0]; setQtab(n); document.getElementById(`qt-${n}`)?.focus(); };
+          const list = lists[qtab];
+          return <>
+            <div className="qtabs" role="tablist" aria-label="Quests">{tabs.map(([k, label], i) => <button key={k} id={`qt-${k}`} type="button" role="tab" aria-selected={qtab === k} aria-controls="qt-panel" tabIndex={qtab === k ? 0 : -1} className={`qtab${qtab === k ? " on" : ""}`} onClick={() => setQtab(k)} onKeyDown={(e) => key(e, i)}>{label} <span className="n" data-no-i18n>{lists[k].length}</span></button>)}</div>
+            <div id="qt-panel" role="tabpanel" aria-labelledby={`qt-${qtab}`}>{list.length > 0 ? <div className="qgrid">{list.map((c, i) => questCard(c, i))}</div> : <p className="dim s c qempty">{empty[qtab]}</p>}</div>
+          </>;
         })()}
         <NoValue />
       </div>

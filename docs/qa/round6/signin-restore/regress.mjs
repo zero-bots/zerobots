@@ -94,6 +94,20 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   try {
     await q.locator(".tb", { hasText: "Quests" }).first().click({ timeout: 8000 }).catch(() => q.getByRole("button", { name: /Quests/ }).first().click({ timeout: 4000 }));
     await q.waitForSelector(".qcard", { timeout: 15000 });
+    { // Quests tabs (owner 2026-12-16): Live / Completed / Ended side by side, one row, no sideways scroll
+      const tabs = q.getByRole("tab"); const names = (await tabs.allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+      ok(dev, "Quest tabs: Live, Completed, Ended", names.length === 3 && /^Live \d+$/.test(names[0]) && /^Completed \d+$/.test(names[1]) && /^Ended \d+$/.test(names[2]), names.join(" | "));
+      const ys = await tabs.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), r.right <= innerWidth + 0.5]; }));
+      ok(dev, "Quest tabs: one row, 44px tall, inside the screen", ys.every((y) => y[0] === ys[0][0] && y[1] >= 44 && y[2]), JSON.stringify(ys));
+      ok(dev, "Quest tabs: Live selected first", (await tabs.first().getAttribute("aria-selected")) === "true");
+      await q.getByRole("tab", { name: /^Completed/ }).click(); await q.waitForTimeout(300);
+      const doneTxt = (await q.locator("[role=tabpanel]").textContent()).replace(/\s+/g, " ");
+      ok(dev, "Quest tabs: Completed shows the finished quests", /Done/.test(doneTxt) && !/PancakeSwap/.test(doneTxt), doneTxt.slice(0, 80));
+      await q.getByRole("tab", { name: /^Ended/ }).click(); await q.waitForTimeout(300);
+      ok(dev, "Quest tabs: Ended has a short empty line or cards", /No ended quests yet\.|Done|pts/.test(await q.locator("[role=tabpanel]").textContent()));
+      ok(dev, "Quest tabs: no sideways scroll", await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await q.getByRole("tab", { name: /^Live/ }).click(); await q.waitForTimeout(300);
+    }
     const pc = q.locator(".qcard", { hasText: "PancakeSwap" }).first();
     ok(dev, "Quest pill: PancakeSwap shows its BNB cost", /0\.0005 BNB \+ gas/.test(await pc.textContent()), (await pc.textContent()).replace(/\s+/g, " ").slice(0, 80));
     const ok2 = await q.locator(".qcard", { hasText: "Parley" }).first().textContent();
