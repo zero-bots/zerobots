@@ -1,0 +1,13 @@
+# Plan B host (owner 2026-12-17, Vercel Hobby paused). Netlify reads this file from the Base directory (web) set in the UI.
+# Not used by Vercel. Env vars live in the Netlify UI (names in docs/netlify-plan-b.md), never here.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Next.js runtime: was not auto-detected on the first deploys (everything 404), so it is named here.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
