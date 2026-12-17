@@ -502,9 +502,9 @@ export default function AppClient({ stats }) {
   // Warm the share card (a 1080x1350 PNG drawn on the server, ~6 s cold) while the player looks at the app, so "Share" opens at once.
   const meReady = !!me;
   useEffect(() => {
-    if (!addr || !meReady) return;
+    if (!addr || !meReady || tab !== "pass") return; // only on the Pass tab, where Share lives: every warm-up is a server render (Vercel CPU)
     const tok = ownTok(addr);
-    const t = setTimeout(() => fetch(`/api/card?address=${addr}${tok ? `&own=${tok}` : ""}&f=story`).catch(() => {}), tab === "pass" ? 0 : 4000);
+    const t = setTimeout(() => fetch(`/api/card?address=${addr}${tok ? `&own=${tok}` : ""}&f=story`).catch(() => {}), 0);
     return () => clearTimeout(t);
   }, [addr, meReady, tab === "pass"]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!addr && pwa) {

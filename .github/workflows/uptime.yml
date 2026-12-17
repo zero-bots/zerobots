@@ -1,8 +1,8 @@
 name: uptime
-# Light check of the live site every 30 minutes: home page + /api/status only (cheap on Vercel CPU).
-# The full smoke workflow (every 3 h + after each push) still checks every page and API and alerts Ops.
+# Light check of the live site every hour: home page + /api/status only (cheap on Vercel CPU).
+# The full smoke workflow (daily + after each push) still checks every page and API and alerts Ops.
 on:
-  schedule: [{ cron: "*/30 * * * *" }]
+  schedule: [{ cron: "7 * * * *" }]
   workflow_dispatch:
 jobs:
   routes:
