@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: cmp web/public/skill.md skills/zerobots/SKILL.md  # skills CLI copy must match the live skill
       - run: sleep 120 && node scripts/smoke.mjs https://zerobots.network
