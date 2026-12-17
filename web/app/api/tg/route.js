@@ -9,6 +9,7 @@ import { parseMeta } from "../../../lib/campaign";
 import { TG_GROUP } from "../../../lib/socials";
 import * as ops from "../../../lib/ops";
 import { askAI, aiOn } from "../../../lib/ai";
+import { originOf } from "../../../lib/origin";
 
 // Support AI for the bot: text, or the largest photo size up to ~1568 px (Telegram sends JPEG without EXIF). Nothing is stored.
 async function tgAI(text, photo, who) {
@@ -30,14 +31,14 @@ const api = (method, body) => fetch(`https://api.telegram.org/bot${TOKEN()}/${me
 export async function GET(req) {
   if (!TOKEN()) return new Response("bot off", { status: 404 });
   if (new URL(req.url).searchParams.get("setup") !== "1") return Response.json({ ok: true });
-  const url = new URL("/api/tg", req.url).href.replace(/^http:/, "https:");
+  const url = originOf(req) + "/api/tg";
   // Anyone can open this link: once the webhook already points here, only a caller with ?key=<TG_SETUP_KEY> may re-run setup.
   const cur = await api("getWebhookInfo", {});
   const keyOk = !!process.env.TG_SETUP_KEY && new URL(req.url).searchParams.get("key") === process.env.TG_SETUP_KEY;
   if (cur.result?.url === url && !keyOk) return Response.json({ ok: true, webhook: true, note: "already set up" });
   const r = await api("setWebhook", { url, secret_token: secret(), allowed_updates: ["message", "callback_query", "my_chat_member", "chat_member"], drop_pending_updates: true });
   // Menu button opens the app as a Mini App; command list for the "/" menu; BotFather texts.
-  const app = new URL("/app", req.url).href.replace(/^http:/, "https:");
+  const app = originOf(req) + "/app";
   const [menu, cmds, desc, short, info, me] = await Promise.all([
     api("setChatMenuButton", { menu_button: { type: "web_app", text: "Open app", web_app: { url: app } } }),
     api("setMyCommands", { commands: COMMANDS.map(([command, description]) => ({ command, description })) }),
@@ -75,7 +76,7 @@ export async function POST(req) {
   const mc = update.my_chat_member;
   if (mc && mc.chat.type !== "private" && ["member", "administrator"].includes(mc.new_chat_member?.status) && !["member", "administrator"].includes(mc.old_chat_member?.status))
     await api("sendMessage", { chat_id: mc.chat.id, text: "👋 Hi! Send /id to see this chat's id. Owner: turn on Topics, make me an admin (Manage topics, Delete messages), then send /setup." });
-  const site = new URL(req.url).origin.replace(/^http:/, "https:");
+  const site = originOf(req);
   const get = (p) => fetch(site + p).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const isRestricted = async (chat_id, user_id) => (await api("getChatMember", { chat_id, user_id })).result?.status === "restricted";
   const human = (a) => get(`/api/human/${a}`); // public read, never returns an Agent ID name without the owner token

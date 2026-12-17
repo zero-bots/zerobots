@@ -26,5 +26,6 @@ node scripts/qa-matrix.mjs http://localhost:3311 docs/qa/matrix || { echo "QA ma
 QUICK=1 node scripts/audit.mjs http://localhost:3311 docs/qa/audit-release || { echo "Audit found P0/P1: not deploying"; exit 1; }
 BRAND_TEST_PASS="$LOCAL_PASS" node docs/qa/round6/signin-restore/regress.mjs http://localhost:3311 || { echo "Regress failed: not deploying"; exit 1; }
 node web/scripts/brand.test.mjs || { echo "Brand test failed: not deploying"; exit 1; }
+node web/scripts/origin.test.mjs || { echo "Origin test failed: not deploying"; exit 1; }
 [ "${DRY_RUN:-}" = 1 ] && { echo "Dry run: every gate passed, not deploying"; exit 0; }
 cd web && npx vercel deploy --prod --yes && cd .. && node scripts/smoke.mjs
