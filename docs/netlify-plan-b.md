@@ -1,6 +1,6 @@
 # Plan B: host the web on Netlify (prepared 17 Dec 2026, not switched)
 
-Why: Vercel paused the Hobby team (Active CPU over the free 4 h in 30 days). Netlify builds `web/` from GitHub with its own Next.js runtime; `netlify.toml` at the repo root sets that up. Checked locally with a production build: every page, `/api/status`, `/api/card` (story, about 1.8 s), `/api/pass/1` and its K1 picture (about 0.5 s) answer 200, well under Netlify's 10 s function limit.
+Why: Vercel paused the Hobby team (Active CPU over the free 4 h in 30 days). Netlify builds `web/` from GitHub with its own Next.js runtime; `web/netlify.toml` (read from the Base directory `web`) sets that up and names the Next.js runtime plugin. Checked locally with a production build: every page, `/api/status`, `/api/card` (story, about 1.8 s), `/api/pass/1` and its K1 picture (about 0.5 s) answer 200, well under Netlify's 10 s function limit.
 
 ## Steps (the owner does these; times are estimates)
 1. Create a Netlify account, sign in with GitHub (5 min).

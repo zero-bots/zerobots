@@ -8,6 +8,8 @@ const security = [
 ];
 export default {
   poweredByHeader: false,
+  outputFileTracingRoot: import.meta.dirname, // web/ is the app root (the repo root also has a package-lock for the contracts)
+  staticPageGenerationTimeout: 180, // build-time chain reads on a slow public RPC must not fail the build
   env: { BUILD_AT: new Date().toISOString() }, // "Last deploy" on /status
   outputFileTracingIncludes: { "/api/card": ["./lib/fonts/**"], "/api/pass/[id]/image": ["./lib/fonts/**"], "/github-preview": ["./lib/fonts/**"], "/brand/login": ["./brand-assets/manifest.json"], "/brand/studio": ["./brand-assets/**"], "/brand/studio/f/[...p]": ["./brand-assets/**"], "/brand/studio/zip/[proj]": ["./brand-assets/**"] }, // fonts are read at request time
   async rewrites() {
