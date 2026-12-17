@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 # Public contract addresses come from deployments/bsc.json (already public), so no env file is needed for the local build.
 eval "$(node -e 'const d=require("./deployments/bsc.json");for(const[k,v]of Object.entries({HUMAN_PASS:"HumanPass",CHECKIN:"CheckIn",QUEST_REGISTRY:"QuestRegistry",BADGES:"Badges",HUMAN_SCORE:"HumanScore"}))console.log(`export NEXT_PUBLIC_${k}=\${NEXT_PUBLIC_${k}:-${d[v]}}`)')"
 export RPC_URL="${RPC_URL:-https://bsc-rpc.publicnode.com}"
+# The skills CLI copy must match the live skill (the smoke workflow checks the same; it failed silently 16-17 Dec). Line endings ignored (Windows checkout).
+cmp -s <(tr -d '\r' < web/public/skill.md) <(tr -d '\r' < skills/zerobots/SKILL.md) || { echo "skills/zerobots/SKILL.md differs from web/public/skill.md: copy it over. Not deploying"; exit 1; }
 # The private brand library is git-ignored but must ship with every deploy (the /brand/studio files and zips).
 [ -f web/brand-assets/manifest.json ] || { echo "web/brand-assets is missing: copy it in before releasing"; exit 1; }
 # Throwaway sign-in values for the local server only; the deploy uses the values stored in Vercel.
