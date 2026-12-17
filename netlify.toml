@@ -1,0 +1,10 @@
+# Plan B host (owner 2026-12-17, Vercel Hobby paused): Netlify builds web/ with its Next.js runtime (added automatically for Next sites).
+# Not used while Vercel serves the site. Env vars are set in the Netlify UI (names in docs/netlify-plan-b.md), never here.
+[build]
+  base = "web"
+  command = "npx next build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
