@@ -4,7 +4,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cmp web/public/skill.md skills/zerobots/SKILL.md  # skills CLI copy must match the live skill (caught on the PR, not after the merge)
