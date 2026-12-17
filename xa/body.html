@@ -1,0 +1,47 @@
+<p>When you swap on Solana, your wallet shows one number: what you got. It doesn't show what that swap really cost you. Price impact, slippage, priority fees, Jito tips and, sometimes, a bot that sandwiched your trade are all hidden in that one number.</p>
+<p>I built Swap Receipt for the CoinGecko × Superteam Long Tail hackathon to make that cost visible. Paste a wallet and you get a receipt for each recent swap: the price you got against the market price that minute, the fees and tips you paid, and whether a bot traded right around you. Every number links to its source.</p>
+<p>IMG_1</p>
+<p>Here is the stack, why I picked each piece, and what I'd tell anyone building with wallet and onchain data.</p>
+<h2>The core question: what was "the market price" at that minute?</h2>
+<p>This was the hardest decision. To say "you paid 0.8% more than the market", I need a fair market price at the exact minute of the swap, for any Solana token, including small ones.</p>
+<p>I chose CoinGecko's onchain (GeckoTerminal) 1-minute candles of each token's main pool:</p>
+<ul>
+<li>tokens/{mint}/pools finds the token's main pool.</li>
+<li>pools/{pool}/ohlcv/minute?before_timestamp=… gives the candle for the swap's minute.</li>
+<li>Both sides of the swap are priced with that candle. Market value given minus market value received = the execution cost: DEX fee, price impact and slippage together.</li>
+</ul>
+<p>The candle's high and low matter as much as its close. They give a range, so the receipt can say how sure it is. A swap in a calm minute gets a tight number; a swap in a wild minute shows a wide range instead of fake precision.</p>
+<p>Why not use a price oracle or a CEX price? Small Solana tokens often have no oracle and no CEX listing. A DEX pool candle exists for almost every token people actually swap.</p>
+<h2>The transaction side: read the chain, not the app</h2>
+<p>Everything about <em>your</em> swap comes straight from Solana RPC:</p>
+<ul>
+<li>getSignaturesForAddress + getTransaction (jsonParsed): the token and SOL balance changes tell me what went out and what came in, plus the network fee, the priority fee and any Jito tip paid to the known tip accounts.</li>
+<li>getTokenAccountsByOwner: empty token accounts and the SOL rent you can reclaim from them.</li>
+</ul>
+<p>One choice I'm glad I made early: I only count simple swaps (one token out, one in). Transfers and LP moves are skipped. Trying to price every kind of transaction would have meant a lot of wrong receipts.</p>
+<h2>Sandwich checks: honest labels over certainty</h2>
+<p>To find sandwiches, I pull pool trades from CoinGecko within ±20 seconds of the swap (pools/{pool}/trades/range). A wallet trading your way just before you and the other way just after you is the sandwich pattern.</p>
+<p>The big lesson here: the order of trades <em>inside</em> one Solana slot is not public. So some findings can only ever be hints. I label them that way, "likely sandwiched" and "possible back-run", and link the bot's trades so anyone can look for themselves. Labelling honestly mattered more to me than making the result look certain.</p>
+<p>IMG_2</p>
+<h2>"Check the math"</h2>
+<p>People don't trust a number they can't redo. So every swap card has a "Check the math" panel: the amounts from the transaction, the candle's high, low and close, the price taken from them, and the subtraction that gives the cost. Each step links to its source.</p>
+<p>The same idea runs through the AI part. "Ask AI" answers questions only from the receipt's numbers, and the server rejects any answer that contains a number that isn't in the receipt.</p>
+<h2>From looking back to checking before</h2>
+<p>Halfway through, I realised a receipt is only useful <em>after</em> you've lost money. So I added "Before you swap": pick a token and an amount, and the app reads the last 300 trades of the token's top pools to show what fills of your size paid, which trades look sandwiched, a slippage limit taken from real fills, and the pool with the lowest typical cost.</p>
+<p>That turned the same data from a look back into a check you run before you trade.</p>
+<h2>What I'd tell you if you're building with wallet and onchain data</h2>
+<ul>
+<li><strong>Pick your reference price first.</strong> Everything else depends on it. For long-tail Solana tokens, DEX pool candles were the only reference that covered almost everything.</li>
+<li><strong>Show the range, not just the number.</strong> A 1-minute candle is a market reference, not the exact price at your transaction's moment. Saying so builds trust.</li>
+<li><strong>Narrow the scope.</strong> Simple swaps only, the latest 100 transactions, up to 30 priced swaps. Clear limits beat wrong answers.</li>
+<li><strong>Make every number clickable.</strong> If a reader can redo the math, they'll believe the result.</li>
+</ul>
+<h2>Try it</h2>
+<ul>
+<li>Web app → https://receipt.zerobots.network</li>
+<li>Telegram bot → https://t.me/ZeroBotsReceiptBot</li>
+<li>Code (MIT) → https://github.com/zero-bots/swap-receipt</li>
+<li>Demo video → https://youtu.be/HcfPpwu4pns</li>
+</ul>
+<p>Data: CoinGecko API and Solana RPC. Information, not financial advice.</p>
+<h1>LongTail @coingecko_api @superteam</h1>
