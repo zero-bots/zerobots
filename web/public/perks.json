@@ -5,6 +5,6 @@
     { "id": "slot-30", "minScore": 30, "title": "Your perk here", "partner": null, "what": "Early access, allowlist spot or a free mint for verified humans", "status": "soon" },
     { "id": "slot-50", "minScore": 50, "title": "Your perk here", "partner": null, "what": "Fee discount or bonus points in your app for regular players", "status": "soon" },
     { "id": "slot-70", "minScore": 70, "title": "Your perk here", "partner": null, "what": "A special role or reward for your most active real users", "status": "soon" },
-    { "id": "draws", "minScore": 40, "title": "Partner prize draws", "partner": null, "what": "Fair draws where one Agent ID is one ticket", "status": "soon" }
+    { "id": "draws", "minScore": 40, "title": "Ecosystem prize draws", "partner": null, "what": "Fair draws where one Agent ID is one ticket", "status": "soon" }
   ]
 }

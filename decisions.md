@@ -25,6 +25,9 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-07 · Any change of owner, signer or minter is asked first and recorded in `docs/PERMISSIONS.md` and `/security`.
 - 2026-12-07 · Mainnet contract deploys only after the owner types "OK deploy mainnet"; testnet with MockAgentID first; verify on BscScan.
 
+## App layout
+- 2026-12-22 · /app Home is "Today first": a compact Human Pass card, then one Today card with the checklist and ONE lime button that is always the next step (owner pick; layout is a mockup until the owner approves the screens).
+
 ## Sign-in
 - 2026-12-07 · Sign-in never asks for a seed phrase, private key, API secret or pairing code; no wallet sessions stored on the server; no unlimited approvals.
 - 2026-12-16 · The .ai name is shown only for the player's own signed-in wallet; any other wallet looked up in /app (typed address, tx hash) shows the short address. Public pages (/humans, /u, leaderboards) show short addresses only.

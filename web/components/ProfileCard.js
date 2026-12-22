@@ -2,6 +2,7 @@
 import Logo from "./Logo";
 import { rankOf, levelOf, TIER, short } from "../lib/rank";
 import R1Avatar from "./R1Avatar";
+import Term from "./Term";
 import "./profileCard.css";
 
 // R1 robot face made from the wallet address (owner pick 2026-12-16); live = the signed-in user's own card, cycling expressions.
@@ -47,4 +48,20 @@ export default function ProfileCard({ p, badges = null, live = false }) {
       <div className="pc-foot"><span>{p.hasPass ? `Human #${p.passId}` : "No Human Pass yet"}</span><span>Soulbound · BNB Chain</span></div>
     </div>
   );
+}
+
+// The same card, one row high, for the app's Home: score, tier, points, streak. Opens the Pass tab.
+export function PassStrip({ p, onOpen }) {
+  const rank = rankOf({ score: p.score, hasPass: p.hasPass, longest: p.longest, badges: p.badgeCount }), t = TIER[rank.tier];
+  return (
+    <div className={`pcard pcmini in t-${rank.tier}`} style={{ "--pa": t.a, "--pb": t.b }}>
+      <span className="pc-shine" aria-hidden="true" />
+      <Ring value={p.score} />
+      <div className="pcm-b">
+        <div className="pcm-h"><span className="pcm-l">HumanScore<Term k="score" icon /></span><span className="pc-tier">{t.label}</span></div>
+        <b className="pcm-r">{rank.title}</b>
+        <div className="pcm-s"><span><b>{p.points}</b> <span>Points</span></span><span><b>{p.streak}</b> <span>Streak</span></span><span><b>{p.longest}</b> <span>Best streak</span></span></div>
+      </div>
+      <button type="button" className="pcm-o" onClick={onOpen} aria-label="Open my Human Pass card" />
+    </div>);
 }

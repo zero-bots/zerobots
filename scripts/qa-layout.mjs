@@ -183,7 +183,7 @@ async function taps() {
     }
   });
   await test("/app Daily Hub button", "/app?demo=1", async (p) => {
-    await p.locator("button", { hasText: "Open Daily Hub" }).tap(); await p.waitForTimeout(800);
+    await p.locator(".td-hub").tap(); await p.waitForTimeout(800);
     if (!(await p.locator(".zm .sheet.hub-sheet").count())) return "the Daily Hub sheet did not open";
   });
   await test("/app Helper button", "/app?demo=1", async (p) => {
