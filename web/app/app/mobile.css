@@ -372,19 +372,11 @@ html[data-theme=light] .zm .devchip b{color:#3D2C00!important}
 @media(min-width:901px){.zm .hub .hub-l{grid-template-columns:1fr 1fr}}
 html[data-theme=light] .zm .hub .hub-ic{background:#EEF3E2;color:#3F6B00}
 /* New on BNB Chain (Explorer) */
-.zm .nt .nt-l{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
-.zm .nt .nt-l li{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}
-.zm .nt .nt-t{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#9AA3B0}
-.zm .nt .nt-v{font-weight:700;margin-left:4px}
-.zm .nt .nt-v.ok{color:#C6FF3D}.zm .nt .nt-v.warn{color:#FFB547}
-html[data-theme=light] .zm .nt .nt-v.ok{color:#3F7A00}html[data-theme=light] .zm .nt .nt-v.warn{color:#B25E00}
-html[data-theme=light] .zm .nt .nt-t{color:#5B6472}
-.zm .hub .kick,.zm .nt .kick{display:block;font:600 11px 'Space Grotesk',sans-serif;color:var(--lime);letter-spacing:.04em;text-transform:uppercase}
-.zm .hub .ct,.zm .nt .ct{display:block;font:700 20px/1.25 'Space Grotesk',sans-serif;margin-top:4px}
-.zm .hub .hub-l,.zm .nt .nt-l{grid-template-columns:minmax(0,1fr)}
-.zm .hub .hub-l li,.zm .nt .nt-l li{min-width:0}
-.zm .nt .nt-v{display:inline;padding:0;background:none;border:0;width:auto;height:auto}
-html[data-theme=light] .zm .hub .kick,html[data-theme=light] .zm .nt .kick{color:#3F7A00}
+.zm .hub .kick{display:block;font:600 11px 'Space Grotesk',sans-serif;color:var(--lime);letter-spacing:.04em;text-transform:uppercase}
+.zm .hub .ct{display:block;font:700 20px/1.25 'Space Grotesk',sans-serif;margin-top:4px}
+.zm .hub .hub-l{grid-template-columns:minmax(0,1fr)}
+.zm .hub .hub-l li{min-width:0}
+html[data-theme=light] .zm .hub .kick{color:#3F7A00}
 @media(min-width:901px){.zm .hub .hub-l{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .zm .hub .hub-n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;margin-left:8px;border-radius:999px;background:rgba(0,0,0,.18);font-size:13px}
 html:has(.zm .withnav){scroll-padding-bottom:calc(130px + env(safe-area-inset-bottom))}
@@ -679,37 +671,20 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 /* R1 robot face (owner pick 2026-12-16): the SVG draws its own dark disc, so the avatar box is just a round frame */
 .zm .uav.r1,.zm .uhd .uav.r1,.zm .sacct .uav.r1,html[data-theme=light] .zm .uhd .uav.r1,html[data-theme=light] .zm .sacct .uav.r1{background:none;border:0;box-shadow:none;border-radius:50%;width:auto;height:auto}
 /* Home, "Today first" (owner 2026-12-22): one card, one lime button; everything else is a quiet row */
-.zm .td{padding:16px}
-.zm .td-hd h2{font-size:20px;margin:0}
-.zm .td-st{font:700 13px 'Space Grotesk',sans-serif;color:var(--lime)}
-.zm .td .days{margin:12px 0 4px}
-.zm .td-l{list-style:none;margin:4px 0 0;padding:0}
-.zm .td-l li{margin:0}.zm .td-l li+li{border-top:1px solid var(--line)}
-.zm .td-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0}
-.zm button.td-r{cursor:pointer}
-.zm button.td-r:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:10px}
-.zm button.td-r:hover b,.zm .qrow:hover b{color:var(--lime)}
+.zm .qrow:hover b{color:var(--lime)}
 .zm .td-ck{flex:none;width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid #3A414C;display:grid;place-items:center;font-size:13px;font-weight:700}
 .zm .td-ck.on{background:#1E2A14;border-color:#1E2A14;color:var(--lime)}
-.zm .td-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.zm .td-t>b{font:600 15px/1.3 'Space Grotesk',sans-serif}
-.zm .td-t small{font-size:12.5px;line-height:1.4;color:var(--mute)}.zm .td-t small b{color:var(--ink);font-variant-numeric:tabular-nums}
 .zm .td-ch{flex:none;color:var(--dim);margin-right:4px}[dir=rtl] .zm .td-ch{transform:scaleX(-1)}
 .zm .td-go{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .zm .td-go .btn{height:48px;font-size:16px}
 .zm .td-go p{margin:0}.zm .td-go .linkb{align-self:center;padding:0;font-weight:500;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .zm .td-go .hub-warn{padding:10px 12px;border-radius:12px;background:#E8A13A1f;border:1px solid #E8A13A66;color:var(--ink)}
 .zm .td-go .hub-n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.18);font-size:13px}
-.zm .td-done{text-align:center;padding:12px;border-radius:14px;background:#141c0d;font:600 16px 'Space Grotesk',sans-serif}
 .zm .qrow .f>span{display:block;margin-top:2px;line-height:1.4}
 .zm .exq{width:auto;padding:0 18px;margin-top:14px}
 .zm .nav .helpb{justify-self:end}.zm .navr{display:flex;align-items:center;justify-content:flex-end}
 @media(min-width:900px){
   .zm .nav .helpb{display:none}
-  /* streak and list on the left, the next step on the right */
-  .zm .td{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);column-gap:40px;align-items:center;padding:20px 22px}
-  .zm .td>*{grid-column:1}.zm .td-hd{justify-content:flex-start;gap:14px}
-  .zm .td>.td-go{grid-column:2;grid-row:1/span 3;margin:0}
 }
 /* signed out: the sign-in button comes before the explanation on phones */
 .zm .onb-l h1{font-size:clamp(28px,4.6vw,54px);margin-top:8px}
@@ -734,4 +709,3 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
   .zm .onb-l{position:static;grid-column:1;grid-row:1}.zm .onb-r{grid-column:2;grid-row:1/span 2}.zm .onb-s{grid-column:1;grid-row:2}
 }
 .zm .cw .cw-b .btn{padding:0 8px;min-width:0}
-.zm .nt .ct{background:none;border:0;padding:0;margin:2px 0 10px}

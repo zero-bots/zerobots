@@ -203,27 +203,27 @@ for (const S of SURFACES) {
   }
   await b.close();
 }
-// Desktop greeting header: avatar, name block and help (?) centred on the sidebar ZEROBOTS wordmark row; 24px from the row to the
-// cards; avatar left edge = HumanScore card left edge. All within 2px.
+// Desktop app (top bar layout, owner 2026-12-22): bar, Home stage, tiles and quest row share the same left and right edges (2px);
+// the tab group sits in the middle of the bar; the bar stays on screen while scrolling; "?" is in the bar.
 {
-  console.log("\n== desktop header alignment ==");
+  console.log("\n== desktop app alignment ==");
   const b = await chromium.launch({ executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
   for (const w of [1280, 1440, 1920, 2560]) for (const theme of ["dark", "light"]) {
     const p = await b.newPage({ viewport: { width: w, height: 900 }, colorScheme: theme });
     await p.addInitScript((t) => localStorage.setItem("zb.theme", t), theme);
     await p.goto(BASE + "/app?demo=1", { waitUntil: "load", timeout: 60000 }).catch(() => {});
-    await p.waitForSelector(".scroll .pcmini", { timeout: 30000 }).catch(() => {});
+    await p.waitForSelector(".bh h2", { timeout: 30000 }).catch(() => {});
     await p.waitForTimeout(500);
     const m = await p.evaluate(() => {
       const R = (s) => document.querySelector(s)?.getBoundingClientRect();
-      const logo = R(".withnav .sidebrand > a"), av = R(".uhd .uav"), hiw = R(".uhd .hiw"), help = R(".uhd .helpb"), card = R(".scroll .pcmini"), row = R(".uhd");
-      if (!logo || !av || !hiw || !help || !card || !row) return null;
-      const cs = getComputedStyle(document.querySelector(".uhd")), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
-      const c = (r) => r.y + r.height / 2, k = (row.height - pt - pb) / 44; // k: page zoom (1.1 from 1800px)
-      return { avatar: c(av) - c(logo), name: c(hiw) - c(logo), help: c(help) - c(logo), left: av.x - card.x, gap: card.y - (row.bottom - pb) - 24 * k };
+      const bar = R(".withnav .tabs"), hero = R(".bh"), pass = R(".hpassc"), tiles = R(".t3s"), row = R(".qgrid"), help = R(".topr .helpb"), tabs = [...document.querySelectorAll(".withnav .tabs .tb")].map((e) => e.getBoundingClientRect());
+      if (!bar || !hero || !pass || !tiles || !row || !help?.width || tabs.length !== 4) return null;
+      const mid = (bar.left + bar.right) / 2, tmid = (tabs[0].left + tabs[3].right) / 2;
+      scrollTo(0, 200); const stuck = document.querySelector(".withnav .tabs").getBoundingClientRect().top; scrollTo(0, 0);
+      return { hero: hero.left - bar.left, pass: pass.right - bar.right, tilesLeft: tiles.left - bar.left, tilesRight: tiles.right - bar.right, questsLeft: row.left - bar.left, questsRight: row.right - bar.right, tabsCentred: Math.abs(tmid - mid) < 40 ? 0 : tmid - mid, barGone: stuck < 0 ? stuck : 0 };
     });
     const tag = `header ${w} ${theme}`;
-    if (!m) fail("desktop", `${tag}: header or sidebar not found`);
+    if (!m) fail("desktop", `${tag}: top bar or Home stage not found`);
     else {
       const bad = Object.entries(m).filter(([, v]) => Math.abs(v) > 2);
       if (bad.length) fail("desktop", `${tag}: off by ${bad.map(([k, v]) => `${k} ${v.toFixed(1)}px`).join(", ")}`);

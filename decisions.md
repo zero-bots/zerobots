@@ -26,7 +26,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-07 · Mainnet contract deploys only after the owner types "OK deploy mainnet"; testnet with MockAgentID first; verify on BscScan.
 
 ## App layout
-- 2026-12-22 · /app Home is "Today first": a compact Human Pass card, then one Today card with the checklist and ONE lime button that is always the next step (owner pick; layout is a mockup until the owner approves the screens).
+- 2026-12-22 · /app uses the "big stage" layout (owner picked B): Home opens with one large line that follows the day, the week and ONE lime button that is always the next step, beside the Human Pass card; three picture tiles; quest cards with a band in the app's colour. Desktop: the four tabs, "?" and the account menu are in a top bar. Phones and the installed app keep the pill bar at the bottom.
 
 ## Sign-in
 - 2026-12-07 · Sign-in never asks for a seed phrase, private key, API secret or pairing code; no wallet sessions stored on the server; no unlimited approvals.

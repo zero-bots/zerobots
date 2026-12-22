@@ -93,11 +93,15 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
   const q = await (async () => { const ctx = await browsers[eng].newContext({ ...opt, colorScheme: theme }); await ctx.addInitScript(() => { localStorage.setItem("zb.lang", "en"); localStorage.setItem("zb.onb", "1"); sessionStorage.setItem("zb.a2hsShown", "1"); }); if (pwa) await ctx.addInitScript(PWA_INIT); const pg = await ctx.newPage(); await pg.goto(`${BASE}/app?demo=1${pwa ? "&source=pwa" : ""}`, { waitUntil: "networkidle" }); return pg; })();
   try {
     { // header (owner 2026-12-16): the name opens the wallet on BscScan, a card icon opens the Human Pass
-      const nm = q.locator(".uhd .hname").first(); await nm.waitFor({ timeout: 15000 }).catch(() => {});
-      ok(dev, "Header name links to the wallet on BscScan", /^https:\/\/bscscan\.com\/address\/0x[0-9a-fA-F]{40}$/.test(await nm.getAttribute("href").catch(() => "")));
-      const pb = q.getByRole("button", { name: "View my Human Pass" }).first();
+      // desktop (top bar, owner 2026-12-22): both are one tap away, in the account menu and the Pass tab
+      const wide = await q.waitForSelector(".bh h2", { timeout: 25000 }).then(() => q.evaluate(() => innerWidth >= 900));
+      if (wide) await q.locator(".sacct").click();
+      const nm = wide ? q.getByRole("link", { name: "View on BscScan" }).or(q.getByRole("menuitem", { name: "View on BscScan" })).first() : q.locator(".uhd .hname").first(); await nm.waitFor({ timeout: 15000 }).catch(() => {});
+      ok(dev, wide ? "Account menu: View on BscScan opens the wallet" : "Header name links to the wallet on BscScan", /^https:\/\/bscscan\.com\/address\/0x[0-9a-fA-F]{40}$/.test(await nm.getAttribute("href").catch(() => "")));
+      if (wide) { ok(dev, "Account menu: Copy wallet address", await vis(q, q.getByText("Copy wallet address"))); await q.keyboard.press("Escape"); ok(dev, "Top bar: help button", await vis(q, q.locator(".topr .helpb"))); }
+      const pb = wide ? q.locator("nav.tabs .tb", { hasText: "Pass" }) : q.getByRole("button", { name: "View my Human Pass" }).first();
       const box = await pb.boundingBox().catch(() => null);
-      ok(dev, "Header: View my Human Pass button, 44px", !!box && box.height >= 44 && box.width >= 44, JSON.stringify(box));
+      ok(dev, wide ? "Top bar: Pass tab, 44px" : "Header: View my Human Pass button, 44px", !!box && box.height >= 44 && box.width >= 44, JSON.stringify(box));
       if (box) { await pb.click(); await q.waitForTimeout(800); const bs = q.getByRole("link", { name: /View on BscScan/ }).first();
         ok(dev, "Pass page: View on BscScan opens the NFT", /^https:\/\/bscscan\.com\/nft\/0x[0-9a-fA-F]{40}\/\d+$/.test(await bs.getAttribute("href").catch(() => ""))); }
     }

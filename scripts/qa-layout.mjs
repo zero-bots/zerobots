@@ -187,7 +187,7 @@ async function taps() {
     if (!(await p.locator(".zm .sheet.hub-sheet").count())) return "the Daily Hub sheet did not open";
   });
   await test("/app Helper button", "/app?demo=1", async (p) => {
-    await p.tap(".helpb"); await p.waitForTimeout(800);
+    await p.tap(".helpb:visible"); await p.waitForTimeout(800);
     if (!(await p.evaluate(() => [...document.querySelectorAll("[class*=hl-]")].some((e) => e.getBoundingClientRect().height > 100)))) return "the Helper did not open";
   });
   await wk.close();
@@ -205,7 +205,7 @@ await taps();
     if (!r) fail("no quest card on Home");
     else if (r.y >= 844) fail(`first quest starts at y=${Math.round(r.y)}, below the first screen (844)`);
     if (await p.locator(".hl-fab").isVisible()) fail("Helper bubble floats over app content on a phone (it belongs in the top bar)");
-    if (!(await p.locator(".helpb").isVisible())) fail("no Helper button in the app top bar");
+    if (!(await p.locator(".helpb:visible").count())) fail("no Helper button in the app top bar");
   } catch (e) { fail(e.message.split(String.fromCharCode(10))[0].slice(0, 120)); }
   await ctx.close();
 }
