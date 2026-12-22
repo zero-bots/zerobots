@@ -4,6 +4,7 @@ import { createPublicClient, http, getAddress, encodeAbiParameters, pad, keccak2
 import { privateKeyToAccount } from "viem/accounts";
 import { client, ADDR, chain, registryAbi, scoreAbi } from "./chain";
 import { buildTx } from "./tx";
+import { isEnded } from "./campaignEnd";
 
 const TTL = 60 * 60; // attestation valid 1 hour
 export class Refusal extends Error { constructor(msg, status = 400, extra) { super(msg); this.status = status; this.extra = extra; } }
@@ -19,6 +20,7 @@ export async function attestTx(user, campaignId, taskId, txHash) {
   ]);
   const task = tasks[Number(tId)];
   if (!task) throw new Refusal("task not found", 404);
+  if (isEnded(Number(cId), campaign.endTime)) throw new Refusal("this campaign has ended", 409);
   if (task.taskType !== 4) throw new Refusal("this task does not need an attestation; call completeTask with proof 0x");
   if (!isHuman) throw new Refusal("wallet must hold a Binance Agent ID and a ZeroBots Human Pass", 403);
   if (done) throw new Refusal("task already completed", 409);
@@ -30,7 +32,6 @@ export async function attestTx(user, campaignId, taskId, txHash) {
   if (!tx.to || getAddress(tx.to) !== getAddress(task.target)) throw new Refusal(`transaction must call ${task.target}`, 400, { got: tx.to });
   const block = await client.getBlock({ blockNumber: receipt.blockNumber });
   if (block.timestamp < campaign.startTime) throw new Refusal("transaction happened before the quest started");
-  if (campaign.endTime !== 0n && block.timestamp > campaign.endTime) throw new Refusal("transaction happened after the quest ended");
 
   const signer = privateKeyToAccount(process.env.ATTESTATION_PK);
   const deadline = BigInt(Math.floor(Date.now() / 1000) + TTL);
@@ -59,7 +60,7 @@ export async function pendingCallTasks(user, onlyCampaign) {
       client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "getCampaign", args: [BigInt(id)] }),
       client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "getTasks", args: [BigInt(id)] }),
     ]);
-    if (c.hidden) return [];
+    if (c.hidden || isEnded(id, c.endTime)) return [];
     return (await Promise.all(tasks.map(async (t, i) => (t.taskType === 4 &&
       !(await client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: "completed", args: [BigInt(id), BigInt(i), user] })))
       ? { campaignId: id, taskId: i, target: getAddress(t.target), label: t.label, startTime: Number(c.startTime) } : null))).filter(Boolean);

@@ -4,6 +4,7 @@ import { getAddress, isAddress } from "viem";
 import { client, ADDR, registryAbi, checkInAbi, scoreAbi, erc721Abi, TASK_TYPES, configured, json } from "../../../lib/chain";
 import { judge } from "../../../lib/eligible";
 import { parseMeta } from "../../../lib/campaign";
+import { endOf, isActive } from "../../../lib/campaignEnd";
 
 const read = (address, abi, functionName, args) => client.readContract({ address, abi, functionName, args });
 
@@ -24,7 +25,7 @@ export async function GET(req) {
   const out = await Promise.all(ids.map(async (id) => {
     const [c, tasks] = await Promise.all([read(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]), read(ADDR.registry, registryAbi, "getTasks", [BigInt(id)])]);
     if (c.hidden) return null;
-    const active = now >= Number(c.startTime) && (Number(c.endTime) === 0 || now <= Number(c.endTime));
+    const active = isActive(id, c, now);
     const t = await Promise.all(tasks.map(async (task, i) => {
       const row = {
         id: i, type: TASK_TYPES[task.taskType], target: task.target, amount: task.amount.toString(),
@@ -38,7 +39,7 @@ export async function GET(req) {
       return { ...row, done, ...judge(row, { ...me, done, balance, active, now }) };
     }));
     return {
-      id, name: c.name, metadataURI: c.metadataURI, unlisted: !!parseMeta(c.metadataURI).unlisted, startTime: Number(c.startTime), endTime: Number(c.endTime), active, tasks: t,
+      id, name: c.name, metadataURI: c.metadataURI, unlisted: !!parseMeta(c.metadataURI).unlisted, startTime: Number(c.startTime), endTime: endOf(id, c.endTime), active, tasks: t,
       badgeClaimed: user ? await read(ADDR.registry, registryAbi, "badgeClaimed", [BigInt(id), user]) : undefined,
     };
   }));

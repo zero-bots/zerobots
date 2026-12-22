@@ -2,6 +2,7 @@ import { getAddress, isAddress, decodeFunctionResult } from "viem";
 import { buildTx } from "../../../lib/tx";
 import { client, ADDR, configured, json, registryAbi, passAbi, checkInAbi } from "../../../lib/chain";
 import { REASONS, revertName, streakGap } from "../../../lib/eligible";
+import { isEnded } from "../../../lib/campaignEnd";
 
 // GET /api/tx?action=mint|checkin|task|claim|zbclaim&from=0x..&campaignId=0&taskId=1&proof=0x..
 // With `from`, the tx is simulated on BNB Chain first. If it would fail (or be counted as a blocked bot attempt),
@@ -13,6 +14,7 @@ export async function GET(req) {
   if (/^(task|claim)$/.test(q.get("action")) && /^\d+$/.test(q.get("campaignId") || "")) { // names for the AI message: what the call really does
     const id = BigInt(q.get("campaignId"));
     const [c, tasks] = await Promise.all(["getCampaign", "getTasks"].map((f) => client.readContract({ address: ADDR.registry, abi: registryAbi, functionName: f, args: [id] }).catch(() => null)));
+    if (q.get("action") === "task" && c && isEnded(Number(id), c.endTime)) return json({ eligible: false, reason: "NotActive", detail: "This campaign has ended.", error: "NotActive: This campaign has ended." }, 409);
     ctx = { campaignName: c?.name, task: tasks?.[Number(q.get("taskId"))] };
   }
   try {

@@ -5,6 +5,7 @@
 // shortcut: one multicall per holder list, fine to a few thousand passes; move to an indexer when it grows past that.
 import { client, ADDR, registryAbi, passAbi, erc721Abi, TASK_TYPES } from "./chain";
 import { PARTNERS } from "./partners";
+import { endOf, isActive } from "./campaignEnd";
 
 const read = (address, abi, functionName, args) => client.readContract({ address, abi, functionName, args });
 
@@ -43,9 +44,9 @@ export async function getCampaign(id) {
   const meta = parseMeta(c.metadataURI);
   const partner = PARTNERS.filter((p) => p.quest === id);
   const one = partner.length === 1 ? partner[0] : null;
-  const now = Math.floor(Date.now() / 1000), start = Number(c.startTime), end = Number(c.endTime);
+  const now = Math.floor(Date.now() / 1000), start = Number(c.startTime), end = endOf(id, c.endTime);
   return {
-    id, name: c.name, creator: c.creator, start, end,
+    id, name: c.name, creator: c.creator, start, end, endOnchain: Number(c.endTime),
     status: now < start ? "soon" : end && now > end ? "ended" : "live",
     brand: {
       project: meta.project || one?.name || (id === 0 || partner.length > 1 ? "ZeroBots" : c.name),
@@ -71,7 +72,6 @@ export async function getCampaign(id) {
 // Live campaigns for the landing page: id, name, live/ended (no stats, so it stays one multicall).
 export async function listCampaigns() {
   const n = Number(await read(ADDR.registry, registryAbi, "campaignCount"));
-  const now = Math.floor(Date.now() / 1000);
-  const all = await Promise.all(Array.from({ length: n }, (_, id) => read(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]).then((c) => ({ id, name: c.name, hidden: c.hidden || !!parseMeta(c.metadataURI).unlisted, live: now >= Number(c.startTime) && (!Number(c.endTime) || now <= Number(c.endTime)) }))));
+  const all = await Promise.all(Array.from({ length: n }, (_, id) => read(ADDR.registry, registryAbi, "getCampaign", [BigInt(id)]).then((c) => ({ id, name: c.name, hidden: c.hidden || !!parseMeta(c.metadataURI).unlisted, live: isActive(id, c) }))));
   return all.filter((c) => !c.hidden);
 }

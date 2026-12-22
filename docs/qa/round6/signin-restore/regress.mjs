@@ -114,13 +114,14 @@ for (const [i, [dev, eng, opt, pwa]] of LIST.entries()) {
       ok(dev, "Quest tabs: Completed shows the finished quests", /Done/.test(doneTxt) && !/PancakeSwap/.test(doneTxt), doneTxt.slice(0, 80));
       await q.getByRole("tab", { name: /^Ended/ }).click(); await q.waitForTimeout(300);
       ok(dev, "Quest tabs: Ended has a short empty line or cards", /No ended quests yet\.|Done|pts/.test(await q.locator("[role=tabpanel]").textContent()));
+      const par = q.locator(".qcard", { hasText: "Parley" }).first(), parTxt = (await par.count()) ? await par.textContent() : "";
+      ok(dev, "Quest tabs: Parley (ended 22 Dec) is under Ended, gas only", /Ended/.test(parTxt) && /gas only/.test(parTxt), parTxt.slice(0, 80));
       ok(dev, "Quest tabs: no sideways scroll", await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await q.getByRole("tab", { name: /^Live/ }).click(); await q.waitForTimeout(300);
     }
     const pc = q.locator(".qcard", { hasText: "PancakeSwap" }).first();
     ok(dev, "Quest pill: PancakeSwap shows its BNB cost", /0\.0005 BNB \+ gas/.test(await pc.textContent()), (await pc.textContent()).replace(/\s+/g, " ").slice(0, 80));
-    const ok2 = await q.locator(".qcard", { hasText: "Parley" }).first().textContent();
-    ok(dev, "Quest pill: Parley says gas only", /gas only/.test(ok2));
+    ok(dev, "Quest tabs: Live has no ended quest", (await q.locator(".qcard", { hasText: /Parley|Yellowslot|Wicket|Hackathon Explorer/ }).count()) === 0);
     await pc.click(); await q.waitForTimeout(1200);
     ok(dev, "Quest tile opens the in-app quest page", /zerobots|localhost/.test(q.url()) && await vis(q, q.getByText("PancakeSwap: first swap").first()));
     const open = q.getByRole("link", { name: /Open PancakeSwap/ }).first();

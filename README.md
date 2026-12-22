@@ -43,7 +43,7 @@ Airdrops and quests on BNB Chain are farmed by bots and sybil wallets. Real user
 | 🎫 **Human Pass** | Free soulbound NFT, one per wallet. Your on-chain proof of being a real player. |
 | 📅 **Daily check-in** | On-chain check-in with streaks. |
 | 🎯 **Quests** | Task types `HOLD_PASS`, `CHECKIN_STREAK`, `HOLD_EXTERNAL_NFT`, `HOLD_TOKEN` and `CONTRACT_CALL` (Proof-of-Action: a real tx to an ecosystem app, checked on-chain and signed by the server, EIP-712). |
-| 🌐 **Hackathon Explorer** | Quests that send players to other Agent ID apps on BNB Chain (LORDHOLD, Souk, Show of Hands, Parley, PancakeSwap, Venus, YellowSlot, Wicket). |
+| 🌐 **Ecosystem Explorer** | Quests that send players to other apps on BNB Chain. Live now: PancakeSwap and Venus. Ended: LORDHOLD, Souk, Show of Hands, Parley, YellowSlot, Wicket. |
 | 🤖 **Play with your AI** | `skill.md`, `/api/combo` (every step of the day in one message) and auto-detect of ecosystem txs for Binance AI Pro and other agents. You approve each transaction. |
 | 🔑 **Easy, view-only sign-in** | Ask your AI for a one-time sign-in link, paste your wallet address, or paste any tx your wallet sent. No QR login, no pairing, no keys. Installable as an app (PWA). |
 | 🧮 **HumanScore** | Public on-chain `isHuman(address)` and `scoreOf(address)` that **any dApp can call**. |
@@ -212,7 +212,7 @@ cp .env.example .env.local   # public addresses only; never commit this file
 npm run dev                  # http://localhost:3000, try /app?demo=1
 ```
 
-Tech: Solidity 0.8.39 · Hardhat · OpenZeppelin · Next.js · viem · Vercel.
+Tech: Solidity 0.8.39 · Hardhat · OpenZeppelin · Next.js · viem.
 
 ## 🔐 Security & safety
 
@@ -225,7 +225,7 @@ Tech: Solidity 0.8.39 · Hardhat · OpenZeppelin · Next.js · viem · Vercel.
 
 ## 🗺️ Roadmap
 
-**Live now (Dec 2026)**: Agent ID gate, Human Pass, check-in, quests with Proof-of-Action, Hackathon Explorer, badges, HumanScore + REST API, AI agent skill and daily combo.
+**Live now (Dec 2026)**: Agent ID gate, Human Pass, check-in, quests with Proof-of-Action, Ecosystem Explorer, badges, HumanScore + REST API, AI agent skill and daily combo.
 
 **Next (not built yet)**
 - [ ] Self-serve campaign creation for any Human Pass holder (today: owner and allowed creators)
