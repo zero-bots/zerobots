@@ -88,7 +88,7 @@ html[data-theme=light] .zm .how li i,html[data-theme=light] .zm.zm .onb-s li i{b
   html .zm.zm.onb .col{max-width:1200px;display:flex;flex-direction:column;align-items:stretch;gap:28px}
   html .zm.zm .onb-l{width:100%}html .zm.zm .onbh{flex-direction:column-reverse;text-align:center;gap:6px;margin-top:8px}html .zm.zm .onb3d{width:120px}
   html .zm.zm .onb-l h1{font-size:60px;letter-spacing:-.03em;margin:0}html .zm.zm .onbp{font-size:18px}
-  html .zm.zm .sgn{width:min(560px,100%);margin:0 auto;order:1}html .zm.zm .sgn-h{display:none}
+  html .zm.zm .sgn{width:min(560px,100%);margin:0 auto;order:1}html .zm.zm .sgn-h{text-align:center}
   html .zm.zm .onb-s{order:2;margin-top:20px}html .zm.zm .onb-s ol{grid-template-columns:repeat(3,1fr);gap:20px}html .zm.zm .onb-s li{padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
   html .zm.zm .onb-s .stats{justify-content:center;gap:72px;text-align:center}
   html .zm.zm .onb-r>:not(.sgn){order:3}
@@ -152,3 +152,4 @@ html[data-theme=light] .zm .nt-v.warn,html[data-theme=light] .zm .nt-d dd.warn{c
 .zm .nt-ft{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:4px 16px;margin-top:auto}.zm .nt-d[open]{flex:1 0 100%}.zm .nt-a{margin:0}
 @media(max-width:389px){.zm .t3-t b{font-size:13px}.zm .t3{padding-inline:4px}}
 @media(max-width:430px){.zm .qcard .eff{font-size:11.5px}.zm .qcard .eff+.eff::before{margin:0 3px}}
+.zm .t3-t small>span{display:inline-block;white-space:nowrap}.zm .t3-t small>.t3-g{display:block}
