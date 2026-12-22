@@ -3,8 +3,11 @@
 # Gates: QA matrix (3 surfaces), short front-end audit, sign-in/brand regress, brand unit test. After deploy: live smoke.
 # Deploys to the VPS: ZB_VPS=user@host (an ssh alias works), ZB_VPS_DIR=folder with deploy.sh and ecosystem.config.cjs (kept outside this public repo).
 # Usage (repo root): ZB_VPS=... ZB_VPS_DIR=... PW=<playwright-core index.mjs> AXE=<axe-core axe.min.js> bash scripts/release.sh   (DRY_RUN=1: gates only, no deploy)
+# Small fixes: SMALL_FIX=/,/c/1 checks only those pages (QA matrix + audit) and skips the long sign-in regress. Build, unit tests and live smoke always run.
+# Never use SMALL_FIX for sign-in, wallet, proof or contract changes, or a redesign: those need the full gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+[ -z "${SMALL_FIX:-}" ] || { export ROUTES="$SMALL_FIX" MSYS2_ENV_CONV_EXCL=ROUTES; [[ "$ROUTES" == /* ]] || { echo "SMALL_FIX needs routes such as /,/c/1"; exit 1; }; echo "SMALL FIX mode: checking only $ROUTES; the sign-in regress is skipped"; }
 if [ "${DRY_RUN:-}" != 1 ]; then
   : "${ZB_VPS:?set ZB_VPS=user@host}" "${ZB_VPS_DIR:?set ZB_VPS_DIR=folder with deploy.sh and ecosystem.config.cjs}"
   [ -f "$ZB_VPS_DIR/deploy.sh" ] && [ -f "$ZB_VPS_DIR/ecosystem.config.cjs" ] || { echo "deploy.sh or ecosystem.config.cjs is missing in ZB_VPS_DIR"; exit 1; }
@@ -32,7 +35,7 @@ cd ..
 node scripts/qa-matrix.mjs http://localhost:3311 docs/qa/matrix || { echo "QA matrix failed: not deploying"; exit 1; }
 # short front-end audit (needs AXE= path to axe.min.js): contrast, tap sizes, broken images, console errors on 3 surfaces
 QUICK=1 node scripts/audit.mjs http://localhost:3311 docs/qa/audit-release || { echo "Audit found P0/P1: not deploying"; exit 1; }
-BRAND_TEST_PASS="$LOCAL_PASS" node docs/qa/round6/signin-restore/regress.mjs http://localhost:3311 || { echo "Regress failed: not deploying"; exit 1; }
+[ -n "${SMALL_FIX:-}" ] || BRAND_TEST_PASS="$LOCAL_PASS" node docs/qa/round6/signin-restore/regress.mjs http://localhost:3311 || { echo "Regress failed: not deploying"; exit 1; }
 node web/scripts/brand.test.mjs || { echo "Brand test failed: not deploying"; exit 1; }
 node web/scripts/origin.test.mjs || { echo "Origin test failed: not deploying"; exit 1; }
 node web/scripts/campaignEnd.test.mjs || { echo "Campaign end test failed: not deploying"; exit 1; }

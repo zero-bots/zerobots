@@ -13,7 +13,7 @@ const { chromium, webkit } = await import(process.env.PW || "playwright-core");
 const BASE = process.argv[2] || "http://localhost:3311";
 const OUT = (process.argv[3] || "docs/qa/matrix") + "/";
 const DEMO = "0x7C31435E13391D793452a5F2ddeaFCf01aE885b6";
-const ROUTES = ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#pass", "/create", "/judges", "/agents", "/contracts", "/humans", "/status", "/security", "/admin", "/c/7", "/c/0", `/u/${DEMO}`, "/app?demo=1#explorer"];
+const ROUTES = process.env.ROUTES ? process.env.ROUTES.split(",") : ["/", "/app?demo=1", "/app?demo=1#quests", "/app?demo=1#pass", "/create", "/judges", "/agents", "/contracts", "/humans", "/status", "/security", "/admin", "/c/7", "/c/0", `/u/${DEMO}`, "/app?demo=1#explorer"];
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const SURFACES = [
   { id: "desktop", engine: chromium, opts: { viewport: { width: 1440, height: 900 } } },
@@ -112,7 +112,8 @@ for (const S of SURFACES) {
   if (S.standalone) await ctx.addInitScript(STANDALONE);
   const page = await ctx.newPage();
   for (const r of ROUTES) {
-    await page.goto(BASE + r, { waitUntil: "load", timeout: 60000 }).catch(() => {});
+    const res = await page.goto(BASE + r, { waitUntil: "load", timeout: 60000 }).catch(() => null);
+    if (res && !res.ok()) fail(S.id, `${r}: HTTP ${res.status()}`); // null = hash-only navigation or a slow page: the checks below still run
     await page.waitForTimeout(1500);
     const tag = r.replace(/^\//, "").replace(/[^a-z0-9]+/gi, "-").replace(/-+$/, "").slice(0, 40) || "home";
     await page.screenshot({ path: `${OUT}${S.id}${theme === "dark" ? "" : "-" + theme}-${tag}.png` });
@@ -131,6 +132,7 @@ for (const S of SURFACES) {
   // Daily Hub sheet (owner 2026-12-08, iPhone): "Clear all" unticks every ready partner and "Select all" ticks them again;
   // with no ready partner both are replaced by "Nothing to run right now".
   if (S.id === "phone" && theme === THEMES[0]) {
+    await page.evaluate(() => sessionStorage.setItem("zb.a2hsShown", "1")); // the once-per-visit "Add to Home Screen" guide must not cover the sheet when ROUTES is short
     await page.goto(BASE + "/app?demo=1", { waitUntil: "load" }); await page.waitForTimeout(1500);
     await page.locator(".td-hub").first().click(); await page.waitForTimeout(800);
     await page.waitForSelector(".hub-sheet .hub-st", { timeout: 30000 }).catch(() => {});

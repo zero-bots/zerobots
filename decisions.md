@@ -65,7 +65,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-16 · The web deploys itself with `bash scripts/release.sh` once every test passes, and only from commits already pushed to main (so main always equals the live site).
 - 2026-12-14 · Big changes across the site: trial one page, owner approves, then the rest. At most 3 big items per round; new ideas go to `docs/backlog.md`.
 - 2026-12-13 · Every web deploy includes `web/brand-assets` (git-ignored); `release.sh` copies it to the VPS (the site moved from Vercel to the VPS).
-- 2026-12-15 · QA gate before a deploy = `bash scripts/release.sh`: QA matrix, audit, sign-in/brand regress and brand test, then live smoke after the deploy (`DRY_RUN=1` runs the gates only).
+- 2026-12-15 · QA gate before a deploy = `bash scripts/release.sh`: QA matrix, audit, sign-in/brand regress and brand test, then live smoke after the deploy (`DRY_RUN=1` runs the gates only). Owner 2026-12-22: small fixes test only what changed: `SMALL_FIX=/route,/route` checks those pages plus build, unit tests and live smoke; the full gate stays for sign-in, wallet, proof and contract changes and redesigns.
 - 2026-12-09 · After a bad deploy: roll back first (`docs/ROLLBACK.md`), fix after.
 
 ## 16 Dec 2026: ecosystem quests need a credible project
