@@ -585,19 +585,6 @@ html[data-theme=light] .zm .st.prog {
 html[data-theme=light] .zm .ico3d img {
     filter: drop-shadow(0 8px 12px #0000002b)
 }
-html[data-theme=light] .zm .combo {
-    background: radial-gradient(420px 220px at 100% 0%,#c6ff3d26,transparent 70%),linear-gradient(135deg,#f3f5f0,#f2f4f6 70%);
-    border-color: #e2e7da
-}
-html[data-theme=light] .zm .combo .kick {
-    color: #4a7500
-}
-html[data-theme=light] .zm .combo3d {
-    filter: drop-shadow(0 12px 18px #0000002f)
-}
-html[data-theme=light] .zm .scorecard {
-    background: radial-gradient(360px 200px at 0% 0%,#c6ff3d1f,transparent 70%),#f2f4f6
-}
 html[data-theme=light] .zm .empty {
     border: 1px dashed #e0e4ea
 }
@@ -617,7 +604,7 @@ html[data-theme=light] .zm .cardprev {
 html[data-theme=light] .zm .linkb {
     color: #4a7500
 }
-html[data-theme=light] .zm .fl .kick,html[data-theme=light] .zm .alldone .kick {
+html[data-theme=light] .zm .fl .kick {
     color: #4a7500
 }
 html[data-theme=light] .zm .fsteps i {
@@ -627,9 +614,6 @@ html[data-theme=light] .zm .fsteps i {
 html[data-theme=light] .zm .devchip {
     background: #f0efe9;
     border: 1px solid #e0dcd1
-}
-html[data-theme=light] .zm .alldone {
-    border-color: #e7ece2
 }
 html[data-theme=light] .zm .homepill {
     background: #eff1f4;
@@ -729,11 +713,6 @@ html[data-theme=light] .zm .hub .kick,html[data-theme=light] .zm .nt .kick {
 html[data-theme=light] .zm .hub .hub-rf:hover {
     background: #0000000c
 }
-html[data-theme=light] .zm .hub-av i {
-    background: #e7e9ef;
-    color: #4a7500;
-    border: 2px solid #f2f4f6
-}
 html[data-theme=light] .zm .btn.ck-done:disabled {
     color: #4a7500
 }
@@ -781,6 +760,27 @@ html[data-theme=light] .zm .hpass {
 }
 html[data-theme=light] .zm .hpass:hover {
     background: #eff1f4
+}
+html[data-theme=light] .zm .td-st {
+    color: #4a7500
+}
+html[data-theme=light] .zm button.td-r:hover b,html[data-theme=light] .zm .qrow:hover b {
+    color: #4a7500
+}
+html[data-theme=light] .zm .td-ck {
+    border: 2px solid #d1d6dc
+}
+html[data-theme=light] .zm .td-ck.on {
+    background: #ecf0e9;
+    border-color: #ecf0e9;
+    color: #4a7500
+}
+html[data-theme=light] .zm .td-done {
+    background: #f3f5f0
+}
+html[data-theme=light] .zm .onb-s li i {
+    background: #ecf0e9;
+    color: #4a7500
 }
 /* app/agents/agents.css */
 html[data-theme=light] .ag .term {

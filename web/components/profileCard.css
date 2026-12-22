@@ -32,3 +32,17 @@ html[data-theme=light] .pc-stats{border-color:#0000000f}
 .pc-none{font-size:12px;color:var(--dim)}
 .pc-foot{display:flex;justify-content:space-between;gap:8px;font:11px 'Space Grotesk',sans-serif;color:var(--dim)}
 .pcard,.zm .pcard{display:block;text-align:left;align-items:initial}
+/* PassStrip: compact card on the app's Home; the whole card is one button, the (i) sits above it */
+.zm .pcard.pcmini{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px}
+.pcmini .pc-ring{width:72px;height:72px}
+.pcm-b{flex:1;min-width:0}
+.pcm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 11px 'Space Grotesk',sans-serif}
+.pcm-l{font-weight:500;font-size:12px;color:var(--mute)}
+.pcm-r{display:block;font:700 19px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.pcm-s{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-size:12px;color:var(--mute)}
+.pcm-s b{font:700 14px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pcm-o{all:unset;position:absolute;inset:0;cursor:pointer;border-radius:18px}
+.pcm-o:focus-visible{outline:2px solid var(--lime);outline-offset:-4px}
+.pcmini .term{position:relative;z-index:2}
+.pcmini:has(.term-p){overflow:visible}
+@media(min-width:900px){.zm .pcard.pcmini{padding:16px 20px;gap:20px}.pcm-r{font-size:22px}}

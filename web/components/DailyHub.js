@@ -5,7 +5,6 @@ import { hubMessage, BATCH, MAX_CHARS } from "../lib/hub";
 import { copy, selectText } from "../lib/copy";
 import Sheet from "./Sheet";
 import { AiErrorLink } from "./Helper";
-import Term from "./Term";
 
 const KEY = (addr) => `zb.hub.v2.${(addr || "anon").toLowerCase()}`;
 const FOLD = 6, NEW_DAYS = 7;
@@ -32,7 +31,8 @@ function load(addr) {
 
 // Daily Hub: ZeroBots' own steps for today + gas-only daily check-ins on other Agent ID apps, in one message.
 // Off-chain convenience: nothing is sent from here, every step is previewed and confirmed one by one in the Binance app.
-export default function DailyHub({ steps = [], say, addr }) {
+// children(state) draws the entry on Home (components/TodayCard.js); this component owns the sheet and the status.
+export default function DailyHub({ steps = [], say, addr, children }) {
   const [on, setOn] = useState(null);
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState(false);
@@ -141,22 +141,11 @@ export default function DailyHub({ steps = [], say, addr }) {
     if (fold.current) { fold.current.open = true; selectText(fold.current.querySelector(".msg")); }
     say?.("Copy blocked by this browser. Long-press the message → Copy.", true);
   };
-  const next = picked.filter((p) => !isDone(p)).slice(0, 5);
-  const card = (
-    <div className="card in hub hub-mini">
-      <div className="hub-mt">
-        <span className="hub-ic" aria-hidden="true">ZB</span>
-        <div className="hub-mx"><b>Daily Hub<Term k="hub" icon /></b>
-          <small className="dim">{chk ? <><b data-no-i18n>{doneN}/{hub.partners.length}</b> <span>done today</span>{n > 0 && <> · <b data-no-i18n>~{bnb(need)} BNB</b> <span data-no-i18n>gas</span></>}</> : <span>Every daily check-in, one message</span>}</small>
-        </div>
-        {next.length > 0 && <span className="hub-av" aria-hidden="true">{next.map((p) => <i key={p.id} data-no-i18n>{ICO[p.id] || p.name.slice(0, 2).toUpperCase()}</i>)}</span>}
-      </div>
-      {low && <p className="hub-warn xs" role="alert"><span>Not enough BNB for gas. Top up about</span> <b data-no-i18n>{bnb(need - BigInt(chk.balance))} BNB</b></p>}
-      {round > 0 && batch.length > 0 && n > 0
-        ? <><button className="btn" onClick={doCopy}>{copied ? "Copied ✓ Paste it in a new chat" : <><span>Copy next</span> <span data-no-i18n>{batch.length} ({range})</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>}</button>
-          <p className="dim xs c" style={{ marginTop: 6 }}><span>Paste it in a new chat in Binance AI Pro.</span> <button type="button" className="l" style={{ all: "unset", cursor: "pointer", textDecoration: "underline" }} onClick={() => setOpen(true)}>Open Daily Hub</button></p></>
-        : <button className="btn" onClick={() => setOpen(true)}><span>Open Daily Hub</span>{n > 0 && <span className="hub-n hub-rdy"><b data-no-i18n>{n}</b>&nbsp;<span>ready</span></span>}</button>}
-    </div>);
+  const card = children({
+    checked: !!chk, done: doneN, total: hub.partners.length, left: picked.length, open: () => setOpen(true), copyNext: doCopy,
+    gas: chk && n > 0 ? bnb(need) : "", topUp: low ? bnb(need - BigInt(chk.balance)) : "",
+    batch: round > 0 && batch.length > 0 && n > 0 ? (copied ? "Copied ✓ Paste it in a new chat" : <><span>Copy next</span> <span data-no-i18n>{batch.length} ({range})</span><span className="hub-n" data-no-i18n>{round + 1}/{of}</span></>) : null,
+  });
   return (<>
     {card}
     {open && <Sheet onClose={close} label="Daily Hub" className="hub hub-sheet">

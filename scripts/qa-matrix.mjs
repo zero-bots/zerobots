@@ -132,7 +132,7 @@ for (const S of SURFACES) {
   // with no ready partner both are replaced by "Nothing to run right now".
   if (S.id === "phone" && theme === THEMES[0]) {
     await page.goto(BASE + "/app?demo=1", { waitUntil: "load" }); await page.waitForTimeout(1500);
-    await page.locator("button", { hasText: "Open Daily Hub" }).first().click(); await page.waitForTimeout(800);
+    await page.locator(".td-hub").first().click(); await page.waitForTimeout(800);
     await page.waitForSelector(".hub-sheet .hub-st", { timeout: 30000 }).catch(() => {});
     await page.locator(".hub-sheet .hub-more").click().catch(() => {}); await page.waitForTimeout(300);
     const boxes = () => page.evaluate(() => { const b = [...document.querySelectorAll(".hub-sheet .hub-l li:not(.hub-zb) input[type=checkbox]")].filter((x) => !x.disabled); return { ready: b.length, on: b.filter((x) => x.checked).length }; });
@@ -210,11 +210,11 @@ for (const S of SURFACES) {
     const p = await b.newPage({ viewport: { width: w, height: 900 }, colorScheme: theme });
     await p.addInitScript((t) => localStorage.setItem("zb.theme", t), theme);
     await p.goto(BASE + "/app?demo=1", { waitUntil: "load", timeout: 60000 }).catch(() => {});
-    await p.waitForSelector(".scroll .scorecard", { timeout: 30000 }).catch(() => {});
+    await p.waitForSelector(".scroll .pcmini", { timeout: 30000 }).catch(() => {});
     await p.waitForTimeout(500);
     const m = await p.evaluate(() => {
       const R = (s) => document.querySelector(s)?.getBoundingClientRect();
-      const logo = R(".withnav .sidebrand > a"), av = R(".uhd .uav"), hiw = R(".uhd .hiw"), help = R(".uhd .helpb"), card = R(".scroll .scorecard"), row = R(".uhd");
+      const logo = R(".withnav .sidebrand > a"), av = R(".uhd .uav"), hiw = R(".uhd .hiw"), help = R(".uhd .helpb"), card = R(".scroll .pcmini"), row = R(".uhd");
       if (!logo || !av || !hiw || !help || !card || !row) return null;
       const cs = getComputedStyle(document.querySelector(".uhd")), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
       const c = (r) => r.y + r.height / 2, k = (row.height - pt - pb) / 44; // k: page zoom (1.1 from 1800px)

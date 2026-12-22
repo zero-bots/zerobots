@@ -130,7 +130,7 @@
 .zm :focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:8px}
 .zm .homelink{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 .zm a.brandlink,.zm .hd > a:first-child{display:inline-flex;align-items:center;min-height:44px}
-/* ---- app redesign: quest cards, combo, score card, sidebar user, empty + skeleton ---- */
+/* ---- app redesign: quest cards, sidebar user, empty + skeleton ---- */
 .zm .qgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .zm .qtabs{display:flex;gap:6px;margin:0 0 14px;min-width:0}.zm .qtab{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:99px;background:#11151B;border:1px solid #232A34;color:inherit;font:600 14px/1 'Space Grotesk',sans-serif;cursor:pointer;white-space:nowrap}.zm .qtab .n{font-variant-numeric:tabular-nums;opacity:.7;font-size:12.5px}.zm .qtab.on{background:#1E2A14;border-color:#2E3A1F;color:var(--lime)}.zm .qtab.on .n{opacity:1}.zm .qtab:focus-visible{outline:2px solid var(--lime);outline-offset:2px}.zm .qempty{padding:28px 0}@media(min-width:640px){.zm .qtabs{max-width:460px}}
 .zm .qcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:linear-gradient(180deg,#10141a,#0B0E12);border:1px solid #1B2029;transition:border-color .2s,transform .2s}
@@ -141,19 +141,12 @@
 .zm .st{font:600 11px 'Space Grotesk',sans-serif;border-radius:99px;padding:4px 10px;border:1px solid #2A313C;color:var(--mute)}
 .zm .st.new{color:var(--lime);border-color:#3a4a1c;background:#141c0d}.zm .st.prog{color:#F2C94C;border-color:#4a3f1a;background:#1d1a0d}.zm .st.done{color:#000;background:var(--lime);border-color:var(--lime)}
 .zm .ico3d{display:inline-grid;place-items:center;flex:none}.zm .ico3d img{width:100%;height:100%;filter:drop-shadow(0 8px 12px #000a)}
-.zm .combo{position:relative;overflow:hidden;background:radial-gradient(420px 220px at 100% 0%,#c6ff3d26,transparent 70%),linear-gradient(135deg,#141c0d,#0E1116 70%);border-color:#3a4a1c}
-.zm .combo .kick{font:600 11px 'Space Grotesk',sans-serif;color:var(--lime);letter-spacing:.04em;text-transform:uppercase}
-.zm .combo .ct{display:block;font:700 22px/1.2 'Space Grotesk',sans-serif;margin-top:4px}
-.zm .combo .btn{margin-top:14px;max-width:340px}
-.zm .combo3d{position:absolute;right:10px;top:8px;width:84px;height:84px;filter:drop-shadow(0 12px 18px #000b);animation:bob3 7s ease-in-out infinite}
-.zm .combo .kick,.zm .combo .ct,.zm .combo p{padding-right:84px}
-.zm .scorecard{background:radial-gradient(360px 200px at 0% 0%,#c6ff3d1f,transparent 70%),#0E1116}
 .zm .days span.today{outline:2px solid var(--lime);outline-offset:1px}
 .zm .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 12px;border:1px dashed #232A34;border-radius:20px}
 .zm .empty img{filter:drop-shadow(0 12px 18px #000b)}
 .zm .skel{border-radius:22px;background:linear-gradient(90deg,#0E1116 0%,#151a21 50%,#0E1116 100%);background-size:200% 100%;animation:skel 1.3s linear infinite;border:1px solid #1B2029}
 @keyframes skel{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.zm .skel,.zm .combo3d{animation:none}}
+@media(prefers-reduced-motion:reduce){.zm .skel{animation:none}}
 .zm .sideuser{display:none}
 @media(min-width:640px){.zm .qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:900px){
@@ -195,7 +188,7 @@
 /* ask-my-AI flow: two compact columns on desktop, sticky copy on phones */
 .zm .flowc{max-width:1040px}
 .zm .flowg{display:flex;flex-direction:column;gap:12px;padding:4px 16px 110px}
-.zm .fl .kick,.zm .alldone .kick{font:700 11px 'Space Grotesk';letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+.zm .fl .kick{font:700 11px 'Space Grotesk';letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
 .zm .ft{font-size:24px;line-height:1.15;margin:4px 0 6px}
 .zm .fsteps{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
 .zm .fsteps li{display:flex;gap:12px;align-items:flex-start}.zm .fsteps i{flex:none;width:28px;height:28px;border-radius:50%;background:#1B2029;color:var(--lime);font:700 13px 'Space Grotesk';font-style:normal;display:grid;place-items:center}
@@ -215,9 +208,8 @@
   .zm .mcopy{display:none}
   .zm .flowc .msg{max-height:220px}
 }
-/* combo card */
+/* step chips */
 .zm .cchips{margin:10px 0 0}.zm .cchips .ch{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zm .alldone{border-color:#2a3a17}.zm .alldone .combo3d{opacity:.85}
 @media(max-height:820px){.zm .done3d{width:72px;height:72px}.zm .donecard{gap:8px;padding:16px 22px 12px}.zm .donecard h2{font-size:28px}.zm .donewrap{padding:12px 16px}}
 .zm .sidebrand>a{min-height:44px}
 .zm .avatar{white-space:nowrap;flex:none}
@@ -432,20 +424,8 @@ html[data-theme=light] .zm .hub .hs-no{color:#9A5B00}
 .zm .hub .hub-ga button{white-space:nowrap}
 .zm .hub .hub-l li.hub-done{opacity:.72}
 /* Daily Hub: compact card on Home, full list in a sheet (/app?hub=1) */
-.zm .hub-mini .hub-mt{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.zm .hub-mini .hub-ic{width:40px;height:40px;border-radius:12px}
-.zm .hub-mx{display:flex;flex-direction:column;min-width:0;flex:1}
-.zm .hub-mx b{font-size:16px}.zm .hub-mx small{font-size:12px}
-.zm .hub-av{display:flex;flex:none}
-.zm .hub-av i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 9px 'Space Grotesk',sans-serif;font-style:normal;background:#1B2029;color:#C6FF3D;border:2px solid #0E1116;margin-left:-8px}
-.zm .hub-av i:first-child{margin-left:0}
-.zm .hub-mini .btn{display:flex;align-items:center;justify-content:center;gap:8px}
-.zm .hub-mini .hub-warn{margin:0 0 10px}
-html[data-theme=light] .zm .hub-av i{background:#EEF3E2;color:#3F6B00;border-color:#fff}
 .zm .sheet.hub-sheet{min-height:min(86dvh,720px);max-height:86dvh}
 @media(min-width:900px){.zm .sheet.hub-sheet{width:min(760px,calc(100% - 48px));min-height:0;max-height:88dvh}}
-.zm .hub-mx small b{font-size:inherit}
-.zm .hub-mini .hub-rdy{display:inline-flex;align-items:center;white-space:nowrap;padding:0 10px;font-size:12px;font-weight:700}.zm .hub-mini .hub-rdy b{font-size:13px}
 @media(max-width:899px){.zm.onb>.col{width:100%;min-width:0}}
 .zm .onbsoc{flex-wrap:wrap;row-gap:10px}
 .zm .onbtop{display:flex;align-items:center;gap:16px}.zm .onbhelp{background:none;border:0;padding:10px 0;cursor:pointer;font:inherit;font-size:13px}@media(min-width:900px){.zm .onbhelp{display:none}}
@@ -486,25 +466,16 @@ html[data-theme=light] .zm .hub-av i{background:#EEF3E2;color:#3F6B00;border-col
 .zm .btn.sm{height:38px;font-size:14px;margin-top:8px}
 .zm .pill{padding:6px 12px;font-size:12.5px;min-height:32px}
 .zm .big{font-size:24px;line-height:1.15}
-.zm .scorecard svg{width:84px;height:84px}
-.zm .scorecard{display:flex;align-items:center;gap:14px}
 .zm .days{gap:5px;margin:10px 0 12px}.zm .days span{height:34px;border-radius:10px}
 .zm .qcard{padding:12px;border-radius:16px;gap:6px}
 .zm .qcard > b{font-size:15px}
-.zm .hub-mini .hub-mt{margin-bottom:10px}
-.zm .combo .ct{font-size:19px}.zm .combo3d{width:68px;height:68px}.zm .combo .kick,.zm .combo .ct,.zm .combo p{padding-right:70px}
-.zm .combo .btn{max-width:300px;margin-top:12px}
 .zm .cw .cw-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zm .cw .cw-b .btn{width:100%;padding:0 10px;font-size:13.5px}
 @media(max-width:360px){.zm .cw .cw-b{grid-template-columns:1fr}}
 .zm .li{padding:10px 12px}
 @media(min-width:900px){
   .zm .card{padding:16px 18px}
   /* desktop: actions sit at the card's right or under the text at their natural width, not as 1000px bars */
-  .zm .hub-mini{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
-  .zm .hub-mini .hub-mt{margin:0}.zm .hub-mini .hub-warn{grid-column:1/-1;margin:8px 0 0}
-  .zm .hub-mini .btn{width:auto;min-width:220px;padding:0 22px;margin:0;grid-column:2;grid-row:1}
   .zm .cw .cw-b{display:flex;justify-content:flex-start}.zm .cw .cw-b .btn{width:auto;padding:0 18px}
-  .zm .combo .btn{width:auto;padding:0 24px}
 }
 /* tab bar sits lower on iPhones (owner 2026-12-08): close to the home indicator, a little slimmer */
 @media(max-width:899px){
@@ -531,7 +502,6 @@ html:has(.zm),html:has(.zm) body{overflow-x:hidden;overscroll-behavior-x:none}
 /* home lighter (owner 2026-12-08): smaller score, day chips and buttons, 12px gaps */
 @media(max-width:899px){
   .zm .big{font-size:22px}
-  .zm .scorecard svg{width:72px;height:72px}
   .zm .days span{height:36px}
   .zm .card .btn{height:44px;min-height:44px;font-size:15px}
 }
@@ -577,10 +547,6 @@ html[data-theme=light] .zm .uhd .idpill{background:#EEF8D9;color:#3F6B00}
 .zm .uhd .hcopy{all:unset;flex:none;box-sizing:border-box;height:40px;margin:-12px 0;padding:0 2px;cursor:pointer;font:inherit;color:inherit;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
 .zm .uhd .hcopy:hover{color:var(--ink)}.zm .uhd .hcopy:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
 /* ZBTEST claim: compact button on the right of the text; full width only when the card is narrow. */
-.zm .zbclaim{container-type:inline-size}
-.zm .zbc-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.zm .zbc-row .btn.sm{width:auto;height:40px;padding:0 18px;margin-top:0;flex:none;box-shadow:none}
-@container (max-width:440px){.zm .zbc-row{flex-direction:column;align-items:stretch;gap:10px}.zm .zbc-row .btn.sm{width:100%}}
 /* Desktop: the 44px row is centred on the sidebar wordmark row (tabs border 1 + padding 18 + sidebrand padding 4 = 23px down),
    with a 24px gap to the cards (8px of it is .scroll padding). scripts/qa-matrix.mjs fails if the centre drifts by more than 2px. */
 @media(min-width:900px){.zm .col.withnav .uhd{box-sizing:content-box;height:44px;padding-top:23px;padding-bottom:0;margin-bottom:16px}}
@@ -602,7 +568,6 @@ html[data-theme=light] .zm .hub .hub-dn summary{color:#3F6B00}
 .zm .days span.on{background:var(--lime);color:#0B0E11}
 .zm .days span.on.today{background:var(--lime);color:#0B0E11;border-style:solid}
 html[data-theme=light] .zm .days span.on,html[data-theme=light] .zm .days span.on.today{background:#C6FF3D;color:#0B0E11;border-color:#4a7500}
-.xsteps{margin:10px 0 0;padding-left:20px;display:grid;gap:4px;line-height:1.5}
 /* Sign-in screen (AppClient signInCards, QrAddress, QuickPaste): heading, one primary QR card, compact 64px rows */
 .zm .sgn{display:flex;flex-direction:column;gap:16px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .zm .sgn>.card{margin:0}
@@ -686,7 +651,6 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 .zm .sgw-how>summary::-webkit-details-marker{display:none}
 .zm .sgw-how[open]>.wp{margin-top:10px}
 .zm .sgw .qf{margin:0}
-.zm .sgn-sec{margin:4px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .zm .sgl{padding:0;margin:0;overflow:hidden;display:block}
 .zm .sgl .sgr:first-child{border-top:0}
 .zm .sgl .sgr-hd{padding:10px 4px 10px 16px;min-height:60px}
@@ -714,3 +678,60 @@ html[data-theme=light] .zm .radio.on{border:7px solid #3F7A00}
 .zm .uhd .hi{display:flex;align-items:center;gap:4px;min-width:0}.zm .uhd .hi b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zm .hname{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor}.zm .hname:hover{color:var(--lime)}.zm .hpass{flex:none;width:44px;height:44px;margin:-10px -8px -10px -6px;display:grid;place-items:center;background:none;border:0;border-radius:12px;color:var(--lime);cursor:pointer}.zm .hpass:hover{background:#11151B}.zm .hpass:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
 /* R1 robot face (owner pick 2026-12-16): the SVG draws its own dark disc, so the avatar box is just a round frame */
 .zm .uav.r1,.zm .uhd .uav.r1,.zm .sacct .uav.r1,html[data-theme=light] .zm .uhd .uav.r1,html[data-theme=light] .zm .sacct .uav.r1{background:none;border:0;box-shadow:none;border-radius:50%;width:auto;height:auto}
+/* Home, "Today first" (owner 2026-12-22): one card, one lime button; everything else is a quiet row */
+.zm .td{padding:16px}
+.zm .td-hd h2{font-size:20px;margin:0}
+.zm .td-st{font:700 13px 'Space Grotesk',sans-serif;color:var(--lime)}
+.zm .td .days{margin:12px 0 4px}
+.zm .td-l{list-style:none;margin:4px 0 0;padding:0}
+.zm .td-l li{margin:0}.zm .td-l li+li{border-top:1px solid var(--line)}
+.zm .td-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0}
+.zm button.td-r{cursor:pointer}
+.zm button.td-r:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:10px}
+.zm button.td-r:hover b,.zm .qrow:hover b{color:var(--lime)}
+.zm .td-ck{flex:none;width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid #3A414C;display:grid;place-items:center;font-size:13px;font-weight:700}
+.zm .td-ck.on{background:#1E2A14;border-color:#1E2A14;color:var(--lime)}
+.zm .td-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.zm .td-t>b{font:600 15px/1.3 'Space Grotesk',sans-serif}
+.zm .td-t small{font-size:12.5px;line-height:1.4;color:var(--mute)}.zm .td-t small b{color:var(--ink);font-variant-numeric:tabular-nums}
+.zm .td-ch{flex:none;color:var(--dim);margin-right:4px}[dir=rtl] .zm .td-ch{transform:scaleX(-1)}
+.zm .td-go{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.zm .td-go .btn{height:48px;font-size:16px}
+.zm .td-go p{margin:0}.zm .td-go .linkb{align-self:center;padding:0;font-weight:500;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.zm .td-go .hub-warn{padding:10px 12px;border-radius:12px;background:#E8A13A1f;border:1px solid #E8A13A66;color:var(--ink)}
+.zm .td-go .hub-n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.18);font-size:13px}
+.zm .td-done{text-align:center;padding:12px;border-radius:14px;background:#141c0d;font:600 16px 'Space Grotesk',sans-serif}
+.zm .qrow .f>span{display:block;margin-top:2px;line-height:1.4}
+.zm .exq{width:auto;padding:0 18px;margin-top:14px}
+.zm .nav .helpb{justify-self:end}.zm .navr{display:flex;align-items:center;justify-content:flex-end}
+@media(min-width:900px){
+  .zm .nav .helpb{display:none}
+  /* streak and list on the left, the next step on the right */
+  .zm .td{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);column-gap:40px;align-items:center;padding:20px 22px}
+  .zm .td>*{grid-column:1}.zm .td-hd{justify-content:flex-start;gap:14px}
+  .zm .td>.td-go{grid-column:2;grid-row:1/span 3;margin:0}
+}
+/* signed out: the sign-in button comes before the explanation on phones */
+.zm .onb-l h1{font-size:clamp(28px,4.6vw,54px);margin-top:8px}
+.zm .onbp{margin:6px 0 0;color:var(--mute);font-size:15px;line-height:1.45;text-wrap:pretty}
+.zm .onb-s ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.zm .onb-s li{display:flex;gap:12px;align-items:flex-start}
+.zm .onb-s li i{flex:none;width:30px;height:30px;border-radius:50%;background:#1E2A14;color:var(--lime);font:700 13px 'Space Grotesk',sans-serif;display:grid;place-items:center}
+.zm .onb-s li span{display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.zm .onb-s li b{color:var(--ink);font-weight:600}.zm .onb-s li small{font-size:13px;line-height:1.45;color:var(--mute)}
+.zm .sgn-demo{color:var(--mute);font:500 14px 'Space Grotesk',sans-serif;margin:-8px 0}.zm .sgn-demo b{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.zm .others .sgl .sgr:first-child{border-top:1px solid var(--line)}
+@media(max-width:899px){
+  .zm .onb3d{width:72px}
+  .zm.onb>.col{display:flex;flex-direction:column}
+  .zm.onb>.col{gap:14px;padding:0 14px 40px;box-sizing:border-box}
+  .zm .onb-l .hd{padding:14px 2px 6px}
+  .zm .onb-r{display:contents}.zm .onb-r>*{order:3}.zm .onb-r>.sgn{order:1}.zm .onb-s{order:2;padding:6px 4px 10px}
+}
+@media(min-width:900px){
+  .zm .col.withnav .nav>.homepill+span{grid-column:1/-1;text-align:left;font-size:20px}
+  .zm.onb .col{grid-template-rows:auto 1fr;row-gap:28px}
+  .zm .onb-l{position:static;grid-column:1;grid-row:1}.zm .onb-r{grid-column:2;grid-row:1/span 2}.zm .onb-s{grid-column:1;grid-row:2}
+}
+.zm .cw .cw-b .btn{padding:0 8px;min-width:0}
+.zm .nt .ct{background:none;border:0;padding:0;margin:2px 0 10px}

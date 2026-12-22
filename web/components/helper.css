@@ -9,7 +9,7 @@
   .hl-fab{width:38px;height:38px;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 8px 22px -6px #000a}
   .hl-fab::before{content:"";position:absolute;inset:-3px;border-radius:inherit}
   .hl-fab svg{width:38px;height:38px}
-  html:has(.zm .tabs) .hl-fab{bottom:calc(84px + env(safe-area-inset-bottom))}
+  html:has(.zm .tabs) .hl-fab,html:has(.zm.onb) .hl-fab{display:none} /* the app has the same button in its top bar (owner 2026-12-22: it covered quest labels) */
   html:has(.ct-sticky) .hl-fab{bottom:calc(80px + env(safe-area-inset-bottom))}
   html:has(.zm .dock) .hl-fab,html:has(.ss-sheet) .hl-fab,html:has(.hl-panel) .hl-fab:not(.on),html:has(input:focus,textarea:focus,select:focus) .hl-fab:not(.on){display:none}
   .hl-panel{bottom:calc(64px + env(safe-area-inset-bottom))}
