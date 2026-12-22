@@ -12,7 +12,7 @@ export const PARTNERS = [
   { slug: "showofhands", name: "Show of Hands", what: "Polls", color: "#FF5C8A", logo: "showofhands.webp", url: "https://showofhands-jushou.netlify.app", quest: 1,
     target: "0x0EB39713C32f9Cf6f9120818E14a101D35aa2aC4",
     ai: "On BNB Chain, use the Show of Hands Polls contract 0x0EB39713C32f9Cf6f9120818E14a101D35aa2aC4: vote(pollId, option) on an open poll, or if none is open, createPoll with a short question, 2 options and an end time 2 days from now. Value 0. Show me the preview (parsedTx, risks, authorityChanges) and ask me \"Execute? (yes/no)\". Only execute after I reply yes." },
-  { slug: "parley", name: "Parley", what: "Strategy game", color: "#B57BFF", logo: null, mono: "PL", url: "https://parley-lake.vercel.app", quest: 2,
+  { slug: "parley", name: "Parley", what: "Strategy game", color: "#B57BFF", logo: null, mono: "PL", url: "https://parley-lake.vercel.app", dead: true, quest: 2,
     target: "0x6304beF76e02739D367E13Dc92Bfd119dF193bb2",
     ai: "On BNB Chain, call enter(genome) on the Parley contract 0x6304beF76e02739D367E13Dc92Bfd119dF193bb2 with value 0, using a valid strategy genome (read GENOME rules from the verified source or parley-lake.vercel.app). Show me the preview (parsedTx, risks, authorityChanges) and ask me \"Execute? (yes/no)\". Only execute after I reply yes." },
   { slug: "pancakeswap", name: "PancakeSwap", what: "DEX", color: "#5FD3E6", logo: "pancakeswap.webp", url: "https://pancakeswap.finance", quest: 3,
