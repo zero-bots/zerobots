@@ -8,7 +8,7 @@ import Tile from "../components/Tile";
 import HeroPhone from "../components/HeroPhone";
 import Social from "../components/Social";
 import Perks from "../components/Perks";
-import { getStats } from "../lib/stats";
+import { getStats, orKeepPage } from "../lib/stats";
 import { agentWallets } from "../lib/agentWallets";
 import { listCampaigns } from "../lib/campaign";
 import { configured } from "../lib/chain";
@@ -37,7 +37,7 @@ function Ring({ size, value, stroke, font }) {
 }
 
 export default async function Home() {
-  const [s, camps, aw] = await Promise.all([getStats(), configured() ? listCampaigns().catch(() => []) : [], agentWallets()]);
+  const [s, camps, aw] = await Promise.all([getStats().then(orKeepPage), configured() ? listCampaigns().catch(() => orKeepPage(null) || []) : [], agentWallets()]);
   // Only apps whose campaign is live are shown (apps without a campaign stay). Chain not answering: fall back to our own end list.
   const on = (id) => (camps.length ? camps.some((c) => c.id === id && c.live) : !isEnded(id));
   const apps = PARTNERS.filter((p) => p.quest == null || on(p.quest)), quests = apps.filter((p) => p.quest != null);

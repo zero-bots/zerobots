@@ -32,10 +32,12 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-08 · Never look up another wallet by its .ai name.
 
 ## Daily Hub and AI prompts
+- 2026-12-22 · The Daily Hub keeps its 24 apps even though the hackathon campaigns are ended.
 - 2026-12-09 · Every copied AI text is at most 4,000 characters (Binance AI Pro input limit); batches of at most 5 steps; full checksummed 0x addresses only, never shortened.
 - 2026-12-09 · One confirmation per step: the wallet's confirmation card counts, else a yes/no line. Prompts never bypass per-transaction confirmation and never suggest Secure Auto Sign.
 
 ## Design and brand
+- 2026-12-22 · /judges stays, but its link lives in the More menu (and the phone menu and footer), not in the header bar.
 - 2026-12-13 · Final official logo from `1 Brand-kit/LOGO-CHINH-THUC` (pixel robot D2 + pixel wordmark, 5 background versions); old logos removed from the site and the brand library. Logos are never redrawn in code.
 - 2026-12-13 · Logo files are served as `/logo/zerobots-{logo,icon}_{dark,light,on-lime,white,black}.{svg,png}`.
 - 2026-12-07 · Dark theme by default, light theme available; colours per `CLAUDE.md` section 6.
