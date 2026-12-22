@@ -28,7 +28,7 @@ export default function CleanWallet({ addr, say }) {
         <button type="button" className="btn sm ghost" onClick={doCopy}>Copy for Binance AI Pro</button>
         <button type="button" className="btn sm ghost" onClick={check} disabled={st === "busy"}>{st === "busy" ? "Checking BNB Chain…" : "I revoked one, check"}</button>
       </div>
-      {st && st !== "busy" && !done && <p className="dim xs" style={{ marginTop: 8 }}>{st.error ? "Could not check right now. Try again in a minute." : "No revoke found in the last 24 hours on the main tokens (USDT, USDC, BUSD, FDUSD, WBNB, CAKE, ETH, BTCB)."}</p>}
+      {st && st !== "busy" && !done && <p className="dim xs" style={{ marginTop: 8 }}>{st.error || !st.complete ? "Could not check right now. Try again in a minute." : "No revoke found in the last 24 hours on the main tokens (USDT, USDC, BUSD, FDUSD, WBNB, CAKE, ETH, BTCB)."}</p>}
       <p className="dim xs" style={{ marginTop: 8 }}>ZeroBots never asks you for an approval. Revoking is free except gas.</p>
     </div>);
 }

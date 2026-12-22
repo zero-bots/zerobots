@@ -36,6 +36,7 @@ BRAND_TEST_PASS="$LOCAL_PASS" node docs/qa/round6/signin-restore/regress.mjs htt
 node web/scripts/brand.test.mjs || { echo "Brand test failed: not deploying"; exit 1; }
 node web/scripts/origin.test.mjs || { echo "Origin test failed: not deploying"; exit 1; }
 node web/scripts/campaignEnd.test.mjs || { echo "Campaign end test failed: not deploying"; exit 1; }
+node web/scripts/logs.test.mjs || { echo "Log search test failed: not deploying"; exit 1; }
 node web/scripts/today.test.mjs || { echo "Today card test failed: not deploying"; exit 1; }
 [ "${DRY_RUN:-}" = 1 ] && { echo "Dry run: every gate passed, not deploying"; exit 0; }
 scp -q "$ZB_VPS_DIR/deploy.sh" "$ZB_VPS_DIR/ecosystem.config.cjs" "$ZB_VPS:/tmp/"
