@@ -511,7 +511,7 @@ export default function AppClient({ stats }) {
     const goTab = (k) => { setTab(k); window.scrollTo(0, 0); };
     const nav = (title) => <div className="nav"><span /><span>{title}</span><span /></div>;
     const signInFirst = (what) => <div className="card in"><b>Sign in to {what}</b><p className="mute s" style={{ marginTop: 4 }}>One time on this device. No keys, nothing to install.</p><button className="btn sm" onClick={() => goTab("home")}>Sign in</button></div>;
-    const qlist = quests.filter((c) => !c.unlisted).map((c, i) => <div key={c.id} onClickCapture={(e) => { e.stopPropagation(); goTab("home"); say("Sign in once to start a quest."); }}>{questCard(c, i)}</div>);
+    const qlist = quests.filter((c) => !c.unlisted && c.active !== false).map((c, i) => <div key={c.id} onClickCapture={(e) => { e.stopPropagation(); goTab("home"); say("Sign in once to start a quest."); }}>{questCard(c, i)}</div>);
     const body = tab === "quests" ? <>{nav("Quests")}<div className="scroll">{signInFirst("start a quest")}<div className="qgrid">{qlist}</div><NoValue /></div></>
       : tab === "explorer" ? <>{nav("Explorer")}<div className="scroll">{signInFirst("earn from ecosystem apps")}<NewToday /><NoValue /></div></>
       : tab === "pass" ? <>{nav("Human Pass")}<div className="scroll"><div className="empty"><img src="/3d/card.webp" alt="" width="96" height="96" /><b>Your Human Pass lives here</b><span className="dim s">Score, streak and badges, read on-chain.</span></div>{signInFirst("see your Human Pass")}<NoValue /></div></>
@@ -637,7 +637,7 @@ export default function AppClient({ stats }) {
   function logout() { localStorage.removeItem(LAST + addr.toLowerCase()); setAddr(""); setMe(null); localStorage.removeItem("zb.addr"); localStorage.removeItem("zb.verified"); localStorage.removeItem("zb.own"); setMine(""); }
   const camp = quest != null ? quests.find((c) => c.id === quest) : null;
   const allTasks = quests.flatMap((c) => c.tasks.map((t) => ({ ...t, c })));
-  const proofTasks = allTasks.filter((t) => t.needsProof);
+  const proofTasks = allTasks.filter((t) => t.needsProof && t.c.active !== false);
   const badges = quests.filter((c) => c.badgeClaimed);
   const b = me.breakdown || {};
 
@@ -694,17 +694,17 @@ export default function AppClient({ stats }) {
     <div key={`${c.id}-${t.id}`} className="li" style={{ cursor: "default", flexWrap: "wrap" }}>
       {pt ? <Tile p={pt} size={44} /> : <span className="ico" style={{ background: COLORS[(c.id * 3 + t.id) % COLORS.length] }}>{initials(t.label)}</span>}
       <div className="f"><b>{t.label}</b><div className="dim xs">{t.needsProof ? "From your real transaction" : t.type.replaceAll("_", " ").toLowerCase()} <span className="tpts">· +{t.points}</span></div></div>
-      {t.done ? <span className="ok">✓</span> : !me.hasPass ? <span className="pill xs">Get your Pass first</span> : t.needsProof ? (found[`${c.id}-${t.id}`] ?
+      {t.done ? <span className="ok">✓</span> : c.active === false ? <span className="pill xs notyet">Ended</span> : !me.hasPass ? <span className="pill xs">Get your Pass first</span> : t.needsProof ? (found[`${c.id}-${t.id}`] ?
         <button className="pill" style={{ borderColor: "var(--lime)" }} onClick={() => setSheet({ tx: found[`${c.id}-${t.id}`].next, title: `Get points: ${t.label}`, mode: isMe ? "wallet" : "ai" })}>Get my points</button> : null) :
         t.eligible === false ? <span className="pill xs notyet" title={t.detail}>{t.detail}</span> :
         <button className="pill" onClick={() => openAction("task", { campaignId: c.id, taskId: t.id }, t.label)}>Get my points</button>}
-      {found[`${c.id}-${t.id}`] && !t.done && <div className="found" style={{ width: "100%" }}>Found your {pt?.name || "ecosystem app"} transaction on BNB Chain ✓</div>}
-      {pt && !t.done && !found[`${c.id}-${t.id}`] && (
+      {found[`${c.id}-${t.id}`] && !t.done && c.active !== false && <div className="found" style={{ width: "100%" }}>Found your {pt?.name || "ecosystem app"} transaction on BNB Chain ✓</div>}
+      {pt && !t.done && c.active !== false && !found[`${c.id}-${t.id}`] && (
         <div className="tacts">
           <a className="pill" href={pt.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }} onClick={pwa ? ask(pt.url, pt.name) : undefined}>Open {pt.name} ↗</a>
           {STEP_SLUGS.includes(pt.slug) ? <button className="pill" onClick={() => copyPartner(pt)}>Copy for my AI</button> : pt.ai && <button className="pill" onClick={() => copyText(pt.ai)}>Copy for my AI</button>}
         </div>)}
-      {t.needsProof && !t.done && me.hasPass && !found[`${c.id}-${t.id}`] && (
+      {t.needsProof && !t.done && c.active !== false && me.hasPass && !found[`${c.id}-${t.id}`] && (
         // We look for the tx on BNB Chain every 10 s (found[] above); pasting is the fallback, checked as soon as it is valid. Once opened it stays open.
         <div className="tproof">
           <p className="tchk" role="status"><span className="tchk-d" aria-hidden="true" />Checking your wallet on BNB Chain…</p>
@@ -719,7 +719,7 @@ export default function AppClient({ stats }) {
   function questCard(c, i) {
     const n = c.tasks.filter((t) => t.done).length, total = c.tasks.length;
     const pts = c.tasks.reduce((x, t) => x + Number(t.points), 0);
-    const st = c.badgeClaimed || (total && n === total) ? ["Done", "done"] : n ? ["In progress", "prog"] : ["New", "new"];
+    const st = c.badgeClaimed || (total && n === total) ? ["Done", "done"] : c.active === false ? ["Ended", "ended"] : n ? ["In progress", "prog"] : ["New", "new"];
     return (<button key={c.id} className="qcard in" style={{ animationDelay: `${0.04 * i}s` }} onClick={() => { setQuest(c.id); window.scrollTo(0, 0); }}>
       <span className="qtop"><QuestIcon c={c} /><span className={`st ${st[1]}`}>{st[0]}</span></span>
       <b>{c.name}</b>
@@ -737,11 +737,11 @@ export default function AppClient({ stats }) {
       <div className="scroll">
         <div className="qh in"><QuestIcon c={camp} size={64} /><div><div className="dim xs">ZeroBots quest</div><h2>{camp.name}</h2></div></div>
         <div className="chips in"><span className="ch l">+{pts} points</span><span className="ch">Badge: {camp.name}</span><span className="ch">{n}/{camp.tasks.length} done</span><Effort tasks={camp.tasks} className="ch" /><a className="ch" href={`/c/${camp.id}`}>Proof of real users ↗</a></div>
-        <div className="card in"><b>How it works</b>
+        {camp.active === false ? <div className="card in"><b>This campaign has ended</b><p className="mute s" style={{ marginTop: 4 }}>Points and badges already earned stay.</p></div> : <div className="card in"><b>How it works</b>
           <div className="step"><i>1</i><div><b className="s">Do the task</b><div className="dim xs">From the wallet that holds your Agent ID.</div></div></div>
           <div className="step"><i>2</i><div><b className="s">We check BNB Chain</b><div className="dim xs">Only real transactions count. Nothing to upload.</div></div></div>
           <div className="step"><i>3</i><div><b className="s">Get your points</b><div className="dim xs">One tap. Gas only.</div></div></div>
-        </div>
+        </div>}
         {camp.tasks.map((t) => taskRow(t, camp))}
         {n === camp.tasks.length && camp.tasks.length > 0 && !camp.badgeClaimed && <button className="btn" onClick={() => openAction("claim", { campaignId: camp.id }, `Get the ${camp.name} badge`)}>Get my badge</button>}
         {camp.badgeClaimed && <div className="card row"><b>Badge collected</b><span className="ok">✓</span></div>}
@@ -749,7 +749,7 @@ export default function AppClient({ stats }) {
       </div>
     </>);
   } else if (tab === "home") {
-    const open = quests.filter((c) => (!c.unlisted || c.id === quest) && c.tasks.some((t) => !t.done) || !c.badgeClaimed);
+    const open = quests.filter((c) => ((!c.unlisted || c.id === quest) && c.tasks.some((t) => !t.done) || !c.badgeClaimed) && (c.active !== false || c.tasks.every((t) => t.done)));
     body = (<>
       <div className="hd uhd">
         <Avatar me={me} addr={addr} size={46} live />
@@ -819,17 +819,16 @@ export default function AppClient({ stats }) {
     </>);
   } else if (tab === "explorer") {
     const ex = quests.find((c) => c.name === "Hackathon Explorer");
-    const n = ex ? ex.tasks.filter((t) => t.done).length : 0;
-    const goal = ex ? ex.tasks.length : 3;
+    const n = proofTasks.filter((t) => t.done).length, goal = proofTasks.length;
     body = (<>
       <div className="nav"><Link href="/" className="homepill" aria-label="Back to the ZeroBots home page" onClick={toHome}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg><span>Home</span></Link><span>Explorer</span><span /></div>
       <div className="scroll">
-        <div className="card exh in"><div className="row"><div><b>Hackathon Explorer</b><div className="dim xs">Use other Agent ID apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{Math.min(n, goal)}<span>/{goal}</span></div></div>
-          <div className="bar lg"><i style={{ width: `${(100 * Math.min(n, goal)) / goal}%` }} /></div>
-          <ol className="dim xs xsteps"><li>Do the action in the ecosystem app (or copy the message for Binance AI Pro).</li><li>We find it on BNB Chain, or paste the tx hash.</li><li>Get your points. Finish all 3 Explorer tasks for the badge.</li></ol>
-          {ex && n === goal && !ex.badgeClaimed && <button className="btn sm" onClick={() => openAction("claim", { campaignId: ex.id }, "Get the Hackathon Explorer badge")}>Get my Explorer badge</button>}</div>
+        {goal > 0 && <div className="card exh in"><div className="row"><div><b>Ecosystem Explorer</b><div className="dim xs">Use other apps on BNB Chain. Only real transactions count.</div></div><div className="cnt">{n}<span>/{goal}</span></div></div>
+          <div className="bar lg"><i style={{ width: `${(100 * n) / goal}%` }} /></div>
+          <ol className="dim xs xsteps"><li>Do the action in the ecosystem app (or copy the message for Binance AI Pro).</li><li>We find it on BNB Chain, or paste the tx hash.</li><li>Get your points.</li></ol></div>}
+        {ex && ex.tasks.every((t) => t.done) && !ex.badgeClaimed && <div className="card in"><b>You finished Hackathon Explorer</b><button className="btn sm" onClick={() => openAction("claim", { campaignId: ex.id }, "Get the Hackathon Explorer badge")}>Get my Explorer badge</button></div>}
         {proofTasks.length === 0 ? (
-          <div className="card in"><b>Ecosystem apps are on the way</b><p className="mute s" style={{ marginTop: 4 }}>We are adding apps from the BNB Chain Agent ID hackathon. Each one counts only when your wallet really uses it.</p></div>
+          <div className="card in"><b>No live ecosystem quests right now</b><p className="mute s" style={{ marginTop: 4 }}>New ones appear here. Your points and badges stay.</p></div>
         ) : proofTasks.map((t) => taskRow(t, t.c))}
         {me.hasPass && proofTasks.some((t) => !t.done) && ReplyBox}
         <NewToday />

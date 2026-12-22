@@ -44,7 +44,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
 
   const tasks = c.tasks.map((t) => ({ ...t, ...(q?.tasks?.[t.id] || {}) }));
   const doneN = tasks.filter((t) => t.done).length, ptsDone = tasks.filter((t) => t.done).reduce((s, t) => s + t.points, 0), ptsAll = tasks.reduce((s, t) => s + t.points, 0);
-  const next = addr ? tasks.find((t) => !t.done) : tasks[0];
+  const next = c.ended ? null : addr ? tasks.find((t) => !t.done) : tasks[0];
   const left = tasks.length - doneN, allDone = q && left === 0, claimed = !!q?.badgeClaimed;
 
   // Copy the checked message for Binance AI Pro, then watch the chain for the change.
@@ -80,7 +80,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
   // One card per task: number (or ✓ / lock), title, points + detail, a status chip on the right, the action below.
   const taskRow = (t) => {
     const st = t.done ? "done" : t === next ? "next" : "later", ck = !t.done && chk?.id === t.id ? chk : null;
-    const chip = t.done ? ["ok", "Done"] : ck?.st === "checking" ? ["chk", "Checking"] : ck?.st === "failed" ? ["bad", "Not done yet"] : st === "next" ? ["todo", "To do"] : ["lock", "Locked"];
+    const chip = t.done ? ["ok", "Done"] : ck?.st === "checking" ? ["chk", "Checking"] : ck?.st === "failed" ? ["bad", "Not done yet"] : st === "next" ? ["todo", "To do"] : ["lock", c.ended ? "Ended" : "Locked"];
     return (
       <li key={t.id} id={`ct-${t.id}`} className={`ct ${st}`}>
         <span className="ct-i">{t.done ? <SIc k="check" s={16} /> : st === "later" ? <SIc k="lock" s={18} /> : <b data-no-i18n>{t.id + 1}</b>}</span>
@@ -90,7 +90,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
           {t.done ? <span className="ct-note ok">Confirmed on BNB Chain</span>
             : ck?.st === "checking" ? <span className="ct-note">Checking BNB Chain every 8 s…</span>
             : ck?.st === "failed" ? <span className="ct-note bad">{ck.why}</span>
-            : st === "later" ? <span className="ct-note">Unlocks after task <span data-no-i18n>{next ? next.id + 1 : t.id}</span>{addr && t.detail && t.detail !== "Done ✓" ? <> · {t.detail}</> : null}</span> : null}
+            : st === "later" && !c.ended ? <span className="ct-note">Unlocks after task <span data-no-i18n>{next ? next.id + 1 : t.id}</span>{addr && t.detail && t.detail !== "Done ✓" ? <> · {t.detail}</> : null}</span> : null}
           {st === "next" && <div className="ct-do">
             {!addr ? <><p className="ct-note">Sign in with your Agent ID wallet to start. It takes about a minute.</p><div className="ct-btns"><a className="btn ct-signin" href={`/app?quest=${c.id}`}>Sign in to start</a></div></>
               : t.needsProof ? <><p className="ct-note">Make the transaction in {project.name}, then finish it in the app: it finds your transaction by itself.</p>
@@ -113,7 +113,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
         <span className="ct-note"><span data-no-i18n>{got}/{cap}</span> claimed</span></>}
       {!claimed && <>
         <button type="button" className={`btn cb-claim${allDone ? "" : " off"}`} disabled={!addr || !allDone || !!busy} onClick={claim}>Claim badge</button>
-        {!allDone && <span className="ct-note cb-hint">{addr ? `Finish ${left} task${left === 1 ? "" : "s"} to claim` : `Sign in and finish ${tasks.length} task${tasks.length === 1 ? "" : "s"} to claim`}</span>}</>}
+        {!allDone && <span className="ct-note cb-hint">{c.ended ? (addr ? "This campaign has ended." : <>Finished every task? <a className="l" href={`/app?quest=${c.id}`}>Sign in to claim</a></>) : addr ? `Finish ${left} task${left === 1 ? "" : "s"} to claim` : `Sign in and finish ${tasks.length} task${tasks.length === 1 ? "" : "s"} to claim`}</span>}</>}
     </div>);
 
   return (
@@ -125,7 +125,7 @@ export default function CampaignBody({ c, board, proof, project, share }) {
           <div className="cc ct-prog">
             <div className="ct-top"><h2><span data-no-i18n>{addr ? doneN : 0} of {tasks.length}</span> done</h2><span className="ct-pts" data-no-i18n>{addr ? ptsDone : 0}/{ptsAll} pts</span></div>
             <span className="cp-bar ct-bar" aria-hidden="true"><span style={{ width: `${addr && tasks.length ? (doneN / tasks.length) * 100 : 0}%` }} /></span>
-            <p className="ct-note">{addr ? null : "Sign in to save your progress. "}{c.rules}</p>
+            <p className="ct-note">{c.ended ? "This campaign has ended. Points and badges already earned stay. " : addr ? null : "Sign in to save your progress. "}{c.rules}</p>
           </div>
           <ol className="ct-list">{tasks.map(taskRow)}</ol>
           {note && <p className="cr-msg" role="status">{note}</p>}

@@ -27,7 +27,8 @@ const WHAT = {
   HOLD_TOKEN: (t) => `Hold a token from ${short(t.target)}`,
   CONTRACT_CALL: (t) => `A real transaction to ${short(t.target)}`,
 };
-const load = async (id) => (configured() && /^\d+$/.test(id) ? getCampaign(Number(id)).catch(() => null) : null);
+// null = no such campaign (404). A failed chain read throws, so ISR keeps the last good page instead of caching a 404.
+const load = async (id) => (configured() && /^\d+$/.test(id) ? getCampaign(Number(id)) : null);
 
 // Tab titles stay under ~30 characters: long names are cut at a word boundary.
 const fit = (s, n) => s.length <= n ? s : (s.slice(0, n + 1).replace(/\s+\S*$/, "") || s.slice(0, n)) + "…";
@@ -59,7 +60,8 @@ export default async function CampaignPage({ params }) {
   const fun = funnel(c), fmax = Math.max(1, fun[0].n);
   const days = c.end ? Math.ceil((c.end - Date.now() / 1000) / 86400) : 0;
   const when = c.status === "soon" ? `starts ${dt(c.start)}` : c.status === "ended" ? `ended ${dt(c.end)}` : c.end ? (days <= 1 ? "ends today" : `ends in ${days} days`) : "no end date";
-  const socials = [[b.website, "Website", null], [b.x, "X", "x"], [b.telegram, "Telegram", "tg"], [b.discord, "Discord", "discord"], [b.other, "Link", "link"]].filter(([u]) => u);
+  const ended = c.status === "ended";
+  const socials = [[!ended && b.website, "Website", null], [b.x, "X", "x"], [b.telegram, "Telegram", "tg"], [b.discord, "Discord", "discord"], [b.other, "Link", "link"]].filter(([u]) => u);
   // "Duplicate": opens /create with this campaign's branding and tasks filled in (same #d= format as a preview link)
   const dup = `/create#d=${encodeURIComponent(JSON.stringify({
     p: { project: b.project, name: `${c.name} (copy)`.slice(0, 48), description: b.description, website: b.website || "", x: b.x || "", telegram: b.telegram || "", discord: b.discord || "", other: b.other || "",
@@ -135,9 +137,9 @@ export default async function CampaignPage({ params }) {
 
         <CampaignBody
           c={{ id: c.id, tasks: c.tasks.map((t) => ({ id: t.id, label: t.label, points: t.points, type: t.type, needsProof: t.type === "CONTRACT_CALL", what: WHAT[t.type]?.(t) || t.type })),
-            bonus: c.bonus, cap: r.cap, badges: c.proof.badges, players: c.proof.players, blocked: c.proof.blocked, rules }}
+            ended, bonus: ended ? [] : c.bonus, cap: r.cap, badges: c.proof.badges, players: c.proof.players, blocked: c.proof.blocked, rules }}
           project={{ name: b.project, website: b.website, tools }} board={board} proof={proof}
-          share={<><CopyLink url={url} className="btn ghost" /><a className="btn ghost" href={`https://x.com/intent/post?text=${encodeURIComponent(`${c.name}: a quest only real humans can finish.`)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">Post on X ↗</a></>} />
+          share={!ended && <><CopyLink url={url} className="btn ghost" /><a className="btn ghost" href={`https://x.com/intent/post?text=${encodeURIComponent(`${c.name}: a quest only real humans can finish.`)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">Post on X ↗</a></>} />
 
         <p className="cc cp-foot">
           Created by <a href={`${SCAN}/address/${c.creator}`} target="_blank" rel="noopener noreferrer" data-no-i18n>{short(c.creator)}</a> · {c.start > 0 && <><span data-no-i18n>{dt(c.start)}{c.end ? ` → ${dt(c.end)}` : ""}</span> · </>}<Link href="/create">Run your own campaign →</Link>

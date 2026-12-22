@@ -5,6 +5,7 @@ import { judgeStats, TARGET_WALLETS } from "../../lib/judgeStats";
 import { CopyBtn } from "../agents/AgentsClient";
 import "../agents/agents.css";
 import { agentWallets } from "../../lib/agentWallets";
+import { orKeepPage } from "../../lib/stats";
 import GoalRing from "../../components/GoalRing";
 import BotBox from "./BotBox";
 import { TRUST as P } from "../../lib/contracts";
@@ -69,7 +70,7 @@ const EVIDENCE = [
 ];
 
 export default async function Judges() {
-  const [s, aw, recent] = await Promise.all([judgeStats(), agentWallets(), latestPasses()]);
+  const [s, aw, recent] = await Promise.all([judgeStats().then(orKeepPage), agentWallets(), latestPasses()]);
   const ago = (t) => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   return (
     <>

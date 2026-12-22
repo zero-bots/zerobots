@@ -16,7 +16,6 @@ export default function Header({ solid = false }) {
           <Link href="/app">Quests</Link>
           <Link href="/#explorer">Explorer</Link>
           <Link href="/create">For projects</Link>
-          <Link href="/judges">For judges</Link>
           <Link href="/agents">For agents</Link>
           <MoreMenu />
         </nav>

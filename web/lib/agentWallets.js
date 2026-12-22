@@ -7,14 +7,12 @@ import { client, ADDR, erc721Abi, configured } from "./chain";
 const passAbi = parseAbi(["function totalMinted() view returns (uint256)"]);
 export const TARGET = 30;
 
+// Any failed read throws, so the cache keeps the last good count (a wallet that could not be read must not lower it).
 async function count() {
-  if (!configured()) return null;
-  try {
-    const n = Number(await client.readContract({ address: ADDR.pass, abi: passAbi, functionName: "totalMinted" }));
-    const owners = await Promise.all(Array.from({ length: n }, (_, i) => client.readContract({ address: ADDR.pass, abi: erc721Abi, functionName: "ownerOf", args: [BigInt(i + 1)] }).catch(() => null)));
-    const uniq = [...new Set(owners.filter(Boolean))];
-    const has = await Promise.all(uniq.map((a) => client.readContract({ address: ADDR.agentId, abi: erc721Abi, functionName: "balanceOf", args: [a] }).then((b) => b > 0n).catch(() => false)));
-    return { wallets: has.filter(Boolean).length, passes: n, target: TARGET };
-  } catch { return null; }
+  const n = Number(await client.readContract({ address: ADDR.pass, abi: passAbi, functionName: "totalMinted" }));
+  const owners = await Promise.all(Array.from({ length: n }, (_, i) => client.readContract({ address: ADDR.pass, abi: erc721Abi, functionName: "ownerOf", args: [BigInt(i + 1)] })));
+  const has = await Promise.all([...new Set(owners)].map((a) => client.readContract({ address: ADDR.agentId, abi: erc721Abi, functionName: "balanceOf", args: [a] }).then((b) => b > 0n)));
+  return { wallets: has.filter(Boolean).length, passes: n, target: TARGET };
 }
-export const agentWallets = unstable_cache(count, ["agent-wallets-v1"], { revalidate: 120 });
+const cached = unstable_cache(count, ["agent-wallets-v2"], { revalidate: 120 });
+export const agentWallets = () => (configured() ? cached().catch(() => null) : Promise.resolve(null));

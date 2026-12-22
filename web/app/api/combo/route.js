@@ -5,6 +5,7 @@ import { client, ADDR, passAbi, checkInAbi, registryAbi, erc721Abi, configured, 
 import { buildTx } from "../../../lib/tx";
 import { autoProofs } from "../../../lib/attest";
 import { stepsMessage } from "../../../lib/contracts";
+import { isActive } from "../../../lib/campaignEnd";
 
 export async function GET(req) {
   if (!configured()) return json({ error: "contracts not configured yet" }, 503);
@@ -34,12 +35,13 @@ export async function GET(req) {
     const done = await Promise.all(tasks.map((_, i) => r(ADDR.registry, registryAbi, "completed", [BigInt(id), BigInt(i), user])));
     return { id, c, tasks, done, claimed };
   }));
-  const now = Math.floor(Date.now() / 1000);
   for (const { id, c, tasks, done, claimed } of campaigns) {
-    if (c.hidden || now < Number(c.startTime) || (c.endTime !== 0n && now > Number(c.endTime))) continue;
+    if (c.hidden) continue;
+    const active = isActive(id, c);
     let left = 0;
     tasks.forEach((t, i) => {
       if (done[i]) return;
+      if (!active) { left++; return; } // ended: no new tasks, but a finished campaign keeps its badge claim
       const pr = proofs.find((p) => p.campaignId === id && p.taskId === i);
       const ctx = { campaignName: c.name, task: t };
       if (t.taskType === 1) add({ action: "task", campaignId: id, taskId: i, ctx });                               // HOLD_PASS

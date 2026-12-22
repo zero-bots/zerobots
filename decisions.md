@@ -32,10 +32,12 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-08 · Never look up another wallet by its .ai name.
 
 ## Daily Hub and AI prompts
+- 2026-12-22 · The Daily Hub keeps its 24 apps even though the hackathon campaigns are ended.
 - 2026-12-09 · Every copied AI text is at most 4,000 characters (Binance AI Pro input limit); batches of at most 5 steps; full checksummed 0x addresses only, never shortened.
 - 2026-12-09 · One confirmation per step: the wallet's confirmation card counts, else a yes/no line. Prompts never bypass per-transaction confirmation and never suggest Secure Auto Sign.
 
 ## Design and brand
+- 2026-12-22 · /judges stays, but its link lives in the More menu (and the phone menu and footer), not in the header bar.
 - 2026-12-13 · Final official logo from `1 Brand-kit/LOGO-CHINH-THUC` (pixel robot D2 + pixel wordmark, 5 background versions); old logos removed from the site and the brand library. Logos are never redrawn in code.
 - 2026-12-13 · Logo files are served as `/logo/zerobots-{logo,icon}_{dark,light,on-lime,white,black}.{svg,png}`.
 - 2026-12-07 · Dark theme by default, light theme available; colours per `CLAUDE.md` section 6.
@@ -44,6 +46,8 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-15 · Fonts: Space Grotesk for all text (400/500/600/700, tabular numbers); JetBrains Mono only for wallet and contract addresses, tx hashes, code, CLI and copyable prompts; Silkscreen for pixel stamps; Inter is not used.
 - 2026-12-11 · iPhone browsers get the "Add to Home Screen" guide once per session (✕ hides it 3 days); Android installs from the menu only, no automatic popup.
 - 2026-12-13 · /brand is a public view-only brand kit; /brand/studio (files, zips, post editor) is owner-only behind `BRAND_PASSWORD`.
+
+- 2026-12-22 · Hackathon projects' campaigns are ended, not deleted: 1, 2, 5, 6. The contract cannot change an end time after creation, so the web ends them (`DEFAULT_ENDS` in `web/lib/campaignEnd.js`, or the JSON store at `CAMPAIGN_STORE`). Ended = shown as Ended, no new proofs signed; points stay and finishers can still claim the badge. New projects are added only when a good one is found.
 
 ## Content and contest rules
 - 2026-12-07 · Follow the Binance Agent ID Hackathon rules: no QR sign-in, no fake wallets or wash transactions, no names that impersonate Binance/BNB.
@@ -57,7 +61,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-14 · Push to GitHub only when the owner says "push"; only as the `zero-bots` account; no history rewrite, no force-push.
 - 2026-12-16 · The web deploys itself with `bash scripts/release.sh` once every test passes, and only from commits already pushed to main (so main always equals the live site).
 - 2026-12-14 · Big changes across the site: trial one page, owner approves, then the rest. At most 3 big items per round; new ideas go to `docs/backlog.md`.
-- 2026-12-13 · Every web deploy includes `web/brand-assets` (git-ignored); deploys are batched (Vercel free plan, deployments older than 7 days are removed, the newest 10 always kept).
+- 2026-12-13 · Every web deploy includes `web/brand-assets` (git-ignored); `release.sh` copies it to the VPS (the site moved from Vercel to the VPS).
 - 2026-12-15 · QA gate before a deploy = `bash scripts/release.sh`: QA matrix, audit, sign-in/brand regress and brand test, then live smoke after the deploy (`DRY_RUN=1` runs the gates only).
 - 2026-12-09 · After a bad deploy: roll back first (`docs/ROLLBACK.md`), fix after.
 
