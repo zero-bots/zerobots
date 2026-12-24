@@ -118,19 +118,19 @@ function Tabs({ tab, go, addr, me, logout, copyAddr }) {
   return (
     <nav className="tabs" style={{ "--i": Math.max(0, ["home", "quests", "explorer", "pass"].indexOf(tab)) }}>
       <span className="tb-pill" aria-hidden="true" />
-      <div className="sidebrand"><Brand /><Link href="/" className="homelink">← Home</Link></div>
+      <div className="sidebrand"><Brand /><Link href="/" className="homelink">← <span>Website</span></Link></div>
       {["home", "quests", "explorer", "pass"].map((k) => (
         <button key={k} className={`tb ${tab === k ? "on" : ""}`} aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}>
           <TabIcon k={k} />
           {k[0].toUpperCase() + k.slice(1)}
         </button>
       ))}
-      {addr && <div className="topr"><HelpBtn /><AcctMenu me={me} addr={addr} logout={logout} go={go} copyAddr={copyAddr} /></div>}
+      {addr && <div className="topr"><button type="button" className="tb" onClick={() => dispatchEvent(new Event("zb:helper"))}><MIcon k="help" s={22} />Help</button><AcctMenu me={me} addr={addr} logout={logout} go={go} copyAddr={copyAddr} /></div>}
     </nav>
   );
 }
 
-// Desktop top bar: one compact account button that opens a small menu (theme, language, install, card, log out).
+// Bottom of the desktop menu column: one compact account button that opens a small menu (theme, language, install, card, log out).
 function AcctMenu({ me, addr, logout, go, copyAddr }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
@@ -154,8 +154,8 @@ function AcctMenu({ me, addr, logout, go, copyAddr }) {
       </div>}
       <button type="button" className="sacct" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}>
         <Avatar me={me} addr={addr} size={42} />
-        <span className="sacct-t"><b>{display(me, addr)}</b><span>{me?.agentName ? <>{short(addr)}{me.hasAgentId !== false && " · Agent ID ✓"}</> : <>{me?.hasAgentId ? "Agent ID ✓ · " : ""}{me?.points ?? 0} pts</>}</span></span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        <span className="sacct-t"><b>{display(me, addr)}</b><span>{me?.agentName ? short(addr) : <>{me?.hasAgentId ? "Agent ID ✓ · " : ""}{me?.points ?? 0} pts</>}</span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 14l5-5 5 5" /></svg>
       </button>
     </div>
   );
