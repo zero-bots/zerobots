@@ -19,7 +19,7 @@ export async function POST(req) {
   if (!project) return json({ error: "project is required" }, 400);
   const wallet = /^0x[0-9a-fA-F]{40}$/.test(b.wallet || "") ? b.wallet : "not connected";
   const text = [`📝 New campaign request: ${project}`, `Campaign: ${clean(b.name, 48)}`, `Wallet: ${wallet}`, `Links: ${clean(b.links, 300) || "none"}`,
-    `Tasks: ${Number(b.tasks) || 0} on-chain, ${Number(b.social) || 0} social`, "", "Inbox: https://zerobots.network/admin",
+    `Tasks: ${Number(b.tasks) || 0} on-chain, ${Number(b.social) || 0} social`, "", "Inbox: https://zerobots.network/admin/requests",
     "Heads-up only: the card with buttons comes when the GitHub issue is opened."].join("\n");
   const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: chat, ...(topic ? { message_thread_id: topic } : {}), text, link_preview_options: { is_disabled: true } }) }).then((x) => x.json()).catch(() => ({ ok: false }));

@@ -1,4 +1,4 @@
-/* "Stage" layout of /app (owner picked it 2026-12-22): top bar on desktop, one big line + Pass card, picture tiles, quest cards in
+/* "Stage" layout of /app (owner picked it 2026-12-22): menu column on desktop, today card + Pass card, picture tiles, quest cards in
    the app's own colour. One card style, one gap, one type scale (32 / 20 / 15 / 13). .zm.zm: must win over mobile.css. */
 html .zm.zm{--r:24px;--gap:16px}
 html .zm.zm .card,html .zm.zm .faq{border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
@@ -63,28 +63,30 @@ html[data-theme=light] .zm .how li i,html[data-theme=light] .zm.zm .onb-s li i{b
 .zm .t3 .td-ck{position:absolute;top:8px;right:8px;width:20px;height:20px;font-size:11px}.zm .t3 .td-ck:not(.on){display:none}
 @media(max-width:899px){html .zm.zm .withnav .scroll{display:flex;flex-direction:column}html .zm.zm .bh{order:-2;padding:6px 2px 4px}html .zm.zm .hstrip{order:-1}html .zm.zm .withnav .scroll>:not(.hgrid){flex:none}}
 @media(min-width:900px){
-  html .zm.zm .col.withnav{max-width:1200px;display:flex;flex-direction:column;gap:0;padding-top:20px}
-  html .zm.zm .col.withnav>.main{max-width:none;width:100%}
-  html .zm.zm .col.withnav .tabs{order:-1;position:sticky;top:16px;z-index:20;height:auto;width:100%;box-sizing:border-box;flex-direction:row;align-items:center;align-self:stretch;gap:4px;padding:8px 10px 8px 20px;border-radius:99px;margin-bottom:36px}
-  html .zm.zm .col.withnav .sidebrand{flex-direction:row;align-items:center;gap:18px;border:0;margin:0;padding:0;flex:1}
-  html .zm.zm .col.withnav .tb{flex:none;width:auto;padding:0 18px;height:44px;border-radius:99px}
-  html .zm.zm .col.withnav .sideuser{flex:1;flex-direction:row;justify-content:flex-end;margin:0;padding:0;border:0;position:relative}
-  html .zm.zm .sideuser .sacct{width:auto;padding:4px 10px 4px 6px;border-radius:99px}html .zm.zm .sacct-t{flex:none}html .zm.zm .sideuser .sacct-t span{white-space:nowrap}
-  html .zm.zm .spop{left:auto;right:0;width:250px;top:calc(100% + 10px);bottom:auto}
-  html .zm.zm .col.withnav .uhd{display:none}
-  html .zm.zm .col.withnav .nav>.homepill+span{font-size:32px;letter-spacing:-.02em}
-  html .zm.zm .hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:56px;row-gap:28px;align-items:center}
-  html .zm.zm .bh{grid-column:1;grid-row:1}html .zm.zm .hpassc{grid-column:2;grid-row:1;min-height:340px}
-  html .zm.zm .bh h2{font-size:clamp(44px,4.4vw,60px);margin:10px 0 24px}html .zm.zm .bh .days{margin-bottom:20px}
-  html .zm.zm .bh .td-go .btn{height:56px;font-size:17px}
-  html .zm.zm .t3s{grid-column:1/-1;grid-row:2;gap:20px}
+  /* menu column left, content right; both edges of the page have the same margin */
+  html .zm.zm .col.withnav{max-width:1440px;width:calc(100% - 64px);grid-template-columns:240px minmax(0,1fr);gap:32px;padding-top:24px}
+  html .zm.zm .col.withnav>.main{max-width:none}
+  html .zm.zm .col.withnav .tabs{padding:20px 14px 14px;gap:6px;box-sizing:border-box;border-radius:var(--r)}
+  html .zm.zm .col.withnav .sidebrand{gap:4px;padding:0 10px 10px;margin-bottom:10px}html .zm.zm .homelink{gap:6px}
+  html .zm.zm .col.withnav .tb{height:48px;padding:0 14px;font-size:15px;border-radius:14px}
+  html .zm.zm .col.withnav .topr{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  html .zm.zm .col.withnav .sideuser{margin:0;padding:10px 0 0;position:relative}
+  html .zm.zm .sideuser .sacct{padding:8px 10px}html .zm.zm .sideuser .sacct-t span{white-space:nowrap}
+  html .zm.zm .uhd .helpb{display:none}
+  /* every tab starts with a 60px heading row, so the first cards line up with each other */
+  html .zm.zm .col.withnav .uhd,html .zm.zm .col.withnav .nav{box-sizing:border-box;height:60px;padding:0;margin:0 0 20px}
+  html .zm.zm .col.withnav .uhd .hi{font-size:22px}
+  html .zm.zm .col.withnav .nav>.homepill+span{font-size:28px;letter-spacing:-.02em}
+  html .zm.zm .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:stretch}
+  html .zm.zm .bh{grid-column:1;grid-row:1;box-sizing:border-box;display:flex;flex-direction:column;padding:24px;border-radius:26px;border:1px solid var(--line);background:radial-gradient(90% 80% at 0 0,#c6ff3d14,transparent),var(--card)}html .zm.zm .hpassc{grid-column:2;grid-row:1}
+  html .zm.zm .bh h2{font-size:34px;margin:6px 0 20px}html .zm.zm .bh .days{margin-bottom:20px;flex:1 1 40px;max-height:72px}html .zm.zm .bh .days span{height:auto}html .zm.zm .bh .td-go{margin-top:auto}
+  html .zm.zm .bh .td-go .btn{height:52px;font-size:16px}
+  html .zm.zm .t3s{grid-column:1/-1;grid-row:2;gap:var(--gap)}
   html .zm.zm .t3{flex-direction:row;text-align:left;gap:16px;padding:20px 22px;border-radius:24px}
   html .zm.zm .t3 img{width:64px;height:64px}html .zm.zm .t3-t b{font-size:18px}html .zm.zm .t3-t small{font-size:14px}html .zm.zm .t3 .td-ck{position:static;margin-left:auto;width:28px;height:28px;font-size:14px}html .zm.zm .t3 .td-ck:not(.on){display:grid}
   html .zm.zm .qcard{padding:0 22px 22px;gap:6px}
-  html .zm.zm .qcard .qtop{margin:0 -22px 16px;padding:26px 22px;align-items:center;background:radial-gradient(70% 160% at 18% 50%,color-mix(in srgb,var(--qc) 42%,transparent),transparent 75%),linear-gradient(90deg,color-mix(in srgb,var(--qc) 16%,var(--card)),var(--card))}
+  html .zm.zm .qcard .qtop{margin:0 -22px 14px;padding:18px 22px;align-items:center;background:radial-gradient(70% 160% at 18% 50%,color-mix(in srgb,var(--qc) 42%,transparent),transparent 75%),linear-gradient(90deg,color-mix(in srgb,var(--qc) 16%,var(--card)),var(--card))}
   html .zm.zm .qcard>b{font-size:20px}html .zm.zm .qcard>.bar{margin-top:10px}
-  html .zm.zm .qtabs{margin-inline:auto}html .zm.zm .col.withnav .scroll{gap:24px}
-  html .zm.zm .col.withnav .nav>.homepill+span{text-align:center}
   html .zm.zm.onb .col{max-width:1200px;display:flex;flex-direction:column;align-items:stretch;gap:28px}
   html .zm.zm .onb-l{width:100%}html .zm.zm .onbh{flex-direction:column-reverse;text-align:center;gap:6px;margin-top:8px}html .zm.zm .onb3d{width:120px}
   html .zm.zm .onb-l h1{font-size:60px;letter-spacing:-.03em;margin:0}html .zm.zm .onbp{font-size:18px}
@@ -97,16 +99,13 @@ html[data-theme=light] .zm .how li i,html[data-theme=light] .zm.zm .onb-s li i{b
   html .zm.zm .bgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
   html .zm.zm .faq details:last-child:nth-child(odd){grid-column:1/-1}
   
-  html .zm.zm .col.withnav .nav{margin-bottom:12px}
-  html .zm.zm .hgrid{grid-template-rows:auto auto;align-content:start}
-  html .zm.zm .bh{min-height:0;height:auto;padding:0}
 }
 @media(max-width:899px){
   html .zm.zm .onb-s .stats{display:grid;grid-template-columns:repeat(3,1fr)}
   html .zm.zm .qcard{background:linear-gradient(90deg,color-mix(in srgb,var(--qc) 24%,var(--card)),var(--card) 70%)}
 }
 html .zm.zm .bh .td-done{display:none}
-@media(min-width:900px) and (max-width:1159px){html .zm.zm .sacct-t,html .zm.zm .sidebrand .homelink{display:none}html .zm.zm .pc-stats span{white-space:nowrap}}
+@media(min-width:900px) and (max-width:1159px){html .zm.zm .col.withnav{grid-template-columns:200px minmax(0,1fr);gap:20px;width:calc(100% - 40px)}html .zm.zm .pc-stats span{white-space:nowrap}html .zm.zm .hpassc .pc-name{font-size:20px}html .zm.zm .t3{flex-direction:column;text-align:center;gap:8px;padding:16px 10px}html .zm.zm .t3 .td-ck{position:absolute;top:12px;right:12px;margin:0}html .zm.zm .sideuser .sacct{padding:8px 4px;gap:8px}}
 .zm .bh-p{margin:0 0 16px;font-size:15px;line-height:1.5;color:var(--mute)}.zm .bh .note{margin:0 0 14px}
 /* Explorer: progress and paste box side by side, then an even grid of app cards */
 .zm .exg{display:grid;gap:12px}
@@ -126,8 +125,6 @@ html[data-theme=light] .zm .nt-v.warn,html[data-theme=light] .zm .nt-d dd.warn{c
 .zm .btn.nt-m{display:flex;width:max-content;margin:16px auto 0;padding:0 22px}.zm .nt-f{margin:16px auto 0;max-width:720px;text-align:center;line-height:1.5}
 .zm .t3-g{display:block;white-space:nowrap}@media(max-width:899px){.zm .t3-g{display:none}.zm .topr{display:none}}
 @media(min-width:900px){
-  .zm .topr{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:4px}
-  html .zm.zm .col.withnav .sideuser{flex:none}
   .zm .exg{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px}
   html .zm.zm .exg>.card{padding:24px;display:flex;flex-direction:column}
   html .zm.zm .exh .exq{margin-top:auto;align-self:flex-start}.zm .exh .bar{margin-bottom:16px}
@@ -147,8 +144,8 @@ html[data-theme=light] .zm .nt-v.warn,html[data-theme=light] .zm .nt-d dd.warn{c
   .zm.zm .card.p-badges{padding:24px}
   .zm .scroll>.li{padding:20px 24px;border-radius:24px}.zm .scroll>.li .tacts .pill{min-height:44px}
 }
-/* the round robot button would cover the cards while the page is as wide as the window; "?" in the top bar does the same */
-@media(min-width:900px) and (max-width:1399px){body:has(.zm .withnav .topr) .hl-fab{display:none}}
+/* the column has its own Help row; the round robot button would cover the cards */
+@media(min-width:900px){body:has(.zm .withnav .topr) .hl-fab{display:none}}
 .zm .nt-ft{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:4px 16px;margin-top:auto}.zm .nt-d[open]{flex:1 0 100%}.zm .nt-a{margin:0}
 @media(max-width:389px){.zm .t3-t b{font-size:13px}.zm .t3{padding-inline:4px}}
 @media(max-width:430px){.zm .qcard .eff{font-size:11.5px}.zm .qcard .eff+.eff::before{margin:0 3px}}

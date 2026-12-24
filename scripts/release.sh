@@ -39,6 +39,7 @@ QUICK=1 node scripts/audit.mjs http://localhost:3311 docs/qa/audit-release || { 
 node web/scripts/brand.test.mjs || { echo "Brand test failed: not deploying"; exit 1; }
 node web/scripts/origin.test.mjs || { echo "Origin test failed: not deploying"; exit 1; }
 node web/scripts/campaignEnd.test.mjs || { echo "Campaign end test failed: not deploying"; exit 1; }
+node web/scripts/admin.test.mjs || { echo "Admin test failed: not deploying"; exit 1; }
 node web/scripts/logs.test.mjs || { echo "Log search test failed: not deploying"; exit 1; }
 node web/scripts/today.test.mjs || { echo "Today card test failed: not deploying"; exit 1; }
 [ "${DRY_RUN:-}" = 1 ] && { echo "Dry run: every gate passed, not deploying"; exit 0; }

@@ -27,6 +27,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 
 ## App layout
 - 2026-12-22 · /app uses the "big stage" layout (owner picked B): Home opens with one large line that follows the day, the week and ONE lime button that is always the next step, beside the Human Pass card; three picture tiles; quest cards with a band in the app's colour. Desktop: the four tabs, "?" and the account menu are in a top bar. Phones and the installed app keep the pill bar at the bottom.
+- 2026-12-24 · /app on desktop: the menu is a column on the left again (owner: the column looked better than the top bar, but better arranged than before). Today card and Human Pass card have the same size, quest cards line up with them, equal page margins. Phones and the installed app are unchanged.
 
 ## Sign-in
 - 2026-12-07 · Sign-in never asks for a seed phrase, private key, API secret or pairing code; no wallet sessions stored on the server; no unlimited approvals.
@@ -75,3 +76,4 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 
 ## 16 Dec 2026: R1 robot-face avatar
 - The avatar is the R1 robot face made from the wallet address (owner pick), replacing the 9x9 pixel robot. Only the signed-in user's own robot (header, Pass card) changes expression; lists, share cards and NFT pictures stay still.
+- 2026-12-24 · Admin page: /admin is the owner's campaign page; the public request list moved to /admin/requests. Sign-in is limited to the on-chain owner() and ADMINS in web/lib/admin.js, not every campaign creator, so an outside creator cannot end other campaigns. End dates live in CAMPAIGN_STORE on the server, not in the contract.

@@ -203,8 +203,8 @@ for (const S of SURFACES) {
   }
   await b.close();
 }
-// Desktop app (top bar layout, owner 2026-12-22): bar, Home stage, tiles and quest row share the same left and right edges (2px);
-// the tab group sits in the middle of the bar; the bar stays on screen while scrolling; "?" is in the bar.
+// Desktop app (menu column, owner 2026-12-24): the page has equal margins left and right; the Today and Pass cards have the same size;
+// tiles and quest row share their outer edges; the column stays in place while scrolling; Help is in the column.
 {
   console.log("\n== desktop app alignment ==");
   const b = await chromium.launch({ executablePath: process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
@@ -216,14 +216,13 @@ for (const S of SURFACES) {
     await p.waitForTimeout(500);
     const m = await p.evaluate(() => {
       const R = (s) => document.querySelector(s)?.getBoundingClientRect();
-      const bar = R(".withnav .tabs"), hero = R(".bh"), pass = R(".hpassc"), tiles = R(".t3s"), row = R(".qgrid"), help = R(".topr .helpb"), tabs = [...document.querySelectorAll(".withnav .tabs .tb")].map((e) => e.getBoundingClientRect());
-      if (!bar || !hero || !pass || !tiles || !row || !help?.width || tabs.length !== 4) return null;
-      const mid = (bar.left + bar.right) / 2, tmid = (tabs[0].left + tabs[3].right) / 2;
-      scrollTo(0, 200); const stuck = document.querySelector(".withnav .tabs").getBoundingClientRect().top; scrollTo(0, 0);
-      return { hero: hero.left - bar.left, pass: pass.right - bar.right, tilesLeft: tiles.left - bar.left, tilesRight: tiles.right - bar.right, questsLeft: row.left - bar.left, questsRight: row.right - bar.right, tabsCentred: Math.abs(tmid - mid) < 40 ? 0 : tmid - mid, barGone: stuck < 0 ? stuck : 0 };
+      const col = R(".withnav .tabs"), today = R(".bh"), pass = R(".hpassc"), tiles = R(".t3s"), row = R(".qgrid"), help = R(".topr .tb"), tabs = document.querySelectorAll(".withnav .tabs > .tb");
+      if (!col || !today || !pass || !tiles || !row || !help?.width || tabs.length !== 4) return null;
+      scrollTo(0, 200); const moved = document.querySelector(".withnav .tabs").getBoundingClientRect().top - col.top; scrollTo(0, 0);
+      return { margins: col.left - (document.documentElement.clientWidth - pass.right), width: today.width - pass.width, height: today.height - pass.height, top: today.top - pass.top, tilesLeft: tiles.left - today.left, tilesRight: tiles.right - pass.right, questsLeft: row.left - today.left, questsRight: row.right - pass.right, columnMoved: moved };
     });
-    const tag = `header ${w} ${theme}`;
-    if (!m) fail("desktop", `${tag}: top bar or Home stage not found`);
+    const tag = `app ${w} ${theme}`;
+    if (!m) fail("desktop", `${tag}: menu column or Home cards not found`);
     else {
       const bad = Object.entries(m).filter(([, v]) => Math.abs(v) > 2);
       if (bad.length) fail("desktop", `${tag}: off by ${bad.map(([k, v]) => `${k} ${v.toFixed(1)}px`).join(", ")}`);
