@@ -10,7 +10,7 @@ export const DEFAULT_ENDS = Object.fromEntries([1, 2, 5, 6].map((id) => [id, HAC
 
 // Owner's changes: { "ends": { "3": 1767225600, "1": 0 } }; an id listed here replaces its default, 0 = no early end.
 // Outside the repo folder, because deploy.sh resets the repo. No file = the defaults above.
-const FILE = process.env.CAMPAIGN_STORE || "/srv/apps/zerobots-data/campaigns.json";
+export const FILE = process.env.CAMPAIGN_STORE || "/srv/apps/zerobots-data/campaigns.json";
 let cache = { key: "", ends: DEFAULT_ENDS };
 function ends() {
   try {

@@ -76,3 +76,4 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 
 ## 16 Dec 2026: R1 robot-face avatar
 - The avatar is the R1 robot face made from the wallet address (owner pick), replacing the 9x9 pixel robot. Only the signed-in user's own robot (header, Pass card) changes expression; lists, share cards and NFT pictures stay still.
+- 2026-12-24 · Admin page: /admin is the owner's campaign page; the public request list moved to /admin/requests. Sign-in is limited to the on-chain owner() and ADMINS in web/lib/admin.js, not every campaign creator, so an outside creator cannot end other campaigns. End dates live in CAMPAIGN_STORE on the server, not in the contract.
