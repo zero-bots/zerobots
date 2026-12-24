@@ -26,7 +26,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-07 · Mainnet contract deploys only after the owner types "OK deploy mainnet"; testnet with MockAgentID first; verify on BscScan.
 
 ## App layout
-- 2026-12-22 · /app Home is "Today first": a compact Human Pass card, then one Today card with the checklist and ONE lime button that is always the next step (owner pick; layout is a mockup until the owner approves the screens).
+- 2026-12-22 · /app uses the "big stage" layout (owner picked B): Home opens with one large line that follows the day, the week and ONE lime button that is always the next step, beside the Human Pass card; three picture tiles; quest cards with a band in the app's colour. Desktop: the four tabs, "?" and the account menu are in a top bar. Phones and the installed app keep the pill bar at the bottom.
 
 ## Sign-in
 - 2026-12-07 · Sign-in never asks for a seed phrase, private key, API secret or pairing code; no wallet sessions stored on the server; no unlimited approvals.
@@ -65,7 +65,7 @@ Date = when it was decided (YYYY-MM-DD). Rules for AI helpers are in `CLAUDE.md`
 - 2026-12-16 · The web deploys itself with `bash scripts/release.sh` once every test passes, and only from commits already pushed to main (so main always equals the live site).
 - 2026-12-14 · Big changes across the site: trial one page, owner approves, then the rest. At most 3 big items per round; new ideas go to `docs/backlog.md`.
 - 2026-12-13 · Every web deploy includes `web/brand-assets` (git-ignored); `release.sh` copies it to the VPS (the site moved from Vercel to the VPS).
-- 2026-12-15 · QA gate before a deploy = `bash scripts/release.sh`: QA matrix, audit, sign-in/brand regress and brand test, then live smoke after the deploy (`DRY_RUN=1` runs the gates only).
+- 2026-12-15 · QA gate before a deploy = `bash scripts/release.sh`: QA matrix, audit, sign-in/brand regress and brand test, then live smoke after the deploy (`DRY_RUN=1` runs the gates only). Owner 2026-12-22: small fixes test only what changed: `SMALL_FIX=/route,/route` checks those pages plus build, unit tests and live smoke; the full gate stays for sign-in, wallet, proof and contract changes and redesigns.
 - 2026-12-09 · After a bad deploy: roll back first (`docs/ROLLBACK.md`), fix after.
 
 ## 16 Dec 2026: ecosystem quests need a credible project

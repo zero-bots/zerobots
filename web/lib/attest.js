@@ -1,10 +1,11 @@
 // Proof-of-Action: verify that `user` really sent `txHash` to the task's target after the quest started,
 // then sign the EIP-712 attestation QuestRegistry.completeTask accepts. Shared by POST /api/attest and /api/attest/auto.
-import { createPublicClient, http, getAddress, encodeAbiParameters, pad, keccak256, toHex } from "viem";
+import { getAddress, encodeAbiParameters, pad, keccak256, toHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { client, ADDR, chain, registryAbi, scoreAbi } from "./chain";
 import { buildTx } from "./tx";
 import { isEnded } from "./campaignEnd";
+import { searchLogs } from "./logs";
 
 const TTL = 60 * 60; // attestation valid 1 hour
 export class Refusal extends Error { constructor(msg, status = 400, extra) { super(msg); this.status = status; this.extra = extra; } }
@@ -68,41 +69,36 @@ export async function pendingCallTasks(user, onlyCampaign) {
   return out.flat();
 }
 
-// Logs RPC: the default public BSC node refuses eth_getLogs; publicnode allows < 50k blocks per query.
-const logs = createPublicClient({ chain, transport: http(process.env.LOGS_RPC_URL || "https://bsc-rpc.publicnode.com") });
-const SPAN = 10_000n, MAX_WINDOWS = 12; // publicnode caps eth_getLogs at 10k blocks (~2h); shortcut: looks back ~24h, older actions use the manual hash paste
 const TRANSFER = keccak256(toHex("Transfer(address,address,uint256)"));
-// High-volume contracts are filtered by topic (Transfer to the user); the rest are scanned whole and matched on any topic.
-const TOPIC_FILTER = { "0xA07c5b74C9B40447a954e1466938b865b6BBea36": (u) => [TRANSFER, null, u] };
-// Contracts that emit no events of their own (PancakeSwap Router v2): look for the token the swap sent to the user instead;
-// attestTx still checks that the tx itself called the router. shortcut: USDT/USDC outputs only (what the quest asks for).
-const ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
-const LOG_SOURCES = { [ROUTER]: ["0x55d398326f99059fF775485246999027B3197955", "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"].map((address) => ({ address, topics: (u) => [TRANSFER, null, u] })) };
+const VBNB = "0xA07c5b74C9B40447a954e1466938b865b6BBea36", ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
+// Busy contracts are found by the token that reaches the wallet: vBNB sends its own; PancakeSwap Router v2 emits no events, so the
+// token the swap pays out counts. shortcut: USDT/USDC outputs only (what the quest asks for); other swaps use the hash paste.
+const PAID_IN = { [VBNB]: [VBNB], [ROUTER]: ["0x55d398326f99059fF775485246999027B3197955", "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"] };
 
-// Finds candidate tx hashes the wallet sent to `target` since `startTime`, from the target's own event logs.
-// All windows go out at once; how many is estimated from the block time instead of reading old blocks.
-export async function findTxs(user, target, startTime) {
-  const u = pad(user.toLowerCase());
-  const latest = await logs.getBlock();
-  const perBlock = 0.75; // BSC block time in seconds (shortcut: estimate; a few extra blocks at the edge are harmless, attestTx re-checks the time)
-  const need = Math.ceil((Number(latest.timestamp) - startTime) / perBlock / Number(SPAN)) + 1;
-  const sources = LOG_SOURCES[target] || [{ address: target, topics: TOPIC_FILTER[target] }];
-  const windows = Array.from({ length: Math.max(1, Math.min(MAX_WINDOWS, need)) }, (_, x) => latest.number - SPAN * BigInt(x));
-  const res = await Promise.all(sources.flatMap((s) => windows.map((toBlock, x) =>
-    logs.request({ method: "eth_getLogs", params: [{ address: s.address, fromBlock: toHex(toBlock - SPAN + 1n), toBlock: toHex(toBlock), ...(s.topics ? { topics: s.topics(u) } : {}) }] }).catch((e) => { console.error("getLogs", s.address, x, e.shortMessage || e.message); return []; }))));
-  // the wallet is an indexed topic, or (events that do not index it) a word of the event data
-  const inData = user.slice(2).toLowerCase();
-  return [...new Set(res.flat().filter((l) => l.topics.slice(1).some((t) => t.toLowerCase() === u) || (l.data || "").toLowerCase().includes(inData)).map((l) => l.transactionHash))];
+// Candidate tx hashes of this wallet per target, from event logs of the last ~24 h: { target: [hash] }. attestTx makes the real checks.
+// All PAID_IN targets share one search; any other contract is scanned whole and matched on the wallet in a topic or in the data.
+export async function findTxs(user, tasks, search = searchLogs) {
+  const u = pad(user.toLowerCase()), raw = user.slice(2).toLowerCase();
+  const blocksOf = (ts) => Math.ceil((Date.now() / 1000 - Math.min(...ts.map((t) => t.startTime))) / 0.45);
+  const targets = [...new Set(tasks.map((t) => t.target))], paid = targets.filter((t) => PAID_IN[t]);
+  const find = async (ts, q) => (await search({ ...q, blocks: blocksOf(tasks.filter((t) => ts.includes(t.target))) }).catch((e) => { console.error("log search:", e.message); return { logs: [] }; })).logs;
+  const [paidLogs, ...rest] = await Promise.all([
+    paid.length ? find(paid, { address: paid.flatMap((t) => PAID_IN[t]).sort(), topics: [TRANSFER, null, u] }) : [],
+    ...targets.map((t) => (PAID_IN[t] ? [] : find([t], { address: t }))),
+  ]);
+  const mine = (l) => l.topics.slice(1).some((t) => t.toLowerCase() === u) || (l.data || "").toLowerCase().includes(raw);
+  return Object.fromEntries(targets.map((t, i) => {
+    const from = PAID_IN[t]?.map((x) => x.toLowerCase());
+    const hits = from ? paidLogs.filter((l) => from.includes(l.address.toLowerCase())) : rest[i];
+    return [t, [...new Set(hits.filter(mine).map((l) => l.transactionHash))]];
+  }));
 }
 
 // Auto-detect: for each pending ecosystem task, find the wallet's tx in the partner's logs and attest the first that passes every check.
-// Each ecosystem contract is scanned once and all tasks are checked in parallel.
+// All tasks are checked in parallel.
 export async function autoProofs(user, campaign) {
   const pending = await pendingCallTasks(user, campaign);
-  const byTarget = {};
-  for (const t of pending) (byTarget[t.target] ||= []).push(t);
-  const found = Object.fromEntries(await Promise.all(Object.entries(byTarget).map(async ([target, ts]) =>
-    [target, await findTxs(user, target, Math.min(...ts.map((t) => t.startTime))).catch((e) => { console.error("findTxs", target, e.shortMessage || e.message); return []; })])));
+  const found = await findTxs(user, pending);
   const used = new Set();
   const out = await Promise.all(pending.map(async (t) => {
     for (const h of found[t.target]) {

@@ -17,6 +17,10 @@ import { isEnded } from "../lib/campaignEnd";
 
 export const revalidate = 60;
 
+const SOUK = PARTNERS.find((p) => p.slug === "souk"); // the example card
+const QUESTS = new Set(PARTNERS.map((p) => p.quest).filter((q) => q != null));
+const site = (p) => (p.dead ? `/c/${p.quest}` : p.url);
+
 // Original 3D brand objects (rendered offline by tools/3d) around the straight phone: [name, left, top, size, parallax depth, bob delay]
 const O3D = [ // three objects, Keeper-style: top-right over the phone corner, mid-left on the phone edge, bottom-right
   ["robot", 332, 4, 128, 1.4, "0s"], ["shield", 44, 262, 114, 1, "-2s"], ["coin", 338, 470, 108, 1.8, "-4s"],
@@ -38,11 +42,9 @@ function Ring({ size, value, stroke, font }) {
 
 export default async function Home() {
   const [s, camps, aw] = await Promise.all([getStats().then(orKeepPage), configured() ? listCampaigns().catch(() => orKeepPage(null) || []) : [], agentWallets()]);
-  // Only apps whose campaign is live are shown (apps without a campaign stay). Chain not answering: fall back to our own end list.
+  // Every app stays on the page (owner 2026-12-22: keep the showcase full); a quest that ended says so. Chain not answering: our own end list.
   const on = (id) => (camps.length ? camps.some((c) => c.id === id && c.live) : !isEnded(id));
-  const apps = PARTNERS.filter((p) => p.quest == null || on(p.quest)), quests = apps.filter((p) => p.quest != null);
-  const liveCamps = camps.filter((c) => c.live), nq = new Set(quests.map((p) => p.quest)).size, ex = quests[0];
-  const rows = apps.length > 7 ? [apps.slice(0, 5), apps.slice(5)] : null; // too few to fill a moving row: a still one
+  const liveCamps = camps.filter((c) => c.live), nq = [...QUESTS].filter(on).length;
   return (
     <>
       <Header />
@@ -78,27 +80,26 @@ export default async function Home() {
         <div className="bento">
           <div className="bx wide sr"><h3>Quests with proof</h3><p>A quest counts only when your wallet really sends the transaction. Clicking a button never counts.</p>
             <div className="pc qrow" style={{ marginTop: 18, display: "flex", gap: 12, alignItems: "center" }}>
-              {ex && <Tile p={ex} size={46} />}
-              <div className="qt"><b>{ex ? camps.find((c) => c.id === ex.quest)?.name || ex.name : "Daily check-in"}</b><div className="tx">found on BNB Chain · <b>verified tx</b></div></div>
-              <Link href={ex ? `/app?quest=${ex.quest}` : "/app"} className="btn sm">{ex ? "Open quest" : "Open the app"}</Link>
+              <Tile p={SOUK} size={46} />
+              <div className="qt"><b>Mint a free Souk Chest</b><div className="tx">found on BNB Chain · <b>verified tx</b></div></div>
+              <Link href="/app#quests" className="btn sm">See quests</Link>
             </div>
           </div>
           <div className="bx tall sr" style={{ display: "flex", flexDirection: "column" }}><h3>HumanScore</h3><p>One number from 0 to 100 that any app can read on-chain.</p>
             <div style={{ margin: "auto" }}><Ring size={170} value={60} stroke={14} font={44} /></div></div>
           <div className="bx sr" style={{ position: "relative" }}><img className="bx3d" src="/3d/flame.webp" alt="" width="84" height="84" /><h3>Daily check-in</h3><p>One tap a day keeps your streak.</p><div className="days">{DAYS.map((d, i) => <span key={i} className={i < 5 ? "on" : ""}>{d}</span>)}</div></div>
           <div className="bx wide sr" id="explorer" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div><h3>Ecosystem Explorer</h3><p>Try real apps on BNB Chain. Only real transactions count.</p></div>
-            {!rows ? <div className="mq-still" aria-label="Ecosystem apps">{apps.map((p) => <a key={p.slug} href={p.url} target="_blank" rel="noreferrer" title={`${p.name} · ${p.what}`}><Tile p={p} size={46} /></a>)}</div>
-            : <div className="mq" aria-label="Ecosystem apps">
-              {rows.map((row, r) => (
+            <div><h3>Hackathon Explorer</h3><p>Try apps other teams built for Agent ID holders. Only real transactions count.</p></div>
+            <div className="mq" aria-label="Ecosystem apps">
+              {[PARTNERS.slice(0, 5), PARTNERS.slice(5)].map((row, r) => (
                 <div key={r} className={`mq-row${r ? " rev" : ""}`}>
                   {[...row, ...row, ...row, ...row].map((p, i) => (
-                    <a key={i} href={p.url} target="_blank" rel="noreferrer" title={`${p.name} · ${p.what}`} className={i >= row.length ? "dup" : ""} aria-hidden={i >= row.length || undefined} tabIndex={i >= row.length ? -1 : undefined}><Tile p={p} size={46} /></a>))}
+                    <a key={i} href={site(p)} target="_blank" rel="noreferrer" title={`${p.name} · ${p.what}`} className={i >= row.length ? "dup" : ""} aria-hidden={i >= row.length || undefined} tabIndex={i >= row.length ? -1 : undefined}><Tile p={p} size={46} /></a>))}
                 </div>))}
-            </div>}
+            </div>
             <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-              <span className="dim" style={{ fontSize: 14 }}>{nq ? <><span data-no-i18n>{nq}</span> <span>{nq === 1 ? "ecosystem quest live" : "ecosystem quests live"}</span></> : "No live ecosystem quests right now"}</span>
-              <Link href="/app#quests" className="btn sm">See all quests</Link>
+              <span className="dim" style={{ fontSize: 14 }}><span data-no-i18n>{QUESTS.size}</span> <span>ecosystem quests</span>{nq > 0 && <> · <span data-no-i18n>{nq}</span> <span>live</span></>}</span>
+              <Link href="/app#quests" className="btn sm">See quests</Link>
             </div>
           </div>
           <div className="bx coral sr" style={{ position: "relative" }}><img className="bx3d" src="/3d/shield.webp" alt="" width="84" height="84" /><h3>Bots stay out</h3><p>Wallets without an Agent ID can&apos;t play. Blocked so far:</p>
@@ -109,11 +110,11 @@ export default async function Home() {
       <section style={{ paddingTop: 20 }}><div className="wrap">
         <h2 className="sh sr">Explore the<br />Agent ID ecosystem</h2>
         <p className="sub sr">Quests point you to real apps on BNB Chain mainnet. Only a real transaction from your wallet counts.</p>
-        <div className="pgrid">{apps.map((p) => (
+        <div className="pgrid">{PARTNERS.map((p) => (
           <div key={p.slug} className="xcard sr">
-            <a href={p.url} target="_blank" rel="noreferrer" style={{ display: "contents" }}><Tile p={p} /><span className="pn2">{p.name}</span></a>
+            <a href={site(p)} target="_blank" rel="noreferrer" style={{ display: "contents" }}><Tile p={p} /><span className="pn2">{p.name}</span></a>
             <span className="pw">{p.what}</span>
-            {p.quest != null ? <Link href={`/app?quest=${p.quest}`} className="pq">Quest →</Link> : <span className="pq off">No quest yet</span>}
+            {p.quest != null ? on(p.quest) ? <Link href={`/app?quest=${p.quest}`} className="pq">Quest →</Link> : <Link href={`/c/${p.quest}`} className="pq off">Quest ended</Link> : <span className="pq off">No quest yet</span>}
           </div>))}</div>
         <p className="dim sr" style={{ textAlign: "center", fontSize: 12, marginTop: 22 }}>Logos belong to their projects. Listed apps are independent.</p>
       </div></section>
