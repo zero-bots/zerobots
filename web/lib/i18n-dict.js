@@ -1048,6 +1048,7 @@ const D = {"\"Use our app\" tasks count only a real transaction from the player'
 "ready to claim":["可领取","listas para reclamar","क्लेम के लिए तैयार","جاهزة للاستلام","à réclamer","chờ nhận"],
 "open now":["进行中","abiertas ahora","अभी खुले","مفتوحة الآن","ouvertes","đang mở"],
 "All live quests done":["进行中的任务已全部完成","Todas las misiones activas hechas","सभी लाइव क्वेस्ट पूरे","اكتملت كل المهام النشطة","Toutes les quêtes en cours sont faites","Đã xong mọi nhiệm vụ đang mở"],
+"Start today’s combo":["开始今天的组合","Empezar el combo de hoy","आज का कॉम्बो शुरू करें","ابدأ مجموعة اليوم","Lancer le combo du jour","Bắt đầu combo hôm nay"],
 "Do today's steps":["完成今天的步骤","Haz los pasos de hoy","आज के स्टेप करें","نفّذ خطوات اليوم","Fais les étapes du jour","Làm các bước hôm nay"],
 "Check in with my own wallet instead":["改用我自己的钱包签到","Hacer check-in con mi propia wallet","अपने वॉलेट से चेक-इन करें","سجّل الحضور بمحفظتي بدلًا من ذلك","Faire le check-in avec mon wallet","Điểm danh bằng ví của tôi"],
 "Ecosystem prize draws":["生态抽奖","Sorteos del ecosistema","इकोसिस्टम प्राइज़ ड्रॉ","سحوبات جوائز المنظومة","Tirages de l'écosystème","Bốc thăm giải của hệ sinh thái"],

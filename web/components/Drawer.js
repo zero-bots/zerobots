@@ -43,7 +43,7 @@ export default function Drawer({ open, onClose, label = "Menu", top, foot, child
   return createPortal(
     <div className={`dr-root${open ? " on" : ""}`} aria-hidden={!open}>
       <div className="dr-scrim" onClick={onClose} role="presentation" />
-      <div className="dr" ref={panel} role="dialog" aria-modal="true" aria-label={label} inert={open ? undefined : ""}
+      <div className="dr" ref={panel} role="dialog" aria-modal="true" aria-label={label} inert={!open}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <div className="dr-top">
           {top}
